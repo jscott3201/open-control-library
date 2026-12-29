@@ -64,27 +64,29 @@ texts:
             be all or none. Where a value counts as read until the next notification, the span runs
             from the notification that left the accepted {state} to the one that returned to it.
             With exact change times a dropout of at most the set time then always goes. After a
-            lost change the span runs from the last confirmed reading, as between two polled
-            readings. A plain debounce is not this cleaning rule: it can take out a real state. The
-            site enters the longest delivery delay, from the time of a reading to its arrival at
-            the host. It is 0 where the host stamps the readings when they arrive. A reading that
-            arrives longer than this delay after its own time is not used. It counts as missing in
-            the test for gaps between readings, and the host counts such readings and shows the
-            number. A live host gives the rule each cleaned reading in a frame that carries the
-            time of that reading, not the time when it is delivered. The frame for a time always
-            goes out the set time plus the delivery delay after that time, for every reading and
-            not only for the doubtful ones, so the rule runs behind the clock by a constant time. A
-            frame that the host makes for the clock condition carries a time on that same delayed
-            time line, and the cleaned {state} at that time. The whole rule runs on that time line,
-            with its other inputs, its waits and every host gate: a gate that closes at 10:00
-            applies to the frame that carries 10:00, not to the one that is delivered then. The
-            frames of a live run are then those of a replay of the readings that the host used, if
-            the replay makes the same frames for the clock condition, and an alarm comes the set
-            time plus the delivery delay later on the clock. The test for gaps between readings
-            uses the raw readings, not the cleaned {state}. The site enters the set time. The
-            starting value of 30 s is ours and not from a source. The set time must be shorter than
-            {real}, and it may be raised only where the control of the unit enforces that shortest
-            time.
+            lost change the span still runs from the last moment at which the accepted {state}
+            counts as read. Where the notification that left the accepted {state} was lost, that is
+            the last confirmed reading that showed it. Where only the notification of the return
+            was lost, that is the notification that left the accepted {state}. A plain debounce is
+            not this cleaning rule: it can take out a real state. The site enters the longest
+            delivery delay, from the time of a reading to its arrival at the host. It is 0 where
+            the host stamps the readings when they arrive. A reading that arrives longer than this
+            delay after its own time is not used. It counts as missing in the test for gaps between
+            readings, and the host counts such readings and shows the number. A live host gives the
+            rule each cleaned reading in a frame that carries the time of that reading, not the
+            time when it is delivered. The frame for a time always goes out the set time plus the
+            delivery delay after that time, for every reading and not only for the doubtful ones,
+            so the rule runs behind the clock by a constant time. A frame that the host makes for
+            the clock condition carries a time on that same delayed time line, and the cleaned
+            {state} at that time. The whole rule runs on that time line, with its other inputs, its
+            waits and every host gate: a gate that closes at 10:00 applies to the frame that
+            carries 10:00, not to the one that is delivered then. The frames of a live run are then
+            those of a replay of the readings that the host used, if the replay makes the same
+            frames for the clock condition, and an alarm comes the set time plus the delivery delay
+            later on the clock. The test for gaps between readings uses the raw readings, not the
+            cleaned {state}. The site enters the set time. The starting value of 30 s is ours and
+            not from a source. The set time must be shorter than {real}, and it may be raised only
+            where the control of the unit enforces that shortest time.
         - flag: >-
             {too_short}
         - cleaned: >-
@@ -99,19 +101,20 @@ texts:
             or when the window, the alarm delay and one sample step have passed since the pause ended,
             {wait} s as shipped.
         - defrost: >-
-            An alarm counts only while yWindowValid is true and no two readings that the rule used lie
-            further apart than {alarm_limit}. While the site has not entered that time, {alarm_gap} s
-            stands in for it and the alarm still counts. A unit that defrosts again in less than
-            {alarm_gap} s can then alarm falsely, so enter the time. {alarm_gap} s is the limit and not a
-            setting: read every 60 s. From the moment the last reading is older than the limit, the
-            verdict is NO_EVAL, an alarm and a quiet result alike, because two defrosts with an unseen
-            time between them look like one long defrost and a defrost is read up to one reading longer.
-            That ends when the host starts the rule fresh, or when the window, the alarm delay and one
-            sample step have passed since the gap ended, {wait} s as shipped. With the time entered, one
-            false alarm of slow readings is still known within the limit: with exactly {most} defrosts an
-            hour, and polls and frames on separate timers, the rule can alarm one defrost early. The third
-            case in which a sound unit can alarm is a flag that is not cleaned: each dropout that stays
-            counts as one more defrost.
+            An alarm counts only while yWindowValid is true and no two readings that the rule used
+            lie further apart than {alarm_limit}. While the site has not entered that time,
+            {alarm_gap} s stands in for it and the alarm still counts. A unit that defrosts again
+            in less than {alarm_gap} s can then alarm falsely, so enter the time. {alarm_gap} s is
+            the limit and not a setting: read every 60 s, but the cleaning needs closer readings
+            (above). From the moment the last reading is older than the limit, the verdict is
+            NO_EVAL, an alarm and a quiet result alike, because two defrosts with an unseen time
+            between them look like one long defrost and a defrost is read up to one reading longer.
+            That ends when the host starts the rule fresh, or when the window, the alarm delay and
+            one sample step have passed since the gap ended, {wait} s as shipped. With the time
+            entered, one false alarm of slow readings is still known within the limit: with exactly
+            {most} defrosts an hour, and polls and frames on separate timers, the rule can alarm
+            one defrost early. The third case in which a sound unit can alarm is a flag that is not
+            cleaned: each dropout that stays counts as one more defrost.
         - covered: >-
             So an alarm stays valid while yWindowValid is true, also after a pause in the readings,
             because a {event} that is counted late leaves the window before the alarm delay is over.
@@ -153,10 +156,12 @@ texts:
             re-read is one reading, like a polled one. A state that is shorter than the device's
             own scan stays invisible in every case.
       - - defrost: >-
-            **Read every 60 s.** {alarm_gap} s is the limit for this rule and not a setting. A host that
-            reads every {alarm_gap} s passes it with the first late reading, and one that reads every
-            180 s with the first lost one. Polls and frames on separate timers add up, so the two
-            intervals together must stay below it.
+            **Read every 60 s.** {alarm_gap} s is the limit for this rule and not a setting. A host
+            that reads every {alarm_gap} s passes it with the first late reading, and one that
+            reads every 180 s with the first lost one. Polls and frames on separate timers add up,
+            so the two intervals together must stay below it. With polls every 60 s and a set time
+            of 30 s the cleaning takes nothing out, so a flag that flickers needs closer readings
+            (below).
       - - cleaned: >-
             {cleaning} What it takes out is not something that the readings
             have to show, and it does not count for {states}. A real state that is taken out by mistake is
@@ -215,20 +220,23 @@ texts:
             - **With notifications.** Where a value counts as read until the next notification
             (above), the span runs from the notification that left the accepted {state} to the one
             that returned to it. With exact change times a dropout of at most the set time always
-            goes, and a longer state never does. After a lost change the span runs from the last
-            confirmed reading, as between two polled readings.
+            goes, and a longer state never does. After a lost change the span still runs from the
+            last moment at which the accepted {state} counts as read. Where the notification that
+            left the accepted {state} was lost, that is the last confirmed reading that showed it.
+            Where only the notification of the return was lost, that is the notification that left
+            the accepted {state}.
       - - mode: >-
             - **In replay** with four changes an hour, a dropout of 10 s after every second one and
-            a set time of 30 s, this fault rule never alarmed with readings 5, 10 and 14 s apart.
-            With 15 s, give or take 1 s, it alarmed in 9 of 40 runs. With 16, 20, 29, 30, 31 and 60
-            s nothing was taken out, and it alarmed in 10, 20, 38, 13, 37 and 7 of 40. Dropouts of
-            20 s with readings 15 s apart still alarmed in 13 of 40.
+            a set time of 30 s, this fault rule never alarmed with readings exactly 5, 10 and 14 s
+            apart. With 15 s, give or take 1 s, it alarmed in 9 of 40 runs. With 16, 20, 29, 30, 31
+            and 60 s nothing was taken out, and it alarmed in 10, 20, 38, 13, 37 and 7 of 40.
+            Dropouts of 20 s with readings 15 s apart still alarmed in 13 of 40.
       - - flag: >-
             - **In replay** with {flag_unit} and a set time of 30 s, this fault rule alarmed in all
             40 runs with readings 5 s apart before the cleaning. After it, it never alarmed with
-            readings 5, 10 and 14 s apart. With 15 s, give or take 1 s, it alarmed in {flag_jitter}
-            of 40. With 16, 20, 29, 30, 31 and 60 s nothing was taken out, and it alarmed in
-            {flag_slow} of 40.
+            readings exactly 5, 10 and 14 s apart. With 15 s, give or take 1 s, it alarmed in
+            {flag_jitter} of 40. With 16, 20, 29, 30, 31 and 60 s nothing was taken out, and it
+            alarmed in {flag_slow} of 40.
       - - cleaned: >-
             - **The site enters the set time.** The starting value is 30 s. It is ours and not from
             a source. The set time must be shorter than {real}. A site with slower readings may
