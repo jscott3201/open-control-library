@@ -6,7 +6,42 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from tools.lint.tests.test_receipt_readers import failed
 from tools.simharness import harness
+
+RECEIPT = json.loads((harness.REPO / "faults/ahu/AHU-0001/receipt.json").read_bytes())
+
+
+def replayed(name: str) -> dict:
+    """The receipt of the case `name`: the engine's own for a bundle, cut to one scenario."""
+    red = name in ("fail", "frame_refused", "false_refused", "float_failed")
+    document = failed(RECEIPT) if red else json.loads(json.dumps(RECEIPT))
+    scenario = document["body"]["scenarios"][1]
+    document["body"]["scenarios"] = [scenario] * (2 if name == "two_scenarios" else 1)
+    if name == "frame_refused":
+        scenario["frames"]["refused"] = 1
+    elif name == "false_refused":
+        scenario["frames"]["refused"] = False
+    elif name == "float_failed":
+        scenario["instants"]["failed"] = 1.0
+    elif name == "no_data":
+        scenario["status"] = scenario["reference_status"] = name
+    elif name == "other_kind":
+        document["kind"] = "commissioning"
+    return document
+
+
+ERRORS = (
+    "refused",
+    "malformed",
+    "deep",
+    "not_utf8",
+    "frame_refused",
+    "false_refused",
+    "float_failed",
+    "two_scenarios",
+    "other_kind",
+)
 
 
 class TimelineTests(unittest.TestCase):
@@ -55,20 +90,12 @@ class ReplayResultTests(unittest.TestCase):
             self.assertEqual(
                 args[1:], ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
             )
+            self.assertNotIn("text", kwargs)
             if cwd.name == "refused":
-                return subprocess.CompletedProcess(args, 2, "{}", "invalid input")
-            if cwd.name == "malformed":
-                return subprocess.CompletedProcess(args, 1, "bad JSON", "")
-            status = "fail" if cwd.name == "frame_refused" else cwd.name
-            scenario = {
-                "status": status,
-                "frames": {"refused": int(cwd.name == "frame_refused")},
-                "instants": {"failed": int(status == "fail")},
-            }
-            receipt = {"schema": "oce/receipt/v1", "body": {"scenarios": [scenario]}}
-            return subprocess.CompletedProcess(
-                args, int(cwd.name != "pass"), json.dumps(receipt), ""
-            )
+                return subprocess.CompletedProcess(args, 2, b"{}", b"invalid input")
+            hostile = {"malformed": b"bad JSON", "deep": b"[" * 100_000, "not_utf8": b"\xff"}
+            data = hostile.get(cwd.name) or json.dumps(replayed(cwd.name)).encode()
+            return subprocess.CompletedProcess(args, int(cwd.name != "pass"), data, b"")
 
         with (
             tempfile.TemporaryDirectory() as td,
@@ -78,22 +105,17 @@ class ReplayResultTests(unittest.TestCase):
             for names, expected in [
                 (["pass"], 0),
                 (["fail"], 1),
-                (["refused", "malformed", "frame_refused", "no_data", "pass"], 2),
+                ([*ERRORS, "no_data", "pass"], 2),
                 ([], 2),
             ]:
                 results, code = harness.verify_cases(
                     [Path(td) / name for name in names], log
                 )
                 self.assertEqual(code, expected)
-                self.assertEqual(
-                    results,
-                    {
-                        n: "error"
-                        if n in ("refused", "malformed", "frame_refused")
-                        else n
-                        for n in names
-                    },
-                )
+                self.assertEqual(results, {n: "error" if n in ERRORS else n for n in names})
+                text = log.read_text()
+                for reason in ("nested too deeply", "not UTF-8", "'refused' is not a count"):
+                    self.assertEqual(reason in text, "deep" in names)
 
     def test_sampled_start_note_says_a_slower_step_reads_no_evaluation(self):
         old_step = harness.STEP_S

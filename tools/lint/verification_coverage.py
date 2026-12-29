@@ -26,7 +26,12 @@ from tools.lint.fault_bundle import (
 )
 from tools.lint.parameter_limits import verify_limits
 from tools.lint.registry import read_rows
-from tools.lint.vector_receipt import UnreadableReceipt, read_vector_receipt
+from tools.lint.vector_receipt import (
+    UnreadableReceipt,
+    decode_receipt,
+    read_vector_receipt,
+    receipt_bytes,
+)
 
 OCE = Path("target/gate/oce-tools/bin/oce")
 # oce emit qualifies both block classes and enum member values with this Modelica path.
@@ -130,13 +135,16 @@ def verify_bundle(
                 )
         print(f"{directory.name}: oce {' '.join(command[1:-2])}", flush=True)
         subprocess.run(command, cwd=directory, check=True)
-        fresh = (scratch / "receipt.json").read_bytes()
         if status != "draft":
-            committed = directory / "receipt.json"
-            if fresh != committed.read_bytes():
-                raise ValueError(f"receipt.json: differs from oce verify; {UPDATE}")
+            try:
+                committed = receipt_bytes(directory / "receipt.json")
+            except UnreadableReceipt as error:
+                raise ValueError(f"receipt.json: {error}; {UPDATE}") from error
         try:
-            receipt = read_vector_receipt(json.loads(fresh))
+            fresh = receipt_bytes(scratch / "receipt.json")
+            if status != "draft" and fresh != committed:
+                raise ValueError(f"receipt.json: differs from oce verify; {UPDATE}")
+            receipt = read_vector_receipt(decode_receipt(fresh))
         except UnreadableReceipt as error:
             raise ValueError(f"the receipt of oce verify {error}") from error
         if status != "draft":

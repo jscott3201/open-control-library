@@ -39,6 +39,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.lint.vector_receipt import VectorReceipt, decode_receipt, read_vector_receipt
+
 MAPPED_POINTS = {"Supply_Air_Temperature_Sensor", "Supply_Air_Temperature_Setpoint", "Return_Air_Temperature_Sensor", "Mixed_Air_Temperature_Sensor", "Outside_Air_Temperature_Sensor", "Fan_On_Off_Status__Supply_Fan",
                  "Valve_Position_Command__Cooling_Valve", "Damper_Position_Command__Outside_Damper"}
 STEP_S = 300           # configured by --step-s and written into the epJSON
@@ -119,11 +124,9 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     }
 
 
-def receipt_outcome(receipt: dict, code: int) -> str:
-    if receipt["schema"] != "oce/receipt/v1":
-        return "error"
-    (scenario,) = receipt["body"]["scenarios"]
-    status = scenario["status"]
+def receipt_outcome(receipt: VectorReceipt, code: int) -> str:
+    (scenario,) = receipt.scenarios
+    status = scenario.status
     if status == "pass" and code == 0:
         return "pass"
     if status == "no_data" and code == 1:
@@ -131,8 +134,8 @@ def receipt_outcome(receipt: dict, code: int) -> str:
     if (
         status == "fail"
         and code == 1
-        and scenario["frames"]["refused"] == 0
-        and scenario["instants"]["failed"] > 0
+        and scenario.refused_frames() == 0
+        and scenario.failed_instants() > 0
     ):
         return "fail"
     return "error"
@@ -152,16 +155,17 @@ def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]
             run = subprocess.run(
                 [oce, "verify", "vectors.json", "--subject", "graph.cxf.jsonld"],
                 cwd=directory,
-                text=True,
                 capture_output=True,
                 check=False,
             )
-            print(directory.name, run.stdout, run.stderr, sep="\n", file=log)
+            printed = (text.decode(errors="replace") for text in (run.stdout, run.stderr))
+            print(directory.name, *printed, sep="\n", file=log)
             status = "error"
             try:
                 if run.returncode in (0, 1):
-                    status = receipt_outcome(json.loads(run.stdout), run.returncode)
-            except (KeyError, TypeError, ValueError) as error:
+                    receipt = read_vector_receipt(decode_receipt(run.stdout))
+                    status = receipt_outcome(receipt, run.returncode)
+            except ValueError as error:
                 print(f"Invalid verification receipt: {error}", file=log)
             outcomes[directory.name] = status
             print(f"{directory.name}: {status.upper()}")

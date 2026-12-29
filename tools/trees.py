@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from tools.lint.fault_bundle import read_card
+from tools.lint.vector_receipt import load_receipt
 
 UPSTREAM = "origin/development"
 
@@ -105,12 +106,15 @@ def claimed_ids(tree: Path, where: str) -> dict[str, set[str]]:
         for row in json.loads((tree / "registry.json").read_bytes())["bundles"]:
             claims[row["id"]].add(row["content_id"])
     for directory in bundles(tree):
-        with reading(f"{directory.relative_to(tree).as_posix()} {where}"):
+        name = directory.relative_to(tree).as_posix()
+        with reading(f"{name} {where}"):
             card, _ = read_card(directory)
             claims[card["id"]].add((card.get("verified") or {}).get("content_id"))
-            receipt = directory / "receipt.json"
-            if receipt.is_file():
-                claims[card["id"]].add(json.loads(receipt.read_bytes())["content_id"])
+        receipt = directory / "receipt.json"
+        if receipt.is_file():
+            # An older commit's receipt can have another format, so only the decoding is shared.
+            with reading(f"{name}/receipt.json {where}"):
+                claims[card["id"]].add(load_receipt(receipt)["content_id"])
     return {bundle: ids - {None} for bundle, ids in claims.items()}
 
 

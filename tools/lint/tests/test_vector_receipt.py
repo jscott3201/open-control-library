@@ -158,9 +158,10 @@ def another_bundles(document: dict) -> None:
     document.update(other)
 
 
-def refused_for_shape(missing: str | None = None) -> dict[str, list[str]]:
+def refused_for_shape(missing: str = "", no_count: str = "") -> dict[str, list[str]]:
     """What the checks say when the reader refuses the shape: the same of each check."""
     named = f": no member {missing!r}" if missing else ""
+    named += f": {no_count!r} is not a count" if no_count else ""
     shape = "does not have the shape of an oce/receipt/v1 vector receipt"
     sentence = f"the receipt does not have the oce/receipt/v1 vector shape{named}"
     return {
@@ -206,13 +207,12 @@ REQUIRED = (
     "body.mutants.entries.0.path",
     "body.mutants.entries.0.status",
 )
-# Each object, list, name, path and count that the reader requires to be one.
+# Each object, list, name and path that the reader requires to be one.
 TYPED = (
     "comparison",
     "body",
     "body.totals",
     "body.totals.scenarios",
-    "body.totals.scenarios.pass",
     "body.scenarios",
     "body.scenarios.1",
     "body.scenarios.1.name",
@@ -221,6 +221,14 @@ TYPED = (
     "body.mutants.entries",
     "body.mutants.entries.0",
     "body.mutants.entries.0.path",
+)
+
+COUNTS = (
+    "body.load_warnings_total",
+    "body.totals.scenarios.pass",
+    "body.mutants.total",
+    "body.mutants.caught",
+    "body.mutants.survived",
 )
 
 
@@ -257,16 +265,16 @@ JUDGED = {
         holds("comparison.mode", ["exact"]),
         says(BAR, "the receipt's comparison is not exact"),
     ),
-    "load warnings are text": (
-        holds("body.load_warnings_total", "0"),
-        says(BAR, "the graph loaded with 0 warning(s)"),
+    "a load warning": (
+        holds("body.load_warnings_total", 1),
+        says(BAR, "the graph loaded with 1 warning(s)"),
     ),
     "score is a list": (
         holds("body.mutants.status", ["scored"]),
         says(BAR, "the mutants were not scored"),
     ),
-    "survived is text": (
-        holds("body.mutants.survived", "0"),
+    "a survivor": (
+        holds("body.mutants.survived", 1),
         says(BAR, "the mutant score does not cover every listed mutant"),
     ),
     "content id is a list": (holds("content_id", ["oce:canon1:0"]), says(STAMP)),
@@ -325,6 +333,23 @@ class MalformedReceipts(unittest.TestCase):
                         self.checks.answers(holds(path, value)), refused_for_shape()
                     )
 
+    def test_a_count_that_is_no_count_is_refused_by_every_check(self):
+        for path in COUNTS:
+            for value in (False, 0.0, True, 1.0, 7.5, -1, 2**64, None, "0", [0]):
+                with self.subTest(path, value=value):
+                    self.assertEqual(
+                        self.checks.answers(holds(path, value)),
+                        refused_for_shape(no_count=path.rsplit(".", 1)[-1]),
+                    )
+
+    def test_the_counts_nearest_to_a_refused_one_are_read(self):
+        # The count 0 of the good receipts passes every check; no rule judges this total.
+        for value in (0, 1, 2**64 - 1):
+            with self.subTest(value):
+                self.assertEqual(
+                    self.checks.answers(holds("body.totals.scenarios.pass", value)), ACCEPTED
+                )
+
     def test_a_receipt_without_a_mutant_score_is_refused(self):
         expected = refused_for_shape("mutants")
         expected["W-9"] = [f"{WITNESS}: the mutants were not scored (W-9)"]
@@ -374,19 +399,20 @@ class MalformedReceipts(unittest.TestCase):
             (b'{"body": ', "line 1 column 10 (char 9)"),
         ):
             with self.subTest(data):
-                reason = f"Expecting value: {position}"
+                reason = f"not JSON: Expecting value: {position}"
                 self.assertEqual(
                     self.checks.answers(data),
                     says(
-                        f"receipt.json: is not JSON: {reason} (V-5); {RENEW}",
-                        f"the receipt: not JSON: {reason}",
-                        f"the receipt: not JSON: {reason}",
+                        f"receipt.json: cannot be read: {reason} (V-5); {RENEW}",
+                        f"the receipt: {reason}",
+                        f"the receipt: {reason}",
                     ),
                 )
 
     def test_a_file_that_holds_no_object_is_refused_by_every_check(self):
-        sentence = "the receipt: not a JSON object"
-        expected = {**says("", sentence, sentence), "V-5": refused_for_shape()["V-5"]}
+        reason = "not a JSON object"
+        lint = f"receipt.json: cannot be read: {reason} (V-5); {RENEW}"
+        expected = says(lint, f"the receipt: {reason}", f"the receipt: {reason}")
         for data in (b"[]", b"null", b'"pass"'):
             with self.subTest(data):
                 self.assertEqual(self.checks.answers(data), expected)

@@ -86,7 +86,8 @@ commissioning or site/OEM values as stated on each card.
    active setpoint with the wet-bulb plus the approach that the clean tower
    reaches at that wet-bulb. A setpoint below that keeps the fan at full speed for
    nothing: raise the setpoint. It does not raise the approach, so go on with
-   item 4 if the approach is high.
+   Step 2D "Performance degradation", item 4 "If tower approach is high at
+   capacity", if the approach is high.
 2. For range collapse, check condenser-water flow and actual heat rejection
    first, then the sensors. Excess flow or an unloaded loop mimics tower failure.
    An open bypass, worn fill or an idle cell raises the leaving temperature and

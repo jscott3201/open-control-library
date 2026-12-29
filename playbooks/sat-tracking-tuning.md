@@ -12,7 +12,8 @@
 supply air and its active setpoint exceeds `sat_error_threshold` (1.7 °C
 shipped) for `alarm_delay` (60 min shipped) with no saturation conjunct in the
 graph. The rule outputs only `yFault`; occupied-mode eligibility is a host
-gate, not an in-graph flag (Step 1). That absence of a saturation conjunct
+gate, not an in-graph flag (Step 1 "Verify the fault before
+touching the loop" of this guide). That absence of a saturation conjunct
 is the point — and the limit. AHU-0033 says the unit is not delivering what it
 was asked for; it does not say whether the cause is tuning, valve authority,
 stiction, a sensor, a sequence writing over the loop, or a coil quietly short
@@ -33,8 +34,9 @@ of capacity. This guide works those apart in field order.
    assumes, and follow [sensor-drift](sensor-drift.md) if it fails. A biased
    sensor makes a well-tuned loop "track" a temperature the air never had.
 4. Read the sign of the miss from the trend — the rule computes the magnitude
-   and does not report the direction (this guide's Step 1 trend is where the
-   sign comes from; the card's Notes use the same reading). Direction is a
+   and does not report the direction (the trend of Step 1 "Verify the
+   fault before touching the loop" is where the sign comes from; the card's Notes use the
+   same reading). Direction is a
    prompt for checks, not a diagnosis: a consistently warm miss in cooling
    is consistent with capacity, authority, tuning, sensor, or fighting-coil
    causes alike, and a sign-changing miss does not by itself prove hunting.
@@ -47,7 +49,8 @@ of capacity. This guide works those apart in field order.
 1. Plot SAT, active setpoint, and coil command together over at least one
    full load cycle, with enough resolution to see response lag, deadband,
    and limit cycling. The trend suggests where to look; it proves none of
-   these without the Step 3 field checks:
+   these without the field checks of Step 3 "On-site service: prove
+   the actuator can do fine work":
    - a wide proportional band or slow integral action leaving a steady offset;
    - hunting around setpoint (compare AHU-0022) rather than a parked offset;
    - a command that moves in steps too coarse, or too fast, for the coil and
@@ -81,8 +84,9 @@ of capacity. This guide works those apart in field order.
    that creep is AHU-0038's signature, not this one — hand the coil to
    [coil-valve-baseline-maintenance](coil-valve-baseline-maintenance.md).
 4. If small commands produce no measured air-side response at measured
-   flow, do not increase gains: return to [coil-capacity](coil-capacity.md)
-   Step 3's field measurements (travel, flow, entering conditions, fighting
+   flow, do not increase gains: return to the field measurements of
+   [coil-capacity](coil-capacity.md) Step 3 "On-site service: separate valve, flow,
+   coil, and plant" (travel, flow, entering conditions, fighting
    source) — the absence of response alone proves none of them.
 
 ## Step 4 — Confirm resolution
@@ -106,6 +110,6 @@ of capacity. This guide works those apart in field order.
 - [coil-valve-baseline-maintenance](coil-valve-baseline-maintenance.md) — the
   in-control valve-creep case (AHU-0038) that tracking tests cannot see.
 - [sensor-drift](sensor-drift.md) — SAT/MAT verification before any retune.
-- [stuck-actuator](stuck-actuator.md) — when Step 3 proves stiction or a
-  slipping linkage.
+- [stuck-actuator](stuck-actuator.md) — when Step 3 "On-site service: prove
+  the actuator can do fine work" of this guide proves stiction or a slipping linkage.
 - [missing-reset](missing-reset.md) — when the setpoint itself never moves.
