@@ -7,7 +7,8 @@ pinned `oce`. Host A makes one frame for each reading. Host B, the one of the ca
 on every sample instant. The cases show:
 
 - how often the verdicts of A and B differ, in built cases and on random signals, for all eight
-  rules, and that two hosts B, written in two ways, never differ;
+  rules, and that two hosts B, written in two ways, never differ while their clocks have the same
+  zero, and can differ when they do not;
 - the rules for readings that arrive late, together or only on a change, each in a built case, with
   wrong variants of the host that the cases catch.
 
@@ -87,9 +88,9 @@ def alarm(verdicts):
     return next((time for time, verdict in verdicts if verdict == "alarm"), None)
 
 
-def apart(a, b, end) -> float:
+def apart(a, b, end, least=20) -> float:
     """For how many seconds the two hosts show different verdicts. Host A shows each change of a
-    verdict only with its next reading, so a stretch of 20 s or less does not count."""
+    verdict only with its next reading, so a stretch of `least` seconds or less does not count."""
     times_a, times_b = [t for t, _ in a], [t for t, _ in b]
     total = since = 0
     for time in sorted({*times_a, *times_b}):
@@ -97,7 +98,7 @@ def apart(a, b, end) -> float:
         if at_a and at_b and a[at_a - 1][1] != b[at_b - 1][1]:
             since = since or time
         elif since:
-            total += (time - since) * (time - since > 20)
+            total += (time - since) * (time - since > least)
             since = 0
     return total + (end - since if since else 0)
 
@@ -177,6 +178,32 @@ class TwoHosts(unittest.TestCase):
         events = [first, *between, steps * rule.step + last]
         return events + [t + HOUR for t in events] if delay >= window else events
 
+    def test_two_hosts_of_the_cards_with_another_zero_of_time_differ(self):
+        """The same readings, on a clock that reads half a sample step more. The events are too many
+        for the limit for the alarm delay and half a step more, so whether an alarm comes depends on
+        where the sample instants fall. A clock that reads a whole step more changes nothing."""
+        begin, end = 3 * HOUR, 9 * HOUR
+        for fid, rule in RULES.items():
+            half, hours = rule.step // 2, 2 if rule.delay >= HOUR else 1
+            span = hours * HOUR - rule.delay - half
+            silent = []
+            for first in (10, 10 + half):
+                with self.subTest(fid, first=first):
+                    events = [begin + first + span * i // rule.limit for i in range(rule.limit + 1)]
+                    events = [t + HOUR * k for k in range(hours) for t in events]
+                    values = polled(signal(rule, events), [float(t) for t in range(0, end, 10)])
+                    found = []
+                    for ahead in (0, half, rule.step):
+                        shifted = [(t + ahead, value) for t, value in values]
+                        frames = rule.host().frames(shifted, end)
+                        self.assertEqual(frames, streamed(shifted, rule.step, end))
+                        time = alarm(rule.run(frames))
+                        found.append(time and time - ahead)
+                    self.assertNotEqual(found[0] is None, found[1] is None)
+                    self.assertEqual(found[0], found[2])
+                    silent.append(found[0] is None)
+            self.assertEqual(sorted(silent), [False, True], fid)
+
     def test_with_every_reading_on_a_sample_instant_the_hosts_are_one(self):
         for fid, rule in RULES.items():
             with self.subTest(fid):
@@ -222,23 +249,26 @@ class TwoHosts(unittest.TestCase):
             a = rule.run(values)
             b = rule.run(rule.host().frames(values, end))
             again = rule.run(streamed(values, rule.step, end))
-            return alarm(a), alarm(b), apart(a, b, end) / end, b == again
+            shares = [apart(a, b, end, least) / end for least in (0, 20)]
+            return alarm(a), alarm(b), *shares, b == again
 
         tasks = [(rule, seed) for rule in RULES.values() for seed in range(RUNS)]
         with ThreadPoolExecutor(8) as pool:
             results = list(pool.map(one, tasks))
-        print(f"\nof {RUNS} runs: with another verdict, with an alarm on one host only;")
-        print("share of the time with another verdict:")
+        print(f"\nof {RUNS} runs: with another verdict at all, with one for more than 20 s,")
+        print("with an alarm on one host only; share of the time with another verdict, of the")
+        print("stretches over 20 s:")
         for i, fid in enumerate(RULES):
             runs = results[i * RUNS : (i + 1) * RUNS]
             figures = (
-                sum(share > 0 for *_, share, _ in runs),
+                sum(run[2] > 0 for run in runs),
+                sum(run[3] > 0 for run in runs),
                 sum((a is None) != (b is None) for a, b, *_ in runs),
             )
-            print(f"  {fid}", *figures, f"{sum(run[2] for run in runs) / RUNS:.2%}")
+            print(f"  {fid}", *figures, f"{sum(run[3] for run in runs) / RUNS:.2%}")
             with self.subTest(fid):
-                self.assertGreater(figures[0], 0)
-                self.assertEqual([run[3] for run in runs], [True] * RUNS)
+                self.assertGreater(figures[1], 0)
+                self.assertEqual([run[4] for run in runs], [True] * RUNS)
 
 
 class LateAndTogether(unittest.TestCase):
@@ -273,12 +303,18 @@ class LateAndTogether(unittest.TestCase):
             host = Host(60, delay=5)
             self.assertEqual(self.used(host, read(0, True), *both), [(0, True), (10, False)])
             self.assertEqual(host.replaced, 1)
-        # A read that differs from the held value tells of a lost change, also at the same time.
-        for shown, taken in ((3, [35]), (4, [])):
+        # A read that differs from the held value tells of a lost change, also at the same time,
+        # but not when it shows what the notification reports.
+        for shown, taken in ((3, [35]), (4, []), (5, [35])):
             host = Host(60, set_time=30, drops=False)
             messages = [read(0, 3), read(10, shown), change(10, 5), change(35, 3)]
             self.used(host, *messages)
             self.assertEqual(host.clean(host.readings(messages))[1], taken)
+        # Two notifications with that time: the read may show either of them.
+        host = Host(60, set_time=30, drops=False)
+        messages = [read(0, 3), read(10, 4), change(10, 4), change(10, 5), change(35, 3)]
+        self.used(host, *messages)
+        self.assertEqual(host.clean(host.readings(messages))[1], [35])
 
     def test_the_later_arrival_would_hide_a_fault(self):
         """Decision 1 on the rule. A pump starts 6 times an hour and is off for 45 s each time. Each
@@ -322,6 +358,41 @@ class LateAndTogether(unittest.TestCase):
         self.assertIsNone(alarm(self.verdicts(rule, messages, end)))
         wrong = self.verdicts(rule, messages, end, wrong="a slow answer keeps its stamp")
         self.assertIsNotNone(alarm(wrong))
+
+    def test_an_answer_that_shows_the_new_value_is_no_lost_change(self):
+        """Decisions 1 and 3 on two rules. A sound unit starts 3 times an hour, and its flag drops
+        out for 20 s in each run. Each drop comes while the host waits for the answer of a re-read,
+        and that answer shows the old value, the new one, or the new one with the time of the drop.
+        A host that takes the new value for a lost change leaves the dropouts in and alarms."""
+        end = 6 * HOUR
+        for fid in ("TOWER-0003", "HP-0002"):
+            answers = ("old", True, -1), ("new", False, -1), ("timed", False, None)
+            for name, value, asked in answers:
+                with self.subTest(fid, answer=name):
+                    messages = self.dropouts(end, value, asked)
+                    host = RULES[fid].host(set_time=30, delay=5)
+                    self.used(host, *messages)
+                    values, taken = host.clean(host.readings(messages))
+                    self.assertEqual(taken, [t + 169 for t in range(300, end, 1200)])
+                    self.assertIsNone(alarm(RULES[fid].run(host.frames(values, end))))
+                    host.wrong = "the new value is a lost change"
+                    values, left = host.clean(host.readings(messages))
+                    self.assertEqual(left, taken if name == "old" else [])
+                    found = alarm(RULES[fid].run(host.frames(values, end)))
+                    self.assertEqual(found is None, name == "old")
+
+    @staticmethod
+    def dropouts(end: int, value: bool, asked: int | None) -> list:
+        """Runs of 320 s with a drop at 149 s, and a re-read every 60 s and around each drop."""
+        messages = [read(t, t % 1200 in (360, 420, 480, 540, 600)) for t in range(0, end, 60)]
+        for t in range(300, end, 1200):
+            messages += [change(t, True, t + 1), change(t + 320, False, t + 321)]
+            messages += [change(t + 149, False, t + 152), change(t + 169, True, t + 170)]
+            if asked is None:
+                messages.append(read(t + 149, value, t + 153))
+            else:
+                messages.append(read(t + 153, value, asked=t + 149 + asked))
+        return messages
 
     def test_a_read_that_is_answered_too_late(self):
         """Decision 4. The answer for 30 arrives at 50 with a delivery delay of 5 s."""

@@ -734,8 +734,9 @@ each card. Change the file, not the card, then run `python3 tools/lint/shared_te
 last words of each text (`from` and `to`) where the text belongs. `counting-rules.yaml` holds the
 conditions of the eight rules that count starts or changes. The gate step
 `tools/lint/tests/counting_rules_replay.py` replays them with the pinned `oce`: two hosts that make
-the frames of the cards never differ in a verdict, and a host that leaves out the frames on the
-sample instants does.
+the frames of the cards from the same readings and with the same zero of time never differ in a
+verdict. A host that leaves out the frames on the sample instants does, and so does a host with
+another zero of time.
 
 **Steps of a playbook.** A number alone goes stale without a sign, because the step that has it now
 may be about something else. So a card quotes the title too (C-16):

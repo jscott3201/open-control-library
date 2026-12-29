@@ -80,8 +80,12 @@ class Host:
             held = last.change and bool(result)
             if result:
                 previous = result[-1]
+                # A read that shows what a notification of its time reports tells of no lost change.
+                told = {m.value for _, _, m in at[time] if m.change}
+                if self.wrong == "the new value is a lost change":
+                    told = set()
                 for _, _, m in before:
-                    if not m.change and m.value != previous.value:
+                    if not m.change and m.value != previous.value and m.value not in told:
                         doubts.append((time, m.arrived))
                 gone_out = time + self.set_time + self.delay
                 held &= not any(previous.time < t <= time and k <= gone_out for t, k in doubts)
