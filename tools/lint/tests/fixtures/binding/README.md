@@ -583,6 +583,14 @@ did the 20 site scenarios on AHU-0031, AHU-0040 and HW-0003. The 121 envelopes, 
 and the dictionary listing digest moved with them. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
+For #487 and #493, which correct scenario descriptions of eight rules and what seven cards say about
+fan and pump power, the script reproduced every committed lock on base `507bf5bc`. On the branch the
+`base` requests of 15 rules moved, on `c` alone. The cards of CHW-0004, CHW-0005, CHW-0006, HW-0004,
+PMP-0002, TOWER-0001, TOWER-0002 and VFD-0002 changed only in the `spec_id` of their stamp. Those of
+AHU-0018, AHU-0035, AHU-0041, CHW-0002, SYS-0004, SYS-0008 and VAV-0002 changed in their text. The 15
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -695,8 +703,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `28a1ab1ade3aeaec2212a5261c00a69527fd970294caccf3500dff615b188cfc` |
-| 165 private answer envelopes | `b1d1da1962363d1349ae605897632c45acfeb83723aa7390741764c773b9c928` |
+| 165 complete requests, as frozen | `291cd4b8bf678abdd0624f501c5e58a43c5cc863f7671e16c07d9bdb57239a00` |
+| 165 private answer envelopes | `acd1585bdd876d859e2684649785814cb83248fe0cb07ca2f0d5bba1ce1d4aa0` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
