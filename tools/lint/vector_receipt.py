@@ -8,8 +8,9 @@ One thing stays outside: `witnesses.describe`, which W-12 shares, words a failur
 finding. The format is `docs/design/vectors.md` of the engine, "The receipt".
 
 **What the reader checks.** That the document is a vector receipt, that every member a check judges
-is there, and that each object, list, name and path is one. It checks the whole shape for every
-check: a receipt without `comparison` is refused by W-17 too, which does not judge it.
+is there, and that each object, list, name and path is one, and the count of passed scenarios an
+integer. It checks the whole shape for every check: W-17 does not judge `comparison`, and refuses a
+receipt without it.
 
 **What it leaves to the checks.** Every value: a status, a count or a flag is handed over as the
 JSON holds it, of whatever type, and the check that wants `pass`, 0 or true refuses the rest. It also

@@ -1,5 +1,6 @@
-"""What V-5, W-9 and W-17 say of a malformed vector receipt, and of a changed format, each at the call the gate makes: the
-fault registry lint, and the two runs of a clock witness with a stand-in for `oce verify`."""
+"""What V-5, W-9 and W-17 say of a malformed vector receipt and of a changed format, each at the
+call the gate makes: the fault registry lint, and the two runs of a clock witness with a stand-in
+for `oce verify`."""
 
 import copy
 import json
@@ -345,9 +346,15 @@ class MalformedReceipts(unittest.TestCase):
                 self.assertEqual(self.checks.answers(change), expected)
 
     def test_a_member_that_no_check_judges_is_no_finding(self):
-        for parent in ("", "body.", "body.scenarios.1.", "body.mutants.", "body.mutants.entries.0."):
-            with self.subTest(parent):
-                self.assertEqual(self.checks.answers(holds(f"{parent}other", 1)), ACCEPTED)
+        for path in (
+            "other",
+            "body.other",
+            "body.scenarios.1.other",
+            "body.mutants.other",
+            "body.mutants.entries.0.other",
+        ):
+            with self.subTest(path):
+                self.assertEqual(self.checks.answers(holds(path, 1)), ACCEPTED)
 
     def test_a_file_that_is_no_json_is_refused_by_every_check(self):
         for data, position in (
