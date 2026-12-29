@@ -610,7 +610,8 @@ def check_vectors(
 def check(repo: Path) -> Result:
     result = Result()
     playbooks = {}
-    for where in VECTOR_WORDS:
+    # The table is about this library, and not about a small tree that a test makes.
+    for where in VECTOR_WORDS if repo.resolve() == REPO else ():
         if not (repo / where).is_file():
             result.failures.append(f"{where}: VECTOR_WORDS has the file, which is not there (C-16)")
     for path in sorted((repo / "playbooks").glob("*.md")):

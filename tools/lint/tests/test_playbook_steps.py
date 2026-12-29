@@ -908,10 +908,13 @@ class PlaybookStepTests(unittest.TestCase):
         self.write(CARD, "No reference.")
         where = "faults/ahu/AHU-0009/vectors.json"
         with mock.patch.dict(playbook_steps.VECTOR_WORDS, {where: {}}):
-            self.assertEqual(
-                playbook_steps.check(self.repo).failures,
-                [f"{where}: VECTOR_WORDS has the file, which is not there (C-16)"],
-            )
+            # Near: the table is not about another tree.
+            self.assertEqual(playbook_steps.check(self.repo).failures, [])
+            with mock.patch.object(playbook_steps, "REPO", self.repo.resolve()):
+                self.assertEqual(
+                    playbook_steps.check(self.repo).failures,
+                    [f"{where}: VECTOR_WORDS has the file, which is not there (C-16)"],
+                )
 
     def test_a_wrong_reference_in_the_vectors_is_refused(self):
         trend = ("Verify the fault", "Trend both valves")
