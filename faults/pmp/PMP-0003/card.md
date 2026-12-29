@@ -149,8 +149,8 @@ than the total, because a circulating loop bleeds heat and the boiler answers.
 `yFailToStart` spends no pump energy at all; its cost is the loop that did not
 circulate — a chiller tripping on low evaporator flow, a heating coil with no
 water in freezing weather. HIGH confidence because there is nothing to
-calibrate; PROXY because the hours are measured and the kilowatts are a
-nameplate.
+calibrate; PROXY because the hours are measured and the kilowatts come from the
+host: metered, or else from the nameplate.
 
 ## Emissions Impact
 
@@ -234,10 +234,6 @@ read the pump's power.
   `CDL.Logical.Proof` raises both of its alarms. An unstable point is a
   delivery-quality or sensor-health finding, and SCHEMA.md's design stance puts
   those outside the block graph.
-- **`estimation_method: PROXY_ESTIMATION` and `PROXY_EMISSIONS`, as on the sibling
-  pair.** This rule reads two booleans. The run hours are exact — the rule measures
-  them itself — and the pump's power comes from the host, which is what makes the
-  estimate a proxy.
 - **`g36: null` even though this card follows two clauses.** `SCHEMA.md` sets the
   field only for a fault condition that Guideline 36 itself numbers (FC#n). The pump
   alarm is not one, so §5.20.17.6 and §5.21.10.5 are in `source`. HW-0009 has the

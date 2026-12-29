@@ -600,11 +600,12 @@ cards. The 83 envelopes and the registry digest moved with them. Every other req
 byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
 digest is still `91f12e39`).
 
-For #504, which says on 17 cards that no point of the rule measures the waste, and corrects what
-PMP-0003 and AHU-0011 say about such cards, the script reproduced every committed lock on base
-`3fc11e79`. On the branch the `base` requests of these 19 rules moved, on `c` alone. Their 19
-envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
-all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+For #504, which changes the estimation and emissions methods of 17 cards, 16 of them to a proxy and
+HX-0002 to qualitative, and corrects what PMP-0003 and AHU-0011 say about other cards, the script
+reproduced every committed lock on base `3fc11e79`. On the branch the `base` requests of these 19
+rules moved, on `c` alone. Their 19 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
 
 ## Re-freezes
 
@@ -718,8 +719,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `e4dbec241fc085f4995b55610896da9f1e3dcb8f3fba521e9b4106f20dbf51d8` |
-| 165 private answer envelopes | `5ecd507c74f023f5cb011b48f875ffe66615a62485f3bf92b44e26da106da530` |
+| 165 complete requests, as frozen | `3c478a6869b9285fd383aa6f26c97220513d381a495102938e90c4e2d4314d07` |
+| 165 private answer envelopes | `6f2c00506d5b3f8bb47272827dafa7bc69ff4891ebf3e087dd06a81b756caf9c` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
