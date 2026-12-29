@@ -209,7 +209,7 @@ class ReferenceRules(unittest.TestCase):
         reading on the instant is the reference on every host, one after it only on the wrong one."""
         for rule, window, every, delay in self.rules():
             with self.subTest(rule.fid):
-                near = (-1, 1, math.nextafter(window, 0) - window, math.nextafter(window, 1e9) - window)
+                near = [-1, 1, *(math.nextafter(window, to) - window for to in (0, math.inf))]
                 for start in (0, window // 2 + 7):
                     for shift in (0, *near):
                         # The one reading near the instant, of a value that no other reading has.
@@ -222,7 +222,8 @@ class ReferenceRules(unittest.TestCase):
                         self.assertEqual(alarm(rule.run(frames)) is None, shift <= 0, (start, shift))
                         # A host without the frame on the instant takes the next reading. For the
                         # engine, one a float step before the instant is on it.
-                        self.assertEqual(alarm(rule.run(readings)) is None, shift != -1, (start, shift))
+                        quiet = alarm(rule.run(readings)) is None
+                        self.assertEqual(quiet, shift != -1, (start, shift))
 
     def test_a_frame_on_an_instant_in_a_stop_carries_the_settled_values(self):
         """A plant stops around an instant and the setpoint goes to another value. The host feeds the
@@ -323,11 +324,9 @@ class InstantsOnly(unittest.TestCase):
                 begin, end = 2 * 3600, 2 * 3600 + 20 * step
                 # The ninth sample is the last one that rises, or the fourteenth.
                 for last, at, rise in ((9, 9.5, 0.25), (14, 11.5, None)):
+                    rises = {i: 0.1 for i in range(2, 2 * last + 1)} | {2 * at: rise}
                     readings = [
-                        (
-                            begin + i * step / 2,
-                            self.row(rule.fid, rise if i == 2 * at else 0.1 if 2 <= i <= 2 * last else None),
-                        )
+                        (begin + i * step / 2, self.row(rule.fid, rises.get(i)))
                         for i in range(-begin * 2 // step, 41)
                     ]
                     right = rule.run(rule.instants(readings, end))
@@ -356,58 +355,50 @@ class InstantsOnly(unittest.TestCase):
                 skipped = [f for f in frames if f[0] != begin + 5 * step]
                 self.assertIsNone(alarm(rule.run(skipped)))
 
-    def signals(self):
-        """For each rule, readings that are up near the instants of one zero of time and down near
-        those of a zero half a period away."""
-        for rule, step in ((RULES["SYS-0010"], 60), *self.sums()):
-            with self.subTest(rule.fid):
-                low, high = (
-                    ((20.0,), (35.0,))
-                    if rule.fid == "SYS-0010"
-                    else (self.row(rule.fid, None), self.row(rule.fid, 0.1))
-                )
-                end = 2 * 3600 + 20 * step
-                near = {5 * step} if rule.fid == "SYS-0010" else range(0, end, step)
-                for off in (0, step // 2):
-                    up = {t + off + d for t in near for d in range(-step // 6, step // 6 + 1, 10)}
-                    yield (
-                        rule,
-                        step,
-                        end,
-                        off,
-                        [(float(t), high if t in up else low) for t in range(0, end + 1, 10)],
-                    )
-
     def test_a_common_zero_and_one_that_is_not(self):
-        for rule, step, end, off, readings in self.signals():
-            with self.subTest(rule.fid, off=off):
+        """The readings are up near the instants of one zero of time and down near those of a zero half
+        a period away."""
+        for rule, step in ((RULES["SYS-0010"], 60), *self.sums()):
+            end = 2 * 3600 + 20 * step
+            low, high, near = (20.0,), (35.0,), [5 * step]
+            if rule.fid != "SYS-0010":
+                low, high = self.row(rule.fid, None), self.row(rule.fid, 0.1)
+                near = range(0, end, step)
+            for off in (0, step // 2):
+                up = {t + off + d for t in near for d in range(-step // 6, step // 6 + 1, 10)}
+                readings = [(float(t), high if t in up else low) for t in range(0, end + 1, 10)]
                 found = []
                 for ahead in (0, step // 2, step, WHOLE_FOR_ALL):
                     time = alarm(rule.run(rule.instants(moved(readings, ahead), end + ahead)))
                     found.append(time and time - ahead)
-                self.assertEqual(found[0] is None, off != 0)
-                self.assertEqual(found[1] is None, off == 0)
-                self.assertEqual(found[2:], [found[0]] * 2)
+                with self.subTest(rule.fid, off=off):
+                    self.assertEqual(found[0] is None, off != 0)
+                    self.assertEqual(found[1] is None, off == 0)
+                    self.assertEqual(found[2:], [found[0]] * 2)
 
     def test_readings_near_the_instants(self):
         """The two hosts of the card make the same frames from any readings. A host that also frames
         each reading does not agree with them. One that only repeats the frame of the last instant
         does: there the text is stricter than the rule needs."""
         for rule, step in ((RULES["SYS-0010"], 60), *self.sums()):
-            with self.subTest(rule.fid):
-                end = 2 * 3600 + 42 * step
-                times = awkward_times(step, end)
-                for start in (0, 7):  # the first reading, or a restart after it
-                    readings = [
-                        (t, (20.0 + 9 * (i % 2),) if rule.fid == "SYS-0010" else self.row(rule.fid, rise))
-                        for i, t in enumerate(times[start:])
-                        for rise in [0.1 if i % 3 else 0.25 if t > 2 * 3600 else None]
-                    ]
-                    frames = rule.instants(readings, end)
-                    right = rule.run(frames)
-                    self.assertIsNotNone(alarm(right) if rule.fid != "SYS-0010" else 0)
-                    more = sorted({t + part * step for t, _ in frames for part in (0, 0.02, 0.5, 0.98)})
-                    repeated = rule.run(polled(frames, more))
+            end = 2 * 3600 + 42 * step
+            times = awkward_times(step, end)
+            for start in (0, 7):  # the first reading, or a restart after it
+                readings = []
+                for i, t in enumerate(times[start:]):
+                    if rule.fid == "SYS-0010":
+                        row = (20.0 + 6 * (i % 3),)
+                    else:  # the sum climbs to its limit and then goes up and down there
+                        climbs = t < readings[0][0] + 3600 + 11 * step if readings else True
+                        row = self.row(rule.fid, 0.1 if climbs or i % 2 else -0.1)
+                    readings.append((t, row))
+                frames = rule.instants(readings, end)
+                right = rule.run(frames)
+                between = sorted(t + part * step for t, _ in frames for part in (0, 0.02, 0.98))
+                repeated = rule.run(polled(frames, between))
+                with self.subTest(rule.fid, start=start):
+                    self.assertTrue(alarms(right))
+                    self.assertNotEqual(alarms(rule.run(rule.both_kinds(readings, end))), alarms(right))
                     self.assertEqual(alarms(repeated), alarms(right))
                     self.assertEqual([v for v in repeated if v[0] % step == 0], right)
 
@@ -427,7 +418,7 @@ class DaySampleForms(unittest.TestCase):
 
     @staticmethod
     def frames(form: str, readings: list[tuple], end: int) -> list[tuple]:
-        """Rows of (local_day, sample_ok, setpoint). A reading is a setpoint and whether it is good."""
+        """Rows of (local_day, sample_ok, setpoint). A reading is a setpoint and if it is good."""
         own, out = dict(readings), []
         for t, (value, ok) in Host(300).frames(readings, end):
             if form == "c" and t % 300:
@@ -458,7 +449,7 @@ class DaySampleForms(unittest.TestCase):
         return counted, shown
 
     def test_the_three_forms(self):
-        print("\nsamples counted in each of two days; for each day judged, (flat, frames that show it):")
+        print("\nsamples counted in each of two days, then (flat, frames that show it) of each day judged:")
         for fid, (value, move) in self.RULES.items():
             for name, (readings, expected) in self.cases(value, move).items():
                 for form in "abc":
@@ -469,7 +460,7 @@ class DaySampleForms(unittest.TestCase):
 
     @staticmethod
     def cases(low: float, move: float) -> dict:
-        """The setpoint is `low` on the first day and higher on each later one, so every day is flat."""
+        """The setpoint is `low` on the first day and higher from then on, so each day is flat."""
 
         def readings(after: int, every: int = 300, good=lambda t: True, jitter=0) -> list[tuple]:
             """Readings `after` seconds after the instants. `good` says when the fan is proven on. With

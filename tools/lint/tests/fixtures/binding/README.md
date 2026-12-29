@@ -669,6 +669,13 @@ lock on base `66da24eb`. On the branch the `base` request of this rule moved, on
 envelope and the registry digest moved with it. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
+For #534, which says on CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, SYS-0010, VAV-0007, VAV-0008
+and VAV-0009 which frames a host makes, and on these and the eight rules that count when a common
+zero of time matters, `python3 tools/update_digests.py` compared the branch with base `b10add2a`. The
+`base` requests of these 17 rules moved, on `c` alone. Their 17 envelopes and the registry digest
+moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
+provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -781,8 +788,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `128847f385208769c5c2fdcdfcfb3c46b0510f6817ad97b2e95f91899c7d4d4d` |
-| 165 private answer envelopes | `f43181eceabb767cc798f974e27f217e5f06a5253da3e59e5a6a52c42d15df1c` |
+| 165 complete requests, as frozen | `2ef65e43b05ff3a3b4cb3dfb6f2664a551bd69d81e48aa10909894e3b0150c76` |
+| 165 private answer envelopes | `3d096aa2b21c4e622018d4688af88633cb711706f566af8fb2e3bcf91e8554f7` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
