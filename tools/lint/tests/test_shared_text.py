@@ -93,6 +93,7 @@ class SharedTextTests(unittest.TestCase):
                 groups |= {"gated"} if delay < window else set()
                 groups |= {"cleaned"} if fid in CLEANED else set()
                 groups |= {"mode"} if "Integers.Change" in graph else set()
+                groups |= {"flag"} if fid in CLEANED and "Integers.Change" not in graph else set()
                 self.assertEqual(sorted(values["groups"]), sorted(groups))
                 if group in ("limited", "undelayed"):
                     self.assertEqual(values["over"], int(limit) + 1)

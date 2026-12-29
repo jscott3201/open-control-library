@@ -108,6 +108,17 @@ commissioning or site/OEM values as stated on each card.
    minutes after the last such gap. An alarm counts, unless the readings paused
    for longer than the alarm delay (15 minutes as shipped). Then it says nothing
    either, until 76 minutes after the pause.
+   Before a visit, look at the number of dropouts that the host took out of the
+   proof. Many of them point to the signal itself. A low number does not rule
+   flicker out. Where every gap between polled readings is longer than half the
+   time that the site set for this (15 s with the 30 s to start with), the host
+   takes nothing out, and an alarm there can be flicker. A dropout is sure to go
+   only when its length plus twice the longest gap between readings is at most
+   that time. With 30 s, a dropout of 10 s needs readings never more than 10 s
+   apart. So look at the proof with readings a few seconds apart before you
+   change anything. The host also takes out a trip after which the fan starts
+   again within that time. When the number is high, read the fault history of the
+   drive and the overload.
 2. Review leaving-water deadband, cell-stage sequence, and minimum on/off times.
    A fan that chases a setpoint it cannot reach stays on. It does not cycle.
 3. If sequence corrections do not resolve it, inspect VFD/starter, overload,
