@@ -22,11 +22,6 @@ class Message:
     change: bool = False
     asked: float | None = None  # when the host asked, where the device gave the answer no time
 
-    @property
-    def since(self) -> float:
-        """From when the delivery delay runs: an answer without a time has it from the question."""
-        return self.time if self.asked is None else self.asked
-
 
 def read(time, value, arrived=None, asked=None) -> Message:
     return Message(time, value, time if arrived is None else arrived, False, asked)
@@ -50,13 +45,19 @@ class Host:
     delay: float = 0
     drops: bool = True  # the cleaning takes out only on, off, on
     wrong: str = ""
+    polled: bool = False  # the host only polls the value, and the device sends it no notification
     late: int = field(default=0, init=False)
     replaced: int = field(default=0, init=False)
     order: list = field(default_factory=list, init=False)  # what it takes, one after the other
 
+    def since(self, m: Message) -> float:
+        """From when the delivery delay runs: from the question for an answer without a time. For a
+        value that the host only polls, its stamp is the time of the reading."""
+        return m.time if m.asked is None or self.polled else m.asked
+
     def in_time(self, m: Message) -> bool:
         kept = self.wrong in ("as merged", "a slow answer is never late")
-        return m.arrived <= (m.time if kept else m.since) + self.delay
+        return m.arrived <= (m.time if kept else self.since(m)) + self.delay
 
     def taken_at(self, m: Message, used: list[Message], first: bool) -> float:
         """The time that a used message counts for. An answer without a time goes before the first
@@ -104,7 +105,7 @@ class Host:
             elif m.change:  # late: a lost change, known only when it arrives
                 doubts.append((m.time, m.arrived))
             else:  # a read without an answer, or with one that came too late
-                doubts.append((m.since, -NEVER))
+                doubts.append((self.since(m), -NEVER))
         self.late = sum(m.value is not None for m in messages) - len(used)
         at: dict[float, list] = {}
         first = None  # the time of the first answered read
@@ -190,8 +191,8 @@ class Host:
             now = max(time + self.set_time + self.delay, begin)
             known = [m for m in messages if m.arrived <= now]
             for m in messages:  # the host asked, and the delivery delay is over without an answer
-                if not m.change and m.since + self.delay <= now < m.arrived:
-                    known.append(read(m.since, None))
+                if not m.change and self.since(m) + self.delay <= now < m.arrived:
+                    known.append(read(self.since(m), None))
             values = dict(now_knows.values(known))
             if time in values or (time % self.step == 0 and values and time >= min(values)):
                 out.append((time, values[max(t for t in values if t <= time)]))
