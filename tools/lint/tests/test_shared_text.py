@@ -15,6 +15,8 @@ SOURCE = "tools/shared-text/counting-rules.yaml"
 CARDS = yaml.safe_load((registry.REPO / SOURCE).read_text(encoding="utf-8"))["cards"]
 # The group that no graph shows: a host cleans the status before the rule reads it.
 CLEANED = {"HP-0002", "TOWER-0003", "AHU-0004", "FCU-0001"}
+# The set time of its cleaning starts at 0, because a trip that restarts the fan looks like a dropout.
+UNSET = {"TOWER-0003"}
 # Rules that count with Integers.OnCounter and whose card does not hold the text, with the reason.
 EXCEPTIONS: dict[str, str] = {}
 
@@ -94,6 +96,7 @@ class SharedTextTests(unittest.TestCase):
                 groups |= {"cleaned"} if fid in CLEANED else set()
                 groups |= {"mode"} if "Integers.Change" in graph else set()
                 groups |= {"flag"} if fid in CLEANED and "Integers.Change" not in graph else set()
+                groups |= {"unset" if fid in UNSET else "preset"} if fid in CLEANED else set()
                 self.assertEqual(sorted(values["groups"]), sorted(groups))
                 if group in ("limited", "undelayed"):
                     self.assertEqual(values["over"], int(limit) + 1)
@@ -119,6 +122,29 @@ class SharedTextTests(unittest.TestCase):
                 points = json.loads((registry.REPO / f"points/{family}.points.json").read_bytes())
                 labels = {point["name"]: point["label"] for point in points["points"]}
                 self.assertEqual(values["status"], labels[counted])
+
+    def test_the_notice_names_the_limit_that_the_graph_compares_the_count_with(self):
+        for fid in sorted(CLEANED):
+            with self.subTest(fid):
+                text = card_path(registry.REPO, fid).read_text(encoding="utf-8")
+                if "flag" not in CARDS[fid]["groups"]:
+                    self.assertNotIn("**The notice.**", text)
+                    continue
+                name = CARDS[fid]["limit_param"]
+                self.assertIn(f"more than `{name}` off-to-on changes", " ".join(text.split()))
+                graph = card_path(registry.REPO, fid).with_name("graph.oce").read_text("utf-8")
+                [(block, limit)] = re.findall(
+                    r"block (\w+) = CDL\.Integers\.GreaterThreshold\(t = (\d+)\)", graph
+                )
+                param = yaml.safe_load(text.split("---\n")[1])["params"][name]
+                self.assertEqual((param["cxf"], param["default"]), (f"{block}.t", int(limit)))
+
+    def test_only_a_card_without_a_starting_set_time_says_that_nothing_is_cleaned(self):
+        for fid in sorted(CLEANED):
+            with self.subTest(fid):
+                text = " ".join(card_path(registry.REPO, fid).read_text("utf-8").split())
+                self.assertEqual("The set time starts at 0" in text, fid in UNSET)
+                self.assertEqual("The starting value is 30 s" in text, fid not in UNSET)
 
     def test_every_rule_that_counts_is_listed(self):
         counting = {

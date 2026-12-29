@@ -40,13 +40,17 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
    such gap. An alarm counts, unless two readings lay further apart than 5
    minutes, or than the shortest time between two defrosts where that is shorter.
    Then it says nothing either, until 95 minutes after. Read every 60 s: 5 minutes
-   is the limit and not a setting. Before a visit, check three cases in which
+   is the limit and not a setting. Before a visit, check four cases in which
    a sound unit can still alarm. The site has not entered the shortest time between
    two defrosts, and the unit defrosts again in less than 5 minutes. Or it defrosts
    exactly 4 times an hour, and the host polls and frames on separate timers. Or the
    flag drops out for a moment and was not cleaned, so one defrost counts as two.
+   Or the flag shows on for a moment without a defrost: that counts as one, and the
+   host never cleans it.
    For the third case, look at the number of dropouts that the host took out of the
-   flag. Many of them point to the signal itself. A low number does not rule
+   flag, and at its notice, which says that the count would be above the limit
+   without the cleaning. Many dropouts point to the signal itself, or to a control
+   that breaks off a defrost and starts it again. A low number does not rule
    flicker out. Where every gap between polled readings is longer than half the
    time that the site set for this (15 s with the 30 s to start with), the host
    takes nothing out, and an alarm there can be flicker. A dropout is sure to go
