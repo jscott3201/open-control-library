@@ -185,9 +185,9 @@ that cost, because the cost depends entirely on which of the five diagnoses is
 true. A starved zone wastes almost nothing directly and delivers the discomfort
 the whole system exists to prevent; a zone held above its cooling setpoint by a
 leaking reheat coil is burning heat and then paying to remove it, which is
-VAV-0009's finding. Confidence is MEDIUM because a zone sensor that has
-drifted or sits in a poor place gives the alarm with the box in good order
-(diagnosis 3). Climate-neutral: a zone out of band is out of band in every climate.
+VAV-0009's finding. Confidence is MEDIUM because, where a box cannot
+hold the reading in its band, a zone sensor that has drifted or sits in a poor
+place raises the alarm with the box in good order (diagnosis 3). Climate-neutral: a zone out of band is out of band in every climate.
 
 ## Emissions Impact
 

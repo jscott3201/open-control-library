@@ -122,6 +122,9 @@ after a restart.
    holding it at the cold end, and this box is paying for it (VAV-0002)
 4. Zone has low internal loads but a high minimum flow requirement — a corner
    office or a perimeter zone sized for a load that never materialized
+5. A damper blade stuck open under a minimum-flow command, on a box without position
+   feedback. The minimum is right and the damper is the fault: stroke it before the
+   setpoint is changed
 
 ## Energy Impact
 
@@ -138,7 +141,7 @@ highest-impact individual measure across all building types in the PNNL study at
 
 Confidence is MEDIUM because another fault can give the alarm. On a box without position
 feedback, a damper blade that is stuck open under a minimum-flow command reads as this
-fault (preconditions).
+fault (diagnosis 5).
 
 ## Emissions Impact
 

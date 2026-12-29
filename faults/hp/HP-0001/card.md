@@ -145,6 +145,9 @@ minutes alarm.
    nameplate for the same delivered capacity
 5. Non-condensable gases in the refrigerant circuit, usually from a service
    procedure that skipped or shortened the evacuation
+6. Nothing wrong with the unit: a variable-speed unit that learned its line mostly at
+   part load and now runs at full speed for longer than 75 minutes, for example after a
+   night setback. Compare the speed with that of the learning period first
 
 ## Energy Impact
 
@@ -155,7 +158,7 @@ compressor's draw that buys nothing. Range 5–25% of compressor energy
 coil or failing compressor at the other. Confidence is MEDIUM because a healthy
 variable-speed unit can give the alarm. The fitted line follows only the outdoor
 temperature. A unit that learned it mostly at part load can read well below it when it
-runs at full speed for longer than 75 minutes, for example after a night setback.
+runs at full speed for longer than 75 minutes, for example after a night setback (diagnosis 6).
 
 The rule measures degradation *since the learning period*. A heat pump commissioned
 undercharged learns an undercharged baseline and reads healthy forever.

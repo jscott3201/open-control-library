@@ -107,7 +107,8 @@ too short or too long fails.
 5. A long coast-down: `command_off_time` is shorter than the ramp-down and coast-down,
    and the alarm comes at every stop and clears by itself
 6. Wind that turns the stopped fan or blows through the cell, and so holds a rotation or
-   airflow proof on. Nothing is broken. Look at the fan, or measure the motor current
+   airflow proof on. Nothing is broken. Measure the motor current: a fan that the wind
+   turns looks like one that runs
 
 ## Energy Impact
 

@@ -118,8 +118,8 @@ reduction, combined — the two interact, since a high minimum flow forces rehea
 no setpoint change can eliminate). Heating-dominant: the reheat half of the
 bill grows with hours spent below balance point.
 
-Confidence is MEDIUM because a supply setpoint that is low on purpose to dry the air,
-with many zones reheating, is a healthy state that gives the alarm.
+Confidence is MEDIUM because a healthy unit can give the alarm, where the supply setpoint
+is low on purpose (Possible Diagnoses).
 
 ## Emissions Impact
 

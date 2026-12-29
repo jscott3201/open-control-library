@@ -172,9 +172,9 @@ command side. The rule deliberately consumes no airflow point, so it prices
 nothing in-rule; the proxy is `(dTerror − error_mean) × airflow` for a host
 that wants numbers, and the leak-hours count alone ranks boxes for a valve
 walk-down. Confidence is MEDIUM because a discharge sensor that has drifted more
-than about 1.2 °C above the baseline (3.0 × 0.39 °C), or a `sat` that reads as
-much too low, gives the alarm with a sound coil (diagnosis 4). Heating-season biased,
-since the leak needs a live heat source behind the valve.
+than about 1.2 °C above the baseline at the shipped values (3.0 × 0.39 °C), or
+a `sat` that reads as much too low, gives the alarm with a sound coil (diagnosis 4).
+Heating-season biased, since the leak needs a live heat source behind the valve.
 
 ## Emissions Impact
 

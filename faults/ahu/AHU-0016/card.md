@@ -116,9 +116,10 @@ ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
 proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
 
-Confidence is HIGH because the rule reads two commands and no sensor, and each healthy
-state that opens both valves gives NO_EVAL (preconditions). That includes a
-commissioning test, so an alarm in a test that nobody logged is a missed gate.
+Confidence is HIGH because the rule reads two commands and no sensor, and the
+preconditions give NO_EVAL for each healthy state that opens both valves. A
+commissioning test is known only from its log, so ask whether a test was running before
+a repair is ordered.
 
 ## Emissions Impact
 

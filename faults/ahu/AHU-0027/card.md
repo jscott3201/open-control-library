@@ -106,8 +106,8 @@ full cost of a disabled control loop. Quantify it after identifying the point,
 using the Energy Impact Reference §4.4 framework. Prevalence ~10% of buildings
 (PNNL RetuningOpps A30); no PNNL EEM maps to this fault.
 
-Confidence is MEDIUM because the rule reads the override flag itself, but an override
-that is meant to last longer than 25 h gives the alarm too.
+The rule reads the override flag itself, so the alarm is more than a hint. Confidence is
+MEDIUM because an override that is meant to last longer than 25 h gives it too.
 
 ## Emissions Impact
 

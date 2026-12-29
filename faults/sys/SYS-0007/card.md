@@ -133,8 +133,9 @@ active and up to 20% of the zone's annual energy, at ~20% prevalence across the 
 the defect is nearly always systemic, so the site number is the per-zone number
 times the count of zones sharing the sequence.
 
-Confidence is MEDIUM because an outdoor sensor that has drifted or stands in the sun
-gives the alarm in every zone that rightly reheats: 3 K high is enough (see Deviations).
+Confidence is MEDIUM because an outdoor sensor that has drifted high gives the alarm in
+zones that rightly reheat in mild weather: at 3 K high, above 18 °C outdoors with the
+shipped 21 °C limit (see Deviations).
 
 ## Emissions Impact
 
