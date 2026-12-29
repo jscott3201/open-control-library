@@ -622,6 +622,12 @@ rules moved, on `c` alone. Their 8 envelopes and the registry digest moved with 
 request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
 answer digest is still `91f12e39`).
 
+For #505, which gives CHW-0004 the result of a new simulation run in place of the old one, the script
+reproduced every committed lock on base `1e271bcd`. On the branch the `base` request of this rule
+moved, on `c` alone. Its envelope and the registry digest moved with it. Every other request is
+byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
+digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -734,8 +740,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `63339673ffa7b849dcf5cc20419ff6d117790488128bb7db269fa301a986b8ae` |
-| 165 private answer envelopes | `1cb80a6f37902a2f16a28b00d9b2c0a5957d6301c5239c3b4e81f12138351114` |
+| 165 complete requests, as frozen | `d55ff77955def229240e5a32cf781b85b1116781f01c24b76bf2f5e9bde6c5e3` |
+| 165 private answer envelopes | `01c31571eb873c30f4bb80c0744744cddcea95b080cbb1ee3a4d63215d02987c` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

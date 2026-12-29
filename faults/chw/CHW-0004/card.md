@@ -65,11 +65,11 @@ emissions:
 validation:
   - kind: simulation_fpr
     harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July week, plant mode at 60 s"
+    date: 2026-12-29
+    fleet: "Example model ASHRAE901_OfficeLarge_STD2019_Denver.idf (ExampleFiles) with the weather file USA_CO_Golden-NREL.724666_TMY3.epw (WeatherData), both as shipped with EnergyPlus 25.1.0. The weather is Golden, Colorado, not Denver. 6 to 12 July, plant mode at 60 s"
     scenarios: 1
     failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; gated only where the highest part-load ratio of any chiller exceeded 40%: the harness did not check the load of the loop, which this card asks for, and #505 runs it again. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
+    notes: "Gated on the cooling output of both chillers together in percent of the design load of the loop, 2,102 kW from the EnergyPlus sizing results, with the floor at 40%: 11 windows with 2,315 ticks of 60 s, each window from 1800 s after the load passes the floor. The replay used the design_delta_t of 5.6 °C that this rule ships with, while the design value of this loop is 8.33 °C. The temperatures were read on the primary loop, while this card asks for the secondary supply and return headers of a decoupled plant. The harness adds up the chillers of one chilled water loop and refuses a model with two such loops, so this run says nothing about such a plant. 6 to 12 January has no window above the floor and is not counted. Worked out by evidence/CHW-0004/simulation-fpr.sh. It replaces a run of 2026-08-20 that was gated on the highest part-load ratio of any chiller"
 verified:
   content_id: "oce:canon1:cf1b2a775db0fc32628b2a82ffeb8634f2a571f78f0ec4a735f61778d007fd1e"
   engine_version: "0.14.0"

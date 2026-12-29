@@ -159,15 +159,16 @@ entry — never a silent all-states default.
 ## Plant mode (DOE prototypes)
 
 `--mode plant` maps CHW/HW plant loops instead of air loops: loop
-supply/return node temperatures and setpoints from `PlantLoop`, chiller/
-boiler part-load ratios for load and status, same-loop pump mass flow for
+supply/return node temperatures and setpoints from `PlantLoop`, the cooling
+output of the chilled water loop in percent of its design load (next section),
+boiler part-load ratios for firing status, same-loop pump mass flow for
 `Pump_On_Off_Status__Hot_Water_Pump`, and `Motor_Speed_Sensor__Hot_Water_Pump` as a pump mass-flow fraction
 (affinity-law proxy). Boiler and pump fleet membership is traversed from each
 `PlantLoop` supply-side `BranchList`; name matching is not accepted because it
 can silently include equipment on another loop. DOE prototype IDFs enter via the E+ transition chain
 (`PreProcess/IDFVersionUpdater`, e.g. 22.1 → 25.1 in six steps) +
 `ConvertInputFormat`. Rules replay per family with rule-specific gates
-(`PLANT_GATE`: CHW-0004 needs chiller load > 40%; boiler rules need both a
+(`PLANT_GATE`: CHW-0004 needs a loop load above 40%; boiler rules need both a
 firing-status proxy and same-loop circulation; HW-0010 additionally splits
 windows on active-setpoint changes and applies an 1800 s settling margin;
 unnecessary-operation rules replay ungated — gating on the
@@ -179,13 +180,36 @@ baseline-fitted, reset-class, and by-construction rules with reasons.
 
 Historical multi-climate plant outputs made before the cadence/timeline guard
 remain useful exploratory statistics but are no longer card validation claims.
-The current validation blocks use a fresh Denver OfficeLarge rerun at a real
-60 s cadence and one RunPeriod: CHW-0004, HW-0003/HW-0004/HW-0005 are clean in
-their actual gated windows; January has no CHW-0004 loaded window and July has
-no HW-0004 boiler-active window.
+The validation blocks of 2026-08-20 use a rerun of the Denver OfficeLarge model at a
+real 60 s cadence and one RunPeriod: HW-0003/HW-0004/HW-0005 are clean in
+their actual gated windows; July has no HW-0004 boiler-active window. CHW-0004 was
+run again on 2026-12-29 with the loop load below: clean in July, and January has no
+window above the floor.
+
+### The load of the chilled water loop
+
+CHW-0004 is gated on, and replays, the summed `Chiller Evaporator Cooling Rate` of
+the chillers in percent of the loop's design load. The design load is the `Design
+Capacity [W]` of the `PlantLoop` in `eplusout.eio`, from the sizing calculation of the
+same run. It is not the installed capacity, which can be larger or smaller.
+`Chiller Part Load Ratio` is no substitute: EnergyPlus divides the output of one
+chiller by the capacity available at the present temperatures. Where the output of
+a chiller is not known, a sample at which it runs counts as load 0, so NO_EVAL.
+
+The harness ends with the reason when the loop has no single design load above 0,
+when a cooling rate is missing or not a number from 0 up, and when the chillers it
+reads are not exactly the equipment on the supply branches of the loop. So it refuses
+a model with two chilled water loops, or with another cooling source on the loop,
+for every plant rule.
+
+The replay leaves `design_delta_t` at the shipped 5.6 °C, and reads the temperatures
+of the loop that holds the chillers, also where a secondary loop serves the coils.
+`evidence/CHW-0004/simulation-fpr.sh` works out the result that the card quotes.
+
+### Rules per machine
 
 PR 04 adds a separate **per-chiller adapter** for CHW-0007/CHW-0009 instead
-of reusing the plant `max(PLR)` and mixed-header temperature. Each chiller
+of reusing the load of the loop and the mixed-header temperature. Each chiller
 keeps its own part-load ratio, electricity rate, and direct evaporator outlet
 temperature. `Run_Status` is disclosed as strictly positive machine
 electricity; PLR × 100 is the per-machine load proxy. CHW-0007 compares the

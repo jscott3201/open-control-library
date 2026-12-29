@@ -204,6 +204,241 @@ class PlantTopologyTests(unittest.TestCase):
             harness.OS_LEAD_S = old_lead
 
 
+class LoopLoadGateTests(unittest.TestCase):
+    """CHW-0004 is gated on the output of the whole loop in percent of its design load."""
+
+    SAMPLES = 120
+    CHILLERS = ("Chiller 1", "Chiller 2")
+    # The case that the card quotes: two chillers of 999 kW on a loop designed for 2,102 kW.
+    QUOTED_CAPACITY_W, QUOTED_DESIGN_W = 999070.745, 2102261.22207
+
+    def setUp(self):
+        self.addCleanup(setattr, harness, "STEP_S", harness.STEP_S)
+        harness.STEP_S = 60
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.csv = Path(folder.name) / "eplusout.csv"
+        self.nodes = {"chw": {"name": "CoolSys1", "out_node": "Out", "in_node": "In",
+                              "sp_node": "Out", "chillers": list(self.CHILLERS)}}
+
+    def sizing(self, *values, loop="COOLSYS1"):
+        self.csv.with_name("eplusout.eio").write_text("".join(
+            ["! <Component Sizing Information>, Component Type, Component Name, "
+             "Input Field Description, Value\n",
+             " Component Sizing Information, PlantLoop, COOLSYS1_OTHER, Design Capacity [W], 1.0\n",
+             " Component Sizing Information, PlantLoop, COOLSYS1, Maximum Loop Flow Rate [m3/s], 2.0\n",
+             *(f" Component Sizing Information, PlantLoop, {loop}, Design Capacity [W], {v}\n"
+               for v in values)]))
+
+    def output(self, chillers, edit=None):
+        """Write a run in which each chiller holds one (part-load ratio, cooling rate in W)."""
+        header = ["Date/Time", "Environment:Site Outdoor Air Drybulb Temperature [C](TimeStep)"]
+        row = ["", 25.0]
+        for name, (ratio, rate) in zip(self.CHILLERS, chillers):
+            header += [f"{name.upper()}:Chiller Part Load Ratio [](TimeStep)",
+                       f"{name.upper()}:Chiller Electricity Rate [W](TimeStep)",
+                       f"{name.upper()}:Chiller Evaporator Outlet Temperature [C](TimeStep)",
+                       f"{name.upper()}:Chiller Evaporator Cooling Rate [W](TimeStep)"]
+            row += [ratio, rate / 5.0, 6.7, rate]
+        header += ["OUT:System Node Setpoint Temperature [C](TimeStep)",
+                   "IN:System Node Temperature [C](TimeStep)",
+                   "OUT:System Node Temperature [C](TimeStep) "]
+        rows = [header, *([*row, 6.7, 12.0, 6.7] for _ in range(self.SAMPLES))]
+        if edit:
+            edit(rows)
+        with self.csv.open("w", newline="") as f:
+            csv.writer(f).writerows(rows)
+
+    def extract(self):
+        return harness.extract_plant(self.csv, self.nodes, {})["chw"]
+
+    def gates(self, chillers, design_w):
+        """(old proxy in %, load in %, whether each of the two leaves a window to judge)."""
+        self.output(chillers)
+        self.sizing(design_w)
+        load = self.extract()["Chiller_Load_Sensor"]
+        self.assertEqual(len(load), self.SAMPLES)
+        self.assertEqual(len(set(load)), 1)
+        old = max(ratio for ratio, _ in chillers) * 100.0
+        judged = [
+            bool(harness.plant_gate_windows(
+                harness.PLANT_GATE["CHW-0004"], {"Chiller_Load_Sensor": signal}, self.SAMPLES))
+            for signal in ([old] * self.SAMPLES, load)
+        ]
+        return old, load[0], *judged
+
+    def test_built_cases_where_the_highest_part_load_ratio_and_the_loop_load_disagree(self):
+        cap, design = self.QUOTED_CAPACITY_W, self.QUOTED_DESIGN_W
+        for case, chillers, design_w, expected in [
+            ("installed capacity far above the design load of the loop",
+             [(0.45, 0.45e6), (0.0, 0.0)], 1.2e6, (45.0, 37.5, True, False)),
+            ("one chiller loaded while another runs at its least load",
+             [(0.65, 0.65e6), (0.1, 0.1e6)], 2.0e6, (65.0, 37.5, True, False)),
+            ("the quoted plant, chillers 5% below the design load, one at 80%",
+             [(0.8, 0.8 * cap), (0.0, 0.0)], design, (80.0, 38.019, True, False)),
+            ("the quoted plant, chillers 5% below the design load, both at 41%",
+             [(0.41, 0.41 * cap), (0.41, 0.41 * cap)], design, (41.0, 38.969, True, False)),
+            ("warm condenser water: 80% of the design capacity is available",
+             [(0.45, 0.45 * 0.8e6), (0.45, 0.45 * 0.8e6)], 2.0e6, (45.0, 36.0, True, False)),
+            ("cold condenser water: 120% available, so the old proxy judged too little",
+             [(0.38, 0.38 * 1.2e6), (0.38, 0.38 * 1.2e6)], 2.0e6, (38.0, 45.6, False, True)),
+            ("both agree on a loaded loop",
+             [(0.7, 0.7e6), (0.7, 0.7e6)], 2.0e6, (70.0, 70.0, True, True)),
+            ("a loop at the floor is not judged",
+             [(0.4, 0.4e6), (0.4, 0.4e6)], 2.0e6, (40.0, 40.0, False, False)),
+        ]:
+            with self.subTest(case):
+                self.assertEqual(self.gates(chillers, design_w), expected)
+
+    def test_one_known_chiller_gives_no_evaluation_while_another_one_runs(self):
+        # Chiller 1 alone at 45% of the loop; chiller 2, whose output is not known, runs from
+        # sample 40 to 79. The window ends, and the next one starts fresh with its lead margin.
+        n = self.SAMPLES + 40
+        load = harness.loop_load_percent(
+            {"a": [0.9e6] * n, "b": None},
+            {"a": [True] * n, "b": [40 <= i < 80 for i in range(n)]}, 2.0e6)
+        self.assertEqual(load, [45.0] * 40 + [0.0] * 40 + [45.0] * (n - 80))
+        with mock.patch.object(harness, "OS_LEAD_S", 300):
+            self.assertEqual(
+                harness.plant_gate_windows("chw_load40", {"Chiller_Load_Sensor": load}, n),
+                [(300, 39 * 60), (80 * 60 + 300, (n - 1) * 60)])
+        # With both outputs known the same samples are judged on their sum.
+        self.assertEqual(
+            harness.loop_load_percent({"a": [0.9e6], "b": [0.3e6]},
+                                      {"a": [True], "b": [True]}, 2.0e6), [60.0])
+
+    def test_sizing_results_without_a_usable_design_load_are_refused(self):
+        self.output([(0.5, 0.5e6), (0.5, 0.5e6)])
+        with self.assertRaisesRegex(ValueError, "no sizing results at .*design load of CoolSys1"):
+            self.extract()
+        for values, reason in [
+            ((), "found none; the loop must be sized"),
+            (("1000.0", "2000.0"), r"found \['1000.0', '2000.0'\]"),
+            (("0.0",), "'0.0', not a number of watts above 0"),
+            (("-5.0",), "'-5.0', not a number of watts above 0"),
+            (("nan",), "'nan', not a number"),
+            (("inf",), "'inf', not a number"),
+            (("Autosize",), "'Autosize', not a number"),
+            (("",), "'', not a number"),
+        ]:
+            with self.subTest(values=values):
+                self.sizing(*values)
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.extract()
+        self.sizing("2000000.0", loop="CoolSys1_Demand")
+        with self.assertRaisesRegex(ValueError, "found none"):
+            self.extract()
+        self.sizing("2000000.0", "2000000.0")
+        self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
+
+    def test_a_design_load_that_is_not_positive_never_reaches_the_ratio(self):
+        for design in (0.0, -1.0, float("nan"), float("inf")):
+            with self.subTest(design=design), self.assertRaisesRegex(ValueError, "above 0"):
+                harness.loop_load_percent({"a": [1.0]}, {"a": [True]}, design)
+
+    def test_an_output_without_a_usable_cooling_rate_is_refused(self):
+        self.sizing("2000000.0")
+        rate = 5  # the column of chiller 1
+
+        def rename(text):
+            return lambda rows: rows[0].__setitem__(rate, text)
+
+        def value(text):
+            return lambda rows: rows[7].__setitem__(rate, text)
+
+        column = "CHILLER 1:Chiller Evaporator Cooling Rate [W]"
+        for case, edit, reason in [
+            ("missing", rename("OTHER"), "0 columns 'CHILLER 1:.*without --reuse"),
+            ("hourly only", rename(f"{column}(Hourly)"), "0 columns 'CHILLER 1:"),
+            ("other unit", rename("CHILLER 1:Chiller Evaporator Cooling Rate [kW](TimeStep)"),
+             "0 columns 'CHILLER 1:"),
+            ("twice", lambda rows: rows[0].append(f"{column}(TimeStep)"),
+             "2 columns 'CHILLER 1:"),
+            ("blank", value(""), "data row 7: the cooling rate of Chiller 1 is ''"),
+            ("text", value("n/a"), "data row 7: the cooling rate of Chiller 1 is 'n/a'"),
+            ("nan", value("nan"), "'nan', not a number"),
+            ("inf", value("inf"), "'inf', not a number"),
+            ("negative", value("-1.0"), "'-1.0', not a number of watts from 0 up"),
+        ]:
+            with self.subTest(case):
+                self.output([(0.5, 0.5e6), (0.5, 0.5e6)], edit)
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.extract()
+        with self.assertRaisesRegex(ValueError, "data row 1: the cooling rate of c is ''"):
+            harness.cooling_rates(
+                ["t", "C:Chiller Evaporator Cooling Rate [W](TimeStep)"], [["t"]], "c")
+
+    def test_a_missing_column_of_another_variable_has_a_message_too(self):
+        self.sizing("2000000.0")
+        self.output([(0.5, 0.5e6), (0.5, 0.5e6)], lambda rows: rows[0].__setitem__(3, "OTHER"))
+        with self.assertRaisesRegex(ValueError, "no column 'CHILLER 1:Chiller Electricity Rate'"):
+            self.extract()
+
+    def test_the_command_ends_a_refused_input_with_its_reason_and_no_traceback(self):
+        with mock.patch.object(harness, "main", side_effect=ValueError("no design load")):
+            with self.assertRaises(SystemExit) as ended:
+                harness.cli()
+        self.assertEqual(ended.exception.code, "simharness: no design load")
+
+    def test_the_cooling_rate_of_every_chiller_is_requested(self):
+        model = harness.patch_plant({}, self.nodes, (7, 6), (7, 12))
+        requested = {
+            (r["key_value"], r["reporting_frequency"]) for r in model["Output:Variable"].values()
+            if r["variable_name"] == "Chiller Evaporator Cooling Rate"
+        }
+        self.assertEqual(requested, {(c, "Timestep") for c in self.CHILLERS})
+
+
+class ChilledWaterLoopMembershipTests(unittest.TestCase):
+    """The sum of the chillers is the load of the loop only if they are its whole supply side."""
+
+    CHILLER = "Chiller:Electric:ReformulatedEIR"
+
+    def model(self, loops, **others):
+        """`loops` maps a loop to the (type, name) of the equipment on its supply branch."""
+        model = {"PlantLoop": {}, "BranchList": {}, "Branch": {}}
+        for loop, equipment in loops.items():
+            model["PlantLoop"][loop] = {
+                "plant_side_outlet_node_name": "out", "plant_side_inlet_node_name": "in",
+                "plant_side_branch_list_name": f"{loop} list"}
+            model["BranchList"][f"{loop} list"] = {"branches": [{"branch_name": f"{loop} branch"}]}
+            passive = [("Pump:ConstantSpeed", f"{loop} pump"), ("Pipe:Adiabatic", f"{loop} pipe")]
+            model["Branch"][f"{loop} branch"] = {"components": [
+                {"component_object_type": kind, "component_name": name}
+                for kind, name in passive + equipment]}
+            for kind, name in equipment:
+                model.setdefault(kind, {})[name] = {}
+        return model | others
+
+    def test_a_loop_that_holds_every_chiller_is_accepted(self):
+        nodes = harness.plant_nodes(self.model({
+            "CoolSys1_Supply": [(self.CHILLER, "a"), ("Chiller:Electric:EIR", "b")],
+            "CoolSys1_Demand": [("HeatExchanger:FluidToFluid", "bridge")],
+        }))
+        self.assertEqual(nodes["chw"]["name"], "CoolSys1_Supply")
+        self.assertEqual(nodes["chw"]["chillers"], ["a", "b"])
+
+    def test_a_model_whose_chillers_do_not_add_up_to_the_loop_is_refused(self):
+        for case, loops, others in [
+            ("two chilled water loops",
+             {"CoolSys1": [(self.CHILLER, "a")], "CoolSys2": [(self.CHILLER, "b")]}, {}),
+            ("a secondary loop that is taken for the chilled water loop",
+             {"CoolSys1": [(self.CHILLER, "a")],
+              "CoolSys1 Secondary": [("HeatExchanger:FluidToFluid", "bridge")]}, {}),
+            ("a chiller on a loop with another name",
+             {"CoolSys1": [(self.CHILLER, "a")], "Process": [(self.CHILLER, "b")]}, {}),
+            ("a cooling source that the harness does not read",
+             {"CoolSys1": [(self.CHILLER, "a"), ("DistrictCooling:Water", "purchased")]}, {}),
+            ("only chillers of a type that the harness does not read",
+             {"CoolSys1": [("Chiller:Electric:ASHRAE205", "a")]}, {}),
+            ("a chiller on no branch",
+             {"CoolSys1": [(self.CHILLER, "a")]}, {"Chiller:Electric:EIR": {"spare": {}}}),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(
+                    ValueError, "the sum of their outputs is not the cooling output of the loop"):
+                harness.plant_nodes(self.model(loops, **others))
+
+
 class UngatedWindowTests(unittest.TestCase):
     def setUp(self):
         self.old_step = harness.STEP_S

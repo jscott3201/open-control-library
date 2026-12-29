@@ -34,7 +34,7 @@ apply to any conclusion drawn from proxied points.
 """
 
 from __future__ import annotations
-import argparse, csv, json, os, re, shutil, subprocess, sys
+import argparse, csv, json, math, os, re, shutil, subprocess, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -252,7 +252,7 @@ def col(header: list[str], key: str, var: str) -> int:
     for i, h in enumerate(header):
         if h.upper().startswith(pat.upper()):
             return i
-    raise KeyError(pat)
+    raise ValueError(f"the EnergyPlus output has no column {pat!r}")
 
 
 def series(rows, idx, scale=1.0):
@@ -515,17 +515,45 @@ def plant_side_component_names(b: dict, pl: dict, object_types: set[str]) -> lis
     return list(dict.fromkeys(names))
 
 
+# Object types that move water through a loop and make no cooling.
+PASSIVE_SUPPLY_TYPES = ("Pipe:", "Pump:", "HeaderedPumps:")
+
+
+def check_loop_chillers(b: dict, name: str, pl: dict, chillers: list[str]) -> None:
+    """Refuse a model where the outputs of `chillers` do not add up to the load of the loop.
+
+    `chillers` holds every chiller of the model that the harness can read. The sum of their
+    outputs is the load of this loop only when they are exactly the cooling equipment on its
+    supply branches: a second chilled water loop, or a cooling source that the harness does
+    not read, makes the sum too high or too low without any other sign.
+    """
+    equipment = plant_side_component_names(b, pl, {
+        component.get("component_object_type")
+        for branch in b.get("Branch", {}).values()
+        for component in branch.get("components", [])
+        if not str(component.get("component_object_type")).startswith(PASSIVE_SUPPLY_TYPES)
+    })
+    if not chillers or {c.upper() for c in chillers} != {e.upper() for e in equipment}:
+        raise ValueError(
+            f"{name}: the chillers that the harness reads in this model ({sorted(chillers)}) are "
+            f"not exactly the equipment on the supply branches of this loop ({sorted(equipment)}), "
+            "so the sum of their outputs is not the cooling output of the loop that CHW-0004 is "
+            "gated on; a model with two chilled water loops is not supported")
+
+
 def plant_nodes(b: dict) -> dict:
     """CHW + HW loop node/equipment map (DOE prototype shapes)."""
     out = {}
     for name, pl in b.get("PlantLoop", {}).items():
         fluid = pl.get("fluid_type", "Water")
-        entry = {"out_node": pl["plant_side_outlet_node_name"],
+        entry = {"name": name,
+                 "out_node": pl["plant_side_outlet_node_name"],
                  "in_node": pl["plant_side_inlet_node_name"],
                  "sp_node": pl.get("loop_temperature_setpoint_node_name")}
         if any(name.startswith(p) for p in ("CoolSys", "CHW")) and "Demand" not in name:
             entry["chillers"] = [c for c in b.get("Chiller:Electric:ReformulatedEIR", {})
                                  ] + [c for c in b.get("Chiller:Electric:EIR", {})]
+            check_loop_chillers(b, name, pl, entry["chillers"])
             out["chw"] = entry
         elif any(name.startswith(p) for p in ("HeatSys", "HW")) and "SWH" not in name:
             entry["boilers"] = plant_side_component_names(
@@ -564,6 +592,7 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
         req(c["sp_node"], "System Node Setpoint Temperature")
         for ch in c["chillers"]:
             req(ch, "Chiller Part Load Ratio")
+            req(ch, "Chiller Evaporator Cooling Rate")
             req(ch, "Chiller Electricity Rate")
             req(ch, "Chiller Evaporator Outlet Temperature")
     if "tower" in pn:
@@ -595,6 +624,79 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
     return b
 
 
+def loop_design_load_w(eio_path: Path, loop: str) -> float:
+    """The design cooling load of a plant loop, from the sizing results of the same run.
+
+    EnergyPlus writes it to `eplusout.eio` as the "Design Capacity [W]" of the PlantLoop. It is
+    not the installed capacity: chillers with a capacity of their own can be larger or smaller.
+    """
+    if not eio_path.is_file():
+        raise ValueError(f"no sizing results at {eio_path}: the design load of {loop} is not known")
+    wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), "DESIGN CAPACITY [W]"]
+    values = set()
+    with open(eio_path, errors="replace") as f:
+        for line in f:
+            fields = [field.strip() for field in line.split(",")]
+            if [field.upper() for field in fields[:4]] == wanted:
+                values.add(",".join(fields[4:]))
+    if len(values) != 1:
+        raise ValueError(
+            f"{eio_path}: expected one 'Design Capacity [W]' for the plant loop {loop}, found "
+            f"{sorted(values) or 'none'}; the loop must be sized by the run that is replayed")
+    text = values.pop()
+    try:
+        design = float(text)
+    except ValueError:
+        design = math.nan
+    if not (math.isfinite(design) and design > 0.0):
+        raise ValueError(
+            f"{eio_path}: the design load of {loop} is {text!r}, not a number of watts above 0")
+    return design
+
+
+def cooling_rates(header: list[str], data: list[list[str]], chiller: str) -> list[float]:
+    """The evaporator cooling rate of one chiller in W, one value per time step."""
+    wanted = f"{chiller}:Chiller Evaporator Cooling Rate [W](TimeStep)".upper()
+    columns = [i for i, h in enumerate(header) if h.strip().upper() == wanted]
+    if len(columns) != 1:
+        raise ValueError(
+            f"the EnergyPlus output has {len(columns)} columns {wanted!r}, not one; "
+            "an output of an older harness has none: run it again without --reuse")
+    rates = []
+    for number, row in enumerate(data, 1):
+        text = row[columns[0]] if columns[0] < len(row) else ""
+        try:
+            rate = float(text)
+        except ValueError:
+            rate = math.nan
+        if not (math.isfinite(rate) and rate >= 0.0):
+            raise ValueError(
+                f"data row {number}: the cooling rate of {chiller} is {text!r}, "
+                "not a number of watts from 0 up")
+        rates.append(rate)
+    return rates
+
+
+def loop_load_percent(outputs: dict, running: dict, design_w: float) -> list[float]:
+    """The load signal of CHW-0004: the output of the whole loop in percent of its design load.
+
+    `outputs` maps every chiller of the loop to its cooling rate in W, or to None where that is
+    not known. While a chiller with an unknown output runs, the load of the loop is not known
+    either and the card asks for NO_EVAL. The value is then 0, which is below every floor: the
+    window ends, `yLoadOk` is false and the delay of the graph starts again.
+    """
+    if not (math.isfinite(design_w) and design_w > 0.0):
+        raise ValueError(f"the design load is {design_w!r}, not a number of watts above 0")
+    load = []
+    for i in range(len(next(iter(running.values())))):
+        if any(rates is None and running[ch][i] for ch, rates in outputs.items()):
+            load.append(0.0)
+        else:
+            total = sum(rates[i] for rates in outputs.values() if rates is not None)
+            load.append(round(total / design_w * 100.0, ROUND))
+    return load
+
+
 def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
     with open(csv_path) as f:
         rows = list(csv.reader(f))
@@ -607,6 +709,8 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         powers = [series(data, col(header, ch, "Chiller Electricity Rate")) for ch in c["chillers"]]
         leaving = [series(data, col(header, ch, "Chiller Evaporator Outlet Temperature"))
                    for ch in c["chillers"]]
+        design_w = loop_design_load_w(csv_path.with_name("eplusout.eio"), c["name"])
+        print(f"{c['name']}: design cooling load {design_w:.0f} W from the sizing results")
         loop_chwst = series(data, col(header, c["out_node"], "System Node Temperature"))
         loop_sp = series(data, col(header, c["sp_node"], "System Node Setpoint Temperature"))
         fams["chw"] = {
@@ -614,10 +718,12 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
             "Entering_Chilled_Water_Temperature_Sensor": series(data, col(header, c["in_node"], "System Node Temperature")),
             "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
-            # stand-in for the plant chiller_load: max PLR across chillers x100.
-            # The CHW-0004 card gates on the cooling output of the whole loop in
-            # percent of its design load, which this is not (#505)
-            "Chiller_Load_Sensor": [round(max(v) * 100.0, ROUND) for v in zip(*plrs)],
+            # Not the part-load ratio: that is the output of one chiller against
+            # its capacity at the present temperatures (#505).
+            "Chiller_Load_Sensor": loop_load_percent(
+                {ch: cooling_rates(header, data, ch) for ch in c["chillers"]},
+                {ch: [v > 0.0 for v in power] for ch, power in zip(c["chillers"], powers)},
+                design_w),
         }
         fams["_chillers"] = {
             ch: {
@@ -1014,9 +1120,10 @@ def main():
             wins = plant_gate_windows(PLANT_GATE.get(rid), pts, n)
             if not wins:
                 print(f"  {rid}: no gated windows this period"); continue
-            if rid == "HW-0010":
+            if rid in ("CHW-0004", "HW-0010"):
+                kind = "loaded" if rid == "CHW-0004" else "settled tracking"
                 evaluated_ticks = sum((b_ - a) // STEP_S + 1 for a, b_ in wins)
-                print(f"  HW-0010: {len(wins)} settled tracking window(s), "
+                print(f"  {rid}: {len(wins)} {kind} window(s), "
                       f"{evaluated_ticks} evaluated tick(s)")
             d = replay / rid
             d.mkdir(parents=True)
@@ -1029,6 +1136,14 @@ def main():
                     "with its own final node setpoint only in windows beginning 1800 s after "
                     "both proxies are active and restarting on setpoint change. Any FAIL is a "
                     "false positive."
+                )
+            elif rid == "CHW-0004":
+                description = (
+                    f"Healthy-baseline EnergyPlus week ({bdir.name}); the load is the summed "
+                    "evaporator cooling rate of the chillers of the loop in percent of the loop's "
+                    f"design load from the sizing results. Windows begin {OS_LEAD_S} s after it "
+                    "passes 40%. The graph keeps its shipped design_delta_t, and the temperatures "
+                    "are those of the loop that holds the chillers. Any FAIL is a false positive."
                 )
             else:
                 description = (f"Healthy-baseline EnergyPlus week ({bdir.name}); "
@@ -1216,5 +1331,13 @@ def main():
         raise SystemExit(exit_code)
 
 
+def cli() -> None:
+    """Run `main`, and end an input that cannot be judged with its reason and no traceback."""
+    try:
+        main()
+    except ValueError as error:
+        sys.exit(f"simharness: {error}")
+
+
 if __name__ == "__main__":
-    main()
+    cli()
