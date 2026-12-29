@@ -237,7 +237,7 @@ class FaultBundleTests(unittest.TestCase):
     def test_the_values_of_the_141_cards(self):
         cards = [read_card(path.parent)[0] for path in sorted(REPO.glob("faults/*/*/card.md"))]
         self.assertEqual(
-            Counter(card["confidence"] for card in cards), {"HIGH": 17, "MEDIUM": 106, "LOW": 18}
+            Counter(card["confidence"] for card in cards), {"HIGH": 14, "MEDIUM": 109, "LOW": 18}
         )
         self.assertEqual(
             Counter(card["estimation_method"] for card in cards),

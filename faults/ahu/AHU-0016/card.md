@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 2
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0016"
@@ -97,6 +97,8 @@ on the first tick after a controller restart).
 2. Poorly tuned PID loops with overlapping deadbands
 3. An override that holds one valve command open while the other loop answers it
    (AHU-0027 finds the flag itself)
+4. A commissioning test that nobody logged. Nothing is wrong. Ask whether a test was
+   running before a repair is ordered
 
 A stuck valve and a wrongly wired one are not on this list. This rule reads the two
 commands, so a valve that passes water at a command of 0% is invisible here. AHU-0014
@@ -116,10 +118,9 @@ ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
 proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
 
-Confidence is HIGH because the rule reads two commands and no sensor, and the
-preconditions give NO_EVAL for each healthy state that opens both valves. A
-commissioning test is known only from its log, so ask whether a test was running before
-a repair is ordered.
+Confidence is MEDIUM because a commissioning test that nobody logged opens both valves on
+a healthy unit, and the rule judges it: a missing log does not block the rule
+(preconditions). So ask whether a test was running before a repair is ordered.
 
 ## Emissions Impact
 
