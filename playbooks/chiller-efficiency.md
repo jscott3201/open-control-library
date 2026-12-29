@@ -60,9 +60,9 @@ with library-authored command/proof, tracking, and cycling triage.
 
 ## Step 4 — Review starts, timers, and staging (CHW-0009)
 
-1. Trend per-machine proof. The rule needs a frame at every 60-second sample
-   instant or more often, and its verdict is NO_EVAL while `yWindowValid` is
-   false.
+1. Trend per-machine proof. The rule needs a frame on every 60-second
+   sample instant and one for each reading, and its verdict is NO_EVAL while
+   `yWindowValid` is false.
    Slow readings miss starts, and the rule has no alarm delay, so with readings
    further apart than 60 seconds the verdict is NO_EVAL altogether. A quiet
    result also needs readings no further apart than the chiller's shortest times

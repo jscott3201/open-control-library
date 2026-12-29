@@ -1,0 +1,450 @@
+"""Engine-only gate step, outside normal discovery (the lint job has no oce).
+
+Two hosts that follow a counting card have to give the rule the same frames
+(`tools/shared-text/counting-rules.yaml`, SCHEMA.md, "Shared text"). Each case turns readings into
+frames with the model in `counting_rules_host.py` and runs the emitted graph of the rule on the
+pinned `oce`. Host A makes one frame for each reading. Host B, the one of the cards, also makes one
+on every sample instant. The cases show:
+
+- how often the verdicts of A and B differ, in built cases and on random signals, for all eight
+  rules, and that two hosts B, written in two ways, never differ;
+- the rules for readings that arrive late, together or only on a change, each in a built case, with
+  wrong variants of the host that the cases catch.
+
+An alarm is a frame with yFault and yWindowValid true. All equipment here is assumed. The seeds of
+the random runs are the numbers 0 to RUNS - 1, and the run prints its figures.
+"""
+
+import json
+import random
+import re
+import subprocess
+import unittest
+from bisect import bisect_right
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import yaml
+
+from tools.lint.tests.counting_rules_host import Host, change, longest_gap, read, rises, streamed
+
+ROOT = Path(__file__).resolve().parents[3]
+OCE = ROOT / "target/gate/oce-tools/bin/oce"
+SOURCE = ROOT / "tools/shared-text/counting-rules.yaml"
+HOUR = 3600
+RUNS = 50
+
+
+class Rule:
+    def __init__(self, fid: str, values: dict):
+        self.fid, self.step, self.delay = fid, values["step"], values["delay"]
+        self.wait, self.groups = values["wait"], values["groups"]
+        self.mode = "mode" in self.groups
+        self.set_time = 30 if "preset" in self.groups else 0
+        self.graph = ROOT / "faults" / fid.split("-")[0].lower() / fid / "graph.cxf.jsonld"
+        text = self.graph.with_name("graph.oce").read_text("utf-8")
+        [self.status] = re.findall(r"^(\w+) -> (?:startCount\.trigger|chg\.u)$", text, re.M)
+        [limit] = re.findall(r"Integers\.GreaterThreshold\(t = (\d+)\)", text)
+        self.limit = int(limit)
+        # HP-0002 also reads the outdoor air. At 0 °C its mild-weather branch is silent.
+        self.others = {
+            name: 0 for name in re.findall(r"^in (\w+)", text, re.M) if name != self.status
+        }
+
+    def host(self, **kwargs) -> Host:
+        return Host(self.step, kwargs.pop("set_time", self.set_time), drops=not self.mode, **kwargs)
+
+    def run(self, frames: list[tuple]) -> list[tuple]:
+        """(time, verdict) of each frame."""
+        lines = [",".join(["time", self.status, *self.others])]
+        for time, value in frames:
+            value = str(value).lower()
+            lines.append(",".join([str(time), value, *map(str, self.others.values())]))
+        done = subprocess.run(
+            [OCE, "replay", self.graph, "-", "--render", "never"],
+            input="\n".join(lines) + "\n",
+            capture_output=True,
+            text=True,
+        )
+        if done.returncode:
+            raise AssertionError(f"{self.fid}: {done.stdout[:600]}{done.stderr[:600]}")
+        trace = json.loads(done.stdout)["trace"]
+        out = {o["path"].rsplit(".", 1)[1]: o["values"] for o in trace["outputs"]}
+        verdicts = [
+            ("alarm" if fault else "quiet") if valid else "NO_EVAL"
+            for fault, valid in zip(out["yFault"], out["yWindowValid"], strict=True)
+        ]
+        return list(zip(trace["times"], verdicts, strict=True))
+
+
+RULES = {
+    fid: Rule(fid, values)
+    for fid, values in yaml.safe_load(SOURCE.read_text(encoding="utf-8"))["cards"].items()
+}
+
+
+def alarm(verdicts):
+    return next((time for time, verdict in verdicts if verdict == "alarm"), None)
+
+
+def apart(a, b, end) -> float:
+    """For how many seconds the two hosts show different verdicts. Host A shows each change of a
+    verdict only with its next reading, so a stretch of 20 s or less does not count."""
+    times_a, times_b = [t for t, _ in a], [t for t, _ in b]
+    total = since = 0
+    for time in sorted({*times_a, *times_b}):
+        at_a, at_b = bisect_right(times_a, time), bisect_right(times_b, time)
+        if at_a and at_b and a[at_a - 1][1] != b[at_b - 1][1]:
+            since = since or time
+        elif since:
+            total += (time - since) * (time - since > 20)
+            since = 0
+    return total + (end - since if since else 0)
+
+
+def signal(rule: Rule, events: list[float], on: float = 100) -> list[tuple]:
+    """The status over time: a mode that changes at each event, or a run of `on` seconds."""
+    if rule.mode:
+        return [(-1, 3)] + [(t, 4 - i % 2) for i, t in enumerate(events)]
+    return [(-1, False)] + [edge for t in events for edge in ((t, True), (t + on, False))]
+
+
+def polled(edges: list[tuple], times) -> list[tuple]:
+    starts = [t for t, _ in edges]
+    return [(t, edges[bisect_right(starts, t) - 1][1]) for t in times]
+
+
+def ten_seconds(end: float, first: float = 5) -> list[float]:
+    """Readings at 0 and then every 10 s, never on a sample instant while `first` is not."""
+    return [0.0] + [first + 10 * i for i in range(int((end - first) // 10) + 1)]
+
+
+class TwoHosts(unittest.TestCase):
+    """Host A, a frame for each reading, against host B, which also frames on every instant."""
+
+    def both(self, rule: Rule, values: list[tuple], end: float):
+        frames = rule.host().frames(values, end)
+        self.assertEqual(frames, streamed(values, rule.step, end))
+        return rule.run(values), rule.run(frames)
+
+    def test_the_case_of_the_issue(self):
+        """The mode changes every 450 s, and every sixth change is 20 s late, or 20 s early."""
+        end = 24 * HOUR
+        found = {}
+        for fid in ("AHU-0004", "FCU-0001"):
+            for shift in (20, -20):
+                events = [450 * k + (shift if k % 6 == 0 else 0) for k in range(end // 450)]
+                edges = signal(RULES[fid], [t for t in events if t >= 0])
+                a, b = self.both(RULES[fid], polled(edges, ten_seconds(end)), end)
+                found[fid, shift] = alarm(a), alarm(b), round(apart(a, b, end) / end, 3)
+        print("\nfirst alarm of host A and of host B, share of the time with another verdict:")
+        for case, figures in found.items():
+            print(" ", *case, *figures)
+        self.assertEqual(
+            {case: figures[:2] for case, figures in found.items()},
+            {
+                ("AHU-0004", 20): (None, 6900),
+                ("AHU-0004", -20): (7205, None),
+                ("FCU-0001", 20): (None, 7200),
+                ("FCU-0001", -20): (7205, None),
+            },
+        )
+
+    def test_every_rule_has_a_case_in_which_only_one_of_the_hosts_alarms(self):
+        """One event more than the limit, together just long enough for one of the two hosts."""
+        begin, end = 2 * HOUR, 6 * HOUR
+        for fid, rule in RULES.items():
+            for only_b in (True, False):
+                with self.subTest(fid, only_b=only_b):
+                    edges = signal(rule, [begin + t for t in self.just_enough(rule, only_b)])
+                    a, b = self.both(rule, polled(edges, ten_seconds(end)), end)
+                    self.assertEqual((alarm(a) is None, alarm(b) is None), (only_b, not only_b))
+
+    @staticmethod
+    def just_enough(rule: Rule, only_b: bool) -> list[float]:
+        """An event on a sample instant is read 5 s after it. Host A counts it at that instant and
+        host B at the next one. An event 35 s after an instant is read late enough for both. So the
+        first event leaves the hour, or the last one enters it, one sample apart on the two hosts.
+        """
+        window, delay = HOUR // rule.step, rule.delay // rule.step
+        first, last = (0, 35) if only_b else (35, 0)
+        steps = window - delay - 1 + (not only_b)
+        if delay >= window:  # the same events an hour later keep the count high for longer
+            steps = window - 1 + (not only_b)
+        between = [
+            round(steps * i / rule.limit) * rule.step + 35 for i in range(1, rule.limit)
+        ]
+        events = [first, *between, steps * rule.step + last]
+        return events + [t + HOUR for t in events] if delay >= window else events
+
+    def test_with_every_reading_on_a_sample_instant_the_hosts_are_one(self):
+        for fid, rule in RULES.items():
+            with self.subTest(fid):
+                end = 6 * HOUR
+                times = [float(t) for t in range(0, end + 1, 60)]
+                events = [t + 30.0 for t in range(0, end, 420)]
+                values = polled(signal(rule, events, 200), times)
+                self.assertEqual(rule.host().frames(values, end), values)
+
+    def test_a_reading_one_sample_late(self):
+        """The reading of 7200 s comes one sample later. Host A skips an instant and reads NO_EVAL.
+        Host B does not, so there only the test for gaps between readings can see the pause."""
+        rule, end = RULES["RTU-0001"], 5 * HOUR
+        values = [(float(t), False) for t in range(0, end + 1, 60) if t != 7200]
+        a, b = self.both(rule, values, end)
+        silent = [t for t, verdict in a if verdict == "NO_EVAL" and t > HOUR]
+        self.assertEqual((silent[0], silent[-1] + 60), (7260, 7260 + rule.wait))
+        self.assertEqual({v for t, v in b if t > HOUR}, {"quiet"})
+
+    def test_readings_that_jitter_across_the_instants(self):
+        """Readings every 60 s, 1 s early and 1 s late in turn: host A is never judged."""
+        rule, end = RULES["RTU-0001"], 5 * HOUR
+        times = [0] + [t + (1 if t // 60 % 2 else -1) for t in range(60, end, 60)]
+        values = [(float(t), False) for t in times]
+        a, b = self.both(rule, values, end)
+        self.assertEqual({v for t, v in a if t > HOUR + 60}, {"NO_EVAL"})
+        self.assertEqual({v for t, v in b if t > HOUR + 60}, {"quiet"})
+
+    def test_random_signals_near_the_limit(self):
+        """8 h of events near the limit, readings about every 10 s. Two hosts B always agree."""
+        end = 8 * HOUR
+
+        def one(task):
+            rule, seed = task
+            rng = random.Random(seed)
+            mean = HOUR / (rule.limit + rng.uniform(0.5, 1))
+            events, t = [], rng.uniform(0, mean)
+            while t < end:
+                events.append(round(t, 2))
+                t += rng.uniform(0.8, 1.2) * mean
+            times = [0.0] + [10 * i + round(rng.uniform(-3, 3), 2) for i in range(1, end // 10)]
+            values = polled(signal(rule, events), times)
+            a = rule.run(values)
+            b = rule.run(rule.host().frames(values, end))
+            again = rule.run(streamed(values, rule.step, end))
+            return alarm(a), alarm(b), apart(a, b, end) / end, b == again
+
+        tasks = [(rule, seed) for rule in RULES.values() for seed in range(RUNS)]
+        with ThreadPoolExecutor(8) as pool:
+            results = list(pool.map(one, tasks))
+        print(f"\nof {RUNS} runs: with another verdict, with an alarm on one host only;")
+        print("share of the time with another verdict:")
+        for i, fid in enumerate(RULES):
+            runs = results[i * RUNS : (i + 1) * RUNS]
+            figures = (
+                sum(share > 0 for *_, share, _ in runs),
+                sum((a is None) != (b is None) for a, b, *_ in runs),
+            )
+            print(f"  {fid}", *figures, f"{sum(run[2] for run in runs) / RUNS:.2%}")
+            with self.subTest(fid):
+                self.assertGreater(figures[0], 0)
+                self.assertEqual([run[3] for run in runs], [True] * RUNS)
+
+
+class LateAndTogether(unittest.TestCase):
+    """What the host uses when readings come late, together or only on a change."""
+
+    def used(self, host: Host, *messages) -> list[tuple]:
+        """The readings that the host uses. The frames of the host as it runs are the same."""
+        readings = host.readings(list(messages))
+        end = max(m.time for m in messages)
+        frames = host.frames(host.clean(readings)[0], end)
+        self.assertEqual(host.live_frames(list(messages), end), frames)
+        return [(r.time, r.value) for r in readings]
+
+    def verdicts(self, rule: Rule, messages: list, end: float, **kwargs) -> list[tuple]:
+        host = rule.host(**kwargs)
+        return rule.run(host.frames(host.values(messages), end))
+
+    def test_a_rule_without_cleaning_uses_no_late_reading_and_the_later_of_two(self):
+        rule = RULES["RTU-0001"]
+        host = rule.host(delay=20)
+        late = [read(0, False), read(30, True, 50), read(60, False), read(90, True, 111)]
+        self.assertEqual(self.used(host, *late), [(0, False), (30, True), (60, False)])
+        self.assertEqual(host.late, 1)
+        twice = [read(0, False), read(30, True, 35), read(30, False, 40)]
+        self.assertEqual(self.used(host, *twice), [(0, False), (30, False)])
+        self.assertEqual(host.replaced, 1)
+
+    def test_a_read_and_a_notification_with_one_time(self):
+        """Decision 1. The read is taken first, whichever of the two arrived first."""
+        for answered, told in ((12, 11), (11, 12)):
+            both = read(10, True, answered), change(10, False, told)
+            host = Host(60, delay=5)
+            self.assertEqual(self.used(host, read(0, True), *both), [(0, True), (10, False)])
+            self.assertEqual(host.replaced, 1)
+        # A read that differs from the held value tells of a lost change, also at the same time.
+        for shown, taken in ((3, [35]), (4, [])):
+            host = Host(60, set_time=30, drops=False)
+            messages = [read(0, 3), read(10, shown), change(10, 5), change(35, 3)]
+            self.used(host, *messages)
+            self.assertEqual(host.clean(host.readings(messages))[1], taken)
+
+    def test_the_later_arrival_would_hide_a_fault(self):
+        """Decision 1 on the rule. A pump starts 6 times an hour and is off for 45 s each time. Each
+        stop falls on the time of a re-read that still says on, and whose answer arrives last."""
+        rule, end = RULES["PMP-0004"], 4 * HOUR
+        stops = range(600, end, 600)
+        messages = [read(t, True, t + 1) for t in range(0, end, 60)]
+        messages += [change(t, False) for t in stops] + [change(t + 45, True) for t in stops]
+        self.assertIsNotNone(alarm(self.verdicts(rule, messages, end, delay=5)))
+        wrong = self.verdicts(rule, messages, end, delay=5, wrong="the later arrival stands")
+        self.assertIsNone(alarm(wrong))
+
+    def test_the_first_read(self):
+        """Decision 2. The first read is asked at 4 and is answered at 6 for the time 5."""
+        for time, arrived, expected in (
+            (3, 3, [(5, True)]),  # an earlier time, before the answer
+            (4, 7, [(5, True)]),  # an earlier time, after the answer
+            (5, 5, [(5, False)]),  # the same time: after the read
+            (5.5, 5.75, [(5, True), (5.5, False)]),  # a later time, before the answer
+        ):
+            with self.subTest(time=time):
+                messages = read(5, True, 6), change(time, False, arrived)
+                self.assertEqual(self.used(Host(60, delay=5), *messages), expected)
+
+    def test_a_slow_answer_without_a_time_of_its_own(self):
+        """Decision 3. Asked at 10 and stamped at 14, when it came. The off of 12 came between."""
+        messages = [read(0, True), change(12, False), read(14, True, asked=10), change(50, True)]
+        host = Host(60)
+        self.assertEqual(self.used(host, *messages), [(0, True), (12, False), (50, True)])
+        self.assertEqual(host.replaced, 1)
+
+    def test_a_slow_answer_would_give_a_false_alarm(self):
+        """Decision 3 on the rule. A sound pump starts 3 times an hour. Each start comes while the
+        host waits for the answer of a re-read, and that answer still says off."""
+        rule, end = RULES["PMP-0004"], 4 * HOUR
+        messages = [read(0, False)]
+        for t in range(60, end, 60):  # asked 1 s before the minute, answered 1 s after it
+            messages.append(read(t + 1, (t - 1) % 1200 >= 600, asked=t - 1))
+        for t in range(600, end, 1200):
+            messages += [change(t, True), change(t + 600, False)]
+        self.assertIsNone(alarm(self.verdicts(rule, messages, end)))
+        wrong = self.verdicts(rule, messages, end, wrong="a slow answer keeps its stamp")
+        self.assertIsNotNone(alarm(wrong))
+
+    def test_a_read_that_is_answered_too_late(self):
+        """Decision 4. The answer for 30 arrives at 50 with a delivery delay of 5 s."""
+        in_time, too_late, none = read(30, True, 34), read(30, True, 50), read(30, None)
+        for answer, taken in ((in_time, [55]), (too_late, []), (none, [])):
+            host = Host(60, set_time=30, delay=5)
+            messages = [read(0, True), answer, change(30, False, 32), change(55, True)]
+            self.used(host, *messages)
+            self.assertEqual(host.clean(host.readings(messages))[1], taken)
+        gaps = [
+            longest_gap(Host(60, delay=5).readings([read(0, True), answer, change(60, False)]))
+            for answer in (in_time, too_late, none)
+        ]
+        self.assertEqual(gaps, [30, 60, 60])
+
+    def test_a_frame_that_has_gone_out_stays(self):
+        """Decision 5. The re-read of two hours has no answer. The off of 7190 arrives 40 s after
+        its time, with a delivery delay of 20 s, and the host reads again at once."""
+        rule, end, limit = RULES["RTU-0001"], 5 * HOUR, 45
+        before = [read(t, True, t + 1) for t in range(0, 7200, 30)] + [read(7200, None)]
+        after = [read(t, False, t + 1) for t in range(7260, end, 30)]
+        lost = [change(7190, False, 7230), read(7230, False)]
+        host = rule.host(delay=20)
+        known = before + lost + after
+        readings = host.readings(known)
+        frames = host.frames(host.values(known), end)
+        self.assertEqual(host.live_frames(known, end), frames)
+        # What had gone out when the off arrived is the same as if it had never been sent.
+        never = host.frames(host.values(before + after), end)
+        gone = [f for f in never if f[0] + 20 < 7230]
+        self.assertEqual(frames[: len(gone)], gone)
+        # The gap makes a later quiet result NO_EVAL, although the rule itself is valid and quiet.
+        self.assertEqual(longest_gap(readings), 60)
+        self.assertEqual({v for t, v in rule.run(frames) if t > HOUR}, {"quiet"})
+        shown = [judged(rule, readings, t, limit) for t in (7170, 7230, 7230 + rule.wait)]
+        self.assertEqual(shown, [True, False, True])
+
+    def test_the_notice_shows_wherever_an_alarm_would_count(self):
+        """Decision 6. HP-0002 with 3 defrosts an hour, each broken off for 10 s: 6 before the
+        cleaning and 3 after it. The site has not entered its times, so no quiet result counts."""
+        rule, end = RULES["HP-0002"], 8 * HOUR
+        edges = [(-1, False)]
+        for t in range(500, end, 1200):
+            edges += [(t, True), (t + 200, False), (t + 210, True), (t + 500, False)]
+        times = [t for t in ten_seconds(end) if not 14400 < t < 14720]  # a gap of 320 s
+        readings = rule.host().readings([read(t, v) for t, v in polled(edges, times)])
+        # 14395 is the last reading before the gap, so an alarm would be NO_EVAL from 14695 on.
+        self.assertEqual(
+            self.notices(rule, readings, end, 300),
+            [t for t in range(3600, end + 1, 300) if t <= 14695 or t >= 14725 + rule.wait],
+        )
+        # A wrong host whose notice follows the quiet result: no limit is entered, so none shows.
+        self.assertEqual(self.notices(rule, readings, end, 0), [])
+
+    def test_the_hour_of_the_notice(self):
+        """Decision 7. The flag goes on at 10, 800, 1600, 2400 and 3601 s, and 2400 s ends a dropout
+        of 10 s. A sliding hour holds 5 changes, no hour that the rule counts more than 4."""
+        rule, end = RULES["HP-0002"], 7200
+        runs = (10, 300), (800, 1100), (1600, 2390), (2400, 2700), (3601, 3900)
+        messages = [read(0, False)]
+        for on, off in runs:
+            messages += [change(on, True), change(off, False)]
+        messages += [read(t, any(on <= t < off for on, off in runs)) for t in range(60, end, 60)]
+        readings = rule.host().readings(messages)
+        self.assertEqual(self.notices(rule, readings, end, 300), [])
+        raw = rises([(r.time, r.value) for r in readings])
+        self.assertEqual(raw, [10, 800, 1600, 2400, 3601])
+        self.assertEqual(in_the_hour(raw, 3601), 5)  # a wrong host with a sliding hour
+
+    def notices(self, rule: Rule, readings: list, end: float, limit: float) -> list[int]:
+        """The sample instants at which the host shows the notice, where `limit` is the longest gap
+        between readings that the verdict which the notice follows allows."""
+        host = rule.host()
+        values, taken = host.clean(readings)
+        raw, cleaned = rises([(r.time, r.value) for r in readings]), rises(values)
+        self.assertEqual(sorted(cleaned + taken), raw)
+        verdicts = dict(rule.run(host.frames(values, end)))
+        self.assertNotIn("alarm", verdicts.values())
+        return [
+            t
+            for t in range(0, end + 1, rule.step)
+            if in_the_hour(raw, t) > rule.limit >= in_the_hour(cleaned, t)
+            and verdicts[t] != "NO_EVAL"
+            and judged(rule, readings, t, limit)
+        ]
+
+    def test_the_host_as_it_runs_gives_the_same_frames(self):
+        """Random messages: late, together, repeated, without an answer or without a time."""
+        for seed in range(3000):
+            rng = random.Random(seed)
+            delay, drops = rng.choice((0, 5, 20)), rng.random() < 0.5
+            host = Host(20, set_time=rng.choice((0, 10, 30)), delay=delay, drops=drops)
+            messages, t = [], 0
+            for _ in range(rng.randint(2, 12)):
+                t += rng.choice((0, 1, 2, 5, 10, 30))
+                value = rng.choice((True, False) if drops else (3, 4, 5))
+                slow = rng.randint(0, delay) + (rng.random() < 0.15) * rng.randint(1, 40)
+                kind = rng.randrange(20)
+                if kind < 9:
+                    messages.append(change(t, value, t + slow))
+                elif kind < 16:
+                    messages.append(read(t, value if kind > 10 else None, t + slow * (kind > 10)))
+                else:
+                    wait = rng.randint(0, 6)
+                    messages.append(read(t + wait, value, asked=t))
+            if any(not m.change and m.value is not None for m in messages):
+                with self.subTest(seed=seed):
+                    self.used(host, *messages)
+
+
+def in_the_hour(times: list[float], t: float) -> int:
+    """How many of the times lie in the hour that the rule counts at the sample instant t."""
+    return sum(t - HOUR < x <= t for x in times)
+
+
+def judged(rule: Rule, readings: list, t: float, limit: float) -> bool:
+    """Whether the readings allow a verdict at t: the last one is no older than the limit, and no
+    longer gap ended during the wait of the card."""
+    times = [r.time for r in readings if r.time <= t]
+    if t - times[-1] > limit:
+        return False
+    return not any(b - a > limit and t < b + rule.wait for a, b in zip(times, times[1:]))
+
+
+if __name__ == "__main__":
+    unittest.main()

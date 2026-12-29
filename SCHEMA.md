@@ -732,7 +732,10 @@ and with pieces that only some groups of cards carry, and `cards` holds the valu
 each card. Change the file, not the card, then run `python3 tools/lint/shared_text.py --write` and
 `python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
 last words of each text (`from` and `to`) where the text belongs. `counting-rules.yaml` holds the
-conditions of the eight rules that count starts or changes.
+conditions of the eight rules that count starts or changes. The gate step
+`tools/lint/tests/counting_rules_replay.py` replays them with the pinned `oce`: two hosts that make
+the frames of the cards never differ in a verdict, and a host that leaves out the frames on the
+sample instants does.
 
 **Steps of a playbook.** A number alone goes stale without a sign, because the step that has it now
 may be about something else. So a card quotes the title too (C-16):

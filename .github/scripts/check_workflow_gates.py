@@ -178,6 +178,7 @@ PR_GATE = {
         "python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v",
         "python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v",
         "python3 -m unittest tools.lint.tests.pinned_checked_refusal -v",
+        "python3 -m unittest tools.lint.tests.counting_rules_replay -v",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
     ),

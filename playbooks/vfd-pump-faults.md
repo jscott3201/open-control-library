@@ -137,9 +137,9 @@ approved operating and electrical-safety procedure.
 
 ## Step 7 — Review starts and staging (PMP-0004)
 
-1. Use per-pump proof. The rule needs a frame at every 60-second sample instant
-   or more often, and its verdict is NO_EVAL while `yWindowValid` is false; COV
-   loss can hide starts.
+1. Use per-pump proof. The rule needs a frame on every 60-second sample
+   instant and one for each reading, and its verdict is NO_EVAL while
+   `yWindowValid` is false; COV loss can hide starts.
    Slow readings miss starts, and the rule has no alarm delay, so with readings
    further apart than 60 seconds the verdict is NO_EVAL altogether. A quiet
    result also needs readings no further apart than the pump's shortest times on

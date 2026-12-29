@@ -93,7 +93,7 @@ class SharedTextTests(unittest.TestCase):
                     group = "undelayed" if not delay else "covered" if delay >= window else "limited"
                 groups = {group}
                 groups |= {"gated"} if delay < window else set()
-                groups |= {"cleaned"} if fid in CLEANED else set()
+                groups |= {"cleaned"} if fid in CLEANED else {"raw"}
                 groups |= {"mode"} if "Integers.Change" in graph else set()
                 groups |= {"flag"} if fid in CLEANED and "Integers.Change" not in graph else set()
                 groups |= {"unset" if fid in UNSET else "preset"} if fid in CLEANED else set()
