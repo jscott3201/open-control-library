@@ -8,28 +8,40 @@ else. So a reference quotes the title of the step, and the first words of an ite
 
     the `low-delta-t` playbook, Step 2 "Remote fix", item 4 "Check CHW differential pressure reset"
 
-It reads every Markdown file under `faults/` and `routines/`, and compares the number and title of the
-step and the number and first words of the item. The other forms of a reference that it knows are
-refused, and with them some prose that only looks like one; SCHEMA.md lists both. These pass unseen:
+It reads every Markdown file under `faults/`, `routines/` and `playbooks/`, and compares the number and
+title of the step and the number and first words of the item. A number stands once in a step, so a
+playbook with two items of one number in a step is refused. The other forms of a reference that it
+knows are refused, and with them some prose that only looks like one; SCHEMA.md lists both.
+
+A section of a playbook that is no step is cited by its title, right after the playbook and a comma.
+
+The text of `vectors.json` is part of what a receipt is about, so it keeps the short forms it has, such
+as "playbook step 2.1". VECTOR_WORDS holds the title and the words that such a number has to lead to.
+
+These pass unseen:
 
 - a change of the rest of an item, or of the items of a step that is cited whole;
-- an item that moved to the same number in another list of its step;
 - a pointer without a number or the word "step", such as "branch E" or "the playbook's remote fix", a
   number in parentheses, "step (2.3)", and "its second entry" with no reference before it in the
   paragraph;
 - "original step 3" and "§2.6.3 step 3", which are counted as steps of another document;
-- the title of a section that is no step, references inside the playbooks, and `vectors.json`.
+- the title of a section in another place than right after its playbook;
+- in `vectors.json`, "steps" before a number without a playbook in its sentence, and a pointer without a
+  number, such as "the playbook's multi-story warning".
 """
 
+import json
 import re
 import sys
+from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 
 RULE_IDS = r"[A-Z]+-\d{4}(?:(?:, |/)(?:[A-Z]+-)?\d{4})*"
-ITEM = r'item\s+(\d+(?:\.\d+)?)\s+"([^"]+)"'
+ITEM = r'item\s+(\d+(?:\.\d+)*)\s+"([^"]+)"'
 REFERENCE = re.compile(rf'\bStep\s+(\d+[A-Z]?)\s+"([^"]+)"((?:(?:,|,?\s+and)\s+{ITEM})*)')
 # White space inside a paragraph: a blank line or a bullet on the next line ends it.
 SPACE = r"(?:[^\S\n]|\n(?![ \t]*(?:\n|[-*+][ \t])))"
@@ -38,6 +50,9 @@ OTHER_DOCUMENT = re.compile(
     rf"(?:§\d+(?:\.\d+)*|\boriginal){SPACE}+step{SPACE}+\d+(?:\.\d+)*", re.IGNORECASE
 )
 PLAYBOOK_LINK = re.compile(r"\[[^\[\]]*\]\([^)\s]*playbooks/([\w-]+)\.md[^)\s]*\)")
+# From one playbook to another, and the playbook that the text stands in.
+SIBLING_LINK = re.compile(r"\[[^\[\]]*\]\((?:\./)?([\w-]+)\.md[^)\s]*\)")
+THIS_PLAYBOOK = re.compile(r"\bthis\s+(?:playbook|guide)\b")
 PLAYBOOK_PATH = re.compile(r"`?(?:\.\./)*playbooks/([\w-]+)\.md`?")
 MARKER = re.compile(r"[ \t]*(?:[-*+]|(\d+)[.)])[ \t]+(?=\S)")
 HEADING_OR_ROW = re.compile(r"[ \t]*(?:#{1,6}[ \t]|\|.*\|[ \t]*$)")
@@ -46,6 +61,9 @@ FENCE_OR_RULE = re.compile(r"[ \t]*(?:```|~~~|(?:-{3,}|={3,})[ \t]*$)")
 QUOTE = re.compile(r"[ \t]*>[ \t>]*")
 FRONT_MATTER = re.compile(r"---\n.*?^---$", re.DOTALL | re.MULTILINE)
 KEY = re.compile(r"[a-z_]+:")
+HEADING = re.compile(r" {0,3}(#{1,6})[ \t]+(.*)")
+STEP_HEADING = re.compile(r"^ {0,3}#{1,2}[ \t]+Step \d+ — ", re.MULTILINE)
+CODE_FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})")
 # The next sentence begins with anything but a small letter, and no abbreviation ends one.
 SENTENCE_END = re.compile(
     r"(?<!\b[Ee]\.g)(?<!\b[Ii]\.e)(?<!\bvs)(?<!\bcf)[.!?][)\]\"”*_]*(?=\s+[^a-z\s]|\s*$)"
@@ -66,6 +84,35 @@ IN_WORDS = re.compile(
     rf"|\b{ORDINAL}\s+(?:(?:\d+|{NUMBER})\s+)?(?:steps?|items?|entry|entries)\b",
     re.IGNORECASE,
 )
+
+# The references in `vectors.json`: "playbook step 2.1", and "playbook Step 3, COP item 1" for entry 1
+# below the item of Step 3 whose words in bold begin with "COP".
+IN_VECTORS = re.compile(r"\bplaybook [Ss]tep (\d+[A-Z]?)(?:\.(\d+(?:\.\d+)*)|, (\w+) item (\d+))(?![\w.]*\w)")
+# What else in a sentence of `vectors.json` is a number of a step or an item. "The command steps 20% up" is
+# none, so "steps" counts only after a playbook.
+OTHER_IN_VECTORS = re.compile(
+    rf"\b(?:step|items?)[\s#*_-]*(?:(?:no\b\.?|number)\s*)?(?!{MEASUREMENT})\d"
+    r"|\b(?:playbook|guide)\b[^.!?]*?\b(?:steps?|items?|entry|entries)\b",
+    re.IGNORECASE,
+)
+# The title of the step and the first words of the item that each of them means.
+VECTOR_WORDS = {
+    "faults/hp/HP-0001/vectors.json": {
+        "playbook Step 3, COP item 1": ("On-site service", "Check refrigerant charge"),
+    },
+    "faults/hp/HP-0005/vectors.json": {
+        "playbook Step 3, COP item 2": ("On-site service", "Check for refrigerant overcharge"),
+    },
+    "faults/vav/VAV-0001/vectors.json": {
+        "playbook step 2.1": ("Remote fix", "Reduce the minimum airflow setpoint"),
+    },
+}
+CARD_PLAYBOOKS = re.compile(r"^playbooks: *\[(.*)\]", re.MULTILINE)
+
+
+def first_group(match: re.Match) -> str:
+    """What the one group of a pattern with alternatives has found."""
+    return next(filter(None, match.groups()))
 
 
 def plain(text: str) -> str:
@@ -146,38 +193,85 @@ class Step:
     items: list[Item] = field(default_factory=list)
 
 
-def read_steps(text: str) -> dict[str, Step]:
-    """The steps of a playbook by label: "2" for `## Step 2 — …`, "2D" for `### D. …` below it."""
-    steps: dict[str, Step] = {}
-    label, step, item, outer = "", None, None, ""
-    for line in text.splitlines():
-        if heading := re.match(r"(#+)\s+(.*)", line):
-            item = None
+@dataclass
+class Playbook:
+    """The steps by label: "2" for `## Step 2 — …`, "2D" for `### D. …` below it. The sections are the
+    titles of the other headings of that rank."""
+
+    steps: dict[str, Step] = field(default_factory=dict)
+    sections: set[str] = field(default_factory=set)
+
+    def repeated(self) -> list[str]:
+        """The items whose number stands more than once in their step."""
+        return [
+            f"Step {label} has {count} items {number}: a number stands once in a step"
+            for label, step in self.steps.items()
+            for number, count in Counter(item.number for item in step.items).items()
+            if count > 1
+        ]
+
+
+def read_playbook(text: str) -> Playbook:
+    """The steps and sections of a playbook, with what Markdown makes a heading or an entry of a list.
+
+    An entry has the numbers of the entries around it before its own: "2.1". One below a bullet has no
+    number that a text could cite, so it is no item. Code and quotes hold no heading and no item.
+    """
+    playbook = Playbook()
+    label, step, item = "", None, None
+    around: list[tuple[int, str | None]] = []  # the entries that are open: where their text begins, number
+    is_open, fence = False, ""  # whether a paragraph goes on; the marks that began the code
+
+    def leave(indent: int) -> None:
+        while around and around[-1][0] > indent:
+            around.pop()
+
+    for line in text.expandtabs(4).splitlines():
+        indent = len(line) - len(line.lstrip())
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ""
+        elif mark := CODE_FENCE.match(line):
+            fence, item, is_open = mark[1], None, False
+        elif heading := HEADING.match(line):
+            item, is_open = None, False
+            around.clear()
             if len(heading[1]) <= 2:
                 numbered = re.fullmatch(r"Step (\d+) — (.+)", heading[2])
                 label, title = numbered.groups() if numbered else ("", "")
                 name = label
+                if not numbered:
+                    playbook.sections.add(topic(heading[2]))
             else:
                 lettered = re.fullmatch(r"([A-Z])\. (.+)", heading[2]) if label else None
                 if not lettered:
                     continue  # a heading without a letter only groups the items of its step
                 name, title = label + lettered[1], lettered[2]
             step = Step(topic(title)) if name else None
-            if name in steps:
+            if name in playbook.steps:
                 raise ValueError(f"has two steps {name}")
             if step:
-                steps[name] = step
-        elif step and (entry := re.match(r"(\s*)(\d+)\.\s+(.*)", line)):
-            if not entry[1]:
-                outer = entry[2]
-            number = f"{outer}.{entry[2]}" if entry[1] else outer
-            item = Item(number, entry[3])
-            step.items.append(item)
-        elif not line.strip() or re.match(r"\s*[-*+] ", line):
-            item = None
-        elif item:
-            item.text += " " + line.strip()
-    return steps
+                playbook.steps[name] = step
+        elif not line.strip() or QUOTE.match(line):
+            item, is_open = None, False
+        elif (marker := MARKER.match(line)) and not (
+            # As in block_starts: this number only begins the next line of a paragraph.
+            marker[1] not in (None, "1") and is_open and indent >= (around[-1][0] if around else 0)
+        ):
+            leave(indent)
+            item, is_open = None, True
+            numbers = [number for _, number in around] + [marker[1]]
+            around.append((marker.end(), marker[1]))
+            if step and None not in numbers:
+                item = Item(".".join(numbers), line[marker.end() :])
+                step.items.append(item)
+        else:
+            if not is_open:
+                leave(indent)
+            is_open = True
+            if item:
+                item.text += " " + line.strip()
+    return playbook
 
 
 def item_problem(step: Step, number: str, words: str) -> str | None:
@@ -208,22 +302,56 @@ def step_problem(steps: dict[str, Step], label: str, title: str) -> str | None:
     )
 
 
+def section_problem(playbook: Playbook, title: str) -> str | None:
+    if title in playbook.sections:
+        return None
+    for label, step in playbook.steps.items():
+        if step.title == title:
+            return f'"{title}" is Step {label}: cite it as a step'
+    return f'the playbook has no section "{title}"'
+
+
 @dataclass
-class Result:
-    failures: list[str] = field(default_factory=list)
+class Counts:
     files: int = 0
     steps: int = 0
     items: int = 0
+    sections: int = 0
     other_documents: int = 0
 
-    def summary(self) -> str:
+    def __str__(self) -> str:
         return (
-            f"playbook steps: {self.steps} references checked in {self.files} files, with"
-            f" {self.items} items; {self.other_documents} steps of other documents not checked"
+            f"{self.steps} references checked in {self.files} files, with {self.items} items;"
+            f" section titles checked: {self.sections};"
+            f" {self.other_documents} steps of other documents not checked"
         )
 
 
-def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], result: Result) -> None:
+@dataclass
+class Result:
+    failures: list[str] = field(default_factory=list)
+    cards: Counts = field(default_factory=Counts)
+    inside: Counts = field(default_factory=Counts)
+    vectors: Counts = field(default_factory=Counts)
+
+    def summary(self) -> str:
+        return (
+            f"playbook steps: {self.cards}\n"
+            f"playbook steps, inside the playbooks: {self.inside}\n"
+            f"playbook steps, vectors.json: {self.vectors.steps} references checked in"
+            f" {self.vectors.files} files, with {self.vectors.items} items"
+        )
+
+
+def check_text(
+    text: str,
+    where: str,
+    playbooks: dict[str, Playbook],
+    failures: list[str],
+    counts: Counts,
+    own: str | None = None,
+) -> None:
+    """Check the references of one Markdown text. `own` is the playbook that the text itself is."""
     known = "|".join(map(re.escape, sorted(playbooks))) or "(?!)"
     # `@slug@` stands for a playbook that the text names by its link or path.
     name = rf"(?:@([\w-]+)@|`({known})`|(?<![\w-])({known})(?={SPACE}+playbook))"
@@ -232,6 +360,7 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
     almost = re.compile(rf",?\s+((?:of|in|from)\s+(?:[\w-]+\s+){{1,4}}?){name}")
     # A name right before a reference belongs to that one.
     next_one = re.compile(r"(?:\s+playbook)?(?:['’]s)?[,:]?\s+\(?(?=\0)")
+    section = re.compile(rf'{name}(?:{SPACE}+playbook)?,{SPACE}+"([^"]+)"')
     called = rf"(?:\bplaybook|\bguide|{name})"
     unknown_form = re.compile(
         rf"\b(?:steps?|items?){GAP}+(?:(?:no\b\.?|number){GAP}*\d|(?!{MEASUREMENT})\d)"
@@ -248,12 +377,16 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
         return f"@{match[1]}@" + "\n" * match[0].count("\n")
 
     text = PLAYBOOK_PATH.sub(slug, PLAYBOOK_LINK.sub(slug, text.replace('\\"', '"')))
+    if own:
+        text = STEP_HEADING.sub(lambda match: " " * len(match[0]), text)
+        text = SIBLING_LINK.sub(slug, text)
+        text = THIS_PLAYBOOK.sub(lambda match: f"@{own}@" + "\n" * match[0].count("\n"), text)
     text = without_quotes(text)
     starts = block_starts(text)
 
     def report(position: int, what: str) -> None:
         line = text.count("\n", 0, position) + 1
-        result.failures.append(f"{where}:{line}: {what} (C-16)")
+        failures.append(f"{where}:{line}: {what} (C-16)")
 
     def report_form(match: re.Match, offset: int = 0) -> None:
         form = " ".join(match[0].replace("@", "").split())
@@ -269,6 +402,50 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
     def blank(match: re.Match) -> str:
         return re.sub(r"[^\n]", "\0", match[0])
 
+    def playbook_of(match: re.Match, block: str, others: str, cited: str) -> tuple[str, str | None]:
+        """The playbook that a reference belongs to, or why that is not sure."""
+        if named := after.match(block, match.end()):
+            return first_group(named), None
+        # Then it belongs to the last one before it, unless its sentence goes on to another.
+        earlier = [None, *before.finditer(others, 0, match.start())][-1]
+        between = almost.match(others, match.end())
+        apart = between and (
+            f'{cited}: "{" ".join(between[1].split())}" stands between it and its playbook:'
+            ' write "of" or "of the" and then the playbook'
+        )
+        stop = SENTENCE_END.search(others, match.end())
+        sentence_end = stop.start() if stop else len(others)
+        playbook = first_group(earlier) if earlier else own
+        if not playbook:
+            return "", apart or f"{cited}: the paragraph does not name its playbook"
+        later = {
+            first_group(name)
+            for name in before.finditer(others, match.end(), sentence_end)
+            if not next_one.match(others, name.end())
+        } - {playbook}
+        if later:
+            return "", (
+                apart
+                or f"{cited}: it may belong to {' or '.join([playbook, *sorted(later)])}:"
+                ' name its playbook right after it, with "of"'
+            )
+        if own and playbook != own:
+            # Here a reference alone means this playbook, so another one stands right before it.
+            right_before = next_one.match(others, earlier.end())
+            if not right_before or right_before.end() != match.start():
+                return "", (
+                    f"{cited}: it may belong to {own} or {playbook}:"
+                    ' name its playbook right after it, with "of" ("of this playbook")'
+                )
+        if own and not earlier:
+            in_words = re.sub(rf"{name}\s+(?:playbook|guide)", blank, others[:sentence_end])
+            if re.search(r"\b(?:playbook|guide)\b", in_words):
+                return "", (
+                    f"{cited}: its paragraph names a playbook in words:"
+                    " link that playbook, or write \"of this playbook\" after the reference"
+                )
+        return playbook, None
+
     references = 0
     rest = ""  # the text without what is a reference or a step of another document
     for start, end in zip(starts, [*starts[1:], len(text)]):
@@ -281,43 +458,15 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
             label, title = match[1], quoted(match[2])
             cited = f'Step {label} "{title}"'
             items = [(n, quoted(w)) for n, w in re.findall(ITEM, match[3])]
-            result.items += len(items)
-            named = after.match(block, match.end())
-            if not named:
-                # Then it belongs to the last one before it, unless its sentence goes on to another.
-                earlier = [None, *before.finditer(others, 0, match.start())]
-                named = earlier[-1]
-                between = almost.match(others, match.end())
-                apart = between and (
-                    f'{cited}: "{" ".join(between[1].split())}" stands between it and its playbook:'
-                    ' write "of" or "of the" and then the playbook'
-                )
-                if not named and apart:
-                    report(start + match.start(), apart)
-                    continue
-                if not named:
-                    report(start + match.start(), f"{cited}: the paragraph does not name its playbook")
-                    continue
-                stop = SENTENCE_END.search(others, match.end())
-                playbook = next(filter(None, named.groups()))
-                later = {
-                    next(filter(None, name.groups()))
-                    for name in before.finditer(others, match.end(), stop.start() if stop else end)
-                    if not next_one.match(others, name.end())
-                } - {playbook}
-                if later:
-                    report(
-                        start + match.start(),
-                        apart
-                        or f"{cited}: it may belong to {' or '.join([playbook, *sorted(later)])}:"
-                        ' name its playbook right after it, with "of"',
-                    )
-                    continue
-            playbook = next(filter(None, named.groups()))
+            counts.items += len(items)
+            playbook, problem = playbook_of(match, block, others, cited)
+            if problem:
+                report(start + match.start(), problem)
+                continue
             if playbook not in playbooks:
                 report(start + match.start(), f"{cited}: there is no playbook {playbook}")
                 continue
-            steps = playbooks[playbook]
+            steps = playbooks[playbook].steps
             if problem := step_problem(steps, label, title):
                 report(start + match.start(), f"{cited} of {playbook}: {problem}")
                 continue
@@ -327,13 +476,87 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
         if found:
             for match in IN_WORDS.finditer(others, found[0].end()):
                 report_form(match, start)
+        for match in section.finditer(others):
+            counts.sections += 1
+            *names, title = match.groups()
+            playbook = next(filter(None, names))
+            if playbook not in playbooks:
+                report(start + match.start(), f'"{quoted(title)}": there is no playbook {playbook}')
+            elif problem := section_problem(playbooks[playbook], quoted(title)):
+                report(start + match.start(), f"{playbook}: {problem}")
 
     # A number at the start of a line may look like a list entry, so this reads across the blocks.
-    result.other_documents += len(OTHER_DOCUMENT.findall(rest))
+    counts.other_documents += len(OTHER_DOCUMENT.findall(rest))
     for match in unknown_form.finditer(OTHER_DOCUMENT.sub(blank, rest)):
         report_form(match)
-    result.steps += references
-    result.files += bool(references)
+    counts.steps += references
+    counts.files += bool(references)
+
+
+def strings(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict | list):
+        for part in value.values() if isinstance(value, dict) else value:
+            yield from strings(part)
+
+
+def check_vectors(
+    path: Path, where: str, playbooks: dict[str, Playbook], failures: list[str], counts: Counts
+) -> None:
+    """Check the references in the texts of a `vectors.json` against VECTOR_WORDS.
+
+    They name no playbook, so they mean the one that the card beside the file binds.
+    """
+
+    def report(what: str) -> None:
+        failures.append(f"{where}: {what} (C-16)")
+
+    try:
+        texts = list(strings(json.loads(path.read_text(encoding="utf-8"))))
+    except ValueError as error:
+        report(f"its texts cannot be read: {error}")
+        return
+    words = VECTOR_WORDS.get(where, {})
+    card = path.with_name("card.md")
+    bound = CARD_PLAYBOOKS.search(card.read_text(encoding="utf-8")) if card.is_file() else None
+    names = [name.strip() for name in bound[1].split(",") if name.strip()] if bound else []
+    met = set()
+    for text in texts:
+        text = " ".join(text.split())
+        for match in OTHER_IN_VECTORS.finditer(IN_VECTORS.sub("", text)):
+            report(f'"{match[0]}" is no reference that can be checked: write it as "playbook step 2.1"')
+        for match in IN_VECTORS.finditer(text):
+            cited, label = match[0], match[1]
+            met.add(cited)
+            counts.steps += 1
+            counts.items += 1
+            if cited not in words:
+                report(f'"{cited}": enter the title of the step and the words of the item in VECTOR_WORDS')
+                continue
+            if len(names) != 1 or names[0] not in playbooks:
+                report(f'"{cited}": the card has to bind the one playbook that is meant')
+                continue
+            title, first_words = words[cited]
+            steps = playbooks[names[0]].steps
+            problem = step_problem(steps, label, title)
+            if not problem:
+                number = match[2]
+                if match[3]:
+                    groups = [
+                        item.number
+                        for item in steps[label].items
+                        if re.match(rf"{re.escape(match[3])}\b", item.lead() or "")
+                    ]
+                    number = f"{groups[0]}.{match[4]}" if len(groups) == 1 else None
+                    if not number:
+                        problem = f'{len(groups)} items have words in bold that begin with "{match[3]}"'
+                problem = problem or item_problem(steps[label], number, first_words)
+            if problem:
+                report(f'"{cited}" of {names[0]}: {problem}')
+    for cited in words.keys() - met:
+        report(f'VECTOR_WORDS has "{cited}", which the file does not say')
+    counts.files += bool(met)
 
 
 def check(repo: Path) -> Result:
@@ -341,14 +564,26 @@ def check(repo: Path) -> Result:
     playbooks = {}
     for path in sorted((repo / "playbooks").glob("*.md")):
         try:
-            playbooks[path.stem] = read_steps(path.read_text(encoding="utf-8"))
+            playbooks[path.stem] = playbook = read_playbook(path.read_text(encoding="utf-8"))
+            problems = playbook.repeated()
         except ValueError as error:
-            playbooks[path.stem] = {}
-            result.failures.append(f"playbooks/{path.name}: {error} (C-16)")
-    for directory in ("faults", "routines"):
+            playbooks[path.stem] = Playbook()
+            problems = [str(error)]
+        result.failures += [f"playbooks/{path.name}: {problem} (C-16)" for problem in problems]
+    for directory in ("faults", "routines", "playbooks"):
+        inside = directory == "playbooks"
         for path in sorted((repo / directory).rglob("*.md")):
+            check_text(
+                path.read_text(encoding="utf-8"),
+                path.relative_to(repo).as_posix(),
+                playbooks,
+                result.failures,
+                result.inside if inside else result.cards,
+                own=path.stem if inside else None,
+            )
+        for path in sorted((repo / directory).rglob("vectors.json")):
             where = path.relative_to(repo).as_posix()
-            check_text(path.read_text(encoding="utf-8"), where, playbooks, result)
+            check_vectors(path, where, playbooks, result.failures, result.vectors)
     return result
 
 

@@ -38,7 +38,8 @@ values.
    controller owns the final setpoint. Judge the plant against that sequence,
    not against a generic schedule.
 2. Trend the final active setpoint — not a schedule table entry — against the
-   *commissioned* reset driver from Step 1 (for example outdoor air,
+   *commissioned* reset driver from Step 1 "Verify against the commissioned
+   sequence", item 1 "Obtain the commissioned sequence" (for example outdoor air,
    valve-position/zone demand, load, or return temperature, whichever the
    design specifies) over the rule's evaluation window, in both directions:
    what the driver did, and what the setpoint did in response. Keep the
@@ -67,7 +68,7 @@ values.
      water does not follow" from "setpoint never resets" — a trend
      question, answered from the setpoint and delivery trends, not from
      HW-0005/HW-0007 alone. See [hot-water-plant-faults](hot-water-plant-faults.md)
-     Step 3.
+     Step 3 "Investigate distribution, setpoint, and tracking".
 
 ## Step 2 — Remote fix: commission the designed reset
 
@@ -75,7 +76,8 @@ values.
    re-enable it and release the override; record who set it and why (a
    cold-weather complaint override left in place is the usual history).
 2. If endpoints are programmed so close together the plant never leaves its
-   design value, judge that against the commissioned endpoints from Step 1:
+   design value, judge that against the commissioned endpoints from Step 1 "Verify
+   against the commissioned sequence":
    where the design calls for a wider range, commission it; a legitimately
    narrow commissioned range is a design limitation to record, not a
    missing reset to invent.
@@ -113,7 +115,8 @@ values.
 1. Allow the rule's evaluation window to complete with the reset live and
    its gate evaluated (`yPumpSpeedVaried` for HW-0006, `yOatVaried` for
    HW-0008). Confirm from trends, not from the programming screen: the
-   setpoint moves with its *commissioned* driver (Step 1.2), delivered
+   setpoint moves with its *commissioned* driver (Step 1 "Verify against
+   the commissioned sequence", item 2 "Trend the final active setpoint"), delivered
    water follows it, and the critical circuit stays served.
 2. Do not use HW-0005/HW-0007 clearing as confirmation of anything. HW-0005
    clearing when weather turns cold is its `yMildWeather` gate going false

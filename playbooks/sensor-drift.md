@@ -8,7 +8,7 @@
 | **Typical cost** | $50–$200 per sensor (recalibrate or replace) |
 | **Energy impact** | EEM-01: 0–5% site energy from sensor recalibration; ~15% prevalence. The direct energy impact of one drifted sensor is small, but the cascade is not — a single biased OAT sensor can disable the economizer (0–7% waste), trigger false alarms across multiple rules, and mask real faults. |
 
-Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 165–166). SYS-0009 (flatline) and SYS-0010 (spike) are library-authored additions; the reference's row predates them. AHU-0012 and AHU-0013 do not bind this guide directly: their SAT/MAT sensor-error diagnoses are nevertheless worked here whenever either rule fires, as the explicit checks in [coil-capacity](coil-capacity.md) Step 1 require.
+Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 165–166). SYS-0009 (flatline) and SYS-0010 (spike) are library-authored additions; the reference's row predates them. AHU-0012 and AHU-0013 do not bind this guide directly: their SAT/MAT sensor-error diagnoses are nevertheless worked here whenever either rule fires, as the explicit checks in [coil-capacity](coil-capacity.md) Step 1 "Verify the fault and clear the cheap explanations first", item 4 "Explicit sensor-drift checks", require.
 
 ## Step 1 — Verify the fault
 

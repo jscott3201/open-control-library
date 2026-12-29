@@ -50,8 +50,9 @@ coil.
 5. Look for a fighting heat source, but prove it with field evidence, not
    temperatures alone: a temperature pattern consistent with heating in
    cooling (or cooling in heating) sends you to
-   [simultaneous-hc](simultaneous-hc.md) Step 3's command-and-observe valve
-   checks and to the inactive-coil rules AHU-0014/AHU-0015, whose temperature
+   the command-and-observe valve checks of [simultaneous-hc](simultaneous-hc.md)
+   Step 3 "On-site service (if remote fix doesn't resolve)" and to the inactive-coil
+   rules AHU-0014/AHU-0015, whose temperature
    change while commanded closed is an indication to investigate at the
    valve, not proof of leakage by itself.
 
@@ -84,7 +85,8 @@ SAT.
    temperatures on both sides together with airflow and duty. Flow with
    little measured transfer is consistent with fouling or air binding (and
    undersizing is a design-duty comparison, not a field inference from
-   temperatures); no measured flow with travel proven points back at step 2.
+   temperatures); no measured flow with travel proven points back at Step 3
+   "On-site service: separate valve, flow, coil, and plant", item 2 "Did water move?".
 4. **Does the plant arrive?** Measure entering conditions and available
    differential pressure *at this coil's branch* and compare with the
    commissioned design for its circuit. A header temperature or a collapsed
@@ -122,7 +124,8 @@ SAT.
 - [sat-tracking-tuning](sat-tracking-tuning.md) — a miss below saturation is
   AHU-0033's case, not this one; do not retune a saturated coil.
 - [sensor-drift](sensor-drift.md) — the AHU-0012/AHU-0013 sensor checks in
-  Step 1, and any SAT or MAT reading that fails them.
-- [stuck-actuator](stuck-actuator.md) — when Step 3.1 proves the valve did
-  not move.
+  Step 1 "Verify the fault and clear the cheap explanations first" of this guide, and any
+  SAT or MAT reading that fails them.
+- [stuck-actuator](stuck-actuator.md) — when Step 3 "On-site service: separate valve,
+  flow, coil, and plant", item 1 "Did the valve move?", of this guide proves it did not.
 - [simultaneous-hc](simultaneous-hc.md) — when a fighting source is proven.

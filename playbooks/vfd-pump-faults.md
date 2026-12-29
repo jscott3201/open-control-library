@@ -71,7 +71,8 @@ approved operating and electrical-safety procedure.
    process sensor, and the direction of the loop before calling the equipment
    undersized. A drive that a current, torque, or thermal limit, or a maximum set in
    the drive, holds more than 5 points below its command is VFD-0001: go back to
-   Step 2. A maximum in the drive that is closer (95 to 97% with the defaults) is not
+   Step 2 "Compare speed command and feedback". A maximum in the drive that is closer
+   (95 to 97% with the defaults) is not
    seen by VFD-0001. Enter it as `max_speed` of VFD-0003.
 4. At maximum speed, inspect filters, coils, strainers, dampers, valves, belts,
    couplings, impellers, and the distribution path for restrictions or

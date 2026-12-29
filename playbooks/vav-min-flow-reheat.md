@@ -34,7 +34,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the
    reheat valve active?
 4. Count how many boxes are flagged (leave out boxes that only VAV-0003
-   flags: cold supply air does not cause that alarm, see step 2.2):
+   flags: cold supply air does not cause that alarm, see Step 2 "Remote fix",
+   item 2 "If the reheat valve is commanded open"):
    - More than 50% of boxes flagged → likely an air-handler-level issue
      (supply air temperature set too low, forcing excess reheat). See the
      [missing-reset](missing-reset.md) playbook. PNNL-27338 AIRCx check
@@ -47,7 +48,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 ## Step 2 — Remote fix
 
 1. Reduce the minimum airflow setpoint to the lowest primary airflow the zone
-   needs for ventilation (step 1.1). Do not go down to its outdoor air figure when
+   needs for ventilation (Step 1 "Verify the fault", item 1 "For each flagged VAV
+   box"). Do not go down to its outdoor air figure when
    part of the air is recirculated: the zone would get too little outdoor air.
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
    be higher than necessary. G36 recommends a minimum of 20% of design
@@ -84,7 +86,8 @@ replacement procedures.
    periods sits close to that primary airflow, not below it, and reheat energy has
    dropped (valve mostly closed when the zone is comfortable).
 2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
-   step 2.2, not on a lower minimum.
+   Step 2 "Remote fix", item 2 "If the reheat valve is commanded open", not on a lower
+   minimum.
 3. If more than 50% of boxes were affected, the air-handler-level fault (SAT
    setpoint too low) should also improve or resolve.
 4. At 5–16% of site energy, this fix alone often pays for the entire FDD

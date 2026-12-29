@@ -41,7 +41,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164). HW-
    valves throttle excessively and water bypasses through the coils too
    quickly to transfer full heat. Resetting DP based on the most-open valve
    position is worth 0.5–2% site energy as a whole measure; a pressure change
-   alone gives no percentage ([missing-reset](missing-reset.md), Step 4).
+   alone gives no percentage ([missing-reset](missing-reset.md),
+   Step 4 "Confirm resolution").
 
 ## Step 3 — On-site service
 

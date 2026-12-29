@@ -14,8 +14,8 @@ Checks, per the general-namespace contract:
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
   - a text that several cards share is the text of its source (shared_text.py)
-  - a reference to a step of a playbook has the number and the title of that step
-    (playbook_steps.py); the number of references is printed
+  - a reference to a step of a playbook has the number and the title of that step, in a card, a
+    playbook and vectors.json (playbook_steps.py); the number of references is printed
 """
 
 import re
