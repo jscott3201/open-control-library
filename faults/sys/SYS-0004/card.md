@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0004 (pdf pp. 141-142) — equation, AlarmDelay 15 min, severity 3 (warning), the four diagnoses, and the whole impact profile"
@@ -112,9 +112,13 @@ The reference's four, in its order:
 4. Interlock with the AHU not configured — the fan has no relationship to the
    air handler it belongs with, which is SYS-0008's subject
 
+A fifth is the library's: wind or stack pressure, through an open damper, holds an airflow
+or pressure proof on while the fan stands still. Nothing is broken. Measure the motor
+current before the schedule or the relay is changed.
+
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except for
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except for
 the method (see Deviations).
 The waste is the metered fan power plus the conditioning penalty, the thermal
 cost of replacing what went out the roof. The rule reads a fan status, the hours of use
@@ -127,9 +131,13 @@ sensitivity is heating-dominant: the fan does not care about the weather, the
 makeup air does, and an unbalanced building in January pays for every cubic
 metre twice — once to heat it and once in perimeter complaints next morning.
 
+Confidence is MEDIUM because the rule takes the run status alone as the sign that the fan
+runs. Wind or stack pressure, through an open damper, can hold an airflow or pressure
+proof on while the fan stands still (Possible Diagnoses).
+
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
+Scope 2, PROXY_EMISSIONS; the reference's range is 200-2,000
 kg CO₂e/yr covering the fan plus the conditioning penalty. Avoided-emissions
 basis MOER (marginal) — the unoccupied schedule can include daylight hours, and
 marginal emissions depend on the region and actual operating hours. The conditioning half is Scope 1 wherever the makeup

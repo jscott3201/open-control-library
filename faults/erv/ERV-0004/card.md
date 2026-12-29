@@ -106,10 +106,14 @@ opposites. Agreement clears without an off-delay.
 
 ## Energy Impact
 
-PROTECTIVE, HIGH confidence, PROXY_ESTIMATION. A fail-to-start can remove most
+PROTECTIVE, PROXY_ESTIMATION. A fail-to-start can remove most
 of the intended heat recovery while downstream coils silently make up the load;
 an unexpected run adds motor/pump power and can oppose bypass or frost intent.
 Duration is known, but power and lost recovered heat are host-side quantities.
+
+Confidence is HIGH because no healthy state is known that holds the proof on while the
+device stands still. In a runaround loop, water can move a little by natural circulation,
+but far less than the flow that a proof of a running pump is set for.
 
 ## Emissions Impact
 

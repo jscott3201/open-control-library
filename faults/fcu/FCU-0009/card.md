@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2021 addendum u, §5.22.5.2 — the supply fan alarm of a fan coil unit: 15 s of status against command; the off side is judged once the fan has been commanded off for 60 s and is a Level 4 alarm. The fan coil unit section itself came with 36-2018 addendum q, as §5.20"
@@ -107,6 +107,9 @@ too short or too long fails.
    contact
 5. A long coast-down: `command_off_time` is shorter than the fan needs, and the alarm
    comes at every stop and clears by itself
+6. Ventilation air that is ducted through the unit and passes the stopped fan or turns it,
+   and so holds an airflow, speed or rotation proof on. Nothing is broken. Measure the
+   motor current
 
 ## Energy Impact
 
@@ -114,6 +117,9 @@ EXCESS_CONSUMPTION, PROXY_ESTIMATION. An FCU fan that runs without a command was
 electricity for as long as the alarm is active: measured fan kW times those hours.
 Unwanted heating or cooling may come on top; it needs its own data and is not part of
 the estimate.
+
+Confidence is MEDIUM because ventilation air that is ducted through the unit can hold an
+airflow, speed or rotation proof on while the fan stands without power (diagnosis 6).
 
 ## Emissions Impact
 
