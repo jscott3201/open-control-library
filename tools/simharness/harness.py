@@ -80,10 +80,18 @@ def configure_period_and_timestep(b: dict, begin, end) -> None:
         b["Timestep"] = {"simharness timestep": {"number_of_timesteps_per_hour": tph}}
 
 
+def read_rows(csv_path: Path) -> list[list[str]]:
+    """The header and the data rows of an EnergyPlus output."""
+    try:
+        with open(csv_path) as f:
+            return list(csv.reader(f))
+    except csv.Error as error:
+        raise ValueError(f"{csv_path}: not readable as CSV: {error}") from error
+
+
 def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     """Validate cadence and prove that CSV dates match the requested period."""
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     if len(rows) < 3:
         raise ValueError(f"{csv_path}: not enough rows to establish cadence")
     period_start = datetime(2001, *begin)
@@ -263,8 +271,23 @@ def col(header: list[str], key: str, var: str) -> int:
     raise ValueError(f"the EnergyPlus output has no column {shown(pat)}")
 
 
+def cells(rows: list[list[str]], idx: int) -> list[str]:
+    """One column of the data rows. A row that ends before the column is refused.
+
+    A row can end early and be sound: EnergyPlus leaves the columns at its end off where they
+    have no value, such as those of an hourly variable between the hours. So the bound is each
+    column that the harness reads, and not the length of the header.
+    """
+    for number, row in enumerate(rows, 1):
+        if len(row) <= idx:
+            raise ValueError(
+                f"data row {number} has {len(row)} values and ends before column {idx + 1}, "
+                "which the harness reads; the output is not complete")
+    return [row[idx] for row in rows]
+
+
 def series(rows, idx, scale=1.0):
-    return [round(float(r[idx]) * scale, ROUND) for r in rows]
+    return [round(float(text) * scale, ROUND) for text in cells(rows, idx)]
 
 
 def to_steps(vals: list) -> list | float | bool:
@@ -280,8 +303,7 @@ def to_steps(vals: list) -> list | float | bool:
 
 
 def extract(csv_path: Path, loops: dict) -> dict:
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
     out = {}
     oat_i = col(header, "Environment", "Site Outdoor Air Drybulb Temperature")
@@ -697,12 +719,12 @@ def cooling_rates(header: list[str], data: list[list[str]], chiller: str) -> lis
             f"the EnergyPlus output has {len(columns)} columns {shown(wanted)}, not one; "
             "an output of an older harness has none: run it again without --reuse")
     rates = []
-    for number, row in enumerate(data, 1):
-        rate = finite(row[columns[0]])
+    for number, text in enumerate(cells(data, columns[0]), 1):
+        rate = finite(text)
         if not rate > -ROUNDING_W:
             raise ValueError(
                 f"data row {number}: the cooling rate of {shown(chiller)} is "
-                f"{shown(row[columns[0]])}, not a number of watts from 0 up")
+                f"{shown(text)}, not a number of watts from 0 up")
         rates.append(max(rate, 0.0))
     return rates
 
@@ -722,7 +744,7 @@ def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float
         percent = sum(rates) / design_w * 100.0
         if not percent <= MAX_LOAD_PERCENT:
             raise ValueError(
-                f"data row {number}: the chillers make {percent:.4g}% of the design load of "
+                f"data row {number}: the chillers make {percent}% of the design load of "
                 f"{design_w:.4g} W, above the limit of {MAX_LOAD_PERCENT:.0f}% for a plausible "
                 "loop; a cooling rate or the design load is wrong")
         load.append(round(percent, ROUND))
@@ -730,14 +752,12 @@ def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float
 
 
 def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
     for number, row in enumerate(data, 1):
-        if len(row) != len(header):
+        if len(row) > len(header):
             raise ValueError(
-                f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns; "
-                "the output is not complete")
+                f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
     oat = series(data, col(header, "Environment", "Site Outdoor Air Drybulb Temperature"))
     fams = {}
     if "chw" in pn:
@@ -980,8 +1000,7 @@ def vavcal(b, bdir, out, epw, begin, end, args):
         print(f"vavcal: {len(zones)} terminals; running EnergyPlus…")
         csv_path = run_energyplus(pj, epw, out / "ep")
     validate_csv_timeline(csv_path, begin, end)
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
     import statistics as st
     temperr_stats, dterr_stats = [], []

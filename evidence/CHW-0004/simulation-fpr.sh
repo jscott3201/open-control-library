@@ -23,6 +23,7 @@ july=(
   "CoolSys1_Supply: design cooling load 2102261 W from the sizing results"
   "  CHW-0004: 11 loaded window(s), 2315 evaluated tick(s), lowest delta-T 3.97 K"
   "CHW-0004: PASS"
+  "longest time below 4.165 K (half of the loop's 8.33 K) at a load above 40%: 43 min"
 )
 january=(
   "CoolSys1_Supply: design cooling load 2102261 W from the sizing results"
@@ -59,6 +60,43 @@ simulate() { # <name> <first day> <last day>
     [ $? -eq 1 ]
 }
 
+# How long the replayed delta-T stays, without a break, below the line that the design value of the
+# loop would give. The rule needs 60 minutes. One sample of the replay stands for one minute.
+longest_low_delta_t() { # <name>
+  python3 - "$building/building.epJSON" "$out/$1/replay/CHW-0004/vectors.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+model, vectors = (json.loads(Path(path).read_text()) for path in sys.argv[1:])
+loop = "CoolSys1_Supply"
+design = next(sizing["loop_design_temperature_difference"]
+              for sizing in model["Sizing:Plant"].values()
+              if sizing["plant_or_condenser_loop_name"].upper() == loop.upper())
+assert vectors["clock"]["step_s"] == 60
+
+
+def samples(signal):
+    steps = signal if isinstance(signal, list) else [{"t": 0, "value": signal}]
+    changes = {step["t"]: step["value"] for step in steps}
+    value = None
+    for t in range(0, vectors["clock"]["horizon_s"] + 1, 60):
+        value = changes.get(t, value)
+        yield value
+
+
+inputs = vectors["scenarios"][0]["inputs"]
+longest = low = 0
+for entering, leaving, load in zip(*(samples(inputs[point]) for point in (
+        "Entering_Chilled_Water_Temperature_Sensor", "Leaving_Chilled_Water_Temperature_Sensor",
+        "Chiller_Load_Sensor")), strict=True):
+    low = low + 1 if entering - leaving < design / 2 and load > 40.0 else 0
+    longest = max(longest, low)
+print(f"longest time below {design / 2:.3f} K (half of the loop's {design:g} K) "
+      f"at a load above 40%: {longest} min")
+PY
+}
+
 expect() { # <name> <line>...
   local log=$out/$1.log line failed=0
   shift
@@ -72,7 +110,7 @@ expect() { # <name> <line>...
   done
   if [ "$failed" -ne 0 ]; then
     echo "the run says ($log):"
-    grep -E 'CHW-0004|design cooling load|simharness:' "$log" || tail -n 5 "$log"
+    grep -E 'CHW-0004|design cooling load|longest time|simharness:' "$log" || tail -n 5 "$log"
   fi
   return "$failed"
 }
@@ -82,6 +120,7 @@ simulate january 1-6 1-12 & january_run=$!
 status=0
 wait "$july_run" || status=1
 wait "$january_run" || status=1
+longest_low_delta_t july >> "$out/july.log" 2>&1 || status=1
 echo "6 to 12 July:"
 expect july "${july[@]}" || status=1
 echo "6 to 12 January:"

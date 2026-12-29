@@ -201,7 +201,9 @@ refuses the run. It ends with the reason when
 - the sizing results have no design load above 0 for the loop, have two, or end inside
   that line;
 - a cooling rate is missing or not a number from 0 up (above -1 W counts as 0);
-- a row of the output is not as long as its header;
+- a row of the output is longer than the header, or ends before a column that the harness
+  reads. A shorter row alone is no fault: EnergyPlus leaves off the columns at the end
+  that have no value, such as those of an hourly variable between the hours;
 - the load is above 300% of the design load, which only a wrong rate or a wrong design
   load gives: a full set of spare chillers at 120% of their capacity makes 240%;
 - the chillers it reads are not, by type and name, exactly the equipment on the supply

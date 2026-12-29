@@ -390,27 +390,76 @@ class LoopLoadGateTests(unittest.TestCase):
             with self.subTest(case):
                 self.output([(0.5, 0.5e6), (0.5, 0.5e6)], edit)
                 self.refused(reason)
+        # EnergyPlus ends the header with a blank.
+        self.output([(0.5, 0.5e6), (0.5, 0.5e6)], rename(f" {column}(TimeStep) "))
+        self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
         # The rounding of a chiller that is off is no cooling, and no reason to refuse.
         self.sizing("1000.0")
         self.output([(0.5, 500.0), (0.0, 0.0)], lambda rows: [
             row.__setitem__(rate + 4, "-0.9") for row in rows[1:]])
         self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
 
-    def test_a_row_that_is_not_as_long_as_the_header_is_refused(self):
+    @staticmethod
+    def add_hourly_columns(rows):
+        """Two hourly columns at the end; between the hours EnergyPlus writes neither of them."""
+        rows[0] += ["A:Zone Air Temperature [C](Hourly)", "B:Zone Air Temperature [C](Hourly)"]
+        for row in rows[60::60]:
+            row += [21.0, 22.0]
+
+    def test_hourly_columns_that_are_absent_between_the_hours_are_accepted(self):
         self.sizing("2000000.0")
-        for case, edit, values in [
-            ("short", lambda rows: rows[7].pop(), 12), ("long", lambda rows: rows[7].append(1), 14),
-            ("blank", lambda rows: rows[7].clear(), 0),
-        ]:
-            with self.subTest(case):
-                self.output([(0.5, 0.5e6), (0.5, 0.5e6)], edit)
-                self.refused(f"data row 7 has {values} values for 13 columns")
+
+        def edit(rows):
+            rows[7][-1], rows[60][-1] = 5.5, 4.5
+            self.add_hourly_columns(rows)
+
+        self.output([(0.5, 0.5e6), (0.7, 0.7e6)], edit)
+        with self.csv.open() as f:
+            self.assertEqual({len(row) for row in csv.reader(f)}, {13, 15})
+        points = self.extract()
+        self.assertEqual(points["Chiller_Load_Sensor"], [60.0] * self.SAMPLES)
+        self.assertEqual(points["Leaving_Chilled_Water_Temperature_Sensor"],
+                         [6.7] * 6 + [5.5] + [6.7] * 52 + [4.5] + [6.7] * 60)
+
+    def test_a_row_that_ends_before_a_column_the_harness_reads_is_refused(self):
+        self.sizing("2000000.0")
+
+        def cut(length, hourly):
+            def edit(rows):
+                if hourly:
+                    self.add_hourly_columns(rows)
+                del rows[7][length:]
+            return edit
+
+        # Column 13 is the outlet temperature, 10 the cooling rate of the second chiller and 2 the
+        # outdoor temperature.
+        for length, column in [(12, 13), (9, 10), (0, 2)]:
+            for hourly in (False, True):
+                with self.subTest(length=length, hourly=hourly):
+                    self.output([(0.5, 0.5e6), (0.5, 0.5e6)], cut(length, hourly))
+                    self.refused(f"^data row 7 has {length} values and ends before column {column}, "
+                                 "which the harness reads; the output is not complete$")
+        header = ["t", "C:Chiller Evaporator Cooling Rate [W](TimeStep)"]
+        with self.assertRaisesRegex(ValueError, "data row 2 has 1 values and ends before column 2"):
+            harness.cooling_rates(header, [["t", "1.0"], ["t"]], "c")
+
+    def test_a_row_longer_than_the_header_is_refused(self):
+        self.sizing("2000000.0")
+        self.output([(0.5, 0.5e6), (0.5, 0.5e6)], lambda rows: rows[7].append(1))
+        self.refused("data row 7 has 14 values for 13 columns$")
+
+    def test_an_output_without_any_column_that_the_harness_reads_is_refused(self):
+        self.sizing("2000000.0")
+        self.output([(0.5, 0.5e6), (0.5, 0.5e6)], lambda rows: [
+            row.__setitem__(slice(1, None), ["A:Zone Air Temperature [C](Hourly)"][:not i])
+            for i, row in enumerate(rows)])
+        self.refused("no column 'ENVIRONMENT:Site Outdoor Air Drybulb Temperature'")
 
     def test_a_load_far_above_the_design_load_is_refused(self):
         limit = "above the limit of 300% for a plausible loop"
         for case, rates, design, reason in [
-            ("a sizing result cut or in another unit", (1e6, 1e6), "2102.26", rf"make 9.514e\+04% .*{limit}"),
-            ("just above", (3.1e6, 3.1e6), "2000000.0", f"make 310% .*{limit}"),
+            ("a sizing result cut or in another unit", (1e6, 1e6), "2102.26", rf"make 95135\.\d+% .*{limit}"),
+            ("just above", (3e6, 3.000002e6), "2000000.0", rf"make 300\.0001\d*% .*{limit}"),
             ("a ratio that is not finite", (1e6, 1e6), "3e-308", f"make inf% .*{limit}"),
             ("a sum that is not finite", (1e308, 1e308), "2000000.0", f"make inf% .*{limit}"),
         ]:
@@ -418,6 +467,10 @@ class LoopLoadGateTests(unittest.TestCase):
                 self.output([(0.5, rate) for rate in rates])
                 self.sizing(design)
                 self.refused(reason)
+        # The limit itself is accepted.
+        self.output([(1.0, 3e6), (1.0, 3e6)])
+        self.sizing("2000000.0")
+        self.assertEqual(self.extract()["Chiller_Load_Sensor"], [300.0] * self.SAMPLES)
         # A spare chiller and cold condenser water take a sound loop above 100%.
         self.output([(1.0, 2.4e6), (1.0, 2.4e6)])
         self.sizing("2000000.0")
@@ -469,6 +522,11 @@ class LoopLoadGateTests(unittest.TestCase):
             rows[100][-2] = 10.0  # 3.3 K inside it
 
         lines = self.run_command(edit).splitlines()
+        # The first and the last sample of the window count, and the one before it does not.
+        for sample, lowest in [(5, 5.3), (6, 2.3), (287, 2.3)]:
+            with self.subTest(sample=sample):
+                printed = self.run_command(lambda rows: rows[sample + 1].__setitem__(-2, 9.0))
+                self.assertIn(f"lowest delta-T {lowest:.2f} K\n", printed)
         self.assertIn("CoolSys1: design cooling load 2000000 W from the sizing results", lines)
         # From 1800 s to the last sample at 86,100 s.
         self.assertIn(
@@ -478,7 +536,10 @@ class LoopLoadGateTests(unittest.TestCase):
 
     def test_the_command_ends_a_refused_input_with_its_reason_and_no_traceback(self):
         for case, edit, reason in [
-            ("short row", lambda rows: rows[7].pop(), "data row 7 has 12 values for 13 columns"),
+            ("short row", lambda rows: rows[7].pop(), "data row 7 has 12 values and ends before"),
+            ("a cell above the limit of the reader",
+             lambda rows: rows[7].__setitem__(2, "x" * (csv.field_size_limit() + 1)),
+             "eplusout.csv: not readable as CSV: field larger than field limit"),
             ("blank line", lambda rows: rows[7].clear(), "cannot parse EnergyPlus Date/Time ''"),
             ("no cooling rate", lambda rows: rows[7].__setitem__(5, ""), "is '', not a number"),
             ("a long cell of another variable", lambda rows: rows[7].__setitem__(2, "x" * 10**5),

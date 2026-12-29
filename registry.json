@@ -4375,9 +4375,9 @@
       "equipment": "chw",
       "files": [
         {
-          "bytes": 24606,
+          "bytes": 24715,
           "path": "card.md",
-          "sha256": "c4effe2cbae8c4aeea92f6ce504f8c207ed405e5078e0c679a11bf9838db4d91"
+          "sha256": "988a01a708d100c2ee629130533074270d171e9e42accf068910dc8ce910ef93"
         },
         {
           "bytes": 4249,
