@@ -128,23 +128,23 @@ delays.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. The rule sees a state index
-and nothing else, so it cannot say what any transition cost. The reference puts
-the loss at 1–3% of AHU energy, split between actuator wear and the transitions
-themselves, where a coil is charged and then abandoned before the air stream
-has settled. Confidence is LOW because no controlled study isolates cycling
-losses from the deadband change that fixes them and no PNNL measure covers
-sequencing stability. Climate-neutral. Size the opportunity per Energy Impact
-Reference §4.4 (unstable hours × AHU coil and fan power); this rule contributes
-the hours.
+COMFORT_ENERGY, QUALITATIVE_ONLY. The rule sees a state index and nothing else, so
+it cannot say what any transition cost. The reference puts the loss at 1–3% of AHU
+energy, split between actuator wear and the transitions themselves, where a coil is
+charged and then abandoned before the air stream has settled. No controlled study
+isolates cycling losses from the deadband change that fixes them, and no PNNL
+measure covers sequencing stability. Confidence is LOW because the alarm is a hint:
+the rule counts state changes and reads nothing that shows why, so confirm the cause
+on site. Climate-neutral. Size the opportunity per Energy Impact Reference §4.4
+(unstable hours × AHU coil and fan power); this rule contributes the hours.
 
 ## Emissions Impact
 
-Scope 1 + 2, QUALITATIVE_EMISSIONS, LOW confidence; on the order of
-5–15 kg CO₂e/yr from cycling losses. Both scopes appear because the transitions
-being counted cross between them — gas at the boiler and electricity at the
-chiller for the same hour of indecision. The magnitude is small enough that the
-number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
+Scope 1 + 2, QUALITATIVE_EMISSIONS; on the order of 5–15 kg CO₂e/yr from cycling
+losses. Both scopes appear because the transitions being counted cross between them
+— gas at the boiler and electricity at the chiller for the same hour of indecision.
+The magnitude is small enough that the number is an order of magnitude, not an
+estimate. Avoided-emissions basis: N/A.
 
 ## Deviations
 

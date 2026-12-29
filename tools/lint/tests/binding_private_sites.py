@@ -6,7 +6,7 @@ from tools.lint.tests.binding_literals import SITE, TERMS, digest, encoded, rows
 from tools.lint.tests.binding_private import ANSWERS, result
 from tools.lint.tests.binding_sites import check_requests
 
-ENVELOPES_SHA256 = "1cb80a6f37902a2f16a28b00d9b2c0a5957d6301c5239c3b4e81f12138351114"
+ENVELOPES_SHA256 = "52f520c41babf3b33a8c8fa7e8ddb55bdaca365db2b73c833a18d32dd5284a30"
 
 
 def replacement(report, key, candidates, decision, winner, reasons, facts):

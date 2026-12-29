@@ -198,10 +198,11 @@ the cycling itself — strokes that overshoot and correct, coil energy on excurs
 that cancel out, and the fan and pump work behind them. The reference puts this at
 1–3% of AHU energy while the hunting lasts; no controlled study isolates oscillation
 losses from the tuning changes that fix them. Confidence is LOW because the alarm is
-a hint that needs a check on site: a loose SAT wire or a failing transmitter gives
-the same scatter on a loop that is tuned well (diagnosis 4). Runtime estimation
-follows Energy Impact Reference §4.4 (hunting hours × AHU coil and fan power) — this
-rule contributes the hours, not the kilowatts. Climate-neutral.
+only a hint, and no repair should be ordered on it before a check on site: a loose
+SAT wire or a failing transmitter gives the same scatter on a loop that is tuned
+well (diagnosis 4). Runtime estimation follows Energy Impact Reference §4.4 (hunting
+hours × AHU coil and fan power) — this rule contributes the hours, not the
+kilowatts. Climate-neutral.
 
 ## Emissions Impact
 

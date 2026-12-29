@@ -118,11 +118,11 @@ energy there is depends on the cause — duct leakage means the fan produces air
 never reaches a zone, an obstruction means the fan spends pressure across the
 blockage, and a slipping belt or derated drive costs comfort and a repair bill
 instead. No PNNL measure covers this fault, hence no range. Confidence is LOW
-because the alarm is a hint that needs a check on site: a plugged sensing tube on a
-healthy duct gives the same trace as a collapsed one (diagnosis 5). Climate-neutral.
-If a leakage or obstruction cause is confirmed, size the recovered fan energy per
-Energy Impact Reference §4.4 from fan hours and the pressure spent against the
-defect.
+because the alarm is only a hint, and no repair should be ordered on it before a
+check on site: a plugged sensing tube on a healthy duct gives the same trace as a
+collapsed one (diagnosis 5). Climate-neutral. If a leakage or obstruction cause is
+confirmed, size the recovered fan energy per Energy Impact Reference §4.4 from fan
+hours and the pressure spent against the defect.
 
 ## Emissions Impact
 

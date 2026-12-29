@@ -151,7 +151,9 @@ class FaultBundleTests(unittest.TestCase):
             "**`confidence`** says how sure a sustained alarm is, with every gate met.",
             "`HIGH`: no healthy state is known that gives it.",
             "`MEDIUM`: the card names a healthy state or another fault that can still give it.",
+            "A cause of the card's own finding is not a reason, however the finding came about.",
             "`LOW`: a hint that needs a check on site.",
+            "`LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a hint",
             "It does not speak about the energy figure; `estimation_method` does",
             "`DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power",
             "`BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline",
@@ -225,7 +227,7 @@ class FaultBundleTests(unittest.TestCase):
     def test_the_values_of_the_141_cards(self):
         cards = [read_card(path.parent)[0] for path in sorted(REPO.glob("faults/*/*/card.md"))]
         self.assertEqual(
-            Counter(card["confidence"] for card in cards), {"HIGH": 33, "MEDIUM": 87, "LOW": 21}
+            Counter(card["confidence"] for card in cards), {"HIGH": 32, "MEDIUM": 88, "LOW": 21}
         )
         self.assertEqual(
             Counter(card["estimation_method"] for card in cards),

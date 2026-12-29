@@ -605,13 +605,17 @@ first needs it.
 
 - **`confidence`** says how sure a sustained alarm is, with every gate met.
   - `HIGH`: no healthy state is known that gives it.
-  - `MEDIUM`: the card names a healthy state or another fault that can still give it.
+  - `MEDIUM`: the card names a healthy state or another fault that can still give it. A cause of the
+    card's own finding is not a reason, however the finding came about.
   - `LOW`: a hint that needs a check on site.
 
   It does not speak about the energy figure; `estimation_method` does, and the two move
-  independently. Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence".
-  Such a line repeats the field. New or edited cards leave the confidence out of it. A sentence that
-  gives the reason for the value stays, and the reason is about the alarm.
+  independently. `LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a
+  hint and that no repair should be ordered on it before a check on site, whatever else it names.
+
+  Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence". Such a line
+  repeats the field. New or edited cards leave the confidence out of it. A sentence that gives the
+  reason for the value stays, and the reason is about the alarm.
 - **`estimation_method`** says where the energy figure of the card comes from.
   - `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A
     heat rate that the host calculates from measured flows and measured temperatures counts as

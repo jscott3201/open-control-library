@@ -48,15 +48,15 @@ from tools.lint.tests.binding_sites import (
 # `tools/update_digests.py --write` writes these when a card, a graph or a dictionary moves.
 STALE = "stale digest: run python3 tools/update_digests.py --write"
 AHU_0031_REQUEST_SHA256 = (
-    "1e1eeeec0632eb347c56f674e7b51179d186255b4302b0d3b2f2c2d5ed6a3277"
+    "826ac0b4edc79534602e4ed2bacadd85aabc3aa615763b332b1d6a70d17e942f"
 )
 SITE_REQUESTS_SHA256 = (
-    "3664231d985ba25a2740c66ccfa02eaab0711ebdf757224cbf1f8d2641ac3637"
+    "0b09e123b85cad4f4fd1ba7217e4f6bd9447447002bcfbc746ab52ea9cca855b"
 )
 BASELINE_REQUESTS_SHA256 = (
-    "a7461f2d3ccb161b6725a32764d4608f21c713a4cadcba1d42b3559970cd332d"
+    "c37a9118dca0ed7e0123bf379c69332543074da66b9ef70ddde1a1b0c7c21926"
 )
-REGISTRY_SHA256 = "6c1015dd66b0cbc69984a1492215e606238dc0e01dd4d28832cbde15be5c7c85"
+REGISTRY_SHA256 = "8beab189bef3c00b5e79b36fde4c6f4d4bcc8c724c5a426bd46e0d5e39eb8102"
 DICTIONARY_LISTING_SHA256 = (
     "ce3c107a57769adf37d68c8f68298bd9cf4b15b89cbeba25e16b2fc9a202f621"
 )

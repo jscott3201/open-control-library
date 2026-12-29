@@ -183,11 +183,11 @@ affected subsystem, which is the honest ordering. Size the opportunity host-side
 Energy Impact Reference §4.4 (hunting hours × zone fan and reheat energy); this rule
 contributes the hours. No controlled study isolates the losses of a hunting loop
 from the tuning change that fixes it, and no PNNL measure covers loop stability.
-Confidence is LOW because the alarm is a hint that needs a check on site: a real
-load near the thermostat can give it with nothing broken (diagnosis 5).
-Climate-neutral. Per zone the number is small enough to ignore, which is why it goes
-unfixed; several hundred boxes with 5% hunting is a dozen actuators being consumed
-years early against a fix that costs a gain setting.
+Confidence is LOW because the alarm is only a hint, and no repair should be ordered
+on it before a check on site: a real load near the thermostat can give it with
+nothing broken (diagnosis 5). Climate-neutral. Per zone the number is small enough
+to ignore, which is why it goes unfixed; several hundred boxes with 5% hunting is a
+dozen actuators being consumed years early against a fix that costs a gain setting.
 
 ## Emissions Impact
 

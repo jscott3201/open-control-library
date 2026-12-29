@@ -151,10 +151,11 @@ warmer condenser water and lifts against it at roughly 2–4% more power per K (
 type). A tower 3 K off its commissioned approach therefore costs something like
 6–12% of chiller power for as long as it stays at capacity, which is the hottest and
 most expensive hours of the year. The sensitivity ratio is well corroborated.
-Confidence is LOW because the alarm is a hint that needs a check on site: the three
-sources read for it give no approach at which a tower counts as degraded
-(Deviations), so the band is a commissioning number rather than a published one, and
-a wet-bulb derivation that reads low gives the alarm on a clean tower (diagnosis 7).
+Confidence is LOW because the alarm is only a hint, and no repair should be ordered
+on it before a check on site: the three sources read for this card give no approach
+at which a tower counts as degraded (Deviations), so the band is a commissioning
+number rather than a published one, and a wet-bulb derivation that reads low gives
+the alarm on a clean tower (diagnosis 7).
 
 ## Emissions Impact
 
