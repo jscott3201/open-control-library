@@ -681,6 +681,9 @@ class DesignDeltaTTests(PlantRun):
                       "90 with the gate of the rule open, 60 where it could alarm; lowest delta-T 15.00 K",
                       printed.getvalue())
         self.assertEqual((case.name, not_counted), ("HW-0004", set()))
+        # The windows of the harness ask for a firing boiler, not for the pump speed of the card.
+        expect = json.loads((case / "vectors.json").read_bytes())["scenarios"][0]["expect"]
+        self.assertEqual({e["output"] for e in expect}, {"yFault"})
         graph = json.loads((case / "graph.cxf.jsonld").read_bytes())
         self.assertEqual([node["S231:value"]["@value"] for node in graph["@graph"]
                           if node["@id"].endswith("designDt.k")], ["15.0"])
@@ -873,7 +876,7 @@ class DeltaTPlaceTests(PlantRun):
             return harness.delta_t_summary("CHW-0004", params, place, wins)
 
         # On the line is not below it, and a closed gate starts the time again.
-        delta_t = [5.0] * 10 + [4.0] * 5 + [3.5] * 20 + [3.0] * 30 + [5.0] * 55
+        delta_t = [5.0] * 15 + [3.5] * 20 + [3.0] * 30 + [4.0] * 5 + [5.0] * 50
         load = [50.0] * 30 + [40.0] + [50.0] * 89
         wins = [(1800, 1860), (3600, 7140)]
         text = summary(delta_t, load, wins)
