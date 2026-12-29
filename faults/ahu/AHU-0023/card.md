@@ -113,27 +113,25 @@ cover sample qualification, restart and publication. The receipt verifies the gr
 3. Zone requests not reaching the AHU controller.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-05). A fixed-low
-SAT over-cools the air stream and drives downstream VAV reheat. PNNL-25985
-EEM-05’s 1–4.4% of site energy (2.5% national weighted median) is a population
-estimate for enabling SAT reset in AHUs, retained only with that scope; no
-site savings figure follows from the accepted SAT setpoints. The rule reads
-neither outdoor-air temperature nor energy. The former runtime form applying
-the 2.5% median through an invented climate factor to annual energy is removed. The 74%
-prevalence applies to the combined SAT/DSP missing-reset problem in the PNNL
-151-building study as cited in the missing-reset playbook, not to this rule
-alone. Heating-dominant by climate.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-05). A fixed-low SAT over-cools the air
+stream and drives downstream VAV reheat. PNNL-25985 EEM-05’s 1–4.4% of site energy
+(2.5% national weighted median) is a population estimate for enabling SAT reset in
+AHUs, retained only with that scope; no site savings figure follows from the
+accepted SAT setpoints. The rule reads neither outdoor-air temperature nor energy.
+The former runtime form applying the 2.5% median through an invented climate factor
+to annual energy is removed. The 74% prevalence applies to the combined SAT/DSP
+missing-reset problem in the PNNL 151-building study as cited in the missing-reset
+playbook, not to this rule alone. Heating-dominant by climate.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
-former typical range is removed). Excess cooling/reheat electricity converts
-only from a host-metered kWh change (before/after enabling reset at
-comparable load/weather) at the marginal operating emissions rate (MOER);
-the rule itself reads no energy.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed (the former typical range is
+removed). Excess cooling/reheat electricity converts only from a host-metered kWh
+change (before/after enabling reset at comparable load/weather) at the marginal
+operating emissions rate (MOER); the rule itself reads no energy.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** Energy/prevalence only (behavior unchanged): the former runtime formula applied EEM-05’s 2.5% population median through an invented climate factor to annual energy, at HIGH confidence with an annual kg range. Removed; classified PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, with EEM-05 and the 74% combined-problem figures retained only scoped to their study populations and no annual estimate claimed from the setpoint trend.
+- **Energy/emissions classification (catalog correction, GitHub #165).** Energy/prevalence only (behavior unchanged): the former runtime formula applied EEM-05’s 2.5% population median through an invented climate factor to annual energy, with an annual kg range. Removed; classified PROXY_ESTIMATION/PROXY_EMISSIONS, with EEM-05 and the 74% combined-problem figures retained only scoped to their study populations and no annual estimate claimed from the setpoint trend. The confidence, HIGH before, is MEDIUM because a working reset can give a flat day in hot and in cold weather (below).
 
 - Use Fig. 2.2's main-process minimum of ten accepted samples; §2.4.2 says
   *more than* ten. There is no additional coverage fraction.

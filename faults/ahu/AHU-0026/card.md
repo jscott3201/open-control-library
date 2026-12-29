@@ -107,31 +107,29 @@ damper close resets the timer, and a damper that reopens restarts the full 15 mi
    entered for it
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, QUALITATIVE_ONLY. The graph reads the
-occupancy schedule, fan status and an outdoor-air damper *command*; it
-measures no outdoor-air flow, reads neither outdoor nor return temperature,
-and meters no energy. No signed waste term is computable from those inputs,
-and none is offered: an absolute temperature-difference term would falsely
-claim a sign and would count outdoor air providing genuine free cooling as
-waste. Where a host wants attribution, it must use separate metered site
-loads under stated conditions — e.g. metered outdoor-air flow with OAT/RAT
-and plant fuel/electric metering, or metered fan and coil energy during the
-flagged unoccupied run — and establish that the air brought in served no
-ventilation or free-cooling purpose in that period. Absent that metering,
-the finding is qualitative: the unit ran unoccupied with its damper
-commanded open.
+CRITICAL_WASTE, QUALITATIVE_ONLY. The graph reads the occupancy schedule, fan status
+and an outdoor-air damper *command*; it measures no outdoor-air flow, reads neither
+outdoor nor return temperature, and meters no energy. No signed waste term is
+computable from those inputs, and none is offered: an absolute
+temperature-difference term would falsely claim a sign and would count outdoor air
+providing genuine free cooling as waste. Where a host wants attribution, it must use
+separate metered site loads under stated conditions — e.g. metered outdoor-air flow
+with OAT/RAT and plant fuel/electric metering, or metered fan and coil energy during
+the flagged unoccupied run — and establish that the air brought in served no
+ventilation or free-cooling purpose in that period. Absent that metering, the
+finding is qualitative: the unit ran unoccupied with its damper commanded open.
 
 ## Emissions Impact
-Scope 1 + 2, QUALITATIVE_EMISSIONS, MEDIUM confidence; no emissions quantity
-is claimed. The fuel/electric split and even the sign of any term depend on
-separately metered site loads and temperatures (see Energy Impact): where
-host metering establishes waste, fuel converts at a static combustion
-factor and electricity at the marginal operating emissions rate (MOER) for
-the overnight hours. This rule alone attributes nothing.
+Scope 1 + 2, QUALITATIVE_EMISSIONS; no emissions quantity is claimed. The
+fuel/electric split and even the sign of any term depend on separately metered site
+loads and temperatures (see Energy Impact): where host metering establishes waste,
+fuel converts at a static combustion factor and electricity at the marginal
+operating emissions rate (MOER) for the overnight hours. This rule alone attributes
+nothing.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow under an absolute-temperature term and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS at MEDIUM confidence. No signed estimate exists in-rule: this rule reads no temperatures, flows or power, an absolute term would falsely claim a sign and count beneficial economizing as waste, and any site attribution needs separate metered loads establishing mode and purpose for the flagged period. Generic percentages, the “about 10%” prevalence sentence and all annual kg figures are removed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow under an absolute-temperature term and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS. No signed estimate exists in-rule: this rule reads no temperatures, flows or power, an absolute term would falsely claim a sign and count beneficial economizing as waste, and any site attribution needs separate metered loads establishing mode and purpose for the flagged period. Generic percentages, the “about 10%” prevalence sentence and all annual kg figures are removed. The confidence, HIGH before, is MEDIUM because a healthy unit can alarm where the site enters too short a longest time for a run that opens the damper on purpose (Host requirements).
 
 - No grace period, matching the reference, where AHU-0018 grants 30 minutes.
   The difference is deliberate: a setback or warmup run should have the OA damper

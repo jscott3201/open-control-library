@@ -143,29 +143,29 @@ are this library's, in the order a technician should work them.
    monitoring artifact and the cheapest thing on the list to rule out
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
-percentage is claimed: the former combined 1–3% of site energy figure for
-supply-temperature and DP reset together is removed (source and attribution
-unconfirmed; the AHU EEM-12 figure sometimes cited for it prices fan DSP
-reset, not hot-water pumps). The graph reads a DP setpoint trend and pump
-speed; it measures no power. Preferred estimate for a commissioned reset is
-matched measured pump kW — metered power before/after at comparable flow,
-served load and staging. The affinity cube
-(`measured_hw_pump_kw × [1 − (target_speed/actual_speed)³]`) holds only
-along a fixed system curve at homologous operating points with a
-site-calibrated pump model; a reset changes valve positions and system
-resistance, so no cube is applied across changed resistance/staging, and
-cubing a pressure-setpoint reduction is never valid. Confidence is MEDIUM
-because the saving depends on surplus pressure and achieved speed these
-points cannot measure. Heating-dominant because that is where the loop runs
-for months.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. No generic savings percentage is claimed: the
+former combined 1–3% of site energy figure for supply-temperature and DP reset
+together is removed (source and attribution unconfirmed; the AHU EEM-12 figure
+sometimes cited for it prices fan DSP reset, not hot-water pumps). The graph reads a
+DP setpoint trend and pump speed; it measures no power. Preferred estimate for a
+commissioned reset is matched measured pump kW — metered power before/after at
+comparable flow, served load and staging. The affinity cube (`measured_hw_pump_kw ×
+[1 − (target_speed/actual_speed)³]`) holds only along a fixed system curve at
+homologous operating points with a site-calibrated pump model; a reset changes valve
+positions and system resistance, so no cube is applied across changed
+resistance/staging, and cubing a pressure-setpoint reduction is never valid.
+The saving depends on surplus pressure and achieved speed these points cannot
+measure. Confidence is MEDIUM because the rule cannot check the limits that the site
+enters: where one lies beyond what the reset really reaches, a healthy reset can
+still alarm (Host requirements). Heating-dominant because that is where the loop
+runs for months.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
-former range was by analogy with a chilled-water case and is removed). Pump
-waste is purchased electricity, so it prices at the marginal operating
-emissions rate (MOER) and shrinks as the grid does — unlike HW-0008's
-fuel-side counterpart. Convert only the host-estimated kWh change above.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed (the former range was by
+analogy with a chilled-water case and is removed). Pump waste is purchased
+electricity, so it prices at the marginal operating emissions rate (MOER) and
+shrinks as the grid does — unlike HW-0008's fuel-side counterpart. Convert only the
+host-estimated kWh change above.
 
 ## Deviations
 

@@ -48,7 +48,7 @@ energy_impact:
   runtime_estimation: "Qualitative — the reference gives no per-fault model and points to Energy Impact Reference §4.4. The loss is avoided damage, not metered energy"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:3b02a1a44be71dddd563a9ddae9451002162d9bc813ee8c40056dafa68f2b695"
   engine_version: "0.14.0"
@@ -112,36 +112,42 @@ however brief, drops the timer and discards the accumulated time.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, QUALITATIVE_ONLY. There is no energy model here
-and the reference does not attempt one — it points to the Energy Impact
-Reference §4.4 and stops. The value is avoided equipment damage: frozen plate
-cores crack, iced wheels stall their drive motors, and both end in replacement
-rather than repair (the `erv-effectiveness` playbook prices a core at
-$2,000-$5,000). Heating-dominant by construction — the rule is unreachable above
--10 °C. The second-order energy cost is unmodelled but ordered: a partially iced
-core is a degraded core, so a unit that runs unprotected through a cold snap
-shows up in ERV-0001's effectiveness test afterwards, as a consequence rather
-than a coincidence.
+PROTECTIVE, QUALITATIVE_ONLY. There is no energy model here and the reference does
+not attempt one — it points to the Energy Impact Reference §4.4 and stops. The value
+is avoided equipment damage: frozen plate cores crack, iced wheels stall their drive
+motors, and both end in replacement rather than repair (the `erv-effectiveness`
+playbook prices a core at $2,000-$5,000). Heating-dominant by construction — the
+rule is unreachable above -10 °C. The second-order energy cost is unmodelled but
+ordered: a partially iced core is a degraded core, so a unit that runs unprotected
+through a cold snap shows up in ERV-0001's effectiveness test afterwards, as a
+consequence rather than a coincidence. Confidence is MEDIUM because the rule cannot
+check the `frost_threshold` that the site enters: where it lies above the
+temperature at which the frost control turns on, a healthy unit alarms
+(preconditions).
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence (the reference rates emissions
-confidence above energy confidence here, and the frontmatter's single
-`confidence` field carries the MEDIUM from the energy profile). The reference's
-typical range is "protective; pump energy minor; equipment damage primary" with
-no avoided-emissions basis — the consequence is the embodied carbon of a
-replacement core plus the conditioning energy spent while the recovery device is
-out of service, neither of which this rule can meter.
+Scope 2, QUALITATIVE_EMISSIONS. The reference's typical range is "protective; pump
+energy minor; equipment damage primary" with no avoided-emissions basis — the
+consequence is the embodied carbon of a replacement core plus the conditioning
+energy spent while the recovery device is out of service, neither of which this rule
+can meter.
 
 ## Deviations
 
+- **The emissions are qualitative
+  ([#515](https://github.com/jscott3201/open-control-library/issues/515)).** The
+  card said DIRECT_EMISSIONS before. This rule can meter neither part of the
+  consequence, so there is no figure to convert. The reference rates the confidence
+  of the emissions above that of the energy; `confidence` rates the finding, so this
+  card does not carry that.
 - **The threshold parameter is negative, deliberately.** The library normally
   expresses negatives as a `Sources.Constant` plus a `Subtract` so every literal
   reads as a magnitude, but a sub-zero temperature threshold is the documented
-  exception: -10 °C is a point on a scale with a fixed zero, not a negated
-  quantity, and `0 − 10` would invent arithmetic the physics does not have.
-  `coldOat.t = -10.0` is what an operator types into the BAS, and a host retuning
-  for a milder climate sets -7.0, not 7.0.
+  exception: -10 °C is a point on a scale with a fixed zero, not a negated quantity,
+  and `0 − 10` would invent arithmetic the physics does not have. `coldOat.t =
+  -10.0` is what an operator types into the BAS, and a host retuning for a milder
+  climate sets -7.0, not 7.0.
 - **`erv_enabled` is a conjunct in the graph, not a host-side operating-state
   gate.** The library keeps operating-state gating in frontmatter, but the
   reference writes the enable into the equation itself, so the graph implements

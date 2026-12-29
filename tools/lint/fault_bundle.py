@@ -3,6 +3,7 @@
 import json
 import math
 import re
+import reprlib
 from collections import Counter
 from pathlib import Path
 
@@ -27,6 +28,15 @@ CATEGORIES = (
     "EXCESS_CONSUMPTION",
     "COMFORT_ENERGY",
     "PROTECTIVE",
+)
+# Shows a wrong value of a card in a finding, cut to one short line.
+SHORT = reprlib.Repr(maxlevel=1)
+CONFIDENCES = ("HIGH", "MEDIUM", "LOW")
+ESTIMATION_METHODS = (
+    "DIRECT_MEASUREMENT",
+    "BASELINE_COMPARISON",
+    "PROXY_ESTIMATION",
+    "QUALITATIVE_ONLY",
 )
 PARAMETER_KEYS = {
     "default",
@@ -406,6 +416,29 @@ def read_card(directory: Path) -> tuple[dict, str]:
     return card, body
 
 
+def check_estimate(card: dict) -> None:
+    """Hold the confidence and the two method fields to what `SCHEMA.md` lists."""
+    for field, values in (
+        ("confidence", CONFIDENCES),
+        ("estimation_method", ESTIMATION_METHODS),
+    ):
+        if card.get(field) not in values:
+            raise ValueError(
+                f"card.md: {field} is {SHORT.repr(card.get(field))}, not one of {', '.join(values)} (C-3)"
+            )
+    emissions = card.get("emissions")
+    method = emissions.get("method") if isinstance(emissions, dict) else None
+    if not isinstance(method, str) or not re.fullmatch(r"[A-Z]+(_[A-Z]+)*", method):
+        raise ValueError(
+            f"card.md: emissions.method is {SHORT.repr(method)}, not one name in capitals (C-17)"
+        )
+    if method == "DIRECT_EMISSIONS" and card["estimation_method"] != "DIRECT_MEASUREMENT":
+        raise ValueError(
+            "card.md: emissions.method DIRECT_EMISSIONS needs estimation_method "
+            f"DIRECT_MEASUREMENT, not {card['estimation_method']} (C-17)"
+        )
+
+
 def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
     """Check one fault and return its card for comparison with the registry row."""
     card, body = read_card(directory)
@@ -421,6 +454,7 @@ def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
         raise ValueError("card.md: invalid method (C-3)")
     if card.get("category") not in CATEGORIES:
         raise ValueError("card.md: invalid category (C-3)")
+    check_estimate(card)
     severity = card.get("severity")
     if type(severity) is not int or severity not in range(1, 5):
         raise ValueError("card.md: severity must be an integer from 1 to 4 (C-3)")

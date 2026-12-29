@@ -157,9 +157,8 @@ outdoor air is in truth no cooler than return air and the damper is right to be 
 minimum.
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads a cooling
-valve *command*, not delivered cooling, airflow, or metered power. The
-command-scaled form
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads a cooling valve *command*, not
+delivered cooling, airflow, or metered power. The command-scaled form
 
 ```
 waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw
@@ -173,16 +172,15 @@ through equipment efficiency. PNNL-27338 §3's 5–20% of cooling energy covers
 economizer faults as a class; no percentage is claimed for this member.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed. The
-displaced energy is electric compressor or chiller work (Scope 2). A site
-estimate needs the change in purchased kWh (from metered power, or the
-command-scaled proxy above with its stated assumptions) multiplied by the
-marginal operating emissions rate (MOER) for those hours, not an annual
-average factor.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed. The displaced energy is
+electric compressor or chiller work (Scope 2). A site estimate needs the change in
+purchased kWh (from metered power, or the command-scaled proxy above with its stated
+assumptions) multiplied by the marginal operating emissions rate (MOER) for those
+hours, not an annual average factor.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The finding rests on an actuator command and damper command, not measured cooling energy (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the PNNL family percentage and all annual kg figures removed as member predictions.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The finding rests on an actuator command and damper command, not measured cooling energy (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the PNNL family percentage and all annual kg figures removed as member predictions. The confidence, HIGH before, is MEDIUM because the outdoor sensor this rule reads can create the alarm by reading low (Possible Diagnoses).
 
 - The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) defines a
   fixed high-limit branch this library does not support. Only differential

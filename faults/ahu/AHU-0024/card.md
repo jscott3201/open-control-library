@@ -112,33 +112,31 @@ cover sample qualification, restart and publication. The receipt verifies the gr
 3. Zone damper feedback or requests not reaching the AHU controller.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads accepted duct-static-pressure setpoints; it measures neither zone
-damper demand nor fan speed or power. Preferred estimate for a commissioned
-reset is matched measured fan kW — metered power before/after at comparable
-airflow, damper demand and operating conditions. The affinity cube
-(`baseline_fan_kw × [1 − (new_speed/baseline_speed)³]`, e.g. a 20% *speed*
-reduction giving ~49% less power, 0.8³ = 0.512) describes operation along a
-fixed system curve at homologous points with a site-calibrated fan model;
-it does not survive the reset itself, which changes damper positions and
-system resistance (and possibly staging). No cube is applied across changed
-resistance/damper/staging, and a pressure-setpoint change alone yields no
-estimate. PNNL-25985 EEM-12's 1–3% of site energy is a population estimate
-for DSP-reset correction in AHUs, retained here only with that scope.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-12). This rule reads accepted
+duct-static-pressure setpoints; it measures neither zone damper demand nor fan speed
+or power. Preferred estimate for a commissioned reset is matched measured fan kW —
+metered power before/after at comparable airflow, damper demand and operating
+conditions. The affinity cube (`baseline_fan_kw × [1 −
+(new_speed/baseline_speed)³]`, e.g. a 20% *speed* reduction giving ~49% less power,
+0.8³ = 0.512) describes operation along a fixed system curve at homologous points
+with a site-calibrated fan model; it does not survive the reset itself, which
+changes damper positions and system resistance (and possibly staging). No cube is
+applied across changed resistance/damper/staging, and a pressure-setpoint change
+alone yields no estimate. PNNL-25985 EEM-12's 1–3% of site energy is a population
+estimate for DSP-reset correction in AHUs, retained here only with that scope.
 Climate-neutral.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Excess fan energy is purchased electricity: convert only the matched
-measured kWh difference for the reset (metered fan power before/after at
-comparable airflow/damper demand) at the marginal operating emissions rate
-(MOER). A speed-cube illustration along an unchanged system curve at
-homologous points is a separate fan-model exercise, not an estimate across
-the reset, and converts to no emissions figure here.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed. Excess fan energy is
+purchased electricity: convert only the matched measured kWh difference for the
+reset (metered fan power before/after at comparable airflow/damper demand) at the
+marginal operating emissions rate (MOER). A speed-cube illustration along an
+unchanged system curve at homologous points is a separate fan-model exercise, not an
+estimate across the reset, and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** For a reset, the estimate is matched measured fan kW before/after at comparable conditions only; a speed cube is retained solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the reset (which changes dampers/resistance and possibly staging). Formerly stated without those inputs at HIGH confidence with an annual kg range; classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
+- **Energy/emissions classification (catalog correction, GitHub #165).** For a reset, the estimate is matched measured fan kW before/after at comparable conditions only; a speed cube is retained solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the reset (which changes dampers/resistance and possibly staging). Formerly stated without those inputs and with an annual kg range; classified PROXY_ESTIMATION/PROXY_EMISSIONS. A pressure setpoint change alone yields no energy estimate. The confidence, HIGH before, is MEDIUM because a working reset can give a flat day (below).
 
 - Use Fig. 2.2's main-process minimum of ten accepted samples; §2.8.2 permits
   five. There is no additional coverage fraction.

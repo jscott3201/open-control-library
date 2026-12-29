@@ -585,8 +585,8 @@ first needs it.
 | `method` | enum | ✓ | `rule` \| `statistical` \| `ml` \| `meta` |
 | `severity` | int | ✓ | 1 critical, 2 high, 3 warning, 4 info |
 | `category` | enum | ✓ | `CRITICAL_WASTE` \| `EFFICIENCY_LOSS` \| `EXCESS_CONSUMPTION` \| `COMFORT_ENERGY` \| `PROTECTIVE` |
-| `confidence` | enum | ✓ | `HIGH` \| `MEDIUM` \| `LOW`: the strength of the evidence |
-| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY`. `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A status, a command, a temperature or a rated value makes it `PROXY_ESTIMATION`, even if a host may have a meter. |
+| `confidence` | enum | ✓ | `HIGH` \| `MEDIUM` \| `LOW`; see below |
+| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY`; see below |
 | `source` | list | ✓ | Provenance references: a reference section, a report, a guideline clause |
 | `playbooks` | list | ✓ | Playbook slugs under `playbooks/` |
 | `operating_states` | string | ✓ | The states the rule applies in: `all`, or a list in prose |
@@ -595,7 +595,7 @@ first needs it.
 | `outputs` | list | ✓ | `{name, description}` for each boundary output |
 | `params` | map | ✓ | name → `{default, unit, description, cxf}`, and optionally `min`, `max` and `range_basis` |
 | `energy_impact` | map | ✓ | `{affected_subsystem, savings_range, climate_sensitivity, runtime_estimation}` |
-| `emissions` | map | ✓ | `{scope, method}` |
+| `emissions` | map | ✓ | `{scope, method}`; see below |
 | `clusters` | list | | Ids of the clusters the rule belongs to |
 | `suppresses` | list | | Ids of rules silenced while this fault is active |
 | `suppressed_by` | list | | Ids of rules that silence this one while active |
@@ -603,6 +603,35 @@ first needs it.
 | `adjudicates` | map | | Sensor-health rules only: `{points: [...], verdict: invalid_while_active \| ambiguous}` |
 | `validation` | list | | Records of simulation sweeps; see below |
 
+- **`confidence`** says how sure a sustained alarm is, with every gate met.
+  - `HIGH`: no healthy state is known that gives it.
+  - `MEDIUM`: the card names a healthy state or another fault that can still give it. A cause of the
+    card's own finding is not a reason, however the finding came about.
+  - `LOW`: a hint that needs a check on site.
+
+  It does not speak about the energy figure; `estimation_method` does, and the two move
+  independently. `LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a
+  hint and that no repair should be ordered on it before a check on site, whatever else it names.
+
+  Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence". Such a line
+  repeats the field. New or edited cards leave the confidence out of it. A sentence that gives the
+  reason for the value stays, and the reason is about the alarm.
+- **`estimation_method`** says where the energy figure of the card comes from.
+  - `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A
+    heat rate that the host calculates from measured flows and measured temperatures counts as
+    measured; one that uses a rated, assumed or estimated flow does not. The rule's other points,
+    such as a command that opens its gate, do not change this. Where the figure comes only from a
+    status, a command, a temperature or a rated value, it is `PROXY_ESTIMATION`, even if a host may
+    have a meter.
+  - `BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline for
+    it, such as a fitted line, a commissioned value or a comparable clean period.
+  - `PROXY_ESTIMATION`: another quantity stands in for the waste, and the figure is an estimate.
+  - `QUALITATIVE_ONLY`: the card takes no figure for the waste from what the rule reads or computes.
+    It may say how a host can size one from other data.
+- **`emissions.method`** is one name in capitals. `DIRECT_EMISSIONS` stands only beside the
+  `estimation_method` `DIRECT_MEASUREMENT`. The lint accepts any other name of that form, a misspelt
+  one too. This section lists no other values, because the field goes when the structured estimate of
+  [issue #292](https://github.com/jscott3201/open-control-library/issues/292) replaces it.
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
   concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that
   exact bare name. Record evidence comes from the defining dictionary, including for imports.
@@ -663,7 +692,7 @@ symbols to them explicitly.
 |---|---|---|
 | C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | both bundle lints check the identifier; closed key sets are not yet checked. |
 | C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint |
-| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` |
+| C-3 | `status`, `method`, `category`, `severity`, `confidence` and `estimation_method` hold one of the values listed. | `tools/lint/fault_bundle.py` |
 | C-4 | `points` and `outputs` are not empty. Every bare input resolves uniquely in the family or its imports. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
 | C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` |
 | C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` |
@@ -677,6 +706,7 @@ symbols to them explicitly.
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 | C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
 | C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and an item under that number that begins with those words. An item number stands once in a step, and none is left out. A section that is no step is cited by its title. The other forms listed below are refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/`, `routines/` and `playbooks/`, and for the short forms of `vectors.json`; that the step is about what the card says: `reader` |
+| C-17 | `emissions.method` is one name in capitals, its words joined by `_`. It is `DIRECT_EMISSIONS` only where `estimation_method` is `DIRECT_MEASUREMENT`. | `tools/lint/fault_bundle.py` |
 
 ### Prose
 

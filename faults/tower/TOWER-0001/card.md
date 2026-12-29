@@ -144,26 +144,26 @@ temperature a clean tower stays below the band.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, LOW confidence, PROXY_ESTIMATION. The fan is already at
-capacity, so the fault costs nothing extra on the tower side — the whole bill is
-the chiller's, which sees warmer condenser water and lifts against it at roughly
-2–4% more power per K (BEE 2006; the DOE/PNNL O&M guides' chiller chapter gives
-1.2–1.7%/°F split by compressor type). A tower 3 K off its commissioned approach
-therefore costs something like 6–12% of chiller power for as long as it stays at
-capacity, which is the hottest and most expensive hours of the year. Confidence
-is LOW for the same reason the band is a placeholder: the sensitivity ratio is
-well corroborated, but nothing in the literature says how much approach rise a
-given degree of fouling produces, so the trigger point of the estimate is a
-commissioning number rather than a published one.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. The fan is already at capacity, so the fault
+costs nothing extra on the tower side — the whole bill is the chiller's, which sees
+warmer condenser water and lifts against it at roughly 2–4% more power per K (BEE
+2006; the DOE/PNNL O&M guides' chiller chapter gives 1.2–1.7%/°F split by compressor
+type). A tower 3 K off its commissioned approach therefore costs something like
+6–12% of chiller power for as long as it stays at capacity, which is the hottest and
+most expensive hours of the year. The sensitivity ratio is well corroborated.
+Confidence is LOW because the alarm is only a hint, and no repair should be ordered
+on it before a check on site: the three sources read for this card give no approach
+at which a tower counts as degraded (Deviations), so the band is a commissioning
+number rather than a published one, and a wet-bulb derivation that reads low gives
+the alarm on a clean tower (diagnosis 7).
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, LOW confidence. All of it is chiller electricity, so
-the basis is the marginal operating emissions rate, and the fault concentrates
-in exactly the hours a summer-peaking grid is dirtiest — the avoided emissions
-are worth more than the annual-average kWh figure implies. No published emissions
-range exists for tower degradation; the estimate is the host's chiller kW times
-its own factors.
+Scope 2, PROXY_EMISSIONS. All of it is chiller electricity, so the basis is the
+marginal operating emissions rate, and the fault concentrates in exactly the hours a
+summer-peaking grid is dirtiest — the avoided emissions are worth more than the
+annual-average kWh figure implies. No published emissions range exists for tower
+degradation; the estimate is the host's chiller kW times its own factors.
 
 ## Deviations
 

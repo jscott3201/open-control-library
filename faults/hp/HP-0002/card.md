@@ -166,23 +166,23 @@ delays.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. Every defrost cycle costs
-twice — the heat pulled back out of the building, plus the supplementary heat
-brought on to cover the gap — and the reference puts the excess at 3–10% of
-heating energy. `waste_kw ≈ defrost_fraction × hp_heating_kw` scales the unit's
-heating draw by the share of hours spent in unnecessary defrost. PROXY, and
-MEDIUM, for the same reason: the cycle counts are solid but the share of them
-that was unnecessary is an inference, and a coil that is genuinely icing is
-being correctly served by cycles this rule flags. Heating-dominant, worst in the
-humid part of the season around 0–5 °C where frost forms fastest.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. Every defrost cycle costs twice — the heat pulled
+back out of the building, plus the supplementary heat brought on to cover the gap —
+and the reference puts the excess at 3–10% of heating energy. `waste_kw ≈
+defrost_fraction × hp_heating_kw` scales the unit's heating draw by the share of
+hours spent in unnecessary defrost. PROXY: the cycle counts are solid, but the share
+of them that was unnecessary is an inference. Confidence is MEDIUM because a sound
+unit can alarm: a flag that shows on for a moment without a defrost counts as one
+(Host requirements). Heating-dominant, worst in the humid part of the season around
+0–5 °C where frost forms fastest.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 200–1,500 kg CO₂e/yr from
-excess defrost energy. All electric — compressor plus whatever supplementary
-heat covers the cycle — so the avoided-emissions basis is the marginal operating
-emissions rate (MOER). Cold mornings are both when the fault costs most and when
-the grid is dirtiest, which pushes the marginal figure above the average one.
+Scope 2, PROXY_EMISSIONS; typically 200–1,500 kg CO₂e/yr from excess defrost energy.
+All electric — compressor plus whatever supplementary heat covers the cycle — so the
+avoided-emissions basis is the marginal operating emissions rate (MOER). Cold
+mornings are both when the fault costs most and when the grid is dirtiest, which
+pushes the marginal figure above the average one.
 
 ## Deviations
 

@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 4
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0003 (pdf pp. 140-141) — equation, AlarmDelay 30 min, severity 4 (info), the four diagnoses, and the whole impact profile"
@@ -112,24 +112,26 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
-for the method (see Deviations). While the fault is active the whole circuit is
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except for the method and
+the confidence (see Deviations). While the fault is active the whole circuit is
 waste: `waste_kw = lighting_circuit_kw`, with no thermal term and no baseline to
-model, which is why confidence is HIGH on a rule this simple. The rule reads a
-circuit status, an occupancy sensor and the hours of use, so the host supplies the
-power: metered, or else from the nameplate. EEM-18 puts occupancy-based lighting
-control at 15-20% of annual lighting energy. Climate-neutral: the waste scales with
-unoccupied hours, not weather. The reference's severity 4 (info) against
-CRITICAL_WASTE answers a different question — every kilowatt-hour is unnecessary,
-but nothing breaks and nobody is uncomfortable, so it is a work order for the next
-scheduled visit rather than a callout.
+model. Confidence is MEDIUM because a sensor that drops a person who sits still
+gives the alarm after hours (preconditions). The rule reads a circuit status, an
+occupancy sensor and the hours of use, so the host supplies the power: metered, or
+else from the nameplate. EEM-18 puts occupancy-based lighting control at 15-20% of
+annual lighting energy. Climate-neutral: the waste scales with unoccupied hours, not
+weather. The reference's severity 4 (info) against CRITICAL_WASTE answers a
+different question — every kilowatt-hour is unnecessary, but nothing breaks and
+nobody is uncomfortable, so it is a work order for the next scheduled visit rather
+than a callout.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's range is 500-5,000
-kg CO₂e/yr, and its parenthetical is the point — "lighting waste, high MOER
-overnight." Avoided-emissions basis MOER (marginal). A closed schedule can include weekends and holidays in daylight.
-Use the grid's marginal rate for the hours when the lights actually run.
+Scope 2, PROXY_EMISSIONS; the reference's range is 500-5,000 kg CO₂e/yr, and its
+parenthetical is the point — "lighting waste, high MOER overnight."
+Avoided-emissions basis MOER (marginal). A closed schedule can include weekends and
+holidays in daylight. Use the grid's marginal rate for the hours when the lights
+actually run.
 
 ## Deviations
 
@@ -138,6 +140,10 @@ Use the grid's marginal rate for the hours when the lights actually run.
   reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
   or heat: it reads a lighting status, an occupancy sensor and the hours of use, so this
   card says PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
+- **MEDIUM confidence, where the reference has HIGH
+  ([#514](https://github.com/jscott3201/open-control-library/issues/514)).** A
+  sensor that drops a person who sits still gives the alarm after hours although the
+  space is not empty (preconditions).
 - **Severity 4 (info).** The family index records the chapter severity.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
