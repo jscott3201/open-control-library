@@ -137,8 +137,9 @@ ordinary way this alarm clears with nothing fixed.
    change at all; `yWetBulbOk` only catches the opposite error
 
 A condenser water setpoint that the tower cannot reach is not a cause. It keeps
-the fan at full speed for nothing, and the fix is the setpoint (playbook Step 2D,
-item 1). But it does not raise the approach: at or above the lowest wet-bulb
+the fan at full speed for nothing, and the fix is the setpoint
+(`cooling-tower-performance`, Step 2D "Performance degradation", item 1 "For approach
+high"). But it does not raise the approach: at or above the lowest wet-bulb
 temperature a clean tower stays below the band.
 
 ## Energy Impact

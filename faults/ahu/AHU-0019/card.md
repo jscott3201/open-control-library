@@ -164,10 +164,10 @@ constancy. This rule is the harm case: the setpoint is parked low *and* the zone
 downstream are burning fuel to undo it. A setpoint fixed at 12.8 or 13 °C never
 alarms here, because it is above the 12 °C limit, and AHU-0023 is the rule that
 finds it. Check the SAT reset first (playbook
-`missing-reset`, step 2.2). This rule clears when either the low setpoint or
-widespread reheat condition ends. The playbook calls for seven days of follow-up
-trending. High minimum flows can contribute to reheat; one box reheating cannot by
-itself satisfy the rule's majority test on a multi-zone system.
+`missing-reset`, Step 2 "Remote fix", item 2 "If no SAT reset exists"). This rule clears
+when either the low setpoint or widespread reheat condition ends. The playbook calls for
+seven days of follow-up trending. High minimum flows can contribute to reheat; one box
+reheating cannot by itself satisfy the rule's majority test on a multi-zone system.
 
 ### Host requirements
 

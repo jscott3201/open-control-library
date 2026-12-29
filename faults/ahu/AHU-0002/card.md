@@ -176,7 +176,7 @@ year-round. Avoided-emissions basis: N/A.
 The rule finds a contradiction between three sensors; it cannot say which one is
 lying. Direction narrows the list — a low MAT means MAT reads low or one of its
 bounds reads high — which is why the diagnoses mirror AHU-0003's rather than
-copy them. Step 1 of the
+copy them. Step 1 "Verify the fault" of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
 ambiguity one sensor at a time; the playbook prices recalibration or replacement
 at $50–$200 per sensor. If all three check out, look at where they sit, not at the

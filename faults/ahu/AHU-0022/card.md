@@ -287,5 +287,6 @@ Diagnosis 4 deserves its precondition: a SAT transmitter with an intermittent
 connection produces textbook oscillation statistics behind a perfectly tuned
 loop. Read the raw trend before touching tuning parameters — control hunting is
 smooth and roughly periodic, a failing sensor is neither. No playbook is bound;
-Step 2 of [sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written
+Step 2 "Remote fix: separate tuning, authority, and sequence fights" of
+[sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written
 for AHU-0033, covers a loop that hunts around its setpoint.

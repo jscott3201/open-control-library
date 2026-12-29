@@ -288,10 +288,11 @@ Avoided-emissions basis: N/A.
 - **Sensor integrity cluster.** CLU-09 names SYS-0005 as its trigger and
   lists SYS-0010 and AHU-0028 among its members.
 - **[`sensor-drift`](../../../playbooks/sensor-drift.md) is the right playbook
-  and names this rule.** Its Applies-To row lists both SYS-0009 and SYS-0010. Step 1's portable-reference
-  comparison and step 3's recalibrate-or-replace both transfer. Step 2's BAS
-  offset does not: an offset corrects a bias and does nothing for a sensor that
-  jumps.
+  and names this rule.** Its Applies-To row lists both SYS-0009 and SYS-0010. The
+  portable-reference comparison of Step 1 "Verify the fault" and the
+  recalibrate-or-replace of Step 3 "On-site service" both transfer. The BAS offset of
+  Step 2 "Remote fix (temporary)" does not: an offset corrects a bias and does nothing
+  for a sensor that jumps.
 - **Role-point binding breaks the library's canonical-name convention, on
   purpose.** The host's instance configuration records which real point
   `sensor_value` is, and that same record resolves `adjudicates.points`, so the

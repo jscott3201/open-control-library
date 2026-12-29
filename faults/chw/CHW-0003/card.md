@@ -198,7 +198,7 @@ change in kWh. Avoided-emissions basis: MOER (marginal).
 ## Notes
 
 Fix path is the [missing-reset](../../../playbooks/missing-reset.md) playbook.
-Its worked examples are the AHU-side pair; the plant-side procedure is the same
+Its programming steps cover the AHU-side pair only; the plant-side procedure is the same
 shape one system upstream — plot `dp_sp` against the most-open coil valve over
 the window, confirm the DP sensor is at the hydraulically most remote coil, then
 program the reset.

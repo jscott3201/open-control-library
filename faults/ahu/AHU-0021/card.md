@@ -204,9 +204,10 @@ host-estimated fuel/kWh change above.
 
 Check the minimum position setpoint before sending anyone to the roof — the
 most common cause is a minimum dialled up during a ventilation complaint or a
-commissioning shortcut, and it is a $0 desk fix. The
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook's damper
-and linkage steps come after that.
+commissioning shortcut, and it is a $0 desk fix. Step 3
+"On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook, with the
+damper and its linkage, comes after that.
 
 The rule is deliberately blind to why the fraction is high. A damper stuck at
 40% and a building held under negative pressure by an oversized exhaust fan

@@ -223,5 +223,5 @@ confirm the fix. HP-0001 sees the same fault as a COP shortfall without
 naming it, and HP-0005 is the overcharge branch, which is why the three carry
 each other in `related`. The
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders the
-on-site work; its Step 3, COP item 1 sends the technician to superheat and
-subcooling, which is the measurement this rule automates.
+on-site work; Step 3 "On-site service", item 2.1 "Check refrigerant charge", sends the
+technician to superheat and subcooling, which is the measurement this rule automates.

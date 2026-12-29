@@ -233,10 +233,9 @@ avoided draw is continuous and can be measured.
   at minimum with an unsatisfied load when the controller starts waits out the
   full 15 minutes rather than alarming on the first tick.
 - **The reference's playbook Applies-To line does not name this card** — it lists
-  only VFD-0001 and the two future PMP rules. The family README assigns the
-  playbook to both VFD rules and the frontmatter follows it;
-  `playbooks/vfd-pump-faults.md` carries VFD-0002 as an explicitly marked
-  library addition.
+  only VFD-0001, PMP-0001 and PMP-0002. The family README assigns the
+  playbook to every VFD rule and the frontmatter follows it;
+  `playbooks/vfd-pump-faults.md` names VFD-0002 in its own Applies-To row.
 - Frontmatter `clusters` is empty and `g36` is null: no cluster in the reference
   contains a VFD rule, and this is a research-backed 050-range card sourced to
   engineering best practice. The reference publishes no test vectors, so every

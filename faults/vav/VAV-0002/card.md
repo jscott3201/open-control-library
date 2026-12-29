@@ -192,8 +192,9 @@ marginal operating emissions rate (MOER).
 
 `playbooks` is empty because no playbook here covers the zone-side diagnosis
 this fault opens; the nearest relative is
-[missing-reset](../../../playbooks/missing-reset.md), whose step 1.3 (do zone
-requests reach the AHU controller?) is this rule's precondition check read from
+[missing-reset](../../../playbooks/missing-reset.md), whose Step 1
+"Verify the fault", item 3 "Check whether zone-level demand requests reach the AHU
+controller", is this rule's precondition check read from
 the other end.
 
 Fix order matters when this rule fires alongside AHU-0023 or AHU-0024. A

@@ -237,7 +237,7 @@ for those hours.
   PNNL's `NOT (rat − oat > temp_deadband)` would evaluate — one boundary point,
   in the direction the library's strict convention always takes.
 - **`fan_sp` is not bound.** §3.4.1 lists it among the process's required points,
-  but it appears only in the energy estimate of Step 7, never in the detection
+  but it appears only in the energy estimate of §3.4 step 7, never in the detection
   test; fan speed belongs to the host's energy accounting, and binding a point a
   rule does not read would misstate the rule's data requirement.
 - **The unoccupied case in §3.4's prose is left to AHU-0026.** PNNL extends the

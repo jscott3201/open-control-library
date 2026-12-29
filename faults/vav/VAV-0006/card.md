@@ -192,9 +192,10 @@ temperature raised into its reset band clears this fault across every box at
 once, while lowering one box's minimum flow fixes one box; the
 [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook's
 counting rule discriminates — more than half the boxes flagged points at the air
-handler, one to three at zone configuration. Its step 2.3 (a summer reheat
-lockout) is the remote fix and step 2.1 (minimum airflow down to the ASHRAE 62.1
-requirement) is the durable one; both are $0 and batchable.
+handler, one to three at zone configuration. In Step 2 "Remote fix", item 3 "Enable a
+summer reheat lockout" is the quick fix. The durable one is Step 2 "Remote fix", item 1
+"Reduce the minimum airflow setpoint" (down to the ASHRAE 62.1 requirement); both are $0
+and batchable.
 
 The rule reads `zone_dmpr_pos` as evidence of what the box is doing, not what it
 was told. On boxes exposing only the damper command, a blade stuck open while

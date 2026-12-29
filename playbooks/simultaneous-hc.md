@@ -38,8 +38,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
    nothing out, and an alarm there can be flicker. A dropout is sure to go only
    when its length plus twice the longest gap between readings is at most that
    time. With 30 s, a dropout of 10 s needs readings never more than 10 s apart,
-   one of 20 s never more than 5 s. Between the two, some stay. So look at the
-   mode with readings a few seconds apart before you change the sequence.
+   one of 20 s never more than 5 s. Between the two, it depends on where the
+   readings fall: some dropouts go, some stay, and at one site it can be all or
+   none. So look at the mode with readings a few seconds apart before you change
+   the sequence.
 7. Do not price command overlap alone. Quantify only from verified valve
    position/flow and delivered heating/cooling energy during the overlap.
 

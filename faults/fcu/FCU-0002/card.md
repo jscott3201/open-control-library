@@ -210,12 +210,13 @@ more of the same hot water, the saving is fuel at the boiler.
 
 ## Notes
 
-Order the service by scope. Step 2.2 of the
+Order the service by scope. Step 2 "Remote fix", item 2 "SAT deviations", of the
 [fcu-faults](../../../playbooks/fcu-faults.md) playbook is the plant check — is
 the hot water supply temperature adequate? — and it belongs first because it is
 free, remote, and explains the correlated case: if every FCU on a riser reports
 at once, no coil is fouled, a reset schedule is. If one unit reports and its
-neighbours do not, step 3.1 covers bleeding and cleaning the coil.
+neighbours do not, Step 3 "On-site service", item 1 "SAT deviations with adequate
+plant supply", covers bleeding and cleaning the coil.
 For Diagnosis 3, also verify that the valve actually strokes. Diagnosis 4 sits outside that order, and the
 cheapest way to rule it in is to compare the discharge reading against return
 air with the valve closed.

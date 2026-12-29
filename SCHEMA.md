@@ -676,6 +676,7 @@ symbols to them explicitly.
 | C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 | C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
+| C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and an item under that number that begins with those words. The other forms listed below are refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/` and `routines/`; that the step is about what the card says: `reader` |
 
 ### Prose
 
@@ -702,6 +703,68 @@ each card. Change the file, not the card, then run `python3 tools/lint/shared_te
 `python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
 last words of each text (`from` and `to`) where the text belongs. `counting-rules.yaml` holds the
 conditions of the eight rules that count starts or changes.
+
+**Steps of a playbook.** A number alone goes stale without a sign, because the step that has it now
+may be about something else. So a card quotes the title too (C-16):
+
+```markdown
+the `low-delta-t` playbook, Step 2 "Remote fix", item 4 "Check CHW differential pressure reset"
+Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbook
+```
+
+- The title is the whole heading after the number, without the rule ids at its end.
+- An item is quoted from its first word, with enough words that no other item of the step begins with
+  them: three or more, or all of the words in bold with which it begins. Backticks, bold
+  and italic marks may be left out. `item 2.1` is entry 1 of the
+  list below item 2. More items follow with a comma or "and", each with its words.
+- The playbook is the one named right after the reference with "of", "in" or "from", or else the last
+  one named before it in the same paragraph or list entry: by a link, by its path, by its slug in
+  backticks, or by its slug before the word "playbook". Only "the" may stand between "of" and the
+  playbook. When the rest of the sentence names another playbook, and not right before a reference of
+  its own, the reference is refused: name its playbook right after it. A sentence ends with ".", "!" or
+  "?", and the closing marks after it (`)`, `]`, a double quotation mark, `*` or `_`), before a space and
+  anything but a small letter, or at the end of the block; "e.g.", "i.e.",
+  "vs." and "cf." do not end one. After another abbreviation, such as "approx. 5 K", the rest of the
+  sentence is not read.
+- The playbook has to be named in the same block. A block ends at a blank line and before a line that
+  begins with "- ", "* ", "+ ", "1. " or "1) ", with "# " to "###### ", or with the ">" of a new quote.
+  It also ends before a table row, which is a line that begins and ends with "|", and before a key of
+  the front matter. Another number, such as "2. ", begins a block in a list, but not in the middle of a
+  paragraph. So do not wrap a text where the next line would begin with one of these.
+- A step of another document stands right after its section, in the same sentence (`§2.6.3 step 3`), or
+  after the word "original" (`original Step 1.3`, for the numbers of the reference's own playbooks). The
+  check counts these and does not look them up.
+
+The check refuses these other forms of a reference:
+
+- "step" or "item" with a number and no title or words (`Step 2`, `step 2.1`, `Step No 2`, `items 2–3`,
+  `step number two`, `2nd step`, `step two`), also where the number begins the next line;
+- a playbook with a dotted number (`missing-reset 2.1`, with the slug in backticks);
+- the steps of a playbook without a number ("the playbook's on-site steps", "a step of that guide");
+- after a reference in the same paragraph, a step, item or entry in words ("its second entry",
+  "entry 3", "entry no. 3", "the next step").
+
+So some prose that means no step of a playbook is refused too. Write it another way:
+
+- "step" before a number without a unit ("then step 15 times"): put the number elsewhere or in
+  parentheses. A number with its unit passes ("a trim step -12 Pa", "each step 2 K", "the
+  `low-delta-t` playbook, 5.5–7.8 °C being typical"). The units are °C, °F, K, %, Pa, kPa, psi,
+  in. w.g., in. w.c., W, kW, s, min, h, L/s, m³/s, cfm, gpm, Hz and rpm;
+- "step" up to three words after a playbook ("the playbook raises each step"): begin a new sentence;
+- after a reference, "the next step is to call the vendor": write "after that, call the vendor".
+
+It does not see everything. These pass, and a reader has to check them:
+
+- a change of the rest of an item after the words quoted, and of any item of a step cited whole;
+- an item that moved to the same number in another numbered list of its step;
+- a pointer in other words ("branch E", "section D", "the playbook's remote fix"), a number in
+  parentheses (`step (2.3)`), and "its second entry" before the first reference of a
+  paragraph or in a paragraph without one;
+- a step called "original" or placed after a section (`§2.6.3 step 3`) that is a playbook's after all;
+- the title of a section that is no step, a reference inside a playbook, and the descriptions in
+  `vectors.json`.
+
+The lint prints how many references it checked. Compare the count when a card gains one.
 
 ## Diagrams: `diagram.svg`
 
@@ -1315,6 +1378,11 @@ without commas. Fault IDs are exactly the cards that bind this guide; cluster ID
 exactly the clusters that name it as their playbook. A cluster ID does not stand in
 for its members. Related cases and source notes belong outside the row.
 `tools/lint/catalog.py` checks both directions; the book links these IDs to their entries.
+
+A step is a heading `## Step <number> — <title>`, and a branch of it a heading
+`### <letter>. <title>`, which cards cite as `Step 2D`. Each number and letter stands once. Cards quote
+these titles and the first words of the items, so a change of either is made in the playbook and in
+every card that cites it (C-16).
 
 ## The data package
 

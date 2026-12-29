@@ -31,14 +31,15 @@ texts:
             of the frames. A state that lasts as long as the set time or longer is never taken out. Removal
             is certain only when the length of the dropout plus twice the longest gap between readings is
             at most the set time. Where every gap between readings is longer than half the set time, nothing is taken
-            out, and an alarm there can come from a flickering signal. Between the two, some dropouts go or all.
+            out, and an alarm there can come from a flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay,
+            and at one site it can be all or none.
             A plain debounce is not this cleaning rule: it can take out a real state. A live host gives the rule each cleaned reading in a frame that carries the time of
             that reading, not the time when it is delivered. It delivers that frame the set time
             after the reading was taken, for every reading and not only for the doubtful ones, so
             the rule runs behind the clock by the set time. A frame that the host makes for the
             clock condition carries a time on that same delayed time line, and the cleaned mode at
-            that time. The frames of a live run are then those of a replay of the same readings,
-            and an alarm comes exactly the set time later on the clock. The test for gaps
+            that time. The frames of a live run are then those of a replay of the same readings that makes
+            the same frames for the clock condition, and an alarm comes exactly the set time later on the clock. The test for gaps
             between readings uses the raw readings, not the cleaned mode. The site enters the set time. The
             starting value of 30 s is ours and not from a source. The set time must be shorter than the
             shortest time that this unit stays in one state, and it may be raised only where the control of
@@ -120,11 +121,14 @@ texts:
       - - mode: >-
             - **When a dropout is sure to go.** Its length plus twice the longest gap between readings must
             be at most the set time. With 30 s, a dropout of 10 s needs readings never more than 10 s apart,
-            and one of 20 s needs readings never more than 5 s apart. Longer dropouts need closer readings.
+            and one of 20 s needs readings never more than 5 s apart. Longer dropouts need closer
+            readings. Two dropouts close together, with no reading of the accepted mode between
+            them, count as one longer span.
       - - mode: >-
             - **When nothing goes.** Where every gap between readings is longer than half the set time, 15 s with 30 s,
             nothing is taken out, however short the dropout is. An alarm there can come from a
-            flickering signal. Between the two, some dropouts go or all. One long gap does not
+            flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay,
+            and at one site it can be all or none. One long gap does not
             switch the cleaning off: with readings at 0, 13 and 30 s the longest gap is 17 s, and
             a dropout that only the second one shows still goes.
       - - mode: >-
@@ -142,10 +146,10 @@ texts:
       - - mode: >-
             - **A live host runs behind by the set time.** It gives the rule each cleaned reading in a frame that carries the time of that
             reading, not the time when it is delivered. It delivers that frame the set time after
-            the reading was taken, for every reading and not only for the doubtful ones. By then
-            every decision can be made. The frames that it makes for the clock condition carry
-            times on that same delayed time line, and the cleaned mode at those times. The frames
-            of a live run are then those of a replay of the same readings, so both count the same,
+            the reading was taken, for every reading and not only for the doubtful ones. Every decision can be made by then, as long as each reading has reached the host by
+            then. The frames that it makes for the clock condition carry
+            times on that same delayed time line, and the cleaned mode at those times. The frames of a live run are then those of a replay of the same readings that makes
+            the same frames for the clock condition, so both count the same,
             and an alarm comes exactly the set time later on the clock. With the time of delivery
             in the frames, every change moves against the {step} s steps of the count, and the
             verdict can differ. In replay a mode that changed 8 times an hour alarmed after 2

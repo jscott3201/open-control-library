@@ -235,23 +235,26 @@ fuel-side counterpart. Convert only the host-estimated kWh change above.
   carries; PNNL's daily batch has no analog, its evaluation being one shot per
   midnight.
 - Both `missing-reset` and `hot-water-plant-faults` list HW-0006. The former
-  illustrates reset trends on air systems; the latter's Step 3 checks the
+  illustrates reset trends on air systems; the latter's Step 3
+  "Investigate distribution, setpoint, and tracking" checks the
   actual DP target and the feedback used to adjust reset.
 - **Blind spots.** The rule reads the setpoint, never the pressure: a loop whose
   setpoint resets correctly while the pumps fail to track it is a different
   fault. Diagnoses 1–3 produce one signature and cannot be separated here.
   Diagnosis 4 is worse than invisible — it produces a plausible flat setpoint
-  this rule reports as a missing reset, which is why the playbook's first step
-  is to find the sensor. A loop cycling on and off around a fixed speed reads as
-  one steady speed, because the host feeds the last settled values through each
-  stop, so its verdict is NO_EVAL. And a reset written
+  this rule reports as a missing reset, which is why Step 1 "Verify
+  against the commissioned sequence", item 1 "Obtain the commissioned sequence", of the
+  `hydronic-dp-hws-reset` playbook asks where the sensor is. A loop cycling on and off
+  around a fixed speed reads as one steady speed, because the host feeds the last
+  settled values through each stop, so its verdict is NO_EVAL. And a reset written
   backwards is a working reset as far as a range test is concerned.
 
 ## Notes
 
 Compare `hw_dp_sp` with `hw_pump_vfd_speed` over the evaluation window.
 [Missing Reset](../../../playbooks/missing-reset.md) illustrates the trend method;
-[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md) Step 3
+[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md)
+Step 3 "Investigate distribution, setpoint, and tracking"
 checks sensor taps, loop identity and representative feedback before adjusting reset.
 The commissioned-sequence workup for this pair is
 [Hydronic DP and HWS Reset](../../../playbooks/hydronic-dp-hws-reset.md), which

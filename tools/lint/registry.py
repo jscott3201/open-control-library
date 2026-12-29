@@ -14,6 +14,8 @@ Checks, per the general-namespace contract:
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
   - a text that several cards share is the text of its source (shared_text.py)
+  - a reference to a step of a playbook has the number and the title of that step
+    (playbook_steps.py); the number of references is printed
 """
 
 import re
@@ -26,6 +28,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from tools.lint import playbook_steps
 from tools.lint.fault_bundle import lint_fault
 from tools.lint.shared_text import findings as shared_text_findings
 from tools.point_resolution import load_point_corpus, read_json_object
@@ -132,7 +135,7 @@ def validate_retired(
     return failures
 
 
-def validate(repo: Path) -> list[str]:
+def validate(repo: Path, steps: playbook_steps.Result | None = None) -> list[str]:
     try:
         rules = [row for row in read_rows(repo) if row["kind"] == "fault"]
         retired = read_retired(repo)
@@ -212,11 +215,14 @@ def validate(repo: Path) -> list[str]:
                 " not contiguous from 0001"
             )
     failures.extend(shared_text_findings(repo))
+    failures.extend((steps or playbook_steps.check(repo)).failures)
     return failures
 
 
 if __name__ == "__main__":
-    failures = validate(REPO)
+    steps = playbook_steps.check(REPO)
+    failures = validate(REPO, steps)
+    print(steps.summary())
     if failures:
         print("\n".join(failures))
         sys.exit(1)
