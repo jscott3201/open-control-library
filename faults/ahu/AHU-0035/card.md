@@ -50,7 +50,7 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Supply fan power and zone comfort; secondarily the chilled-water plant, whose load moves the other way once the setpoint comes down
-  savings_range: 1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05): a population estimate, not a prediction for this site
+  savings_range: "1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05): a population estimate, not a prediction for this site"
   climate_sensitivity: cooling-dominant
   runtime_estimation: "no direct waste term — the cost is airflow the zones would not need at a lower SAT. Preferred: matched measured fan kW — metered fan power before/after the setpoint is lowered, at comparable cooling load, zone setpoints and outdoor conditions; the fan saving is the measured difference, and the extra chiller power is counted against it. No estimate from an airflow, and no cube of one: fan power goes with the cube of speed only along a FIXED system curve, and a lower SAT lets the zone dampers close, which changes the system resistance. This rule reads no airflow, speed or power"
 emissions:
