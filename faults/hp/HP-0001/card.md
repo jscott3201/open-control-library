@@ -148,18 +148,21 @@ minutes alarm.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON.
+EFFICIENCY_LOSS, BASELINE_COMPARISON.
 `waste_kw = elec_power × (1 − measured_cop / expected_cop)` — the share of the
 compressor's draw that buys nothing. Range 5–25% of compressor energy
 (Barandier 2023), spanning a small charge loss at one end and a badly fouled
-coil or failing compressor at the other. MEDIUM for a structural reason: the
-baseline is the unit's own recent behavior, so the rule measures degradation
-*since the learning period* — a heat pump commissioned undercharged learns an
-undercharged baseline and reads healthy forever.
+coil or failing compressor at the other. Confidence is MEDIUM because a healthy
+variable-speed unit can give the alarm. The fitted line follows only the outdoor
+temperature. A unit that learned it mostly at part load can read well below it when it
+runs at full speed for longer than 75 minutes, for example after a night setback.
+
+The rule measures degradation *since the learning period*. A heat pump commissioned
+undercharged learns an undercharged baseline and reads healthy forever.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 300–2,500 kg CO₂e/yr for
+Scope 2, PROXY_EMISSIONS; typically 300–2,500 kg CO₂e/yr for
 a commercial packaged heat pump. All of it is compressor electricity, so the
 avoided-emissions basis is the marginal operating emissions rate (MOER).
 Degradation costs most at the extremes of the outdoor temperature range, when

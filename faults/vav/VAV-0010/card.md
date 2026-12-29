@@ -122,13 +122,13 @@ Both comparisons are strict; equality at the threshold reads healthy.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. The drifted sensor itself
+COMFORT_ENERGY, QUALITATIVE_ONLY. The drifted sensor itself
 consumes nothing; the waste is whatever the wrong number drives — typically
 over-conditioning of one zone and setpoint-fighting by its occupants — and
 that is counted by the downstream rules that read this point. Confidence is
-LOW on SYS-0005's grounds: the mechanism is literature-backed but the shipped
-thresholds are placeholders with no fault-injection validation behind them
-yet. Climate-neutral.
+LOW because the rule cannot tell a drifted sensor from a zone that really is out
+of control (diagnosis 4). Take a reference reading at the thermostat before the
+sensor is replaced. Climate-neutral.
 
 ## Emissions Impact
 

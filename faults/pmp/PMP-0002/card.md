@@ -139,21 +139,23 @@ makes *no* head while making no flow, and a deadheaded pump makes its maximum.
 
 ## Energy Impact
 
-PROTECTIVE, HIGH confidence, PROXY_ESTIMATION. The energy line is the
+PROTECTIVE, PROXY_ESTIMATION. The energy line is the
 sibling's — 100% of the pump's draw while the condition lasts, since none of it
 is moving water anywhere — but the number that matters to an owner is the
 $5K–$20K of seal and bearing damage the reference attaches to this card and not
 to PMP-0001: a pump can deadhead for an afternoon and cost a few dollars of
-electricity and a mechanical seal. HIGH confidence is the reference's rating and
-is earned by the second term, two independent measurements agreeing on one
-hydraulic story, though it survives only one direction of sensor failure (see
-Deviations). PROXY, because the rule reads a status, a differential pressure and a
+electricity and a mechanical seal. Confidence is HIGH because one sensor with an
+error of ordinary size cannot give the alarm. A healthy pump at its minimum flow
+moves well over 10% of its design flow, and a flow meter's ordinary error does not
+hide that. It takes two sensors in error at once, or, on a pump that rightly runs
+near its shutoff head, a flow meter that has failed outright (see Deviations).
+PROXY, because the rule reads a status, a differential pressure and a
 flow, not the pump's power: the host supplies it, metered where there is a meter.
 Climate sensitivity is neutral.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
+Scope 2, PROXY_EMISSIONS; the reference's typical range is
 100–500 kg CO₂e/yr for pump energy plus the equipment damage risk, on a marginal
 operating emissions rate (MOER) basis. Pump motors are electric, so the scope
 assignment does not vary with the plant the way a heating fault's does. The

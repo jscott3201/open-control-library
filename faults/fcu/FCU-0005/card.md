@@ -135,13 +135,15 @@ own diagnosis order.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION, 3–10% of zone heating
+CRITICAL_WASTE, PROXY_ESTIMATION, 3–10% of zone heating
 energy, mapped by the reference to PNNL EEM-03 (fix leaking valves).
 The rule measures two air temperatures, not heat. The runtime formula turns their
 difference into thermal power with the design airflow, since an FCU almost never has a
 flow station, and with an allowance for the fan's own heat. That makes it an estimate.
-HIGH confidence because a sustained rise across a coil commanded shut has no
-benign explanation other than a sensor. Cooling-dominant per the chapter, and the
+Confidence is HIGH because one sensor with an error of ordinary size cannot give the
+alarm. The fan's 1 °C and one sensor at its limit of ±1.4 °C show a rise of 2.4 °C, below
+the 3.0 °C threshold. It takes one sensor that is more than 2 °C wrong, or both near
+their limits in opposite directions at once. Cooling-dominant per the chapter, and the
 reason also explains when the rule can see anything: heat leaking into a zone in
 cooling season is paid for twice, and that is the season the heating valve is
 commanded shut for weeks at a time — precisely the state `yCmdOk` requires. In
@@ -149,7 +151,7 @@ deep heating weather the same leak hides behind legitimate calls for heat.
 
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 100–800 kg CO₂e/yr per unit
+Scope 1, PROXY_EMISSIONS; typically 100–800 kg CO₂e/yr per unit
 of parasitic heating, MOER basis. Scope 1 is the reference's assignment and it
 assumes a fuel-fired hot water plant; on a site whose hot water comes from an
 electric boiler or a heat pump the same leaked heat is Scope 2, and the cooling
