@@ -23,9 +23,10 @@ texts:
           The host must make a frame on every {step} s sample instant, with the last reading at or
           before that instant, and one frame for each reading, with the time of that reading. Where
           both fall together, that is one frame (the clock condition). The sample instants are the
-          whole multiples of {step} s of the time that the frames carry. Hosts whose frame times
-          have another zero count at other moments and can reach another verdict. A frame made only
-          for the instant is not a new reading, so it does not shorten a gap between readings.
+          whole multiples of {step} s of the time that the frames carry. A host whose frame times
+          count from a zero that is not a whole number of {step} s away has other sample instants
+          and can reach another verdict. A frame made only for the instant is not a new reading, so
+          it does not shorten a gap between readings.
   preconditions:
     from: The readings must also be close enough together
     to: (Host requirements).
@@ -56,7 +57,7 @@ texts:
             Where the device gives the answer of a read no time, and a notification arrived after
             the host asked, the notification stands, because the answer can be the older value. If
             the host's stamp for that answer is later than the notification, the answer takes the
-            time of the first such notification and comes before it. After a re-read without an
+            time of the earliest such notification and comes before it. After a re-read without an
             answer the held value counts as read only up to the last confirmed reading. The gap runs
             from there, and not from that re-read, to the next reading. The time of such a re-read
             is the time at which the host asked. A re-read whose answer arrives longer than the
@@ -202,12 +203,12 @@ texts:
             between them look like one long defrost and a defrost is read up to one reading longer.
             That ends when the host starts the rule fresh, or when the window, the alarm delay and
             one sample step have passed since the gap ended, {wait} s as shipped. With the time
-            entered, one false alarm of slow readings is still known within the limit, on a host
-            that frames only on a timer of its own and not for each reading: with exactly {most}
-            defrosts an hour the rule can alarm one defrost early. The third case in which a sound
-            unit can alarm is a flag that is not cleaned: each dropout that stays counts as one more
-            defrost. The fourth is a flag that shows on for a moment without a defrost: each time
-            counts as a defrost, and there is no cleaning for it.
+            entered, one false alarm of slow readings is still known within the limit for defrosts
+            of 5 to 15 min, on a host that frames only on a timer of its own and not for each
+            reading: with exactly {most} defrosts an hour the rule can alarm one defrost early. The
+            third case in which a sound unit can alarm is a flag that is not cleaned: each dropout
+            that stays counts as one more defrost. The fourth is a flag that shows on for a moment
+            without a defrost: each time counts as a defrost, and there is no cleaning for it.
         - covered: >-
             So an alarm stays valid while yWindowValid is true, also after a pause in the readings,
             because a {event} that is counted late leaves the window before the alarm delay is over.
@@ -238,18 +239,18 @@ texts:
       - - >-
             **A frame on every sample instant, and one for each reading** (the clock condition). The
             sample instants are the whole multiples of {step} s of the time that the frames carry.
-            Hosts whose frame times have another zero count at other moments and can reach another
-            verdict. On each of them the host makes a frame with the last reading at or before it.
-            It also makes a frame for each reading, with the time of that reading. Where a reading
-            falls on a sample instant, that is one frame. The rule counts at the sample instants. A
-            host without a frame there gives it a later reading instead, and so counts a {event}
-            between the instant and that reading one sample too early. In replay with the same
-            readings, the rule alarmed on a host with these frames and not on one without them, and
-            in another case the other way round. A frame made only for the instant is not a new
-            reading, so it does not shorten a gap between readings. The duty to make a frame on
-            every sample instant ends for this rule with its next counter, planned for release
-            0.8.0, which has no sample period ([event counters
-            v2](../../../docs/design/event-counters-v2.md)).
+            On each of them the host makes a frame with the last reading at or before it. A host
+            whose frame times count from a zero that is not a whole number of {step} s away has
+            other sample instants and can reach another verdict. The host also makes a frame for
+            each reading, with the time of that reading. Where a reading falls on a sample instant, that
+            is one frame. The rule counts at the sample instants. A host without a frame there gives
+            it a later reading instead, and so counts a {event} between the instant and that reading
+            one sample too early. In replay with the same readings, the rule alarmed on a host with
+            these frames and not on one without them, and in another case the other way round. A
+            frame made only for the instant is not a new reading, so it does not shorten a gap
+            between readings. The duty to make a frame on every sample instant ends for this rule
+            with its next counter, planned for release 0.8.0, which has no sample period ([event
+            counters v2](../../../docs/design/event-counters-v2.md)).
       - - >-
             **A value that arrives only on a change** (change of value) counts as read until the
             next notification, also for the limits on the gap between two readings below. That
@@ -276,8 +277,8 @@ texts:
             **An answer without a time.** Where the device gives the answer of a read no time, and a
             notification arrived after the host asked, the notification stands, because the answer
             can be the older value. If the host's stamp for that answer is later than the
-            notification, the answer takes the time of the first such notification and comes before
-            it.
+            notification, the answer takes the time of the earliest such notification and comes
+            before it.
       - - >-
             **A re-read without an answer, a late notification and a repeated one.** After a re-read
             without an answer the held value counts as read only up to the last confirmed reading.
@@ -511,14 +512,14 @@ texts:
           of its own, the age of the reading comes on top, up to one frame period. {hour_replay}
         - defrost: >-
             With the time between two defrosts entered, this is the one false alarm of slow readings
-            that is still known within the limit. It takes exactly {most} defrosts an hour and a
-            host that frames only on a timer of its own, against the clock condition. In replay such
-            a unit, with readings {alarm_gap} s apart, alarmed after four defrosts that were read
-            late and four that were read on time. With a frame for each reading and one on every
-            sample instant, slow readings within the limit cannot do that to a sound unit. To keep
-            the count above {most} for the alarm delay of 1800 s, a defrost would have to start in
-            each of seven {alarm_gap} s steps in a row, and such a unit has at most {most} in an
-            hour.
+            that is still known within the limit for defrosts of 5 to 15 min. It takes exactly
+            {most} defrosts an hour and a host that frames only on a timer of its own, against the
+            clock condition. In replay such a unit, with readings {alarm_gap} s apart, alarmed after
+            four defrosts that were read late and four that were read on time. With a frame for each
+            reading and one on every sample instant, slow readings within the limit cannot do that
+            to a sound unit with defrosts of 5 to 15 min. To keep the count above {most} for the
+            alarm delay of 1800 s, a defrost would have to start in each of seven {alarm_gap} s
+            steps in a row, and such a unit has at most {most} in an hour.
       - - limited: >-
             - **After a longer pause the verdict is NO_EVAL, an alarm included.** A {event} during
             the pause is counted when the pause ends. It is real, but it is counted so late that

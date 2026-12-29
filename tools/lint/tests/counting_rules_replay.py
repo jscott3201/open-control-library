@@ -315,6 +315,10 @@ class LateAndTogether(unittest.TestCase):
         messages = [read(0, 3), read(10, 4), change(10, 4), change(10, 5), change(35, 3)]
         self.used(host, *messages)
         self.assertEqual(host.clean(host.readings(messages))[1], [35])
+        # A notification with another time that reports the same value explains nothing.
+        messages = [read(0, 3), read(10, 4), change(10, 5), change(20, 4)]
+        self.used(host, *messages)
+        self.assertFalse(host.readings(messages)[1].held)
 
     def test_the_later_arrival_would_hide_a_fault(self):
         """Decision 1 on the rule. A pump starts 6 times an hour and is off for 45 s each time. Each
