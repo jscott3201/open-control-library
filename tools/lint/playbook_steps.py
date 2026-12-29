@@ -41,6 +41,8 @@ PLAYBOOK_LINK = re.compile(r"\[[^\[\]]*\]\([^)\s]*playbooks/([\w-]+)\.md[^)\s]*\
 PLAYBOOK_PATH = re.compile(r"`?(?:\.\./)*playbooks/([\w-]+)\.md`?")
 MARKER = re.compile(r"[ \t]*(?:[-*+]|(\d+)[.)])[ \t]+(?=\S)")
 HEADING_OR_ROW = re.compile(r"[ \t]*(?:#{1,6}[ \t]|\|.*\|[ \t]*$)")
+# A fence, a rule, or the line under a heading: no paragraph goes on after it, nor after a heading.
+FENCE_OR_RULE = re.compile(r"[ \t]*(?:```|~~~|(?:-{3,}|={3,})[ \t]*$)")
 QUOTE = re.compile(r"[ \t]*>[ \t>]*")
 FRONT_MATTER = re.compile(r"---\n.*?^---$", re.DOTALL | re.MULTILINE)
 KEY = re.compile(r"[a-z_]+:")
@@ -86,16 +88,16 @@ def block_starts(text: str) -> list[int]:
     """Where a paragraph, list entry, heading, table row, quote or key of the front matter begins.
 
     As in Markdown, a line that begins with a number other than 1 goes on with its paragraph, unless
-    the paragraph is an entry of a list and the line stands further left than the text of the entry.
+    the paragraph is an entry of a list, or in a quote, and the line stands further left than its text.
     """
     front = FRONT_MATTER.match(text)
     starts, position = [0], 0
-    column, is_open = 0, False  # where the text of the list entry begins; whether a paragraph goes on
+    column, is_open = 0, False  # where the text of the entry or quote begins; whether a paragraph goes on
     for line in text.splitlines(keepends=True):
         quote = QUOTE.match(line)
         if quote:
             line = line.replace(">", " ", quote[0].count(">"))
-            is_open = False
+            is_open, column = False, quote[0].index(">") + 1
         indent = len(line) - len(line.lstrip(" \t"))
         marker = MARKER.match(line)
         if marker and marker[1] not in (None, "1") and is_open and indent >= column:
@@ -107,7 +109,7 @@ def block_starts(text: str) -> list[int]:
         else:
             if not is_open and indent < column:
                 column = 0
-            is_open = True
+            is_open = not (HEADING_OR_ROW.match(line) or FENCE_OR_RULE.match(line))
             begins = bool(
                 quote
                 or HEADING_OR_ROW.match(line)

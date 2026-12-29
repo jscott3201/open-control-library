@@ -297,9 +297,11 @@ class PlaybookStepTests(unittest.TestCase):
         for words in ("e.g. as", "i.e. as", "vs. what", "cf. what"):
             with self.subTest(words=words):
                 self.refuse(f"`stuck-valve`: {step}, {words} the `pump-faults` playbook says.", claim)
-        # An abbreviation stays one before a name and before a capital letter.
-        self.refuse(f"`stuck-valve`: {step}, e.g. `pump-faults`.", claim)
-        self.refuse(f"`stuck-valve`: {step}, e.g. AHU-0001 and `pump-faults`.", claim)
+        # What follows would begin a sentence after any other full stop.
+        for abbreviation in ("e.g.", "E.g.", "i.e.", "I.e.", "vs.", "cf."):
+            for words in ("`pump-faults`", "AHU-0001 and `pump-faults`"):
+                with self.subTest(abbreviation=abbreviation, words=words):
+                    self.refuse(f"`stuck-valve`: {step}, {abbreviation} {words}.", claim)
         for end in (".**", ".)", '."', ".”", ".", "?", "!"):
             with self.subTest(end=end):
                 self.accept(f"`stuck-valve`: {step} is first{end} The `pump-faults` playbook is another.")
@@ -420,6 +422,26 @@ class PlaybookStepTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.refuse(text, f"{line}: {step}: the paragraph does not name its playbook")
+        # No paragraph goes on after these, so "2." begins a list, and entry 3 is another entry.
+        for before in (
+            "## Fix path",
+            "| a |\n| b |",
+            "---\nid: X\n---",
+            "```\ncode\n```",
+            "~~~\ncode\n~~~",
+            "Fix path\n--------",
+            "Fix path\n========",
+            "> Fix path",
+            "> Fix path\n> goes on",
+        ):
+            with self.subTest(before=before):
+                self.refuse(
+                    f"{before}\n2. Check the `stuck-valve` playbook.\n3. Do {step}.",
+                    f"{before.count(chr(10)) + 3}: {step}: the paragraph does not name its playbook",
+                )
+        # Near: in a quote too, a wrapped line goes on with the paragraph.
+        self.accept(f"> `stuck-valve` is one, and\n> 2. is so. Do {step}.")
+        self.accept(f"## Fix path\n`stuck-valve` is one, and\n2. is so. Do {step}.")
         # A bare step stays refused, also where Markdown would begin a list.
         self.assert_form("Then do Step\n1. After that, stop.", "Step 1")
         self.assert_form("1. Take the last step\n2. Stop.", "step 2")

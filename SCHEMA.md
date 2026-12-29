@@ -722,11 +722,15 @@ Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbo
   backticks, or by its slug before the word "playbook". Only "the" may stand between "of" and the
   playbook. When the rest of the sentence names another playbook, and not right before a reference of
   its own, the reference is refused: name its playbook right after it. A sentence ends with ".", "!" or
-  "?" before a space and anything but a small letter, or at the end of the paragraph; "e.g.", "i.e.",
+  "?", and the closing marks after it (`)`, `]`, a double quotation mark, `*` or `_`), before a space and
+  anything but a small letter, or at the end of the block; "e.g.", "i.e.",
   "vs." and "cf." do not end one. After another abbreviation, such as "approx. 5 K", the rest of the
   sentence is not read.
-- A paragraph or a list entry ends where Markdown ends it. A wrapped line that begins with "- " or "1. "
-  begins a list, and one with "# " a heading, so wrap the text elsewhere.
+- The playbook has to be named in the same block. A block ends at a blank line and before a line that
+  begins with "- ", "* ", "+ ", "1. " or "1) ", with "# " to "###### ", or with the ">" of a new quote.
+  It also ends before a table row, which is a line that begins and ends with "|", and before a key of
+  the front matter. Another number, such as "2. ", begins a block in a list, but not in the middle of a
+  paragraph. So do not wrap a text where the next line would begin with one of these.
 - A step of another document stands right after its section, in the same sentence (`§2.6.3 step 3`), or
   after the word "original" (`original Step 1.3`, for the numbers of the reference's own playbooks). The
   check counts these and does not look them up.
