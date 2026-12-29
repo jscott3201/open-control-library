@@ -760,7 +760,7 @@ class DeltaTPlaceTests(PlantRun):
                 self.assertIn("CHW-0004 at the primary loop (CoolSys1), not counted: design", printed)
                 self.assertIn("lowest delta-T 5.30 K", printed)
                 self.assertEqual(self.verified.call_args.args[2], {"CHW-0004__primary_loop"})
-                self.assertIn("Any FAIL is a false positive.", counted["description"])
+                self.assertIn("An alarm is a false positive.", counted["description"])
                 self.assertIn("an alarm here is no false positive of the rule", primary["description"])
 
     def test_a_loop_that_serves_its_coils_itself_is_read_there_and_nowhere_else(self):

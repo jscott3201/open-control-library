@@ -1156,8 +1156,8 @@ def emit_delta_t_cases(rid: str, rule_dir: Path, places: list, replay: Path,
             # judge never alarms.
             expect.append(("yLoadOk", True))
         description += (
-            "Any FAIL is a false positive." if place.counted else
-            "The card does not ask for this place: an alarm here is no false positive of the rule.")
+            "An alarm is a false positive." if place.counted else
+            "The card does not ask for this place, so an alarm here is no false positive of the rule.")
         d = replay / f"{rid}{place.suffix}"
         d.mkdir(parents=True)
         write_case(d, rule_dir, (n - 1) * STEP_S, {
