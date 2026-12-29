@@ -477,9 +477,9 @@
   ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:80f678a6894d343fdfd8918c14c43b88",
+  "receipt_id": "receipt:fnv1a128:7647e68fbb91d444d96a5dde69e76493",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:76e5313e0eec7451167d4f64be3e0932",
+  "spec_id": "spec:fnv1a128:19f478012d79d4a630313ef9c7ec5c00",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

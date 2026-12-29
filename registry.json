@@ -3378,9 +3378,9 @@
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 15059,
+          "bytes": 14871,
           "path": "card.md",
-          "sha256": "1a8c7ccd96519b8675cb39e4873dd1607f0e9736905e9ea2d874f9a4e1e658d3"
+          "sha256": "1eeef482fa050f6900ef035f91ea49f55d15f272f109144308c0e48f3fa8fe98"
         },
         {
           "bytes": 3190,
@@ -4139,9 +4139,9 @@
       "equipment": "chw",
       "files": [
         {
-          "bytes": 21394,
+          "bytes": 21289,
           "path": "card.md",
-          "sha256": "bb636331d759157e422c833e219da18ee7264420e1db0691a53aa449d856c9c1"
+          "sha256": "740282abf537fb1046c7e1ccb3749d6260e1f9b92371af7f34e011a313c01525"
         },
         {
           "bytes": 5700,
@@ -4375,9 +4375,9 @@
       "equipment": "chw",
       "files": [
         {
-          "bytes": 23540,
+          "bytes": 23668,
           "path": "card.md",
-          "sha256": "6d0ae7960ac9336e98e873e91b27a6a3030e0e46694a1784e434e46d80de7f92"
+          "sha256": "7571197f93e10d38edcc059a7626ad07335a7ba5cc1e5c998ab12cdf4cd05fe6"
         },
         {
           "bytes": 4249,
@@ -8022,7 +8022,7 @@
         {
           "bytes": 27466,
           "path": "card.md",
-          "sha256": "56c855150f2717eda5395c2c8c7884289b10f1c251f1cc17a58627774ac826e1"
+          "sha256": "7310f2575139f47a82f56e41e165c5573e351696dd1641b5357c333a30276056"
         },
         {
           "bytes": 4522,
@@ -8072,12 +8072,12 @@
         {
           "bytes": 13169,
           "path": "receipt.json",
-          "sha256": "7f3f491f75b632a1c7df6ad990a1ca625093889d3b931200f4dad783f85cd1d0"
+          "sha256": "1201631f1a2f7ad96f1e490107de7655c797e8a6f5ff3e22fa5440809aaf8f7b"
         },
         {
-          "bytes": 11811,
+          "bytes": 11862,
           "path": "vectors.json",
-          "sha256": "46089ffc975dbeb04a6be50790121dfe5c23bdd02b2392dfd4b24d3e54a62373"
+          "sha256": "2637708c365774079c3937cab482e69b79d3e1fce93c1206d57d31ad4cc5b91c"
         }
       ],
       "g36": null,
@@ -8094,7 +8094,7 @@
           "caught": 3,
           "total": 3
         },
-        "spec_id": "spec:fnv1a128:0c8e6af64871104670d64bddf5c774fd"
+        "spec_id": "spec:fnv1a128:e1b49a08bc22d1733a383a8d0c302279"
       }
     },
     {
@@ -13633,7 +13633,7 @@
         {
           "bytes": 14744,
           "path": "card.md",
-          "sha256": "c0cd98ed20ba764bfb1521405ed6ba9207a0d0c2c4b3c47d0d9705320604eea7"
+          "sha256": "083f28e2664e7b4ff4faef646a8010975e29f9ecd3d73d896c54bf77d6b1be7f"
         },
         {
           "bytes": 4809,
@@ -13683,12 +13683,12 @@
         {
           "bytes": 11745,
           "path": "receipt.json",
-          "sha256": "2e0f64d14ba2329a51ef59ae7174ab48f6bfb23c890674a5f3910d781fbbd1e1"
+          "sha256": "41419c8e2f5260f6addef3df1d44ab7434019c63dfecd5c926a44e571aa01c31"
         },
         {
-          "bytes": 9958,
+          "bytes": 10033,
           "path": "vectors.json",
-          "sha256": "cda27c5b36649e9e5544e9dd85f9511e5200eb6d846271602b21b6bb40dce381"
+          "sha256": "cd8577cd5dba07cad811eadd2e0d813351bb66fd16e9c7728dc6c5feb8ef1c1d"
         }
       ],
       "g36": null,
@@ -13705,7 +13705,7 @@
           "caught": 3,
           "total": 3
         },
-        "spec_id": "spec:fnv1a128:76e5313e0eec7451167d4f64be3e0932"
+        "spec_id": "spec:fnv1a128:19f478012d79d4a630313ef9c7ec5c00"
       }
     },
     {
