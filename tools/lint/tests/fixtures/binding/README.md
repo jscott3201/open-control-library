@@ -592,6 +592,13 @@ SYS-0008 and VAV-0002 changed in their text. The 15 envelopes and the registry d
 them. Every other request is byte-identical, and so are all 165 answer bodies and the provided
 controls (the baseline answer digest is still `91f12e39`).
 
+For #500, which gives HP-0002 one shorter limit for the time between two readings, limits how a host
+cleans the mode on AHU-0004 and FCU-0001, and corrects one sentence on AHU-0002 and AHU-0003, the
+script reproduced every committed lock on base `96c9e348`. On the branch the `base` requests of these
+five rules moved, on `c` alone. The 5 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -704,8 +711,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `46fbc736bb296fd694a2a3cdd07249d3031a8f757aa35880a5dc1d1eadd1e787` |
-| 165 private answer envelopes | `c7844233880c06a67739dd60949cfc059906bfaff2f3d6d38458265de7d72018` |
+| 165 complete requests, as frozen | `592dfd8b729be6992e71a49c415b1ad6518ca4cc89dcc29a0b16d7b7b43b16af` |
+| 165 private answer envelopes | `dec23e7231161f51663779c8feafa14bbbf13bd3c3246eecf6839ae080669907` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
