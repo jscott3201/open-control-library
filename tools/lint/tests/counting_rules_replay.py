@@ -616,6 +616,39 @@ class LateAndTogether(unittest.TestCase):
         # The answer was put at 45, before the 4. A re-read of 47 is older than its stamp of 50.
         mode["first"] = read(50, 5, asked=44)
         self.assertTrue(held(change(45, 4), read(47, 3, 52), change(55, 5), **mode))
+        # Asked before the answer arrived, although after its time.
+        slow = read(40, False, 44)
+        self.assertTrue(held(read(46, True, asked=42), told, first=slow))
+        self.assertFalse(held(read(46, True, asked=45), told, first=slow))
+        # It goes before the notification of 35, so it does not lie between the two.
+        slow, before = read(40, False, 41), change(35, True, 45)
+        self.assertTrue(held(before, read(50, True, asked=42), told, first=slow))
+
+    def test_the_limits_of_a_newer_re_read(self):
+        """#533, 1. Each list has one reading that counts as read up to the answer, or not."""
+
+        def held(at, *messages, **kwargs):
+            host = Host(60, **kwargs)
+            self.used(host, *messages)
+            return next(r.held for r in host.readings(list(messages)) if r.time == at)
+
+        # A re-read with a time of its own is newer too if the host asked it after the answer came.
+        on, off = read(0, True), read(1, False, asked=0)
+        for question, expected in ((1, True), (2, False)):
+            again = read(1, True, 2, question=question)
+            self.assertEqual(held(1, on, off, change(1, False), again, delay=1), expected)
+        # The delay after the re-read runs from the stamp of 50, not from the place at 41.
+        off, told = read(41, False, asked=40), change(41, False, 46)
+        again, returned = read(50, True, asked=45), change(51, True, 53)
+        self.assertTrue(held(41, on, off, told, again, returned, set_time=30, delay=5))
+        # The host decides no earlier than the delay after the answer, here at 39. The frame for 2
+        # went out at 23.
+        off, told = read(19, False, asked=2), change(2, False, 22)
+        self.assertTrue(held(2, on, change(2, True, 6), off, told, set_time=1, delay=20))
+        # The same time is not a later one.
+        old, new, told = read(0, 3), read(41, 4, asked=40), change(41, 4, 42)
+        again = read(41, 3, 43, question=41)
+        self.assertTrue(held(41, old, new, told, again, set_time=3, delay=2, drops=False))
 
     def test_a_newer_re_read_would_show_a_fault(self):
         """#533, 1, on the rule. Three times an hour a fan stops for 45 s and again for 45 s, with a

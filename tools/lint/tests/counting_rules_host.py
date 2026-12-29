@@ -21,10 +21,11 @@ class Message:
     arrived: float
     change: bool = False
     asked: float | None = None  # when the host asked, where the device gave the answer no time
+    question: float | None = None  # when the host asked, for an answer with a time of its own
 
 
-def read(time, value, arrived=None, asked=None) -> Message:
-    return Message(time, value, time if arrived is None else arrived, False, asked)
+def read(time, value, arrived=None, asked=None, question=None) -> Message:
+    return Message(time, value, time if arrived is None else arrived, False, asked, question)
 
 
 def change(time, value, arrived=None) -> Message:
@@ -116,14 +117,17 @@ class Host:
         the re-read overtook both. Such a re-read does not count."""
         if self.wrong == "a newer re-read is no matter":
             return []
-        # A re-read asked later than this lies after `told[at]`: a notification that arrives after
-        # the question has a time no earlier than the delivery delay before it.
+        # A re-read without a time that was asked later than this lies after `told[at]`: what
+        # arrives after the question has a time no earlier than the delivery delay before it.
         last = told[at].time + self.delay
         known = []
         for r in seen:
             if r.change or r.value != before or not self.in_time(r):
                 continue
-            newer = m.time < r.time <= last if r.asked is None else m.arrived < r.asked <= last
+            if r.asked is None:
+                newer = r.time > m.time or (r.question is not None and r.question > m.arrived)
+            else:
+                newer = m.arrived < r.asked <= last
             if not newer:
                 continue
             used = [c for c in seen if self.in_time(c)]
