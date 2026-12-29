@@ -40,8 +40,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
    such gap. An alarm counts, unless two readings lay further apart than 5
    minutes, or than the shortest time between two defrosts where that is shorter.
    Then it says nothing either, until 95 minutes after. Read every 60 s: 5 minutes
-   is the limit and not a setting. Before a visit, check two cases in which a sound
-   unit can still alarm. The site has not entered the shortest time between two
+   is the limit and not a setting. Before a visit, check two cases in which slow
+   readings can still make a sound unit alarm. The site has not entered the shortest time between two
    defrosts, and the unit defrosts again in less than 5 minutes. Or it defrosts
    exactly 4 times an hour, and the host polls and frames on separate timers.
 5. **Reversing valve (HP-0003):** after a mode change command, wait 10

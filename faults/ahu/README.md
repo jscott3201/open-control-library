@@ -69,7 +69,8 @@ AHU-0004 counts the changes of the operating state. A quiet result needs
 readings no further apart than the shortest time that the unit stays in one
 state. An alarm stays valid after a pause in the readings, because the alarm
 delay is as long as the window. The host takes out a mode that drops back for a
-moment, within a limit (see the card).
+moment, by the cleaning rule on the card. With readings further apart than half of its set
+time it takes nothing out, and an alarm can be flicker.
 
 Catalog notes: AHU-0007/AHU-0013 bind `playbooks/coil-capacity.md`,
 AHU-0033 binds `playbooks/sat-tracking-tuning.md`, and AHU-0038 binds
