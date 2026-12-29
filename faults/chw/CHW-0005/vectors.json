@@ -141,7 +141,7 @@
     },
     {
       "name": "approach_widens_mid_run",
-      "description": "A machine holding a 6 K approach loses it at t = 1800 s — condenser water flow falling away, or non-condensables released into the shell. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
+      "description": "A machine holding a 6 K approach loses it at t = 1800 s — the approach widens to 12 K, as non-condensable gas in the shell would widen it. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
         "Condensing_Refrigerant_Saturation_Temperature": [
           { "t": 0, "value": 36.0 },
@@ -195,7 +195,7 @@
     },
     {
       "name": "intermittent_high_approach_never_alarms",
-      "description": "Approach alternating between 12 K and 6 K every 1200 s — a condenser water valve hunting, or a machine cycling between capacity steps. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a machine spending half its day at 12 K is a real finding this rule cannot make.",
+      "description": "Approach alternating between 12 K and 6 K every 1200 s at an even load. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a machine spending half its day at 12 K is a real finding this rule cannot make.",
       "inputs": {
         "Condensing_Refrigerant_Saturation_Temperature": [
           { "t": 0, "value": 42.0 },

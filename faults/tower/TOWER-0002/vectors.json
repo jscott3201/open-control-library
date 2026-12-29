@@ -128,7 +128,7 @@
     },
     {
       "name": "range_collapses_mid_run",
-      "description": "A tower holding a healthy 3.0 K range loses it at t = 1800 s — a second condenser pump starting, or a bypass valve opening. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
+      "description": "A tower holding a healthy 3.0 K range loses it at t = 1800 s — more condenser water flow, as when another pump starts, or less heat to reject. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
         "Leaving_Condenser_Water_Temperature_Sensor": 32.0,
         "Entering_Condenser_Water_Temperature_Sensor": [

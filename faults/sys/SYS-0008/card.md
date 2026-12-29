@@ -53,7 +53,7 @@ energy_impact:
   affected_subsystem: Exhaust fan + building pressurization
   savings_range: "100% of the misaligned fan energy; pressurization adds 1-3% site energy (EEM-07, RetuningOpps S08); ~35% prevalence"
   climate_sensitivity: both
-  runtime_estimation: "exhaust-only fan waste_kw = ef_rated_kw × (ef_speed/100)³; supply without exhaust has no exhaust fan power term"
+  runtime_estimation: "exhaust-only fan waste_kw = metered fan power; without a meter, ef_rated_kw × (ef_speed/100)³ is only an estimate: a cube of speed along a fixed system curve. Supply without exhaust has no exhaust fan power term"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
@@ -140,8 +140,10 @@ exhaust-only in the evening; the flags do not by themselves identify the cause.
 ## Energy Impact
 
 CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-The fan term is direct: `waste_kw = ef_rated_kw × (ef_speed/100)³` for every
-hour the exhaust runs alone. The pressurization term is the larger and looser
+The fan term is direct: the metered fan power for every hour the exhaust runs
+alone. Without a meter, `waste_kw = ef_rated_kw × (ef_speed/100)³` is only an
+estimate: a cube of speed along a fixed system curve. The
+pressurization term is the larger and looser
 one, which the reference puts at 1-3% of site energy: infiltration through an
 unbalanced envelope, conditioned in whichever direction the season demands,
 which is why climate sensitivity is "both" rather than heating-dominant like

@@ -610,8 +610,9 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
             "Entering_Chilled_Water_Temperature_Sensor": series(data, col(header, c["in_node"], "System Node Temperature")),
             "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
-            # plant chiller_load proxy: max PLR across chillers x100 — the
-            # loaded chiller's PLR, the quantity the delta-T floor gates on
+            # stand-in for the plant chiller_load: max PLR across chillers x100.
+            # The CHW-0004 card gates on the cooling output of the whole loop in
+            # percent of its design load, which this is not (#505)
             "Chiller_Load_Sensor": [round(max(v) * 100.0, ROUND) for v in zip(*plrs)],
         }
         fams["_chillers"] = {

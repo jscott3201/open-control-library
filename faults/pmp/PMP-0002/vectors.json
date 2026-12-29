@@ -215,7 +215,7 @@
     },
     {
       "name": "status_drops_after_alarm",
-      "description": "A deadheading pump trips out at t=900 s — which is what a deadheaded pump eventually does. yFault goes false with the status and the host must read that as NO_EVAL, not as a resolved fault; the DP and flow signature has not changed at all.",
+      "description": "A deadheading pump loses its run status at t=900 s. yFault goes false with the status and the host must read that as NO_EVAL, not as a resolved fault; the DP and flow signature has not changed at all.",
       "inputs": {
         "Pump_On_Off_Status": [
           { "t": 0, "value": true },

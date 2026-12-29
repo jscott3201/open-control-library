@@ -50,9 +50,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Supply fan power and zone comfort; secondarily the chilled-water plant, whose load moves the other way once the setpoint comes down
-  savings_range: 1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05); the fan share follows the cube law as zone flows fall
+  savings_range: "1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05): a population estimate, not a prediction for this site"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "no direct waste term — the cost is airflow the zones would not need at a lower SAT. Proxy: excess_fan_kw ≈ ahu_fan_kw × (1 − (V_corrected/V_now)³), with V_corrected the flow the zones would draw once the setpoint is lowered"
+  runtime_estimation: "no direct waste term — the cost is airflow the zones would not need at a lower SAT. Preferred: matched measured fan kW — metered fan power before/after the setpoint is lowered, at comparable cooling load, zone setpoints and outdoor conditions; the fan saving is the measured difference, and the extra chiller power is counted against it. No estimate from an airflow, and no cube of one: fan power goes with the cube of speed only along a FIXED system curve, and a lower SAT lets the zone dampers close, which changes the system resistance. This rule reads no airflow, speed or power"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -119,11 +119,14 @@ serves that window in full after a fresh start.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral
-to compute here — nothing is being simultaneously added and removed, as it is on
-the cold side. The cost is airflow: every zone that has to open further to
-compensate for warm supply air buys fan power on the cube law, and the comfort
-it buys is negative, because the zones are losing the space while they do it.
+COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral:
+nothing is added and removed at once, as on the cold side. The cost is airflow:
+zones that open further to make up for warm supply air cost fan power and still
+lose the space. The preferred estimate is fan power metered before and after the
+setpoint is lowered, at comparable cooling load, zone setpoints and outdoor
+conditions. Do not match the airflow, because less of it is what the correction
+brings. No cube is applied: it is one of speed along a fixed system curve, and a
+lower supply temperature lets the zone dampers close, which changes that curve.
 Correcting the setpoint recovers 1–4.4% of site energy on the EEM-05 basis
 (2.5% national median), partly offset by the extra chiller load colder air
 implies — PNNL-27338 §2.3 names that trade explicitly. Cooling-dominant, and the
@@ -131,9 +134,9 @@ latent benefit of drier supply air grows with humidity.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typical 500–3,000 kg CO₂e/yr, net
-of the chiller load the correction adds back. Avoided-emissions basis: marginal
-operating emissions rate (MOER).
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Convert only the measured change in kWh, net of the chiller power the correction
+adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
