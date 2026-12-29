@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EFFICIENCY_LOSS
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: BASELINE_COMPARISON
 source:
   - "HVAC FDD Reference v1.0 §13 (ch. 'Chilled Water Plants', pdf pp. 118-119), CHW-0001"
@@ -182,21 +182,23 @@ it. CHW-0005 measures condenser approach and CHW-0006 measures evaporator approa
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, HIGH confidence, BASELINE_COMPARISON. The estimator is the
+EFFICIENCY_LOSS, BASELINE_COMPARISON. The estimator is the
 ratio the rule already computes:
 `waste_kw = chiller_kw × (1 − expected_kw_per_ton / measured_kw_per_ton)` — a
 machine drawing 358 kW at 0.70 kW/ton against a 0.585 baseline spends about
 59 kW on the degradation. The reference's range is 5–15% of chiller energy, and
 its 0.1 kW/ton ≈ 15% yardstick is the one to quote to an operator because it is
-in the units the plant's trend screen already shows. HIGH confidence carries the
-caveat every self-learned baseline has: the fit is this machine's own recent
-history, so a chiller with fouled tubes at commissioning learns a fouled
-baseline and reads healthy forever. Cooling-dominant, and largest on the hottest
-days.
+in the units the plant's trend screen already shows. Cooling-dominant, and largest
+on the hottest days.
+
+Confidence is MEDIUM because an error of ordinary size in one sensor gives the alarm: a
+chilled water supply sensor that reads 0.3 K high does so on a healthy machine (see
+Deviations). The fit is this machine's own recent history, so a chiller with fouled
+tubes at commissioning learns a fouled baseline and reads healthy forever.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
+Scope 2, PROXY_EMISSIONS; the reference's typical range is
 1,000–10,000 kg CO₂e/yr on a marginal operating emissions rate basis. All of it
 is purchased electricity at the compressor. The range is wide because it spans a
 small machine with a slight charge loss and a large one with fouled tubes, and
@@ -345,8 +347,9 @@ dispatched.
   for this fault; its Applies-To row names CHW-0001 and CLU-06 directly.
 - Operating states and preconditions are declared in frontmatter for host
   enforcement rather than encoded in the block graph, per the library's design
-  stance. Severity 3, `method: statistical`, `confidence: HIGH` and the fault
-  name are the reference's chapter 13 card.
+  stance. Severity 3, `method: statistical` and the fault name are the
+  reference's chapter 13 card. The reference gives HIGH confidence; this card says
+  MEDIUM, for the reason under Energy Impact.
 
 ## Notes
 

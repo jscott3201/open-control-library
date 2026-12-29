@@ -157,7 +157,7 @@ heating coils can reach the trip line with four misbehaving and thirty-six fine.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, PROXY_ESTIMATION. The pump term is
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The pump term is
 CHW-0004's estimator on heating values —
 `excess_pump_kw ≈ hw_pump_kw × (design_dt − actual_dt) / design_dt` — so a loop
 at 5 K on an 11 K design spends more than half its pump energy moving water that
@@ -166,14 +166,11 @@ range for §4.6, so the 5-15% in `savings_range` is the chilled-water figure and
 is the weaker half of the claim; the stronger half is the boiler, where a return
 above the condensing threshold forfeits 5-10 efficiency points, or on
 non-condensing plant costs the staging and cycling HW-0001 measures.
-Confidence is MEDIUM because a healthy loop alarms where a value that the site
-enters is wrong: a `design_delta_t` that the coils were not selected for
-(diagnosis 8), or a `min_pump_speed_for_eval` below the speed that the pumps show at
-the loop's minimum flow (Host requirements).
+Confidence is MEDIUM because the finding is loop-level and the repair is not.
 
 ## Emissions Impact
 
-Scope 1 + 2, PROXY_EMISSIONS. The split matters more than the
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence. The split matters more than the
 total: pump energy is purchased electricity on a marginal operating emissions
 rate, while the condensing-mode and staging penalties are fuel burned on site on
 a static factor. A site that has decarbonised its electricity still owns the

@@ -159,6 +159,8 @@ class FaultBundleTests(unittest.TestCase):
             "Where the card names no drift or tolerance, take the usual tolerance of that kind of sensor.",
             "It is no reason where the alarm needs a sensor that has failed outright, or two at once; "
             "the card then says so in its reason.",
+            "A site value that was entered wrongly is no reason for `MEDIUM`; a healthy plant that departs "
+            "from a rightly entered value is.",
             "`LOW`: a hint that needs a check on site.",
             "`LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a hint "
             "and that no repair should be ordered on it before a check on site, whatever else it names.",
@@ -235,7 +237,7 @@ class FaultBundleTests(unittest.TestCase):
     def test_the_values_of_the_141_cards(self):
         cards = [read_card(path.parent)[0] for path in sorted(REPO.glob("faults/*/*/card.md"))]
         self.assertEqual(
-            Counter(card["confidence"] for card in cards), {"HIGH": 32, "MEDIUM": 88, "LOW": 21}
+            Counter(card["confidence"] for card in cards), {"HIGH": 22, "MEDIUM": 101, "LOW": 18}
         )
         self.assertEqual(
             Counter(card["estimation_method"] for card in cards),

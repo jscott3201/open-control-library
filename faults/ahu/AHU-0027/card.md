@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 4
 category: EXCESS_CONSUMPTION
-confidence: LOW
+confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0027"
@@ -99,16 +99,19 @@ sampled before re-application, the next override starts a fresh 25 h.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, LOW confidence, QUALITATIVE_ONLY. There is no per-fault
+EXCESS_CONSUMPTION, QUALITATIVE_ONLY. There is no per-fault
 energy model: the waste depends on which point is overridden and to what value,
 spanning from zero (an override matching what the sequence would command) to the
 full cost of a disabled control loop. Quantify it after identifying the point,
 using the Energy Impact Reference §4.4 framework. Prevalence ~10% of buildings
 (PNNL RetuningOpps A30); no PNNL EEM maps to this fault.
 
+Confidence is MEDIUM because the rule reads the override flag itself, but an override
+that is meant to last longer than 25 h gives the alarm too.
+
 ## Emissions Impact
 
-Scope 1 or 2, QUALITATIVE_EMISSIONS, LOW confidence, basis N/A. Which scope
+Scope 1 or 2, QUALITATIVE_EMISSIONS, basis N/A. Which scope
 applies follows the overridden point: a hot-water valve, boiler enable, or
 gas-fired stage drives on-site combustion (scope 1); a fan, chiller, pump, or
 electric-heat command drives purchased electricity (scope 2); a setpoint or

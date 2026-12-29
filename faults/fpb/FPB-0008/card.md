@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2021 addendum u, §5.7.6.3 and §5.8.6.3 (parallel fan-powered terminals with a constant or a variable volume fan), §5.9.6.3 and §5.10.6.3 (series terminals, the same two) — the terminal fan alarm: 15 s of status against command; the off side is judged once the fan has been commanded off for 60 s and is a Level 4 alarm"
@@ -109,6 +109,8 @@ too short or too long fails.
 5. The wrong terminal, or the air handler's fan, bound to one of the two points
 6. A long coast-down: `command_off_time` is shorter than the fan needs, and the alarm
    comes at every stop and clears by itself
+7. Primary air that passes through the stopped fan or turns it, and so holds an airflow or
+   rotation proof on. Nothing is broken. Measure the motor current
 
 ## Energy Impact
 
@@ -116,6 +118,9 @@ EXCESS_CONSUMPTION, PROXY_ESTIMATION. A terminal fan that runs without a command
 its electricity for as long as the alarm is active: measured fan kW times those hours.
 It may also move heat or primary air that the zone did not ask for. Two booleans cannot
 price that part.
+
+Confidence is MEDIUM because primary air can hold an airflow or rotation proof on while
+the fan stands without power (diagnosis 7).
 
 ## Emissions Impact
 

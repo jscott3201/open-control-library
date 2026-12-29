@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0019"
@@ -104,9 +104,12 @@ and `delayOnInit = true` starts that full window again at a controller restart.
    trim-and-respond request path — one starved or mis-sensored box can hold the
    whole system at its minimum setpoint
 
+A setpoint that is low on purpose to dry the air, with many zones reheating, gives the
+alarm on a healthy unit. Ask for the humidity needs before the setpoint is raised.
+
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The waste is a reheat
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The waste is a reheat
 integral: `excess_reheat_kw = Σ over reheating zones of (rht_vlv_cmd_i/100 ×
 vav_rht_capacity_kw_i)`, plus the chiller energy spent making air nobody
 wanted. Raising the setpoint into the reset band saves 5–15% of AHU cooling
@@ -115,9 +118,12 @@ reduction, combined — the two interact, since a high minimum flow forces rehea
 no setpoint change can eliminate). Heating-dominant: the reheat half of the
 bill grows with hours spent below balance point.
 
+Confidence is MEDIUM because a supply setpoint that is low on purpose to dry the air,
+with many zones reheating, is a healthy state that gives the alarm.
+
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 800–5,000 kg CO₂e/yr (excess
+Scope 2, PROXY_EMISSIONS; typical 800–5,000 kg CO₂e/yr (excess
 cooling plus reheat). Sites with gas or steam reheat move that half of the
 inventory into scope 1; the card reports scope 2 because electric reheat and
 electric chilling are the common case. Avoided-emissions basis: marginal

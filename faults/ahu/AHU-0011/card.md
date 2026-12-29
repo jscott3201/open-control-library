@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 3
 category: COMFORT_ENERGY
-confidence: LOW
+confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
@@ -138,7 +138,7 @@ and with separate ones.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY — the reference's §5.8.1 index
+COMFORT_ENERGY, QUALITATIVE_ONLY — the reference's §5.8.1 index
 row, which maps the fault to PNNL-25985 EEM-06 (OA damper faults). Mechanical
 cooling is doing free cooling's job: every kilowatt at the chiller buys a
 temperature drop the outdoor air had already made. The waste is real and
@@ -149,9 +149,13 @@ command and the coil's design capacity can substitute AHU-0017's command-scaled
 estimate. Cooling-dominant, and most common in shoulder seasons when outdoor air
 swings across the changeover point.
 
+Confidence is MEDIUM because an outdoor sensor that reads a little low gives the alarm
+on a healthy unit, whether or not the controller reads the same sensor (Possible
+Diagnoses).
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence, Scope 2. The waste is chiller or DX
+QUALITATIVE_EMISSIONS, Scope 2. The waste is chiller or DX
 compressor electricity plus fan energy already being spent. Diagnosis 3 adds
 on-site combustion at the boiler, which would be Scope 1 — but that heat is
 inferred rather than observed, and the coil it feeds is commanded shut in OS#3,
@@ -170,11 +174,12 @@ ones. Avoided-emissions basis: N/A.
   matches this chapter's scaffold row and every other G36 001-range card here.
   G36's Level 3 alarm grading (§5.16.14.14) is a reporting priority rather than
   a ranking, but it points the same direction.
-- **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY / LOW / QUAL,
+- **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY / QUAL,
   EEM-06, savings "sensor-dependent"), and the published row wins where one
   exists. EXCESS_CONSUMPTION is a defensible alternative — setpoint is being
   met, so the unit is comfortable and wasteful rather than uncomfortable — and
-  is recorded, not adopted. The emissions block is library-assigned.
+  is recorded, not adopted. The row's LOW grades the energy figure; the card's
+  `confidence` rates the alarm (Energy Impact). The emissions block is library-assigned.
 - **Combined-epsilon threshold.** G36 puts `eOAT` on the measured side and
   `dTSF` and `eSAT` on the setpoint side, which would bind one card parameter
   to three block parameters. `sat_sp − oat > eOAT + eSAT + dTSF` puts one

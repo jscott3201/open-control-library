@@ -643,12 +643,12 @@ time and values sent only on a change, the script reproduced every committed loc
 envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
-For #523, which gives 17 cards a reason for their confidence that is about the alarm, and has ERV-0002
-say when an outdoor sensor that reads too warm gives the alarm, the script reproduced every
-committed lock on base `95076e1a`. No confidence value changed. On the branch the `base` requests of
-these 18 rules moved, on `c` alone. Their 18 envelopes and the registry digest moved with them. Every
-other request is byte-identical, and so are all 165 answer bodies and the provided controls (the
-baseline answer digest is still `91f12e39`).
+For #523, which changes the confidence of 13 cards to MEDIUM, gives 16 more a reason that is about
+the alarm, has ERV-0002 say when an outdoor sensor that reads too warm gives the alarm, and takes a
+comparison with AHU-0019 out of AHU-0035, the script reproduced every committed lock on base
+`95076e1a`. On the branch the `base` requests of these 31 rules moved, on `c` alone. Their 31
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
 ## Re-freezes
 
@@ -762,8 +762,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `7b403e6693ad346408bacfe2aaafe17f30c913472b63f21d20bdeb55c3948c84` |
-| 165 private answer envelopes | `f76df2e0e11264867f951ea72c0befef12c63fe7385c8d269853ec84f5e25e3a` |
+| 165 complete requests, as frozen | `c486c9c87515c0e51e9212a49b3e027c18bf7e9f608fb7584ab19bcf2008a950` |
+| 165 private answer envelopes | `58d42fb4fe21f735b6d5bd6242f67cb6d255120f452902d18b86b5bc900f73bf` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

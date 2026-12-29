@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2021 addendum u, §5.16.13.2 — the supply fan alarm of a multiple-zone VAV air handler: 15 s of status against command; the off side is judged once the fan has been commanded off for 60 s and is a Level 4 alarm. §5.17.3.2 (heating fan of a dual-fan dual-duct air handler) and §5.18.12.2 (single-zone VAV air handler) say the same"
@@ -117,7 +117,7 @@ too short or too long fails.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The whole fan is waste
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The whole fan is waste
 for as long as the alarm is active: take its metered power. Without a meter,
 `waste_kw = sf_rated_kw × (sf_speed/100)³`, SYS-0008's formula, is only an estimate: a
 cube of speed along a fixed system curve. A fan in HAND at the starter,
@@ -125,6 +125,9 @@ or in bypass, runs at full speed, so do not use
 the speed the BAS commands. The conditioning of air that nobody scheduled comes on top
 and is often the larger term after hours. PROXY, because the rule reads two booleans and
 takes every term from the host.
+
+Confidence is MEDIUM because wind or stack pressure through an open outdoor air damper
+can hold a differential pressure switch on while the fan stands still (diagnosis 5).
 
 ## Emissions Impact
 

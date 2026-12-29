@@ -142,7 +142,7 @@ fine, which is what makes the finding hard to chase and worth having.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, PROXY_ESTIMATION. The reference's
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The reference's
 estimator is `excess_pump_kw ≈ chw_pump_kw × (design_dt − actual_dt) / design_dt`
 — a plant at 2.8 K on a 5.6 K design spends about half its pump energy on water
 that comes back too cold to be worth moving — with a published range of 5–15% of
@@ -150,14 +150,12 @@ pump energy. That understates the cost: the expensive consequence is staging, a
 second chiller serving a load the first could have carried, and the compressor
 energy dwarfs the pumps. The reference names "staging inefficiency" without
 putting a number on it and neither does this card, because the number depends on
-the plant's staging logic. Confidence is MEDIUM because a healthy loop
-alarms where a value that the site enters is wrong: a `design_delta_t` that the coils
-were not selected for (diagnosis 5), or a `min_load_for_eval` too low for the lowest
-flow of the loop (Host requirements). Cooling-dominant.
+the plant's staging logic. Confidence is MEDIUM because the finding is
+plant-level and the repair is not. Cooling-dominant.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS; the reference's typical range is
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; the reference's typical range is
 200–2,000 kg CO₂e/yr for pump and staging inefficiency together, on a marginal
 operating emissions rate basis. All of it is purchased electricity, so the scope
 does not vary by site the way a heating fault's does, and the timing works

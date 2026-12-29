@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0008 (pdf pp. 146-148) — both conditions, misalignment_duration 30 min, AlarmDelay 15 min, severity 3 (warning), the five diagnoses, the published 4-row test-vector table, and the whole impact profile"
@@ -139,7 +139,7 @@ exhaust-only in the evening; the flags do not by themselves identify the cause.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except
 for the method (see Deviations). The fan term is the metered fan power for every
 hour the exhaust runs alone. The rule reads two fan statuses and the hours of use,
 so the host supplies that power. Without a meter, `waste_kw = ef_rated_kw ×
@@ -152,9 +152,12 @@ little fan energy and is mostly a ventilation-compliance and comfort finding; it
 shares the card and the severity because the reference put it there and the fix is
 the same work order.
 
+Confidence is MEDIUM because a planned flush, purge or run-on of the exhaust fan with the
+supply fan off gives the alarm after 45 minutes. The rule cannot see that it is planned.
+
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
+Scope 2, PROXY_EMISSIONS; the reference's range is 200-2,000
 kg CO₂e/yr for the fan plus the pressurization penalty. Avoided-emissions basis
 MOER (marginal). Where the infiltration penalty is met by a fuel-fired heating
 plant the honest scope is 1 + 2; the reference assigns the card Scope 2 and this

@@ -166,9 +166,9 @@ because neither temperature is an input here; under-delivery costs unmet load an
 complaints instead. What differs is scale: this rule fires on biases below the
 threshold rule's 30%, so each box's number is small and the case for the work
 order is the count of boxes and the months of drift caught early rather than the
-instantaneous kilowatts. Confidence is MEDIUM because a healthy box alarms
-where the `sigma_flow_error` that the site enters is too small for it. A large box
-left at the shipped value does (see Deviations). Climate-neutral.
+instantaneous kilowatts. Confidence is MEDIUM because a box that behaves
+correctly alarms where its branch pressure is short of what it needs (diagnosis 5).
+Climate-neutral.
 
 ## Emissions Impact
 

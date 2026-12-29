@@ -173,7 +173,7 @@ adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
   zones that are not reheating, so the more of them the unit serves, the lower the
   share. When fewer than a quarter of the boxes have a coil, the share stays below
   0.25 with all of them at full reheat, and the test no longer holds an alarm back.
-- **`confidence: MEDIUM`, against AHU-0019's HIGH.** The population evidence is
+- **`confidence: MEDIUM`.** The population evidence is
   unambiguous about the symptom and the source publishes every threshold, but
   three unrelated causes produce it (diagnoses 2–4) and the graph cannot rank
   them. `severity: 3` and `category: COMFORT_ENERGY` follow the mirror
