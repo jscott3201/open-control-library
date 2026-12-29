@@ -36,12 +36,14 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
    (45 °F); defrost should not be needed at mild temperatures.
    Slow readings miss defrosts. A quiet result says nothing while two readings
    lie further apart than the unit's shortest defrost or its shortest time
-   between two, nor in the first 95 minutes after the last such gap. An alarm
-   counts, unless two readings lay further apart than the alarm delay (30
-   minutes as shipped) or than the shortest time between two defrosts (5 minutes
-   if that is not known). Then it says nothing either, until 95 minutes after.
-   On a mild day, check the readings behind an alarm: a defrost is read up to one
-   reading longer, and one sound defrost can then alarm.
+   between two, or than 5 minutes, nor in the first 95 minutes after the last
+   such gap. An alarm counts, unless two readings lay further apart than 5
+   minutes, or than the shortest time between two defrosts where that is shorter.
+   Then it says nothing either, until 95 minutes after. Read every 60 s: 5 minutes
+   is the limit and not a setting. Before a visit, check two cases in which slow
+   readings can still make a sound unit alarm. The site has not entered the shortest time between two
+   defrosts, and the unit defrosts again in less than 5 minutes. Or it defrosts
+   exactly 4 times an hour, and the host polls and frames on separate timers.
 5. **Reversing valve (HP-0003):** after a mode change command, wait 10
    minutes for the system to settle. In cooling mode, SAT should be well below
    RAT — if SAT > RAT, the valve has not switched. In heating mode, SAT should
@@ -118,8 +120,8 @@ rules before approaching capacitors, contactors, motors, or compressors.
    of the baseline curve.
 3. **Defrost:** monitor defrost frequency and duration for 48 hours. Target:
    fewer than 4 cycles/hr, less than 10 minutes each. Trend with readings no
-   further apart than the unit's shortest defrost and shortest time between two;
-   slower readings miss cycles and prove nothing.
+   further apart than the unit's shortest defrost and shortest time between two,
+   and never more than 5 minutes; slower readings miss cycles and prove nothing.
 4. **Reversing valve:** use manufacturer-approved operation to verify multiple
    mode changes and confirm SAT responds correctly each time.
 5. **Auxiliary heat:** monitor normal heating through representative OAT/load

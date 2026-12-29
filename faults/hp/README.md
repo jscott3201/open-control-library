@@ -33,9 +33,10 @@ fitted line — the library's first host-learned baseline.
 
 - HP-0001..008 share the heat-pump-faults playbook.
 - HP-0002 counts defrosts. A quiet result needs readings no further apart than
-  the unit's shortest defrost and its shortest time between two. An alarm needs
-  readings no further apart than the alarm delay and than that time between two,
-  because two defrosts with an unseen time between them look like one long one
+  the unit's shortest defrost and its shortest time between two, and than 300 s.
+  An alarm needs readings no further apart than 300 s, or than that time between
+  two where it is shorter, because two defrosts with an unseen time between them
+  look like one long one, and because a defrost is read up to one reading longer
   (see the card).
 - RTU-0001 (compressor short-cycling) applies to HP equipment per its
   reference card. HP-0007 now supplies the per-compressor command/proof pair;

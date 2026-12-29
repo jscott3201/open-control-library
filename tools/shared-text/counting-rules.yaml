@@ -3,9 +3,10 @@
 # docs/design/event-counters-v2.md, that note says which of these sentences its card keeps.
 #
 # Groups: `limited`, an alarm is valid up to its alarm delay between two readings. `covered`, the
-# alarm delay is as long as the window. `undelayed`, no alarm delay. `gated`, an alarm has a limit on
-# the readings, so `limited` and `undelayed`. `cleaned`, a host cleans the status before the rule
-# reads it. `defrost`, the rule also times how long the status stays on.
+# alarm delay is as long as the window. `undelayed`, no alarm delay. `defrost`, the rule also times
+# how long the status stays on, so an alarm has a shorter limit than the alarm delay. `gated`, an alarm
+# has a limit on the readings, so `limited`, `undelayed` and `defrost`. `cleaned`, a host cleans the
+# status before the rule reads it. `mode`, that status is a mode, and the cleaning has a limit.
 texts:
   preconditions:
     from: The readings must also be close enough together
@@ -17,6 +18,32 @@ texts:
           which the site enters. That is not the interval that is set: where the host polls and
           frames on separate timers, the two can add up. yWindowValid does not show this: {example}
           while it is true.
+        - mode: >-
+            The host cleans the mode by one cleaning rule. It keeps an accepted mode. The first reading after a fresh start is taken as the
+            accepted mode, with no wait. When a reading differs, it waits up to a set time from
+            the last reading that showed the accepted mode. If that mode returns within the set
+            time, everything between goes, whatever modes it held. If not, the first differing
+            reading stands, its mode becomes the accepted one, and the cleaning rule goes on from
+            that reading. A wait that is still open when the readings stop ends in the same way:
+            the first differing reading stands. The set time runs from the last reading that showed the mode before to the first
+            reading that shows it again, and a mode is taken out only when that span is at most the set
+            time: a return after exactly the set time is in time. The times are those of the readings, not
+            of the frames. A state that lasts as long as the set time or longer is never taken out. Removal
+            is certain only when the length of the dropout plus twice the longest gap between readings is
+            at most the set time. Where every gap between readings is longer than half the set time, nothing is taken
+            out, and an alarm there can come from a flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay,
+            and at one site it can be all or none.
+            A plain debounce is not this cleaning rule: it can take out a real state. A live host gives the rule each cleaned reading in a frame that carries the time of
+            that reading, not the time when it is delivered. It delivers that frame the set time
+            after the reading was taken, for every reading and not only for the doubtful ones, so
+            the rule runs behind the clock by the set time. A frame that the host makes for the
+            clock condition carries a time on that same delayed time line, and the cleaned mode at
+            that time. The frames of a live run are then those of a replay of the same readings that makes
+            the same frames for the clock condition, and an alarm comes exactly the set time later on the clock. The test for gaps
+            between readings uses the raw readings, not the cleaned mode. The site enters the set time. The
+            starting value of 30 s is ours and not from a source. The set time must be shorter than the
+            shortest time that this unit stays in one state, and it may be raised only where the control of
+            the unit enforces that shortest time. The host counts what it took out and shows the number.
         - cleaned: What the host cleans away is not something that the readings have to show.
         - Slow readings can miss {event}s and cannot invent them.
         - limited: >-
@@ -27,12 +54,17 @@ texts:
             or when the window, the alarm delay and one sample step have passed since the pause ended,
             {wait} s as shipped.
         - defrost: >-
-            The same NO_EVAL comes after two readings further apart than the shortest time between two
-            defrosts, or than 300 s while the site has not entered it, because two defrosts with an
-            unseen time between them look like one long defrost. For an alarm only this time counts, not
-            how long a defrost lasts. One case is left open: slow readings can lengthen a defrost by up
-            to one reading, which can raise the duration branch or the mild-weather branch, and on a
-            mild day one sound defrost can then alarm within these limits.
+            An alarm counts only while yWindowValid is true and no two readings that the rule used lie
+            further apart than {alarm_limit}. While the site has not entered that time, {alarm_gap} s
+            stands in for it and the alarm still counts. A unit that defrosts again in less than
+            {alarm_gap} s can then alarm falsely, so enter the time. {alarm_gap} s is the limit and not a
+            setting: read every 60 s. From the moment the last reading is older than the limit, the
+            verdict is NO_EVAL, an alarm and a quiet result alike, because two defrosts with an unseen
+            time between them look like one long defrost and a defrost is read up to one reading longer.
+            That ends when the host starts the rule fresh, or when the window, the alarm delay and one
+            sample step have passed since the gap ended, {wait} s as shipped. With the time entered, one
+            false alarm of slow readings is still known within the limit: with exactly {most} defrosts an
+            hour, and polls and frames on separate timers, the rule can alarm one defrost early.
         - covered: >-
             So an alarm stays valid while yWindowValid is true, also after a pause in the readings,
             because a {event} that is counted late leaves the window before the alarm delay is over.
@@ -60,10 +92,82 @@ texts:
           host polls and frames on separate timers, the two can add up. With polls of 60 s and frames
           of 60 s, up to 120 s can lie between two readings that follow each other in the rule.
           {missed}
+      - - defrost: >-
+            **Read every 60 s.** {alarm_gap} s is the limit for this rule and not a setting. A host that
+            reads every {alarm_gap} s passes it with the first late reading, and one that reads every
+            180 s with the first lost one. Polls and frames on separate timers add up, so the two
+            intervals together must stay below it.
       - - cleaned: >-
             {cleaning} What it takes out is not something that the readings
-            have to show, and it does not count for {limit}. A real state that is taken out by mistake is
+            have to show, and it does not count for {states}. A real state that is taken out by mistake is
             lost like one that was never read.
+      - - mode: >-
+            The host follows one cleaning rule, because a mode that really flips back and forth is the fault
+            that this card looks for. A plain debounce is not this cleaning rule: it can take out a real state. In replay
+            one of 30 s, counted from the first reading of the other mode, took out real states of 45 s with
+            readings 29 s apart and hid the fault in all 40 runs. The cleaning rule below hid it in none.
+      - - mode: >-
+            - **What goes.** The host keeps an accepted mode. When a reading differs, it waits up to the set
+            time from the last reading that showed the accepted mode. If that mode returns in this span,
+            everything between goes, whatever modes it held. The span runs to the first reading that shows
+            the mode again and is at most the set time, so a return after exactly the set time is in time.
+            The times are those of the readings, not of the frames.
+      - - mode: >-
+            - **What stays.** If the mode does not return in time, the first differing reading stands, its
+            mode becomes the accepted one, and the cleaning rule goes on from that reading. In the sequence 3,
+            4, 5, 4, 4 the step to 4 stays, and the short 5 can still go. A state that lasts as long as the
+            set time or longer always stays. In replay with 30 s, no state of 31, 35, 45 or 60 s was taken
+            out, with readings from 5 s to 60 s apart.
+      - - mode: >-
+            - **When a dropout is sure to go.** Its length plus twice the longest gap between readings must
+            be at most the set time. With 30 s, a dropout of 10 s needs readings never more than 10 s apart,
+            and one of 20 s needs readings never more than 5 s apart. Longer dropouts need closer
+            readings. Two dropouts close together, with no reading of the accepted mode between
+            them, count as one longer span.
+      - - mode: >-
+            - **When nothing goes.** Where every gap between readings is longer than half the set time, 15 s with 30 s,
+            nothing is taken out, however short the dropout is. An alarm there can come from a
+            flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay,
+            and at one site it can be all or none. One long gap does not
+            switch the cleaning off: with readings at 0, 13 and 30 s the longest gap is 17 s, and
+            a dropout that only the second one shows still goes.
+      - - mode: >-
+            - **In replay** with four changes an hour, a dropout of 10 s after every second one and a set
+            time of 30 s, this fault rule never alarmed with readings 5, 10 and 14 s apart. With 15 s, give or take
+            1 s, it alarmed in 9 of 40 runs. With 16, 20, 29, 30, 31 and 60 s nothing was taken out, and it
+            alarmed in 10, 20, 38, 13, 37 and 7 of 40. Dropouts of 20 s with readings 15 s apart still
+            alarmed in 13 of 40.
+      - - mode: >-
+            - **The site enters the set time.** The starting value is 30 s. It is ours and not from a source.
+            The set time must be shorter than the shortest time that this unit stays in one state. A site with slower readings may raise it up to less than that, but only where the control of the unit enforces
+            that shortest time. In replay 90 s hid a unit with states of 60 s. A site that reads every 60 s
+            needs more than 120 s to be sure, so for most units the honest answer there is no cleaning, and an alarm
+            can be flicker.
+      - - mode: >-
+            - **A live host runs behind by the set time.** It gives the rule each cleaned reading in a frame that carries the time of that
+            reading, not the time when it is delivered. It delivers that frame the set time after
+            the reading was taken, for every reading and not only for the doubtful ones. Every decision can be made by then, as long as each reading has reached the host by
+            then. The frames that it makes for the clock condition carry
+            times on that same delayed time line, and the cleaned mode at those times. The frames of a live run are then those of a replay of the same readings that makes
+            the same frames for the clock condition, so both count the same,
+            and an alarm comes exactly the set time later on the clock. With the time of delivery
+            in the frames, every change moves against the {step} s steps of the count, and the
+            verdict can differ. In replay a mode that changed 8 times an hour alarmed after 2
+            hours, and with times 30 s later it did not alarm in 24 hours. The test for gaps
+            between readings uses the raw readings, not the cleaned mode.
+      - - mode: >-
+            - **The host counts what it took out and shows the number.** Many dropouts are worth a look at
+            the signal itself. A low number does not rule flicker out where the readings are too far apart.
+      - - mode: >-
+            **The limit for a quiet result** is the shortest time that this unit stays in one
+            state. No two readings may lie further apart than that, because a state between them
+            can be missed.
+      - - mode: >-
+            **The limit for the cleaning** comes from the set time. A dropout is sure to go only
+            when its length plus twice the longest gap between readings is at most the set time,
+            and nothing goes where every gap is longer than half of it, 15 s with 30 s. Readings
+            that are close enough for a quiet result can be too far apart for the cleaning, and an
+            alarm can then be flicker.
       - - Slow readings can miss {event}s and cannot invent them
         - defrost: ", but they can lengthen one by up to one reading"
         - ":"
@@ -71,8 +175,8 @@ texts:
             - **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule
             used lie further apart than the alarm delay that is set, {delay} s as shipped.
         - defrost: >-
-            This rule has a second limit, the time between two defrosts, and one case that is left open,
-            a defrost that is read too long on a mild day (both below).
+            - **An alarm counts** only while `yWindowValid` is true and no two readings that the rule used
+            lie further apart than {alarm_limit}. This one limit holds for every alarm of the rule.
         - covered: >-
             - **An alarm stays valid** while `yWindowValid` is true, also after a pause in the readings.
             A {event} during the pause is counted when the pause ends, which is late, but it leaves the
@@ -86,15 +190,25 @@ texts:
             alarmed on {over} {event}s within 3,718 s. Where polls and frames run on separate timers,
             the two intervals together must not be longer than 60 s, for example 30 s each.
       - - >-
-          - **The {event}s of an alarm are real,** but the hour can be up to one reading longer, so a
+          - **The {event}s of an alarm are real
+        - mode: ", apart from dropouts that were not taken out (above)"
+        - >-
+          ,** but the hour can be up to one reading longer, so a
           {thing} right at its limit can alarm one {event} early. With readings up to 60 s apart the
           hour is up to 3,660 s
         - limited: ", otherwise one hour plus the longest time between two readings that the rule used."
-        - covered: ", otherwise one hour plus the longest time between two readings that the rule used."
+        - covered: &longer ", otherwise one hour plus the longest time between two readings that the rule used."
+        - defrost: *longer
         - undelayed: "."
         - >-
           That holds where each frame carries a fresh reading. Where polls and frames run on separate
           timers, the age of the reading comes on top, up to one frame period. {hour_replay}
+        - defrost: >-
+            With the time between two defrosts entered, this is the one false alarm of slow readings that
+            is still known within the limit. It takes exactly {most} defrosts an hour and a host with
+            separate timers. In replay such a unit, with readings {alarm_gap} s apart, alarmed after four
+            defrosts that were read late and four that were read on time. With a fresh reading in each
+            frame, none was found for a sound unit with defrosts of 5 to 15 min.
       - - limited: >-
             - **After a longer pause the verdict is NO_EVAL, an alarm included.** A {event} during the
             pause is counted when the pause ends. It is real, but it is counted so late that {most}
@@ -102,20 +216,23 @@ texts:
             last reading, because `yWindowValid` stays true there. In replay a sound {thing} alarmed
             after a pause of {false_alarm} s, and not after {delay} s or less.
       - - defrost: >-
-            - **Two defrosts can look like one long defrost,** when the readings miss the time between
-            them. So the verdict is NO_EVAL, an alarm included, also after two readings further apart
-            than the shortest time between two defrosts. While the site has not entered that time, 300 s
-            takes its place. In replay a sound unit that defrosted for 10 min every half hour alarmed
-            with readings 1260 s apart, and not with 1200 s, which is its time between two defrosts.
+            - **Enter the shortest time between two defrosts.** While the site has not entered it,
+            {alarm_gap} s stands in for it and the alarm still counts. That gives a false alarm on a unit
+            that defrosts again in less than {alarm_gap} s, because the readings can miss the time between
+            two defrosts, which then look like one long defrost. In replay sound units with 100 to 290 s
+            between two defrosts alarmed so with readings up to {alarm_gap} s apart, and not with readings
+            no further apart than that time.
       - - defrost: >-
             - **A defrost can be read up to one reading longer,** because the rule goes on with the last
-            reading. That can raise the duration branch or the mild-weather branch, and on a mild day
-            the limits of this card do not exclude the false alarm. In replay at 10 °C outdoors one
-            sound defrost of 10 min alarmed when the next reading came 1500 s after the last one that
-            showed it, and not with readings 60 s apart. It takes a gap longer than 1800 s less the
-            length of the defrost, so 900 s for one of 15 min. In the cold a sound defrost of up to
-            15 min did not alarm alone after a gap of up to 1800 s, because the duration branch needs
-            45 min.
+            reading. That can raise the duration branch or the mild-weather branch, but within the limit
+            one sound defrost cannot alarm: 900 s of defrost, less than {alarm_gap} s to the next reading
+            and at most {alarm_gap} s of age stay below {longest_read} s, and an alarm needs {delay} s. Beyond
+            the limit, in replay at 10 °C outdoors, one sound defrost of 10 min alarmed when the next reading came 1500 s
+            after the last one that showed it.
+      - - defrost: >-
+            - **After a longer gap the verdict is NO_EVAL, an alarm and a quiet result alike.** This
+            happens on a host that goes on framing with the last reading, because `yWindowValid` stays
+            true there.
       - - gated: >-
             - **This NO_EVAL begins** when the last reading is older than {alarm_limit}. **It ends** when
             the host starts the rule fresh, or when {parts} have passed since the pause ended: {sum} =
@@ -125,6 +242,10 @@ texts:
             - **A variant with another alarm delay** moves both values. A shorter delay shortens the
             allowed pause. For the pause, a delay that is not a whole number of {step} s steps counts as
             the next lower one: {odd} s allows {odd_allows} s. Put the delay itself into the sum above.
+        - defrost: >-
+            - **A variant with another alarm delay** puts that delay into the sum above. With a delay of
+            {longest_read} s or less it needs a check of its own, because one sound defrost can then be
+            read long enough to alarm.
         - covered: >-
             - **A variant with another alarm delay** puts that delay into the sum below. A delay shorter
             than the window of 3600 s also brings a limit for the alarm: after two readings further
@@ -139,6 +260,7 @@ texts:
             - **A quiet result is NO_EVAL** while the readings are further apart than {limit}, and while
             the site has not entered {them}.
         - covered: *quiet
+        - defrost: *quiet
         - undelayed: >-
             - **A quiet result also needs readings no further apart than the site's shortest times,** so
             for it the smaller of the two holds. It is NO_EVAL until the site has entered them.
@@ -202,7 +324,7 @@ cards:
     wait: 4800
     wait_min: 80
   HP-0002:
-    groups: [limited, gated, cleaned, defrost]
+    groups: [defrost, gated, cleaned]
     status: defrost_status
     event: defrost
     thing: unit
@@ -212,7 +334,7 @@ cards:
     enters: >-
       the shortest time that one defrost of this unit lasts and the shortest time between the end of one
       and the start of the next
-    limit: the shorter of the two times
+    limit: the smallest of 300 s and the two times
     them: the two times
     take: >-
       Take the time between two from the setting of the defrost board or of the controller. A unit that
@@ -221,21 +343,20 @@ cards:
       is set says nothing about it, because a clear coil ends a defrost sooner. Measure with frames of
       10 s or less, and take off one of those frame intervals for the error of the measurement.
     missed: A defrost that ends sooner than the time that the site entered can still be missed.
+    states: the two times
     cleaning: >-
       **Cleaning comes first.** The host takes out a flag that drops out for a moment before the rule reads `defrost_status`
       (preconditions).
     example: 5 defrosts an hour of 180 s each stay quiet at frames of 300 s
     hour_replay: ""
-    quiet_replay: ""
+    quiet_replay: >-
+      Alarms are NO_EVAL for the same time after a gap above their limit.
     most: 4
-    over: 5
     step: 300
     delay: 1800
-    false_alarm: 1850
-    odd: 2000
-    odd_allows: 1800
-    alarm_limit: >-
-      the smaller of the two limits above, the alarm delay or the shortest time between two defrosts
+    alarm_gap: 300
+    longest_read: 1500
+    alarm_limit: the smaller of 300 s and the shortest time between two defrosts
     parts: the window, the alarm delay and one sample step
     sum: 3600 + 1800 + 300
     wait: 5700
@@ -291,6 +412,7 @@ cards:
       A run that ends sooner than the time that the site entered can still be missed. A drive, a
       vibration switch or an overload that trips and resets by itself (Possible Diagnoses) keeps no
       minimum time.
+    states: the shorter of the two times
     cleaning: >-
       **Cleaning comes first.** The host takes out a proof that drops out for a moment before the rule reads `tower_fan_status`
       (preconditions).
@@ -310,7 +432,7 @@ cards:
     wait: 4560
     wait_min: 76
   AHU-0004:
-    groups: [covered, cleaned]
+    groups: [covered, cleaned, mode]
     status: operating_state
     event: change
     thing: unit
@@ -325,9 +447,10 @@ cards:
     missed: >-
       A state that ends sooner than the time that the site entered can still be missed. So read as often
       as the site can: with readings 60 s apart only a state of less than a minute is lost.
+    states: this time
     cleaning: >-
-      **Where the host cleans the state.** This card does not ask for it. A host that cleans
-      `operating_state` takes out a mode that drops back for a moment before the rule reads the state.
+      **Cleaning comes first.** The host takes out a mode that drops back for a moment before the rule reads `operating_state`
+      (preconditions).
     example: 9 changes an hour, with every second state lasting 180 s, stay quiet at frames of 300 s
     hour_replay: ""
     quiet_replay: ""
@@ -339,7 +462,7 @@ cards:
     wait: 7500
     wait_min: 125
   FCU-0001:
-    groups: [covered, cleaned]
+    groups: [covered, cleaned, mode]
     status: operating_state
     event: change
     thing: unit
@@ -354,6 +477,7 @@ cards:
     missed: >-
       A state that ends sooner than the time that the site entered can still be missed. So read as often
       as the site can: with readings 60 s apart only a state of less than a minute is lost.
+    states: this time
     cleaning: >-
       **Cleaning comes first.** The host takes out a mode that drops back for a moment before the rule reads `operating_state`
       (preconditions).
