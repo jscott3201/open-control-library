@@ -10,12 +10,13 @@ else. So a reference quotes the title of the step, and the first words of an ite
 
 It reads every Markdown file under `faults/` and `routines/`, and compares the number and title of the
 step and the number and first words of the item. The other forms of a reference that it knows are
-refused. These pass unseen:
+refused, and with them some prose that only looks like one; SCHEMA.md lists both. These pass unseen:
 
 - a change of the rest of an item, or of the items of a step that is cited whole;
 - an item that moved to the same number in another list of its step;
 - a pointer without a number or the word "step", such as "branch E" or "the playbook's remote fix", a
-  number in parentheses, "step (2.3)", and in a paragraph without a reference "its second entry";
+  number in parentheses, "step (2.3)", and "its second entry" with no reference before it in the
+  paragraph;
 - "original step 3" and "§2.6.3 step 3", which are counted as steps of another document;
 - the title of a section that is no step, references inside the playbooks, and `vectors.json`.
 """
@@ -30,23 +31,36 @@ REPO = Path(__file__).resolve().parents[2]
 RULE_IDS = r"[A-Z]+-\d{4}(?:(?:, |/)(?:[A-Z]+-)?\d{4})*"
 ITEM = r'item\s+(\d+(?:\.\d+)?)\s+"([^"]+)"'
 REFERENCE = re.compile(rf'\bStep\s+(\d+[A-Z]?)\s+"([^"]+)"((?:(?:,|,?\s+and)\s+{ITEM})*)')
+# White space inside a paragraph: a blank line or a bullet on the next line ends it.
+SPACE = r"(?:[^\S\n]|\n(?![ \t]*(?:\n|[-*+][ \t])))"
 # A step of a document that is not a playbook of this library, such as "§2.6.3 step 3".
-OTHER_DOCUMENT = re.compile(r"(?:§\d[\d.]*|\boriginal)\s+step\s+\d[\d.]*", re.IGNORECASE)
+OTHER_DOCUMENT = re.compile(
+    rf"(?:§\d+(?:\.\d+)*|\boriginal){SPACE}+step{SPACE}+\d+(?:\.\d+)*", re.IGNORECASE
+)
 PLAYBOOK_LINK = re.compile(r"\[[^\[\]]*\]\([^)\s]*playbooks/([\w-]+)\.md[^)\s]*\)")
 PLAYBOOK_PATH = re.compile(r"`?(?:\.\./)*playbooks/([\w-]+)\.md`?")
-# Where a new paragraph, list entry, heading or table row begins, and a key of the front matter.
-BLOCK = re.compile(r"(?m)^(?=[ \t]*$|[ \t]*(?:[-*+]|\d+[.)])[ \t]|#|\|)")
+MARKER = re.compile(r"[ \t]*(?:[-*+]|(\d+)[.)])[ \t]+(?=\S)")
+HEADING_OR_ROW = re.compile(r"[ \t]*(?:#{1,6}[ \t]|\|.*\|[ \t]*$)")
+QUOTE = re.compile(r"[ \t]*>[ \t>]*")
 FRONT_MATTER = re.compile(r"---\n.*?^---$", re.DOTALL | re.MULTILINE)
-KEY = re.compile(r"(?m)^(?=[a-z_]+:)")
-SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
+KEY = re.compile(r"[a-z_]+:")
+# The next sentence begins with anything but a small letter, and no abbreviation ends one.
+SENTENCE_END = re.compile(
+    r"(?<!\b[Ee]\.g)(?<!\b[Ii]\.e)(?<!\bvs)(?<!\bcf)[.!?][)\]\"”*_]*(?=\s+[^a-z\s]|\s*$)"
+)
 
-# Between "step" and its number. A blank line or a bullet on the next line ends the text.
-GAP = r"(?:[^\S\n]|&nbsp;|[#*_-]|\n(?![ \t]*(?:\n|[-*+][ \t])))"
+GAP = rf"(?:{SPACE}|&nbsp;|[#*_-])"
+# A number with its unit is a measurement: "a trim step -12 Pa".
+MEASUREMENT = (
+    rf"\d+(?:\.\d+)?(?:{SPACE}?[–-]{SPACE}?\d+(?:\.\d+)?)?(?:{SPACE}|&nbsp;)?"
+    r"(?-i:°[CF]|K|%|k?Pa|psi|in\. ?w\.[gc]\.|k?W|s|min|h|L/s|m³/s|cfm|gpm|Hz|rpm)(?![\w-])"
+)
 NUMBER = r"(?:one|two|three|four|five|six|seven|eight|nine|ten)"
 ORDINAL = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|next)"
 # A pointer to a step or an item in words. Only after a reference is it sure to mean a playbook.
 IN_WORDS = re.compile(
-    rf"\bentr(?:y|ies)\s+(?:\d|{NUMBER}\b)"
+    rf"\bentr(?:y|ies)\s+(?:(?:no\b\.?|number)\s*)?\d"
+    rf"|\bentr(?:y|ies)\s+(?:(?:no\.|number)\s+)?{NUMBER}\b"
     rf"|\b{ORDINAL}\s+(?:(?:\d+|{NUMBER})\s+)?(?:steps?|items?|entry|entries)\b",
     re.IGNORECASE,
 )
@@ -56,6 +70,53 @@ def plain(text: str) -> str:
     """The words of a piece of Markdown, without emphasis, link targets and line breaks."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     return " ".join(re.sub(r"[*`]", "", text).split())
+
+
+def without_quotes(text: str) -> str:
+    """The text with spaces for the marks of a block quote, except on the line where it begins."""
+    lines, quoted = [], False
+    for line in text.splitlines(keepends=True):
+        mark = QUOTE.match(line)
+        lines.append(line.replace(">", " ", mark[0].count(">")) if mark and quoted else line)
+        quoted = mark is not None
+    return "".join(lines)
+
+
+def block_starts(text: str) -> list[int]:
+    """Where a paragraph, list entry, heading, table row, quote or key of the front matter begins.
+
+    As in Markdown, a line that begins with a number other than 1 goes on with its paragraph, unless
+    the paragraph is an entry of a list and the line stands further left than the text of the entry.
+    """
+    front = FRONT_MATTER.match(text)
+    starts, position = [0], 0
+    column, is_open = 0, False  # where the text of the list entry begins; whether a paragraph goes on
+    for line in text.splitlines(keepends=True):
+        quote = QUOTE.match(line)
+        if quote:
+            line = line.replace(">", " ", quote[0].count(">"))
+            is_open = False
+        indent = len(line) - len(line.lstrip(" \t"))
+        marker = MARKER.match(line)
+        if marker and marker[1] not in (None, "1") and is_open and indent >= column:
+            marker = None
+        if not line.strip():
+            is_open, begins = False, True
+        elif marker:
+            column, is_open, begins = marker.end(), True, True
+        else:
+            if not is_open and indent < column:
+                column = 0
+            is_open = True
+            begins = bool(
+                quote
+                or HEADING_OR_ROW.match(line)
+                or (front and position < front.end() and KEY.match(line))
+            )
+        if begins:
+            starts.append(position)
+        position += len(line)
+    return sorted(set(starts))
 
 
 def topic(title: str) -> str:
@@ -163,18 +224,20 @@ class Result:
 def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], result: Result) -> None:
     known = "|".join(map(re.escape, sorted(playbooks))) or "(?!)"
     # `@slug@` stands for a playbook that the text names by its link or path.
-    name = rf"(?:@([\w-]+)@|`({known})`|(?<![\w-])({known})(?=\s+playbook))"
+    name = rf"(?:@([\w-]+)@|`({known})`|(?<![\w-])({known})(?={SPACE}+playbook))"
     before, after = re.compile(name), re.compile(rf",?\s+(?:of|in|from)\s+(?:the\s+)?{name}")
+    # Not "after": "in line with the `x` playbook" does not say that the step is in it.
+    almost = re.compile(rf",?\s+((?:of|in|from)\s+(?:[\w-]+\s+){{1,4}}?){name}")
     # A name right before a reference belongs to that one.
-    next_one = re.compile(r"(?:\s+playbook)?[,:]?\s+\(?(?=\0)")
+    next_one = re.compile(r"(?:\s+playbook)?(?:['’]s)?[,:]?\s+\(?(?=\0)")
     called = rf"(?:\bplaybook|\bguide|{name})"
     unknown_form = re.compile(
-        rf"\b(?:steps?|items?){GAP}+(?:(?:no\b\.?|number){GAP}*)?\d"
-        rf"|\b(?:steps?|items?)\s+{NUMBER}\b"
-        r"|\b\d+(?:st|nd|rd|th)\s+(?:steps?|items?|entry|entries)\b"
-        rf"|{name}(?:\s+playbook)?,?\s+\d+\.\d"
-        rf"|{called}(?:['’]s)?\s+(?:[\w-]+\s+){{0,3}}steps?\b"
-        rf"|\bsteps?\s+(?:of|in)\s+(?:(?:the|its|that|this)\s+)?(?:[\w-]+\s+)?{called}",
+        rf"\b(?:steps?|items?){GAP}+(?:(?:no\b\.?|number){GAP}*\d|(?!{MEASUREMENT})\d)"
+        rf"|\b(?:steps?|items?){SPACE}+(?:(?:no\.|number){SPACE}+)?{NUMBER}\b"
+        rf"|\b\d+(?:st|nd|rd|th){SPACE}+(?:steps?|items?|entry|entries)\b"
+        rf"|{name}(?:{SPACE}+playbook)?,?{SPACE}+(?!{MEASUREMENT})\d+\.\d"
+        rf"|{called}(?:['’]s)?{SPACE}+(?:[\w-]+{SPACE}+){{0,3}}steps?\b"
+        rf"|\bsteps?{SPACE}+(?:of|in){SPACE}+(?:(?:the|its|that|this){SPACE}+)?(?:[\w-]+{SPACE}+)?{called}",
         re.IGNORECASE,
     )
 
@@ -183,9 +246,8 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
         return f"@{match[1]}@" + "\n" * match[0].count("\n")
 
     text = PLAYBOOK_PATH.sub(slug, PLAYBOOK_LINK.sub(slug, text.replace('\\"', '"')))
-    front = FRONT_MATTER.match(text)
-    keys = KEY.finditer(text, 0, front.end()) if front else ()
-    starts = sorted({0, *(match.start() for match in [*BLOCK.finditer(text), *keys])})
+    text = without_quotes(text)
+    starts = block_starts(text)
 
     def report(position: int, what: str) -> None:
         line = text.count("\n", 0, position) + 1
@@ -199,6 +261,9 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
             ' item <number> "<its first words>"',
         )
 
+    def quoted(words: str) -> str:
+        return plain(re.sub(r"@([\w-]+)@", r"\1", words))
+
     def blank(match: re.Match) -> str:
         return re.sub(r"[^\n]", "\0", match[0])
 
@@ -211,15 +276,23 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
         found = list(REFERENCE.finditer(block))
         references += len(found)
         for match in found:
-            label, title = match[1], " ".join(match[2].split())
+            label, title = match[1], quoted(match[2])
             cited = f'Step {label} "{title}"'
-            items = [(n, " ".join(w.split())) for n, w in re.findall(ITEM, match[3])]
+            items = [(n, quoted(w)) for n, w in re.findall(ITEM, match[3])]
             result.items += len(items)
             named = after.match(block, match.end())
             if not named:
                 # Then it belongs to the last one before it, unless its sentence goes on to another.
                 earlier = [None, *before.finditer(others, 0, match.start())]
                 named = earlier[-1]
+                between = almost.match(others, match.end())
+                apart = between and (
+                    f'{cited}: "{" ".join(between[1].split())}" stands between it and its playbook:'
+                    ' write "of" or "of the" and then the playbook'
+                )
+                if not named and apart:
+                    report(start + match.start(), apart)
+                    continue
                 if not named:
                     report(start + match.start(), f"{cited}: the paragraph does not name its playbook")
                     continue
@@ -233,8 +306,9 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
                 if later:
                     report(
                         start + match.start(),
-                        f"{cited}: it may belong to {' or '.join([playbook, *sorted(later)])}:"
-                        " name its playbook right after it, with \"of\"",
+                        apart
+                        or f"{cited}: it may belong to {' or '.join([playbook, *sorted(later)])}:"
+                        ' name its playbook right after it, with "of"',
                     )
                     continue
             playbook = next(filter(None, named.groups()))

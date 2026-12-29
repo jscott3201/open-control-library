@@ -120,9 +120,9 @@ from a verdict. `persist` requires 60 continuous minutes and carries
    playbook's evaporator-side branch, and the one a tube cleaning fixes
 2. Low refrigerant charge — undercharge starves the barrel, leaving tube surface
    dry and pulling suction pressure down, which reads here as a widened approach.
-   The first version of `chiller-efficiency` called it the most common root cause
-   where both approaches are normal and kW/ton is still high, and BEE 2006's case
-   study 1 is the same fault at plant scale
+   `chiller-efficiency`, Step 6 "On-site service after controls and sensors are
+   cleared", item 2 "High evaporator approach", puts the leak test and the charge
+   first, and BEE 2006's case study 1 is the same fault at plant scale
 3. Excess oil in the evaporator, drained out of the compressor and filming the
    tubes; no point observes it (BEE 2006 §3.10)
 4. Water treatment lapsed — the cause behind cause 1, and the one that decides

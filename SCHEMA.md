@@ -714,32 +714,48 @@ Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbo
 
 - The title is the whole heading after the number, without the rule ids at its end.
 - An item is quoted from its first word, with enough words that no other item of the step begins with
-  them: three or more, or all of the words in bold with which it begins. `item 2.1` is entry 1 of the
+  them: three or more, or all of the words in bold with which it begins. Backticks, bold
+  and italic marks may be left out. `item 2.1` is entry 1 of the
   list below item 2. More items follow with a comma or "and", each with its words.
 - The playbook is the one named right after the reference with "of", "in" or "from", or else the last
   one named before it in the same paragraph or list entry: by a link, by its path, by its slug in
-  backticks, or by its slug before the word "playbook". When the rest of the sentence names another
-  playbook, and not right before a reference of its own, the reference is refused: name its playbook
-  right after it.
-- A step of another document stands right after its section (`§2.6.3 step 3`) or the word "original"
-  (`original Step 1.3`, for the numbers of the reference's own playbooks). The check counts these and
-  does not look them up.
+  backticks, or by its slug before the word "playbook". Only "the" may stand between "of" and the
+  playbook. When the rest of the sentence names another playbook, and not right before a reference of
+  its own, the reference is refused: name its playbook right after it. A sentence ends with ".", "!" or
+  "?" before a space and anything but a small letter, or at the end of the paragraph; "e.g.", "i.e.",
+  "vs." and "cf." do not end one. After another abbreviation, such as "approx. 5 K", the rest of the
+  sentence is not read.
+- A paragraph or a list entry ends where Markdown ends it. A wrapped line that begins with "- " or "1. "
+  begins a list, and one with "# " a heading, so wrap the text elsewhere.
+- A step of another document stands right after its section, in the same sentence (`§2.6.3 step 3`), or
+  after the word "original" (`original Step 1.3`, for the numbers of the reference's own playbooks). The
+  check counts these and does not look them up.
 
 The check refuses these other forms of a reference:
 
 - "step" or "item" with a number and no title or words (`Step 2`, `step 2.1`, `Step No 2`, `items 2–3`,
-  `2nd step`, `step two`), also where the number begins the next line;
+  `step number two`, `2nd step`, `step two`), also where the number begins the next line;
 - a playbook with a dotted number (`missing-reset 2.1`, with the slug in backticks);
 - the steps of a playbook without a number ("the playbook's on-site steps", "a step of that guide");
 - after a reference in the same paragraph, a step, item or entry in words ("its second entry",
-  "entry 3", "the next step").
+  "entry 3", "entry no. 3", "the next step").
+
+So some prose that means no step of a playbook is refused too. Write it another way:
+
+- "step" before a number without a unit ("then step 15 times"): put the number elsewhere or in
+  parentheses. A number with its unit passes ("a trim step -12 Pa", "each step 2 K", "the
+  `low-delta-t` playbook, 5.5–7.8 °C being typical"). The units are °C, °F, K, %, Pa, kPa, psi,
+  in. w.g., in. w.c., W, kW, s, min, h, L/s, m³/s, cfm, gpm, Hz and rpm;
+- "step" up to three words after a playbook ("the playbook raises each step"): begin a new sentence;
+- after a reference, "the next step is to call the vendor": write "after that, call the vendor".
 
 It does not see everything. These pass, and a reader has to check them:
 
 - a change of the rest of an item after the words quoted, and of any item of a step cited whole;
 - an item that moved to the same number in another numbered list of its step;
 - a pointer in other words ("branch E", "section D", "the playbook's remote fix"), a number in
-  parentheses (`step (2.3)`), and "its second entry" in a paragraph without a reference;
+  parentheses (`step (2.3)`), and "its second entry" before the first reference of a
+  paragraph or in a paragraph without one;
 - a step called "original" or placed after a section (`§2.6.3 step 3`) that is a playbook's after all;
 - the title of a section that is no step, a reference inside a playbook, and the descriptions in
   `vectors.json`.

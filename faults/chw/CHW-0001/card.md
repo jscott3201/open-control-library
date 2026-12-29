@@ -341,8 +341,8 @@ dispatched.
   `playbooks/chiller-efficiency.md` note at Step 5 "Then evaluate efficiency,
   reset, delta-T, and approach", item 4 "Compare condenser (CHW-0005) and
   evaporator (CHW-0006) approaches").
-- **`playbooks` cites `chiller-efficiency`,** the reference's own playbook for
-  this fault; its Applies-To row names CHW-0001 and CLU-06 directly.
+- **`playbooks` cites `chiller-efficiency`,** adapted from the reference's playbook
+  for this fault; its Applies-To row names CHW-0001 and CLU-06 directly.
 - Operating states and preconditions are declared in frontmatter for host
   enforcement rather than encoded in the block graph, per the library's design
   stance. Severity 3, `method: statistical`, `confidence: HIGH` and the fault

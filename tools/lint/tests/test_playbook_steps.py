@@ -259,6 +259,183 @@ class PlaybookStepTests(unittest.TestCase):
         self.write("playbooks/order.md", "## Step 1 — Repeat the first step\n")
         self.accept(f'{reference}, and `order`, Step 1 "Repeat the first step".', steps=2)
 
+    # Each of the tests below has inputs that a pattern was changed for, and near ones that keep
+    # the result they had.
+
+    def assert_form(self, text, form, line=1):
+        self.refuse(
+            text,
+            f'{line}: "{form}" is no reference that can be checked: write Step <number> "<title>",'
+            ' item <number> "<its first words>"',
+        )
+
+    def test_a_step_of_another_document_stands_in_the_same_sentence(self):
+        self.assert_form("It comes from §2.6.3.\n\nStep 2 of the sequence.", "Step 2", 3)
+        self.assert_form("The text is the original\n\nStep 2 of the sequence.", "Step 2", 3)
+        self.assert_form("It comes from §2.6.3. Step 2 of the sequence.", "Step 2")
+        # Near: a line break is no blank line, and a full stop may follow the number of the step.
+        self.accept("See §2.6.3\nstep 3.", steps=0, other_documents=1)
+        self.accept("See the original\nStep 2.1.2. Then stop.", steps=0, other_documents=1)
+
+    def test_a_form_ends_with_its_paragraph(self):
+        for text in ("## The playbook\n\nEach step is short.", "Take each step\n\ntwo by two."):
+            with self.subTest(text=text):
+                self.accept(text, steps=0)
+        for text, form in (
+            ("The playbook\nhas each step.", "playbook has each step"),
+            ("Take step\ntwo first.", "step two"),
+        ):
+            with self.subTest(text=text):
+                self.assert_form(text, form)
+
+    def test_where_a_sentence_ends(self):
+        step = 'Step 1 "Verify the fault"'
+        claim = (
+            f"1: {step}: it may belong to stuck-valve or pump-faults:"
+            ' name its playbook right after it, with "of"'
+        )
+        for words in ("e.g. as", "i.e. as", "vs. what", "cf. what"):
+            with self.subTest(words=words):
+                self.refuse(f"`stuck-valve`: {step}, {words} the `pump-faults` playbook says.", claim)
+        # An abbreviation stays one before a name and before a capital letter.
+        self.refuse(f"`stuck-valve`: {step}, e.g. `pump-faults`.", claim)
+        self.refuse(f"`stuck-valve`: {step}, e.g. AHU-0001 and `pump-faults`.", claim)
+        for end in (".**", ".)", '."', ".”", ".", "?", "!"):
+            with self.subTest(end=end):
+                self.accept(f"`stuck-valve`: {step} is first{end} The `pump-faults` playbook is another.")
+                self.accept(f"`stuck-valve`: {step} is first{end}\n`pump-faults` is another.")
+        # Near: a full stop inside a number or before a small letter, and marks without a full stop.
+        for words in ("within 2.5 h", "approx. as", "(as it is)", "**as**"):
+            with self.subTest(words=words):
+                self.refuse(f"`stuck-valve`: {step}, {words} the `pump-faults` playbook says.", claim)
+
+    def test_a_playbook_right_before_its_own_reference_does_not_claim_the_first(self):
+        step = 'Step 1 "Verify the fault"'
+        for owner in ("`pump-faults` playbook's", "`pump-faults`'s", "pump-faults playbook’s"):
+            with self.subTest(owner=owner):
+                self.accept(f"`stuck-valve`, {step}, and then the {owner} {step}.", steps=2)
+        # Near: a possessive before something else.
+        self.refuse(
+            f"`stuck-valve`, {step}, and then the `pump-faults` playbook's advice.",
+            f"1: {step}: it may belong to stuck-valve or pump-faults:"
+            ' name its playbook right after it, with "of"',
+        )
+
+    def test_words_between_of_and_the_playbook_are_named(self):
+        step = 'Step 1 "Verify the fault"'
+        for text, between in (
+            (f"{step} of the shared `pump-faults` playbook.", "of the shared"),
+            (f"`stuck-valve` is one. {step} of the shared `pump-faults` playbook.", "of the shared"),
+            (f"`stuck-valve` is one. {step}, in line with the `pump-faults` playbook.", "in line with the"),
+        ):
+            with self.subTest(text=text):
+                self.refuse(
+                    text,
+                    f'1: {step}: "{between}" stands between it and its playbook:'
+                    ' write "of" or "of the" and then the playbook',
+                )
+        # Near: nothing but "the" between them, and words before the playbook that was meant anyway.
+        self.accept(f"{step} of the `pump-faults` playbook.")
+        self.accept(f"`stuck-valve`, {step}, in line with the `stuck-valve` playbook.")
+
+    def test_an_item_is_quoted_with_or_without_its_marks(self):
+        self.edit("Trend both valves for a day", "For `yFailToStart`, **follow** the [sequence](x.md)")
+        for words in ("For `yFailToStart`, follow", "For yFailToStart, **follow** the sequence"):
+            with self.subTest(words=words):
+                self.accept(f'`stuck-valve`, Step 1 "Verify the fault", item 1 "{words}".', items=1)
+        # Near: the words in the marks still count.
+        self.refuse(
+            '`stuck-valve`, Step 1 "Verify the fault", item 1 "For `yFailToStop`, follow".',
+            '1: Step 1 "Verify the fault", item 1 of stuck-valve: no item begins with'
+            ' "For yFailToStop, follow"; item 1 is "For yFailToStart, follow the sequence. …"',
+        )
+
+    def test_a_number_with_a_unit_is_no_step(self):
+        for text in (
+            "The `stuck-valve` playbook, 5.5–7.8 °C being typical.",
+            "The `stuck-valve` playbook, 2.5 K above it.",
+            "`stuck-valve` 0.5 % of the time.",
+            "A respond step 15 Pa, each step 2 K, or a trim step -12 Pa.",
+            "A step 12&nbsp;Pa, and steps 2–3 K.",
+        ):
+            with self.subTest(text=text):
+                self.accept(text, steps=0)
+        schema = (registry.REPO / "SCHEMA.md").read_text(encoding="utf-8")
+        units = re.search(r"The units are ([^;]+);", schema)[1].replace(" and ", ", ")
+        for unit in re.split(r",\s+", units):
+            with self.subTest(unit=unit):
+                self.accept(f"A step 12 {unit} at a time.", steps=0)
+        # Near: no unit, a range of steps, and a word that begins like a unit.
+        for text, form in (
+            ("`stuck-valve` 2.1–2.2.", "`stuck-valve` 2.1"),
+            ("The `stuck-valve` playbook, 5.5–7.8 being typical.", "`stuck-valve` playbook, 5.5"),
+            ("Do step 2 Kelvin wrote.", "step 2"),
+            ("Do step 2 hours later.", "step 2"),
+            ("Do step 2 in the morning.", "step 2"),
+            ("Do steps 2–3.", "steps 2"),
+            ("Do step no. 2 K.", "step no. 2"),
+        ):
+            with self.subTest(text=text):
+                self.assert_form(text, form)
+
+    def test_a_number_after_number_or_no(self):
+        reference = '`stuck-valve`, Step 1 "Verify the fault"'
+        for form in ("step number two", "item no. two", "entry no. 3", "entry number 3", "entries no. two"):
+            with self.subTest(form=form):
+                self.assert_form(f"{reference}, and {form}.", form)
+        # Near: "no" that is no abbreviation.
+        self.accept("In this step no one opens the panel.", steps=0)
+        self.accept(f"{reference}. On entry no one opens the panel.")
+
+    def test_a_block_quote_reads_like_other_text(self):
+        self.assert_form("> `stuck-valve` has more, and then Step\n> 2. After that, stop.", "Step 2")
+        self.accept('> `stuck-valve`, Step 1 "Verify\n> the fault".')
+        step = 'Step 1 "Verify the fault"'
+        # Near: a quote, its paragraphs and its list entries are blocks of their own.
+        for text, line in (
+            (f"`stuck-valve` is one.\n> {step}.", 2),
+            (f"> `stuck-valve` is one.\n>\n> {step}.", 3),
+            (f"> 1. `stuck-valve` is one.\n> 2. {step}.", 2),
+        ):
+            with self.subTest(text=text):
+                self.refuse(text, f"{line}: {step}: the paragraph does not name its playbook")
+
+    def test_a_line_begins_a_block_only_where_markdown_says_so(self):
+        step = 'Step 1 "Verify the fault"'
+        for line in ("#49 says so.", "2) is so.", "2. is so.", "|a − b| is so."):
+            with self.subTest(line=line):
+                self.accept(f"`stuck-valve` is one, and\n{line} Do {step}.")
+                self.accept(f"1. `stuck-valve` is one, and\n   {line} Do {step}.")
+        # Near: these do begin one.
+        for text, line in (
+            (f"`stuck-valve` is one, and\n- so. Do {step}.", 2),
+            (f"`stuck-valve` is one, and\n1. so. Do {step}.", 2),
+            (f"`stuck-valve` is one, and\n# so. Do {step}.", 2),
+            (f"| `stuck-valve` |\n| {step} |", 2),
+            (f"1. `stuck-valve` is one.\n2. Do {step}.", 2),
+            (f"3. `stuck-valve` is one.\n   4. text\n4. Do {step}.", 3),
+            (f"1. One.\n   1. `stuck-valve` is one.\n   2. Do {step}.", 3),
+            (f"- `stuck-valve` is one.\n2. Do {step}.", 2),
+            (f"`stuck-valve` is one.\n\n2. Do {step}.", 3),
+        ):
+            with self.subTest(text=text):
+                self.refuse(text, f"{line}: {step}: the paragraph does not name its playbook")
+        # A bare step stays refused, also where Markdown would begin a list.
+        self.assert_form("Then do Step\n1. After that, stop.", "Step 1")
+        self.assert_form("1. Take the last step\n2. Stop.", "step 2")
+
+    def test_prose_that_is_refused(self):
+        """SCHEMA.md lists these, with the way to write them instead."""
+        reference = '`stuck-valve`, Step 1 "Verify the fault"'
+        for text, form, instead in (
+            ("The playbook raises each step.", "playbook raises each step", "Each step goes up."),
+            ("Then step 15 times.", "step 1", "Then step (15 times)."),
+            (f"{reference}. The next step is to call.", "next step", f"{reference}. After that, call."),
+        ):
+            with self.subTest(text=text):
+                self.assert_form(text, form)
+                self.accept(instead, steps=instead.count("Step 1"))
+
     def test_what_the_check_does_not_see(self):
         """SCHEMA.md lists these. A change here changes that list."""
         reference = '`stuck-valve`, Step 1 "Verify the fault"'
@@ -266,6 +443,8 @@ class PlaybookStepTests(unittest.TestCase):
             with self.subTest(pointer=pointer):
                 self.accept(f"{reference}, and {pointer}.")
         self.accept("The second entry of `stuck-valve`.", steps=0)
+        self.accept(f"Do its second entry, and then {reference}.")
+        self.accept(f"{reference}, approx. 5 K as the pump-faults playbook says.")
         text = f'{reference}, item 1 "Trend both valves".'
         self.edit("for a day", "for a week")
         self.accept(text, items=1)

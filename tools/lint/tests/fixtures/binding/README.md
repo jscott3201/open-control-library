@@ -593,10 +593,10 @@ them. Every other request is byte-identical, and so are all 165 answer bodies an
 controls (the baseline answer digest is still `91f12e39`).
 
 For #489, which quotes the title of each step of a playbook that a card cites, corrects the wrong
-ones and corrects what six cards say about their playbook, the script reproduced every committed
-lock on base `96c9e348`. On the branch the `base` requests of the 65 rules whose card changed moved,
+ones and corrects what eight cards say about their playbook, the script reproduced every committed
+lock on base `96c9e348`. On the branch the `base` requests of the 67 rules whose card changed moved,
 on `c` alone, and so did the 14 site scenarios on AHU-0031 and the two on VAV-0005, which cite their
-cards. The 81 envelopes and the registry digest moved with them. Every other request is
+cards. The 83 envelopes and the registry digest moved with them. Every other request is
 byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
 digest is still `91f12e39`).
 
@@ -712,8 +712,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `56c306ec2888744637f76f0762d65311105b019940e15d007eb3a6b30e001b32` |
-| 165 private answer envelopes | `aaf92454a00de75eb62115972055dd42f338f5482fa4252b6154372901fd57e9` |
+| 165 complete requests, as frozen | `7e59e99d95dec2f2e38d2631549c1112b47654d2ba1097078ffeb468f47092cd` |
+| 165 private answer envelopes | `cf3ee478f667dbf568d6ca00bdff866083e23698e10a8694cf4059d3435768ad` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
