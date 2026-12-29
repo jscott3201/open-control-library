@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0004, FCU-0008, FCU-0009]
 playbooks: [fcu-faults]
 operating_states: "OS 1–4 (all)"
-preconditions: "The host must deliver a frame at every 180 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean operating_state before the rule reads it: every change that a frame shows counts, so a mode that drops back for a moment adds two changes. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time. The readings must also be close enough together to see every change: no two readings of operating_state that the rule really used, one after the other, further apart than the shortest time that this unit stays in one state, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 9 changes an hour, with every second state lasting 120 s, stay quiet at frames of 180 s while it is true. A value that the device sends only when it changes (change of value) counts as read until the next notification, also for every limit on the gap between two readings. That holds only while the host confirms that the subscription works. For this it reads the value again at a regular interval, no longer than the limit on that gap which the verdict needs. A confirmed reading is a notification, or a re-read that shows the held value. If a re-read differs from the held value, a change was lost at an unknown time, and the time since the last confirmed reading is a gap between two readings. A re-read without an answer confirms nothing. The subscription must report every change, with no minimum interval that swallows one. Otherwise each notification and each re-read is one reading, like a polled one. A state that is shorter than the device's own scan stays invisible in every case. At a start, where the value arrives only on a change, the host subscribes first and reads the value afterwards, so that no change is lost between the two. That read is the first reading. Until it has an answer there is no reading, and the verdict is NO_EVAL. A notification that carries a later time than that read and arrives before the answer counts once the answer is in. After a re-read without an answer the held value counts as read only up to the last confirmed reading. The gap runs from there, and not from that re-read, to the next reading. The time of such a re-read is the time at which the host asked. A re-read without an answer that has the same time as a notification acts on the value before the notification, whichever of the two arrived first. A notification that arrives longer than the delivery delay (below) after its own time is not used. It is a lost change, so the time since the last confirmed reading is a gap. The value that the host held at the time of that notification is known to be old. It does not count as read after the last confirmed reading, until the host has read the value again, which it does at once. A notification that repeats the held value counts as one more reading. It can mean a lost change, and it is also what a device sends when a subscription is renewed. The host counts such notifications and shows the number. The host cleans the mode by one cleaning rule. It keeps an accepted mode. The first reading after a fresh start is taken as the accepted mode, with no wait. When a reading differs, the host waits up to a set time from the last reading that showed the accepted mode. If that mode returns within the set time, everything between goes, whatever modes it held. If not, the first differing reading stands, its mode becomes the accepted one, and the cleaning rule goes on from that reading. A wait that is still open when the readings stop ends in the same way: the first differing reading stands. Of two readings with the same time, the one that arrived later stands. The host counts the readings that it replaced in this way. Two changes with one time stamp can hide a whole dropout or a whole state. The host then does not see it, and the count of dropouts does not hold it. The set time runs from the last reading that showed the accepted mode to the first reading that shows it again, and a dropout is taken out only when that span is at most the set time: a return after exactly the set time is in time. The times are those of the readings, not of the frames. A state that lasts longer than the set time is never taken out. Two dropouts with no reading of the accepted mode between them count as one span. With polled readings, removal is certain only when the length of the dropout plus twice the longest gap between readings is at most the set time. Where every gap between polled readings is longer than half the set time, nothing is taken out, and an alarm there can come from a flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay, and at one site it can be all or none. Where a value counts as read until the next notification, the span runs from the notification that left the accepted mode to the one that returned to it. With exact change times a dropout of at most the set time then always goes. After a lost change the span still runs from the last moment at which the accepted mode counts as read. Where the notification that left the accepted mode was lost, that is the last confirmed reading that showed it. Where only the notification of the return was lost, that is the notification that left the accepted mode. A plain debounce is not this cleaning rule: it can take out a real state. The site enters the longest delivery delay, from the time of a reading to its arrival at the host. It is 0 where the host stamps the readings when they arrive. A reading that arrives longer than this delay after its own time is not used. It counts as missing in the test for gaps between readings, and the host counts such readings and shows the number. A live host gives the rule each cleaned reading in a frame that carries the time of that reading, not the time when it is delivered. The frame for a time always goes out the set time plus the delivery delay after that time, for every reading and not only for the doubtful ones, so the rule runs behind the clock by a constant time. A frame that the host makes for the clock condition carries a time on that same delayed time line, and the cleaned mode at that time. The whole rule runs on that time line, with its other inputs, its waits and every host gate: a gate that closes at 10:00 applies to the frame that carries 10:00, not to the one that is delivered then. What the host learns after a frame has gone out does not change that frame. The frames of a live run are then those of a replay of the readings that the host used, if the replay makes the same frames for the clock condition and leaves out what the host did not know yet when a frame went out. An alarm comes the set time plus the delivery delay later on the clock. The test for gaps between readings uses the raw readings, not the cleaned mode. The site enters the set time. The starting value of 30 s is ours and not from a source. The set time must be shorter than the shortest time that this unit stays in one state, and it may be raised only where the control of the unit enforces that shortest time. The host counts the dropouts that it took out, one for each span and not one for each reading, and shows the number. What the host cleans away is not something that the readings have to show. Slow readings can miss changes and cannot invent them. So an alarm stays valid while yWindowValid is true, also after a pause in the readings, because a change that is counted late leaves the window before the alarm delay is over. That holds only while the delay is at least as long as the window, both 3600 s as shipped. A shorter delay brings a limit. A quiet result is NO_EVAL until the site has entered this time, and it counts only when no two readings were further apart than this time during the last 7380 s. Add two frame intervals to each wait on a host that frames faster than every 180 s (Host requirements). The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must make a frame on every 180 s sample instant, with the last reading at or before that instant, and one frame for each reading, with the time of that reading. Where both fall together, that is one frame (the clock condition). The sample instants are the whole multiples of 180 s of the time that the frames carry. A host whose frame times count from a zero that is not a whole number of 180 s away has other sample instants and can reach another verdict. A frame made only for the instant is not a new reading, so it does not shorten a gap between readings. The host must report NO_EVAL while yWindowValid is false. Clean operating_state before the rule reads it: every change that a frame shows counts, so a mode that drops back for a moment adds two changes. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time. The readings must also be close enough together to see every change: no two readings of operating_state that the rule really used, one after the other, further apart than the shortest time that this unit stays in one state, which the site enters. That is not the interval that is set: a poll that is late or lost makes it longer. yWindowValid does not show this: 9 changes an hour, with every second state lasting 120 s, stay quiet at frames of 180 s while it is true. A value that the device sends only when it changes (change of value) counts as read until the next notification, also for every limit on the gap between two readings. That holds only while the host confirms that the subscription works. For this it reads the value again at a regular interval, no longer than the limit on that gap which the verdict needs. A confirmed reading is a notification, or a re-read that shows the held value. If a re-read differs from the held value, a change was lost at an unknown time, and the time since the last confirmed reading is a gap between two readings. A re-read without an answer confirms nothing. The subscription must report every change, with no minimum interval that swallows one. Otherwise each notification and each re-read is one reading, like a polled one. A state that is shorter than the device's own scan stays invisible in every case. At a start, where the value arrives only on a change, the host subscribes first and reads the value afterwards, so that no change is lost between the two. That read is the first reading. Until it has an answer there is no reading, and the verdict is NO_EVAL. A notification with an earlier time than the first answered read is not used. One with the same or a later time counts after that read, also when it arrives before the answer. Where the device gives the answer of a read no time, and a notification arrived after the host asked, the notification stands, because the answer can be the older value. If the host's stamp for that answer is later than the notification, the answer takes the time of the earliest such notification and comes before it. After a re-read without an answer the held value counts as read only up to the last confirmed reading. The gap runs from there, and not from that re-read, to the next reading. The time of such a re-read is the time at which the host asked. A re-read whose answer arrives longer than the delivery delay (below) after the time that the answer carries is treated like one without an answer. A re-read without an answer that has the same time as a notification acts on the value before the notification, whichever of the two arrived first. A notification that arrives longer than the delivery delay after its own time is not used. It is a lost change, so the time since the last confirmed reading is a gap. The value that the host held at the time of that notification is known to be old. It does not count as read after the last confirmed reading, until the host has read the value again, which it does at once. A notification that repeats the held value counts as one more reading. It can mean a lost change, and it is also what a device sends when a subscription is renewed. The host counts such notifications and shows the number. Of two readings with the same time, the one that arrived later stands. A read and a notification with the same time are the exception: the host takes the read first and then the notification, whichever of the two arrived first, because the notification reports a change. A read that shows what such a notification reports is no sign of a lost change. The host counts the readings that it replaced in these ways. Two changes with one time stamp can hide a whole dropout or a whole state. The host then does not see it, and the count of dropouts does not hold it. The site enters the longest delivery delay, from the time of a reading to its arrival at the host. It is 0 where the host stamps the readings when they arrive. A reading that arrives longer than this delay after its own time is not used. It counts as missing in the test for gaps between readings, and the host counts such readings and shows the number. The host cleans the mode by one cleaning rule. It keeps an accepted mode. The first reading after a fresh start is taken as the accepted mode, with no wait. When a reading differs, the host waits up to a set time from the last reading that showed the accepted mode. If that mode returns within the set time, everything between goes, whatever modes it held. If not, the first differing reading stands, its mode becomes the accepted one, and the cleaning rule goes on from that reading. A wait that is still open when the readings stop ends in the same way: the first differing reading stands. The set time runs from the last reading that showed the accepted mode to the first reading that shows it again, and a dropout is taken out only when that span is at most the set time: a return after exactly the set time is in time. The times are those of the readings, not of the frames. A state that lasts longer than the set time is never taken out. Two dropouts with no reading of the accepted mode between them count as one span. With polled readings, removal is certain only when the length of the dropout plus twice the longest gap between readings is at most the set time. Where every gap between polled readings is longer than half the set time, nothing is taken out, and an alarm there can come from a flickering signal. Between the two, it depends on where the readings fall: some dropouts go, some stay, and at one site it can be all or none. Where a value counts as read until the next notification, the span runs from the notification that left the accepted mode to the one that returned to it. With exact change times a dropout of at most the set time then always goes. After a lost change the span still runs from the last moment at which the accepted mode counts as read. Where the notification that left the accepted mode was lost, that is the last confirmed reading that showed it. Where only the notification of the return was lost, that is the notification that left the accepted mode. A plain debounce is not this cleaning rule: it can take out a real state. A live host gives the rule each cleaned reading in a frame that carries the time of that reading, not the time when it is delivered. The frame for a time always goes out the set time plus the delivery delay after that time, for every reading and not only for the doubtful ones, so the rule runs behind the clock by a constant time. A frame made only for a sample instant follows the same delayed time line and carries the cleaned mode at that instant. The whole rule runs on that time line, with its other inputs, its waits and every host gate: a gate that closes at 10:00 applies to the frame that carries 10:00, not to the one that is delivered then. What the host learns after a frame has gone out does not change that frame. It does count for the frames that go out after it. A lost change that the host learns of late still makes a gap in the test for gaps between readings, and can turn a later quiet result into NO_EVAL. The frames of a live run are then those of a replay of the readings that the host used, if the replay follows the clock condition too and leaves out what the host did not know yet when a frame went out. An alarm comes the set time plus the delivery delay later on the clock. The test for gaps between readings uses the raw readings, not the cleaned mode. The site enters the set time. The starting value of 30 s is ours and not from a source. The set time must be shorter than the shortest time that this unit stays in one state, and it may be raised only where the control of the unit enforces that shortest time. The host counts the dropouts that it took out, one for each span and not one for each reading, and shows the number. What the host cleans away is not something that the readings have to show. Slow readings can miss changes and cannot invent them. So an alarm stays valid while yWindowValid is true, also after a pause in the readings, because a change that is counted late leaves the window before the alarm delay is over. That holds only while the delay is at least as long as the window, both 3600 s as shipped. A shorter delay brings a limit. A quiet result is NO_EVAL until the site has entered this time, and it counts only when no two readings were further apart than this time during the last 7380 s. Add two frame intervals to each wait on a host that frames faster than every 180 s (Host requirements). The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
@@ -171,24 +171,20 @@ Avoided-emissions basis: N/A.
   the count at the first sample instant at or after it and leaves twenty
   instants later. On a host that frames faster than 180 s, an onset or a clear
   is therefore reported up to one sample period, less one frame, late.
-- **The clock condition replaces `count_scale` and its tick band.** The host
-  must deliver a frame at every 180 s sample instant or more often
-  (preconditions). A faster host keeps the 180 s resolution and needs no
-  setting, so the silent failure of a `count_scale` that did not match the tick
-  is gone. The counter reads every frame, though, so a host that frames every
-  few seconds also counts a flickering mode. Replayed with four mode changes an
-  hour and a mode that drops back for 10 s after every second one: at 5 s frames
-  it always alarms. At 30 s and 60 s frames it alarms when the dropout lands on
-  a frame, as 120 s after the change, and not when it falls between two. The host
-  cleans such a mode before the rule reads it, but only close readings allow
-  that. At the starting value of 30 s nothing is taken out where every gap between readings is longer
-  than 15 s, so at 30 s and 60 s frames an alarm can be flicker (Host requirements). A slower host
-  or a dropped frame skips a sample instant, and the count over-counts until the gap has left the
-  register, so a skip can raise a false alarm. A clear verdict is no proof
-  either, because the gap can hide changes (Host requirements). The guard reads
-  the skip, withholds the alarm and reports NO_EVAL for 7380 s. The witnesses
-  under `evidence/FCU-0001/witnesses/` run the rule at 60 s, 184 s and 360 s
-  frames, and replay dropped frames, a gap, a restart, jitter and float noise.
+- **The clock condition replaces `count_scale` and its tick band** (preconditions). A faster host
+  keeps the 180 s resolution and needs no setting, so the silent failure of a `count_scale` that did
+  not match the tick is gone. The counter reads every frame, though, so a host that frames every few
+  seconds also counts a flickering mode. Replayed with four mode changes an hour and a mode that
+  drops back for 10 s after every second one: at 5 s frames it always alarms. At 30 s and 60 s
+  frames it alarms when the dropout lands on a frame, as 120 s after the change, and not when it
+  falls between two. The host cleans such a mode before the rule reads it, but only close readings
+  allow that. At the starting value of 30 s nothing is taken out where every gap between readings is
+  longer than 15 s, so at 30 s and 60 s frames an alarm can be flicker (Host requirements). A slower
+  host or a dropped frame skips a sample instant, and the count over-counts until the gap has left
+  the register, so a skip can raise a false alarm. A clear verdict is no proof either, because the
+  gap can hide changes (Host requirements). The guard reads the skip, withholds the alarm and
+  reports NO_EVAL for 7380 s. The witnesses under `evidence/FCU-0001/witnesses/` run the rule at 60
+  s, 184 s and 360 s frames, and replay dropped frames, a gap, a restart, jitter and float noise.
 - **A change counter aliases, and the count is clipped rather than
   wrong-signed.** The rule reads at most one change per frame: at 180 s frames a
   unit changing state every 90 s shows at most 20/h
@@ -279,9 +275,10 @@ The reason to run this rule is fleet triage — the list of which forty units ou
 of three hundred are oscillating is worth an afternoon, because they will almost
 all share one cause. Sort by count, not by alarm: the number behind the boolean
 (`changeInWindowInt.y`) is what ranks the work. The clock condition belongs on
-any deployment checklist: a host that frames less often than every 180 s reads
-NO_EVAL throughout, and `yWindowValid` says so rather than the rule failing
-silently.
+any deployment checklist. A host that makes no frame from one 180 s sample
+instant to the next reads NO_EVAL. One that only misses the frames on the
+instants is still judged, and can reach another verdict. `yWindowValid` does not
+show slow readings; the host's test for gaps does (Host requirements).
 
 ### Host requirements
 
@@ -292,11 +289,25 @@ stays in one state. Take it from the shortest time in a mode that the sequence o
 allows, if it has one. Or measure it, over days on which the unit changes its mode often, with
 frames of 10 s or less, and take off one of those frame intervals for the error of the measurement.
 What counts is the longest time between two readings of `operating_state` that the rule really used,
-one after the other. It must be no longer than this time. It is not the interval that is set: where
-the host polls and frames on separate timers, the two can add up. With polls of 60 s and frames of
-60 s, up to 120 s can lie between two readings that follow each other in the rule. A state that ends
-sooner than the time that the site entered can still be missed. So read as often as the site can:
-with readings 60 s apart only a state of less than a minute is lost.
+one after the other. It must be no longer than this time. It is not the interval that is set: a poll
+that is late or lost makes it longer. A host that frames only on a timer of its own also loses
+readings. With polls of 60 s and frames of 60 s, up to 120 s can then lie between two readings that
+follow each other in the rule. A state that ends sooner than the time that the site entered can
+still be missed. So read as often as the site can: with readings 60 s apart only a state of less
+than a minute is lost.
+
+**A frame on every sample instant, and one for each reading** (the clock condition). The sample
+instants are the whole multiples of 180 s of the time that the frames carry. On each of them the
+host makes a frame with the last reading at or before it. A host whose frame times count from a zero
+that is not a whole number of 180 s away has other sample instants and can reach another verdict.
+The host also makes a frame for each reading, with the time of that reading. Where a reading falls
+on a sample instant, that is one frame. The rule counts at the sample instants. A host without a
+frame there gives it a later reading instead, and so counts a change between the instant and that
+reading one sample too early. In replay with the same readings, the rule alarmed on a host with
+these frames and not on one without them, and in another case the other way round. A frame made only
+for the instant is not a new reading, so it does not shorten a gap between readings. The duty to
+make a frame on every sample instant ends for this rule with its next counter, planned for release
+0.8.0, which has no sample period ([event counters v2](../../../docs/design/event-counters-v2.md)).
 
 **A value that arrives only on a change** (change of value) counts as read until the next
 notification, also for the limits on the gap between two readings below. That holds only while the
@@ -312,20 +323,41 @@ like a polled one. A state that is shorter than the device's own scan stays invi
 **The first reading of such a value.** At a start the host subscribes first and reads the value
 afterwards, so that no change is lost between the two. That read is the first reading. It is the
 accepted mode with no wait, like the first polled value. Until the read has an answer there is no
-reading, and the verdict is NO_EVAL. A notification that carries a later time than that read and
-arrives before the answer counts once the answer is in.
+reading, and the verdict is NO_EVAL. A notification with an earlier time than the first answered
+read is not used. One with the same or a later time counts after that read, also when it arrives
+before the answer.
+
+**An answer without a time.** Where the device gives the answer of a read no time, and a
+notification arrived after the host asked, the notification stands, because the answer can be the
+older value. If the host's stamp for that answer is later than the notification, the answer takes
+the time of the earliest such notification and comes before it.
 
 **A re-read without an answer, a late notification and a repeated one.** After a re-read without an
 answer the held value counts as read only up to the last confirmed reading. The gap runs from there,
 and not from that re-read, to the next reading. The time of such a re-read is the time at which the
-host asked. A re-read without an answer that has the same time as a notification acts on the value
-before the notification, whichever of the two arrived first. A notification that arrives longer than
-the delivery delay (below) after its own time is not used. It is a lost change, so the time since
-the last confirmed reading is a gap. The value that the host held at the time of that notification
-is known to be old. It does not count as read after the last confirmed reading, until the host has
-read the value again, which it does at once. A notification that repeats the held value counts as
-one more reading. It can mean a lost change, and it is also what a device sends when a subscription
-is renewed. The host counts such notifications and shows the number.
+host asked. A re-read whose answer arrives longer than the delivery delay (below) after the time
+that the answer carries is treated like one without an answer. A re-read without an answer that has
+the same time as a notification acts on the value before the notification, whichever of the two
+arrived first. A notification that arrives longer than the delivery delay after its own time is not
+used. It is a lost change, so the time since the last confirmed reading is a gap. The value that the
+host held at the time of that notification is known to be old. It does not count as read after the
+last confirmed reading, until the host has read the value again, which it does at once. A
+notification that repeats the held value counts as one more reading. It can mean a lost change, and
+it is also what a device sends when a subscription is renewed. The host counts such notifications
+and shows the number.
+
+**Two readings with one time.** The one that arrived later stands. A read and a notification with
+the same time are the exception: the host takes the read first and then the notification, whichever
+of the two arrived first, because the notification reports a change. A read that shows what such a
+notification reports is no sign of a lost change. The host counts the readings that it replaced in
+these ways. Two changes with one time stamp can hide a whole dropout or a whole state. The host then
+does not see it, and the count of dropouts does not hold it.
+
+**The site enters the longest delivery delay,** from the time of a reading to its arrival at the
+host. It is 0 where the host stamps the readings when they arrive. A reading that arrives longer
+than this delay after its own time is not used, because the frame that needs it can be gone. It
+counts as missing in the test for gaps between readings. The host counts such readings and shows the
+number.
 
 **Cleaning comes first.** The host takes out a mode that drops back for a moment before the rule
 reads `operating_state` (preconditions). What it takes out is not something that the readings have
@@ -342,10 +374,7 @@ none.
   time from the last reading that showed the accepted mode. If that mode returns in this span,
   everything between goes, whatever modes it held. The span runs to the first reading that shows the
   accepted mode again and is at most the set time, so a return after exactly the set time is in
-  time. The times are those of the readings, not of the frames. Of two readings with the same time,
-  the one that arrived later stands. The host counts the readings that it replaced in this way. Two
-  changes with one time stamp can hide a whole dropout or a whole state. The host then does not see
-  it, and the count of dropouts does not hold it.
+  time. The times are those of the readings, not of the frames.
 - **What stays.** If the mode does not return in time, the first differing reading stands, its mode
   becomes the accepted one, and the cleaning rule goes on from that reading. In the sequence 3, 4,
   5, 4, 4 the step to 4 stays, and the short 5 can still go. A state that lasts longer than the set
@@ -380,31 +409,29 @@ none.
   that shortest time. In replay 90 s hid a unit with states of 60 s. A site that reads every 60 s
   needs more than 120 s to be sure, so for most units the honest answer there is no cleaning, and an
   alarm can be flicker.
-- **The site enters the longest delivery delay,** from the time of a reading to its arrival at the
-  host. It is 0 where the host stamps the readings when they arrive. A reading that arrives longer
-  than this delay after its own time is not used, because the frame that needs it can be gone. It
-  counts as missing in the test for gaps between readings. The host counts such readings and shows
-  the number.
-- **A live host runs behind by the set time plus the delivery delay.** It gives the rule each
-  cleaned reading in a frame that carries the time of that reading, not the time when it is
-  delivered. The frame for a time always goes out the set time plus the delivery delay after that
-  time, for every reading and not only for the doubtful ones. By then every reading that decides it
-  has arrived or is not used. The frames that the host makes for the clock condition carry times on
-  that same delayed time line, and the cleaned mode at those times. What the host learns after a
-  frame has gone out, such as a late notification, does not change that frame. The frames of a live
-  run are then those of a replay of the readings that the host used, if the replay makes the same
-  frames for the clock condition and leaves out what the host did not know yet when a frame went
-  out. So both count the same, and an alarm comes the set time plus the delivery delay later on the
-  clock. With the time of delivery in the frames, every change moves against the 180 s steps of the
-  count, and the verdict can differ. In replay a mode that changed 8 times an hour alarmed after 2
-  hours, and with times 30 s later it did not alarm in 24 hours. The test for gaps between readings
-  uses the raw readings, not the cleaned mode.
-- **The whole rule runs on that delayed time line,** with its other inputs, its waits and every host
-  gate. A gate that closes at 10:00 applies to the frame that carries 10:00, not to the one that is
-  delivered then.
 - **The host counts the dropouts that it took out,** one for each span and not one for each reading,
   and shows the number. Many dropouts are worth a look at the signal itself. A low number does not
   rule flicker out where the readings are too far apart.
+
+**A live host runs behind by the set time plus the delivery delay.** It gives the rule each cleaned
+reading in a frame that carries the time of that reading, not the time when it is delivered. The
+frame for a time always goes out the set time plus the delivery delay after that time, for every
+reading and not only for the doubtful ones. By then every reading that decides it has arrived or is
+not used. The frames made only for a sample instant follow that same delayed time line and carry the
+cleaned mode at that instant. What the host learns after a frame has gone out, such as a late
+notification, does not change that frame. It does count for the frames that go out after it. A lost
+change that the host learns of late still makes a gap in the test for gaps between readings, and can
+turn a later quiet result into NO_EVAL. The frames of a live run are then those of a replay of the
+readings that the host used, if the replay follows the clock condition too and leaves out what the
+host did not know yet when a frame went out. So both count the same, and an alarm comes the set time
+plus the delivery delay later on the clock. With the time of delivery in the frames, every change
+moves against the 180 s steps of the count, and the verdict can differ. In replay a mode that
+changed 8 times an hour alarmed after 2 hours, and with times 30 s later it did not alarm in 24
+hours. The test for gaps between readings uses the raw readings, not the cleaned mode.
+
+**The whole rule runs on that delayed time line,** with its other inputs, its waits and every host
+gate. A gate that closes at 10:00 applies to the frame that carries 10:00, not to the one that is
+delivered then.
 
 **The limit for a quiet result** is the shortest time that this unit stays in one state. No two
 readings may lie further apart than that, because a state between them can be missed.
@@ -424,9 +451,9 @@ Slow readings can miss changes and cannot invent them:
 - **The changes of an alarm are real, apart from dropouts that were not taken out (above),** but the
   hour can be up to one reading longer, so a unit right at its limit can alarm one change early.
   With readings up to 60 s apart the hour is up to 3,660 s, otherwise one hour plus the longest time
-  between two readings that the rule used. That holds where each frame carries a fresh reading.
-  Where polls and frames run on separate timers, the age of the reading comes on top, up to one
-  frame period.
+  between two readings that the rule used. That holds on a host that makes a frame for each reading.
+  Where it frames only on a timer of its own, the age of the reading comes on top, up to one frame
+  period.
 - **A variant with another alarm delay** puts that delay into the sum below. A delay shorter than
   the window of 3600 s also brings a limit for the alarm: after two readings further apart than that
   delay, the verdict is NO_EVAL, an alarm included, for the same sum. A delay that is not a whole

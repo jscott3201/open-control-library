@@ -100,9 +100,9 @@ all four, and there is no cluster for the group.
 
 ### Boiler starts — HW-0001
 
-1. Verify the start count reads one boiler's firing proof, framed at every
-   300 s sample instant or more often, and with no more time between two readings
-   than the burner's shortest time on or off. Slow readings miss starts and invent
+1. Verify the start count reads one boiler's firing proof, with a frame on
+   every 300 s sample instant and one for each reading, and with no more time between
+   two readings than the burner's shortest time on or off. Slow readings miss starts and invent
    none: a quiet result says nothing, also not in the first 80 minutes after the last
    gap that was too long. An alarm counts, unless the readings paused for longer
    than the alarm delay (15 minutes as shipped). Then it says nothing either, until 80
