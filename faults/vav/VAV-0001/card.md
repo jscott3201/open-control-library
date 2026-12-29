@@ -118,9 +118,10 @@ longer warm-up. `delayOnInit = true` requires a fresh window when starting from 
    switched off or never enabled
 3. Code-required minimum genuinely higher than necessary — overdesign in the
    original ventilation calculation, a design-review item rather than a BAS fix
-4. A minimum that is rightly higher than ventilation needs: for the lowest airflow that
-   the box can measure, for the zone's heating load, or for exhaust make-up. Nothing is
-   wrong. Check the three before the minimum is lowered
+4. A minimum that is rightly higher than ventilation needs: for a required air-change rate
+   or room pressure, for the lowest airflow that the box can measure, for the zone's
+   heating load, or for exhaust make-up. Nothing is wrong. Check these needs before the
+   minimum is lowered
 
 ## Energy Impact
 
@@ -137,8 +138,9 @@ fan share runs whenever the box does.
 
 Confidence is MEDIUM because a healthy box can give the alarm.
 `ventilation_requirement` counts the air for ventilation only. The minimum may rightly
-lie above the rule's limit, for the lowest airflow that the box can measure, for the
-zone's heating load or for exhaust make-up (diagnosis 4).
+lie above the rule's limit, for a required air-change rate or room pressure, for the
+lowest airflow that the box can measure, for the zone's heating load or for exhaust
+make-up (diagnosis 4).
 
 ## Emissions Impact
 
@@ -216,8 +218,11 @@ fleet-average reheat command exceeds 50%.
 The remote fix is Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", of
 the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook: reduce
 the minimum to the lowest primary airflow the zone needs for ventilation, but not below
-the lowest airflow that the box can measure, what the heating load needs (on a
-dual-maximum box the heating maximum covers that, not the minimum) or the make-up air.
+what a required air-change rate or room pressure needs, the lowest airflow that the box
+can measure, what the heating load needs (on a dual-maximum box the heating maximum
+covers that, not the minimum) or the make-up air. Do not change the minimum of a room
+with a required air-change rate or pressure relation without the person who is
+responsible for it.
 Review the heating maximum on dual-maximum boxes at the same time. Where one of these
 needs keeps the minimum above the rule's limit, the alarm stays while reheat is active:
 do not lower the minimum further to clear it. Clearing this fault should also

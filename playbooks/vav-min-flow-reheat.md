@@ -4,7 +4,7 @@
 |---|---|
 | **Applies to** | VAV-0001, VAV-0003, VAV-0006, VAV-0007, VAV-0008, VAV-0009, SYS-0007, CLU-05 |
 | **Fix complexity** | Remote fix |
-| **Typical time** | 15 min per box (can be done in batch on most BAS platforms) |
+| **Typical time** | 15 min per box (can be done in batch on most BAS platforms, once the needs in Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", are checked for each box) |
 | **Typical cost** | $0 |
 | **Energy impact** | EEM-15: 5–16% site energy, 7.7% national — the single highest-impact individual measure across all building types in the PNNL study. Medium and large offices see the greatest benefit. For a 50,000 ft² office at $2/ft² energy cost, correcting VAV minimums can save $5,000–$16,000/yr. |
 
@@ -51,7 +51,11 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 
 1. Reduce the minimum airflow setpoint to the lowest primary airflow the zone
    needs for ventilation (Step 1 "Verify the fault", item 1 "For each flagged VAV
-   box"). Check three other needs first:
+   box"). Check these needs first:
+   - the airflow that a required air-change rate or a pressure relation to the rooms
+     beside it needs, as in patient rooms, isolation rooms and some laboratories.
+     This goes before the ventilation figure: do not change the minimum of such a
+     room without the person who is responsible for it;
    - the lowest airflow that the box can measure;
    - the airflow that the zone's heating load needs. On a dual-maximum box the
      heating maximum covers it, not the minimum;
@@ -81,7 +85,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 4. For buildings with many flagged boxes, consider a dual-maximum control
    strategy — separate heating-maximum and cooling-maximum airflow setpoints
    allow very low airflow during heating while keeping design airflow for
-   cooling.
+   cooling. First check, for each box, the needs in Step 2 "Remote fix", item 1
+   "Reduce the minimum airflow setpoint", of this playbook.
 
 ## Step 3 — On-site service
 
