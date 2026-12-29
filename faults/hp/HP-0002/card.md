@@ -197,7 +197,8 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 - **`defrost_unnecessary_temp` has no default in the reference's tunables
   table** — the card names it in the equation and then lists only the other
   three. The 7.0 °C shipped here comes from the same document's remediation
-  playbooks; the library's heat-pump playbook repeats it in Step 1, item 4
+  playbooks; the library's `heat-pump-faults` playbook repeats it in Step 1
+  "Verify the fault", item 4 "Defrost anomaly"
   (defrost should not be needed above 7 °C / 45 °F).
 - **A trailing-hour count read at 300 s sample instants, because the block set
   has no windowed counter.** `Integers.OnCounter` counts from start, and the
@@ -332,8 +333,10 @@ The three branches point at different service work even though they share a
 playbook. Cadence with normal-length cycles is a coil or a charge problem; a
 cycle that will not terminate is the defrost sensor or the board, and the branch
 most likely to be a single failed part, but it shows here only from 45 minutes on;
-cycles at mild outdoor temperatures are almost always the sensor reading low. Step 3, item 3 of the
-[heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook covers those checks. Its resolution test (Step 4, item 3) is deliberately stricter than this alarm — under
+cycles at mild outdoor temperatures are almost always the sensor reading low. Step 3 "On-site service",
+item 3 "Defrost anomaly", of the
+[heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook covers those checks. Its resolution test
+(Step 4 "Confirm resolution", item 3 "Defrost") is deliberately stricter than this alarm — under
 4 cycles/h *and* under 10 minutes each over 48 h, so a unit with four evenly spaced 14-minute cycles per hour in cold weather
 is within the count and duration limits but spends 56 of every 60 minutes
 in defrost. Check HP-0001 on the same unit before ordering a

@@ -195,6 +195,7 @@ override or a local switch. Only the first two are $0.
 Where the finding is a local timeclock or a wall switch outside the BAS, the fix
 is not a schedule edit. The
 [exhaust-fan-schedule-misalignment](../../../playbooks/exhaust-fan-schedule-misalignment.md)
-playbook files that case under Step 2 "Remote fix," and it is not one — someone
+playbook files that case under Step 2 "Remote fix", item 3 "For exhaust fans controlled by
+standalone timers", and it is not one — someone
 has to stand at the panel. Bringing the fan under BAS control is a small capital
 job, worth saying so in the work order rather than discovering it on site.

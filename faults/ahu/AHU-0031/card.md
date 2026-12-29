@@ -205,8 +205,10 @@ the `missing-reset` playbook and, for a setpoint that is too high, the same $0 f
 G36 §5.16.1. Where the drive reports its mode, VFD-0005 names a drive that is in hand or
 in bypass directly.
 
-Before touching the setpoint, check that the fan follows it (the first check of playbook
-step 1), then check for a rogue zone (playbook step 1.2).
+Before touching the setpoint, check that the fan follows it, then check for a rogue zone.
+The `missing-reset` playbook has the first check above the list of Step 1 "Verify the
+fault", and the second in Step 1 "Verify the fault", item 2 "Read AHU-0024's
+completed-day verdict".
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
 pressure at maximum is this rule's signature, and all near 100% is the opposite
 fault (AHU-0001, insufficient static pressure).
@@ -328,7 +330,9 @@ the status of the bypass is read, an active bypass counts as a speed above the m
   the setpoint still climbs. At the highest setpoint a pause of 5 or 6 minutes can be
   enough to hide it. The same readings also come from a healthy box whose damper opens
   only between two readings. If the setpoint keeps moving while all dampers read low,
-  look for a single zone that asks again and again (a rogue zone, playbook step 1.2).
+  look for a single zone that asks again and again (a rogue zone:
+  `missing-reset`, Step 1 "Verify the fault", item 2 "Read AHU-0024's completed-day
+  verdict").
 - With a design interval of more than 15 minutes, every fault of a unit with a reset, if
   the fan stops, the host starts fresh or the readings have a gap again and again, one
   interval plus 30 minutes apart or less. At an interval of 45 minutes that is every 75

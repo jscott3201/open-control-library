@@ -215,7 +215,8 @@ than 5 °C above MAT. This rule checks for SAT more than 1 °C above its setpoin
 with cooling commanded above 99%. If both trip, check for unwanted heat and a
 biased SAT sensor before blaming the coil: verify SAT against an independent
 reference per [sensor-drift](../../../playbooks/sensor-drift.md) (this card does
-not bind that guide directly; the check is also Step 1 of
+not bind that guide directly; the check is also Step 1 "Verify
+the fault and clear the cheap explanations first" of
 [coil-capacity](../../../playbooks/coil-capacity.md), which this card binds).
 
 ### Host requirements

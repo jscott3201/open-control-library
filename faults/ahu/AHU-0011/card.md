@@ -218,7 +218,8 @@ global OAT sensor recomputes both — 5.0 °C here, 3.0 °C for AHU-0009 — and
 they do not scale together. The two cannot fire at once, since one needs OS#2
 and the other OS#3; a unit that alternates between them across a day is saying
 the changeover point is in the wrong place or the OAT sensor is unreliable.
-Check that sensor before anyone edits changeover logic — step 1.2 of the
+Check that sensor before anyone edits changeover logic — Step 1 "Verify the
+fault", item 2 "Compare the OAT sensor", of the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook.
 
 ### Host requirements

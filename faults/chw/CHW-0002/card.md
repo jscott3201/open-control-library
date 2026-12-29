@@ -208,8 +208,8 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
 
 Fix path is the [missing-reset](../../../playbooks/missing-reset.md) playbook:
 verify by plotting CHWST setpoint against plant load over the window, then
-program the reset in the plant controller. The playbook's worked examples are
-the AHU-side pair (SAT and DSP); the plant-side procedure is the same shape one
+program the reset in the plant controller. The programming steps there cover
+the AHU-side pair only (SAT and DSP); the plant-side procedure is the same shape one
 system upstream.
 
 `clusters` is deliberately empty. CLU-02 ("Missing Reset Strategy") is currently

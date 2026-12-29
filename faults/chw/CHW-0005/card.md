@@ -15,7 +15,7 @@ estimation_method: PROXY_ESTIMATION
 source:
   - "BEE/Devki Energy Consultancy, Best Practice Manual: HVAC Chillers (2006), §3.8 — condenser approach design bands by heat-exchanger type (plate 1-5 °C, shell-and-tube 5-10 °C), the anchor for the shipped clean_approach; §3.10 — tube fouling and non-condensable gas as the two mechanisms, with a 4x-design fouling factor associated with roughly 20% energy loss; §2.5.2 — the 2-4% per °C of lift thumb-rule"
   - "DOE/PNNL, O&M Best Practices Guide Release 3.0 (2010) §9.4, and PNNL-13890 (2002) §7.4 — fouling described as requiring an enlarged temperature difference between water and refrigerant, the mechanism this rule detects, plus the compressor-type-split lift sensitivity (1.7%/°F centrifugal, 1.2%/°F reciprocating) used in the energy model"
-  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 161-163), carried in playbooks/chiller-efficiency.md: an approach more than 2x design indicates fouling on that side — the only fault-side rule of thumb behind approach_fault_multiple"
+  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 161-163): an approach more than 2x design indicates fouling on that side — the only fault-side rule of thumb behind approach_fault_multiple; playbooks/chiller-efficiency.md no longer states it"
   - "tools/simharness/README.md, 'Tower groundwork (condenser-loop stats)' — this library's 4-climate simulation study, source of the batch's 2x-design band shape; its healthy envelope measures the tower's water-to-wet-bulb approach, not this card's refrigerant-to-water approach (see Deviations)"
   - "ASHRAE RP-1043 — PENDING primary source for a fault-grade condenser approach threshold, named in faults/chw/README.md"
   - "Sibling precedent: CHW-0004 (graph shape, two-parameter trip line, yLoadOk evaluability output), HP-0001 (commissioning-placeholder contract)"
@@ -241,11 +241,14 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
   in chilled-water plant inefficiency (trigger CHW-0001) and condenser-side
   degradation (trigger TOWER-0001).
 - **Both cited playbooks cover CHW-0005.** `cooling-tower-performance`
-  names it in the Applies-To row and addresses condenser approach in Step 2D.
+  names it in the Applies-To row and addresses condenser approach in
+  Step 2D "Performance degradation", item 3 "For chiller condenser approach high".
   `chiller-efficiency` names CHW-0005 individually (with CHW-0001, CHW-0006,
   CHW-0007, CHW-0008, and CHW-0009 — CHW-0002/CHW-0003 bind `missing-reset`
   and CHW-0004 binds `low-delta-t`, so none of those is listed there) and
-  compares the two approaches in Step 5, item 4.
+  compares the two approaches in Step 5 "Then evaluate efficiency, reset, delta-T,
+  and approach", item 4 "Compare condenser (CHW-0005) and evaporator (CHW-0006)
+  approaches", of `chiller-efficiency`.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.

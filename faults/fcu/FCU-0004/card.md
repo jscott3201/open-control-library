@@ -260,12 +260,15 @@ sensitivity, and the emissions scope differs because the plants differ.
 Everything else is identical, because nothing in the chapter distinguishes them.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service.
-Step 1.5 is the manual version of this rule — command the valve to 0% and
+Step 1 "Verify the fault", item 5 "Leaking valves", is the manual version of this
+rule — command the valve to 0% and
 measure across the coil, where *any* measurable change confirms the leak, a
 sharper test than this rule ships because a technician knows the fan is running
-and can put a calibrated probe on both sides. Step 2.3 is the remote workaround:
+and can put a calibrated probe on both sides. Step 2 "Remote fix", item 3
+"Leaking valves", is the remote workaround:
 lock the cooling valve out for the heating season while the unit waits for
-parts. Step 3.4 ranks a fleet by `|temp_change| × airflow × cp_air`, which is
+parts. Step 3 "On-site service", item 4 "Hotels and apartments with hundreds of
+FCUs", ranks a fleet by `|temp_change| × airflow × cp_air`, which is
 this card's runtime estimator. Expect FCU-0002 on the same unit in heating
 weather — if both are active, this one is the cause and that one the
 consequence.

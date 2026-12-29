@@ -216,11 +216,11 @@ more than the annual average kWh figure suggests.
   cooling separately and this rule has no mode input: one line, one alarm. A
   reversible unit runs two instances with two fitted pairs, and the host enables
   whichever matches the mode currently commanded.
-- **Strict `<` at the allowance, where the playbook reads inclusively.** Step 1 (item 3) of the heat
-  pump playbook calls a 15% or greater drop below the baseline curve
-  degradation. This rule uses `Less`, so a unit sitting exactly on the
-  allowed line reads healthy.
-  Both sides of the boundary are pinned; the disagreement is measure-zero.
+- **Strict `<` at the allowance, where the playbook reads inclusively.** Step 1
+  "Verify the fault", item 3 "COP degradation", of the `heat-pump-faults` playbook calls
+  a 15% or greater drop below the baseline curve degradation. This rule uses `Less`, so
+  a unit sitting exactly on the allowed line reads healthy. Both sides of the boundary
+  are pinned; the disagreement is measure-zero.
 - **`method: statistical` describes the baseline's provenance, not the runtime.**
   The graph performs one division, one multiply-add, one scale and one
   comparison. The coefficients come from a regression and the reference's

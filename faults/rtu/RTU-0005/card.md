@@ -220,10 +220,10 @@ deliberately asymmetric — excess air costs money, deficient air costs air
 quality — and neither can fire while the other does. If the fraction is
 genuinely high, command the OA damper to minimum and watch mixed air: it should
 climb toward return temperature within minutes, and if it does not the problem
-is mechanical (the [economizer-failure](../../../playbooks/economizer-failure.md)
-playbook's on-site steps). Check the minimum position setpoint first — the most
-common cause is a number dialled up during a ventilation complaint, and that is
-a $0 fix.
+is mechanical (Step 3 "On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook). Check the
+minimum position setpoint first — the most common cause is a number dialled up during a
+ventilation complaint, and that is a $0 fix.
 
 ### Host requirements
 

@@ -225,7 +225,8 @@ delta-T, and that penalty belongs to HW-0004, which measures it directly.
   HW-0006's and passes this one. Where both fire they are associated
   findings worth investigating together; neither alarm by itself confirms
   the other's cause or any energy figure. `related`, not suppression.
-- The `hot-water-plant-faults` playbook lists HW-0005 in Step 3: confirm the
+- The `hot-water-plant-faults` playbook lists HW-0005 in Step 3
+  "Investigate distribution, setpoint, and tracking": confirm the
   loop and sensor taps, then compare the active DP target with reset behavior.
   This rule trends pump speed against outdoor air; HW-0006 checks the setpoint.
 - **`clusters: []`.** There is no hot-water reset cluster. HW-0005 is worked

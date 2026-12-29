@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: BASELINE_COMPARISON
 source:
   - "HVAC FDD Reference v1.0 §11 — this chapter's condenser card (listed pre-renumbering as RTU-FC-100): the condenser-split equation, the 30% relative-excess threshold, the 15-minute compressor-runtime gate, the four diagnoses, and the 5-15% compressor-energy band"
-  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168-169), original step numbers (the library playbook is renumbered): Step 1.3 (measure leaving-condenser-air minus OAT against the baseline for the current stage and OAT; a 30% or greater increase indicates fouling), Step 2.3 (coil, fan motor, blade, adjacent-unit recirculation, in that order) and Step 3.3 (confirm the split back within 20% of baseline)"
+  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168-169), original step numbers (the library playbook is renumbered): original Step 1.3 (measure leaving-condenser-air minus OAT against the baseline for the current stage and OAT; a 30% or greater increase indicates fouling), original Step 2.3 (coil, fan motor, blade, adjacent-unit recirculation, in that order) and original Step 3.3 (confirm the split back within 20% of baseline)"
   - "PNNL-23790 — the RTU AFDD algorithm report the rest of this chapter binds (AFDD0 in RTU-0003, AFDD1/AFDD3 in RTU-0004, AFDD4/AFDD5 in RTU-0005, AFDD6 in RTU-0006), cited here for its refrigerant-side fault studies; this condenser test is not one of its numbered algorithms"
   - "Catrini & Piacentino (2023) — packaged-unit fouling measurements (13.3% capacity reduction, up to 47% additional fan power, on the fouled/airflow-restricted units studied); cited here only as evidence that a coil-side restriction shows up as a temperature split, not as an energy figure for this rule"
   - "PNNL EEM-23 (advanced RTU controls, 3–11% electricity) — a retrofit-package population estimate sometimes mapped to this finding; not an energy claim for this rule and not carried in savings_range"
@@ -45,7 +45,7 @@ params:
   fouling_threshold:
     default: 0.30
     unit: "1"
-    description: "Fractional excess of the measured condenser split over the host's baseline that counts as a restriction (0.30 = 30% wider than expected). The reference's own number, and the one its playbook Step 1.3 states for the field measurement. Carried as a fraction, not a percentage, because the graph compares it against a dimensionless quotient — a host that sets 30 here disables the rule."
+    description: "Fractional excess of the measured condenser split over the host's baseline that counts as a restriction (0.30 = 30% wider than expected). The reference's own number, and the one original Step 1.3 of its playbook states for the field measurement. Carried as a fraction, not a percentage, because the graph compares it against a dimensionless quotient — a host that sets 30 here disables the rule."
     cxf: excessHigh.t
   min_compressor_runtime:
     default: 900.0
@@ -253,13 +253,15 @@ marginal operating emissions rate (MOER) for the flagged hours.
   re-based. The reference's former 5–15% band is likewise removed from
   `savings_range`; the estimate is matched metered compressor power against
   a comparable clean-coil counterfactual.
-- **The playbook's resolution target is tighter than this rule's alarm.** Step 4 item 3
+- **The playbook's resolution target is tighter than this rule's alarm.** In
+  `rtu-compressor-refrigerant`, Step 4 "Confirm resolution", item 3 "Condenser fouling",
   confirms the fix at the split returning within 20% of baseline while the
   rule alarms at 30%, so a coil cleaned back to 25% over clears the alarm
-  without being fixed — the same trap RTU-0002 documents against its own
-  playbook step. The playbook carries this fault in its Applies-To row
-  and its Step 1 item 5, Step 3 item 3 and Step 4 item 3; Step 1 item 5 reads
-  `yBaselineInvalid` before the split.
+  without being fixed — the same trap as for RTU-0002 (Step 4 "Confirm
+  resolution", item 2 "Low cooling capacity"). The playbook carries this fault in its
+  Applies-To row and also in Step 1 "Verify the fault", item 5 "Condenser fouling",
+  which reads `yBaselineInvalid` before the split, and Step 3 "On-site service", item 3
+  "Condenser fouling".
 - **`clusters: []` and `suppressed_by: []`, both deliberate.** CLU-10
   (condenser-side degradation) is the water-side syndrome behind a shared
   cooling tower; an air-cooled packaged condenser shares no loop with it, so

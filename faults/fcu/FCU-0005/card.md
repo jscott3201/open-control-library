@@ -262,12 +262,14 @@ the chiller). Everything else is identical, because nothing in the chapter
 distinguishes them.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service.
-Step 1.5 is the manual version of this rule — command the valve to 0% and
+Step 1 "Verify the fault", item 5 "Leaking valves", is the manual version of this
+rule — command the valve to 0% and
 measure across the coil, where *any* measurable change confirms the leak — and
 it is where the gravity-circulation check lives, the one diagnosis a new valve
-will not fix. Step 2.3 is the remote workaround: lock the heating valve out for
-the season, which on a fleet firing a dozen units at once is the difference
-between a summer of parasitic heating and none. Step 3.4 ranks that fleet by
-`|temp_change| × airflow × cp_air`, this card's runtime estimator. Expect
-FCU-0003 on the same unit in cooling weather — if both are active, this one is
-the cause and that one the consequence.
+will not fix. Step 2 "Remote fix", item 3 "Leaking valves", is the remote workaround:
+lock the heating valve out for the season, which on a fleet firing a dozen units at once
+is the difference between a summer of parasitic heating and none. Step 3 "On-site
+service", item 4 "Hotels and apartments with hundreds of FCUs", ranks that fleet by
+`|temp_change| × airflow × cp_air`, this card's runtime estimator. Expect FCU-0003 on
+the same unit in cooling weather — if both are active, this one is the cause and that
+one the consequence.
