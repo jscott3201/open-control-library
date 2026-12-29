@@ -17,6 +17,7 @@ from unittest import mock
 
 from tools.lint.tests.test_replay_witnesses import commissioning, output
 from tools.lint.tests.test_witnesses import REFUSAL
+from tools.lint.tests.test_witnesses import receipt as passing_receipt
 from tools.lint.tests.witness_tree import FOLDER, build
 from tools.lint.witnesses import (
     WitnessError,
@@ -59,12 +60,16 @@ def vectors(*statuses: str, passed: bool = True, paths: tuple[str, ...] = LISTED
         {"path": path, "status": status, **({"failure": CAUGHT} if status == "caught" else {})}
         for path, status in zip(paths, statuses)
     ]
-    return {
-        "schema": "oce/receipt/v1",
-        "kind": "vectors",
-        "passed": passed,
-        "body": {"status": "pass" if passed else "fail", "mutants": {"entries": entries}},
+    score = {
+        "status": "scored" if passed else "not_run",
+        "total": len(entries),
+        "caught": statuses.count("caught"),
+        "survived": statuses.count("survived"),
+        "entries": entries,
     }
+    return passing_receipt(
+        passed=passed, **{"body.status": "pass" if passed else "fail", "body.mutants": score}
+    )
 
 
 def float_noise(outputs: list | None = None, **body) -> dict:
@@ -142,10 +147,14 @@ class ReplayOnlyReceipt(unittest.TestCase):
         )
         broken = vectors("survived", "survived")
         del broken["body"]["mutants"]
-        for receipt in ({}, broken, {**vectors(), "body": []}):
+        for receipt, missing in (
+            ({}, ": no member 'schema'"),
+            (broken, ": no member 'mutants'"),
+            ({**vectors(), "body": []}, ""),
+        ):
             self.assertEqual(
                 replay_only_findings(receipt, LISTED),
-                ["the receipt does not have the oce/receipt/v1 vector shape (W-17)"],
+                [f"the receipt does not have the oce/receipt/v1 vector shape{missing} (W-17)"],
             )
 
 

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from tools.lint.vector_receipt import UnreadableReceipt, VectorReceipt, read_vector_receipt
 from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
@@ -185,12 +186,11 @@ def tick_count(clock) -> int:
         ) from None
 
 
-def check_runs(receipt: dict, scenarios: list[str], clock) -> None:
+def check_runs(receipt: VectorReceipt, scenarios: list[str], clock) -> None:
     """V-5's two runs, against the scenario names and the clock of `vectors.json`: every scenario
     ran in Reference and in Checked execution, and each run executed every tick and passed."""
-    body = receipt["body"]
-    rows = body["scenarios"]
-    names = [row["name"] for row in rows]
+    rows = receipt.scenarios
+    names = [row.name for row in rows]
     if names != scenarios:
         listed, held = Counter(scenarios), Counter(names)
         differs = [
@@ -202,32 +202,35 @@ def check_runs(receipt: dict, scenarios: list[str], clock) -> None:
             "receipt.json: its scenarios are not those of vectors.json:"
             f" {', '.join(differs) or 'another order'} (V-5); {UPDATE}"
         )
-    if as_json(body["clock"]) != as_json(clock):
+    if as_json(receipt.clock) != as_json(clock):
         raise ValueError(
-            f"receipt.json: its clock {as_json(body['clock'])} is not that of vectors.json,"
+            f"receipt.json: its clock {as_json(receipt.clock)} is not that of vectors.json,"
             f" {as_json(clock)} (V-5); {UPDATE}"
         )
-    # Each mode with a member of a scenario that says its run took place. A receipt of engine 0.13.0
-    # or earlier has neither member. Checked comes first, because that is the run it lacks.
-    for mode, member in (("checked", "checked"), ("reference", "reference_status")):
-        if without := [row["name"] for row in rows if not row.get(member)]:
+    # Each mode with the part of a scenario that says its run took place. A receipt of engine 0.13.0
+    # or earlier has neither part. Checked comes first, because that is the run it lacks.
+    for mode, ran in (
+        ("checked", lambda row: row.checked),
+        ("reference", lambda row: row.reference_status),
+    ):
+        if without := [row.name for row in rows if not ran(row)]:
             raise ValueError(
                 f"receipt.json: no {mode} run of the scenarios {without} (V-5); {UPDATE}"
             )
-    if receipt.get("execution_modes") != MODES:
+    if receipt.execution_modes != MODES:
         raise ValueError(
-            f"receipt.json: execution_modes is {as_json(receipt.get('execution_modes'))},"
+            f"receipt.json: execution_modes is {as_json(receipt.execution_modes)},"
             f" not {as_json(MODES)} (V-5); {UPDATE}"
         )
     complete = as_json({"executed": tick_count(clock), "refused": 0, "substituted": 0})
     for row in rows:
         # `status` is `reference_status`, or `fail` when Checked refused a frame.
         for mode, run, verdict in (
-            ("reference", row, row["reference_status"]),
-            ("checked", row["checked"], row["status"]),
+            ("reference", row.reference, row.reference_status),
+            ("checked", row.checked, row.status),
         ):
-            frames = as_json(run.get("frames"))
-            if "refusal" in run:
+            frames = as_json(run.frames)
+            if run.refused:
                 problem = "refused a frame"
             elif frames != complete:
                 problem = f"has the frames {frames}, not {complete}"
@@ -236,35 +239,32 @@ def check_runs(receipt: dict, scenarios: list[str], clock) -> None:
             else:
                 continue
             raise ValueError(
-                f"receipt.json: the {mode} run of scenario {row['name']!r} {problem} (V-5)"
+                f"receipt.json: the {mode} run of scenario {row.name!r} {problem} (V-5)"
             )
 
 
-def check_score(receipt: dict, paths: set[str]) -> None:
+def check_score(receipt: VectorReceipt, paths: set[str]) -> None:
     """The rest of V-5, and M-6: an exact pass, with every mutant in `paths` caught."""
-    body = receipt["body"]
-    score = body["mutants"]
+    score = receipt.score()
     if not (
-        receipt["schema"] == "oce/receipt/v1"
-        and receipt["kind"] == "vectors"
-        and receipt["comparison"]["mode"] == "exact"
-        and receipt["passed"] is True
-        and body["status"] == "pass"
-        and body["load_warnings_total"] == 0
-        and score["status"] == "scored"
-        and score["total"] == score["caught"] == len(paths) > 0
-        and score["survived"] == 0
+        receipt.comparison == "exact"
+        and receipt.passed is True
+        and receipt.status == "pass"
+        and receipt.load_warnings_total == 0
+        and score.status == "scored"
+        and score.total == score.caught == len(paths) > 0
+        and score.survived == 0
     ):
         raise ValueError("receipt.json: does not meet the verified bar (V-5)")
-    if {entry["path"] for entry in score["entries"]} != paths:
+    if {mutant.path for mutant in score.entries} != paths:
         raise ValueError("receipt.json: score does not cover the listed mutants")
-    for entry in score["entries"]:
-        if entry["status"] != "caught" or entry["failure"]["code"] not in (
+    for mutant in score.entries:
+        if mutant.status != "caught" or mutant.code not in (
             "value-mismatch",
             "diagnostic-missing",
         ):
             raise ValueError(
-                f"{entry['path']}: mutant not caught by an expectation (M-6)"
+                f"{mutant.path}: mutant not caught by an expectation (M-6)"
             )
 
 
@@ -273,29 +273,28 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
     scenarios = [scenario["name"] for scenario in vectors["scenarios"]]
     data = (directory / "receipt.json").read_bytes()
     try:
-        receipt = json.loads(data)
+        receipt = read_vector_receipt(json.loads(data))
         check_runs(receipt, scenarios, vectors.get("clock"))
         check_score(receipt, paths)
-        stamp_fields(receipt)  # Its members too: what fails after this is the stamp.
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError(f"receipt.json: is not JSON: {error} (V-5); {UPDATE}") from error
-    except (LookupError, TypeError, AttributeError) as error:
-        member = f": no member {error}" if isinstance(error, KeyError) else ""
-        raise ValueError(
-            "receipt.json: does not have the shape of an oce/receipt/v1 vector receipt"
-            f"{member} (V-5); {UPDATE}"
-        ) from error
+    except UnreadableReceipt as error:
+        raise ValueError(f"receipt.json: {error} (V-5); {UPDATE}") from error
     check_stamp_fields(receipt, stamp)
 
 
-def stamp_fields(receipt: dict) -> dict:
+def stamp_fields(receipt: VectorReceipt) -> dict:
     """The `verified` block that a receipt calls for."""
-    fields = {key: receipt[key] for key in ("content_id", "engine_version", "spec_id")}
-    score = receipt["body"]["mutants"]
-    return {**fields, "mutants": {key: score[key] for key in ("caught", "total")}}
+    score = receipt.score()
+    return {
+        "content_id": receipt.content_id,
+        "engine_version": receipt.engine_version,
+        "spec_id": receipt.spec_id,
+        "mutants": {"caught": score.caught, "total": score.total},
+    }
 
 
-def check_stamp_fields(receipt: dict, stamp: dict) -> None:
+def check_stamp_fields(receipt: VectorReceipt, stamp: dict) -> None:
     # JSON equality here distinguishes true from 1 and refuses extra fields.
     if as_json(stamp) != as_json(stamp_fields(receipt)):
         raise ValueError(
@@ -303,7 +302,7 @@ def check_stamp_fields(receipt: dict, stamp: dict) -> None:
         )
 
 
-def write_stamp(directory: Path, receipt: dict) -> None:
+def write_stamp(directory: Path, receipt: VectorReceipt) -> None:
     """Copy the receipt's fields into the card's `verified` block, the last key of its front matter,
     and leave every other byte of the card as it is."""
     path = directory / "card.md"

@@ -26,6 +26,7 @@ from tools.lint.fault_bundle import (
 )
 from tools.lint.parameter_limits import verify_limits
 from tools.lint.registry import read_rows
+from tools.lint.vector_receipt import UnreadableReceipt, read_vector_receipt
 
 OCE = Path("target/gate/oce-tools/bin/oce")
 # oce emit qualifies both block classes and enum member values with this Modelica path.
@@ -130,15 +131,17 @@ def verify_bundle(
         print(f"{directory.name}: oce {' '.join(command[1:-2])}", flush=True)
         subprocess.run(command, cwd=directory, check=True)
         fresh = (scratch / "receipt.json").read_bytes()
-        receipt = json.loads(fresh)
         if status != "draft":
             committed = directory / "receipt.json"
             if fresh != committed.read_bytes():
                 raise ValueError(f"receipt.json: differs from oce verify; {UPDATE}")
+        try:
+            receipt = read_vector_receipt(json.loads(fresh))
+        except UnreadableReceipt as error:
+            raise ValueError(f"the receipt of oce verify {error}") from error
+        if status != "draft":
             check_stamp_fields(receipt, card["verified"])
-        body = receipt["body"]
-        caught = body["mutants"]["caught"] if "mutants" in body else 0
-        return body["totals"]["scenarios"]["pass"], caught
+        return receipt.scenarios_passed, receipt.mutants.caught if receipt.mutants else 0
 
 
 def verify(root: Path) -> None:

@@ -52,6 +52,7 @@ def verify(cwd: Path, vectors, _subject, graph, *rest) -> tuple[int, dict]:
     frames = {"executed": ticks, "refused": 0, "substituted": 0}
     runs = {
         "checked": {"frames": frames},
+        "failures": [],
         "frames": frames,
         "reference_status": status,
         "status": status,
@@ -64,6 +65,7 @@ def verify(cwd: Path, vectors, _subject, graph, *rest) -> tuple[int, dict]:
             "mutants": {**score, "caught": len(entries), "total": len(entries)},
             "scenarios": [{"name": row["name"], **runs} for row in document["scenarios"]],
             "status": status,
+            "totals": {"scenarios": {"pass": len(document["scenarios"]) if passed else 0}},
         },
         "comparison": {"mode": "exact"},
         "content_id": content_id(cwd / graph),

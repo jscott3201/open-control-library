@@ -69,6 +69,7 @@ try:
     from tools.lint import package
     from tools.lint.fault_bundle import read_card, write_stamp
     from tools.lint.tests import binding_locks
+    from tools.lint.vector_receipt import UnreadableReceipt, read_vector_receipt
     from tools.lint.verification_coverage import OCE, emit_command, verify_command
     from tools.trees import (
         Bases,
@@ -379,11 +380,14 @@ def stamp_bundles(tree: Path, oce: Path, ids: dict[str, str | None]) -> None:
             except ValueError as error:
                 raise ValueError(f"{error}{failures(receipt)}") from None
             data = receipt.read_bytes()
-        document = json.loads(data)
-        if document["content_id"] != ids[card["id"]]:
+        try:
+            verified = read_vector_receipt(json.loads(data))
+        except UnreadableReceipt as error:
+            raise ValueError(f"{name}: the receipt of oce verify {error}") from error
+        if verified.content_id != ids[card["id"]]:
             raise ValueError(f"{name}: oce id and oce verify name two content ids")
         (directory / "receipt.json").write_bytes(data)
-        write_stamp(directory, document)
+        write_stamp(directory, verified)
 
     each(stamp, bundles(tree))
 

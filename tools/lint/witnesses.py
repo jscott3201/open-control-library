@@ -60,6 +60,12 @@ if str(ROOT) not in sys.path:
 
 from tools.lint.fault_bundle import NAMESPACE, conditional_line, read_graph  # noqa: E402
 from tools.lint.registry import read_rows  # noqa: E402
+from tools.lint.vector_receipt import (  # noqa: E402
+    RECEIPT_SCHEMA,
+    ReceiptShape,
+    UnreadableReceipt,
+    read_vector_receipt,
+)
 from tools.sampled_counter import (  # noqa: E402
     NO_SKIP,
     NO_SKIP_HELD,
@@ -68,7 +74,6 @@ from tools.sampled_counter import (  # noqa: E402
 )
 
 VECTORS_SCHEMA = "oce/vectors/v1"
-RECEIPT_SCHEMA = "oce/receipt/v1"
 DEFERRALS_SCHEMA = "ocl/witness-deferrals/v1"
 REPLAY_SCHEMA = "ocl/replay-witness/v1"
 COMMISSIONING_SCHEMA = "oce/commissioning-spec/v1"
@@ -1171,53 +1176,53 @@ def describe(failure: object) -> str:
     return f"{code} at t = {failure.get('t')!r}"
 
 
-def check_receipt(receipt: dict, listed: tuple[str, ...]) -> list[str]:
+def check_receipt(document: dict, listed: tuple[str, ...]) -> list[str]:
     """W-9 on the receipt `oce verify` wrote: an exact pass with every listed mutant caught by
     an expectation. Each finding is one sentence."""
-    findings = []
     try:
-        body = receipt["body"]
-        if receipt["schema"] != RECEIPT_SCHEMA or receipt["kind"] != "vectors":
-            return [f"the receipt is not an {RECEIPT_SCHEMA} vector receipt (W-9)"]
-        if receipt["comparison"]["mode"] != "exact":
-            findings.append("the receipt's comparison is not exact (W-9)")
-        if body["load_warnings_total"] != 0:
+        receipt = read_vector_receipt(document)
+    except UnreadableReceipt as error:
+        return [unreadable_receipt(error, "W-9")]
+    findings = []
+    if receipt.comparison != "exact":
+        findings.append("the receipt's comparison is not exact (W-9)")
+    if receipt.load_warnings_total != 0:
+        findings.append(f"the graph loaded with {receipt.load_warnings_total} warning(s) (W-9)")
+    for scenario in receipt.scenarios:
+        if scenario.status != "pass":
+            failures = scenario.failures
+            detail = describe(failures[0]) if failures else "nothing checked"
             findings.append(
-                f"the graph loaded with {body['load_warnings_total']} warning(s) (W-9)"
+                f"scenario {scenario.name!r} {scenario.status}s on the graph: {detail} (W-9)"
             )
-        for scenario in body["scenarios"]:
-            if scenario["status"] != "pass":
-                failures = scenario["failures"]
-                detail = describe(failures[0]) if failures else "nothing checked"
-                findings.append(
-                    f"scenario {scenario['name']!r} {scenario['status']}s on the graph: {detail}"
-                    " (W-9)"
-                )
-        if receipt["passed"] is not True or body["status"] != "pass":
-            if not findings:
-                findings.append(f"the run did not pass: status {body['status']!r} (W-9)")
-            return findings
-        score = body.get("mutants")
-        if not isinstance(score, dict) or score["status"] != "scored":
-            return [*findings, "the mutants were not scored (W-9)"]
-        if tuple(entry["path"] for entry in score["entries"]) != listed:
-            findings.append("the receipt's mutants differ from the witness's list (W-9)")
-        for entry in score["entries"]:
-            if entry["status"] == "survived":
-                findings.append(f"{entry['path']} survived: no scenario rejects it (W-9)")
-            elif entry["status"] != "caught":
-                findings.append(f"{entry['path']} was {entry['status']} (W-9)")
-            elif entry["failure"]["code"] not in CAUGHT_BY_EXPECTATION:
-                findings.append(
-                    f"{entry['path']} was caught by {entry['failure']['code']}, not by an"
-                    " expectation (W-9)"
-                )
-        if not (score["total"] == score["caught"] == len(listed) and score["survived"] == 0):
-            if not findings:
-                findings.append("the mutant score does not cover every listed mutant (W-9)")
-    except (KeyError, TypeError, IndexError, AttributeError):
-        return [*findings, "the receipt does not have the oce/receipt/v1 vector shape (W-9)"]
+    if receipt.passed is not True or receipt.status != "pass":
+        return findings or [f"the run did not pass: status {receipt.status!r} (W-9)"]
+    score = receipt.mutants
+    if score is None or score.status != "scored":
+        return [*findings, "the mutants were not scored (W-9)"]
+    if tuple(mutant.path for mutant in score.entries) != listed:
+        findings.append("the receipt's mutants differ from the witness's list (W-9)")
+    for mutant in score.entries:
+        if mutant.status == "survived":
+            findings.append(f"{mutant.path} survived: no scenario rejects it (W-9)")
+        elif mutant.status != "caught":
+            findings.append(f"{mutant.path} was {mutant.status} (W-9)")
+        elif mutant.code not in CAUGHT_BY_EXPECTATION:
+            findings.append(
+                f"{mutant.path} was caught by {mutant.code}, not by an expectation (W-9)"
+            )
+    if not (score.total == score.caught == len(listed) and score.survived == 0):
+        if not findings:
+            findings.append("the mutant score does not cover every listed mutant (W-9)")
     return findings
+
+
+def unreadable_receipt(error: UnreadableReceipt, rule: str) -> str:
+    """The finding on a receipt that `read_vector_receipt` refuses."""
+    if isinstance(error, ReceiptShape):
+        shape = f"{RECEIPT_SCHEMA} vector shape{error.missing}"
+        return f"the receipt does not have the {shape} ({rule})"
+    return f"the receipt {error} ({rule})"
 
 
 def check_mutant(oce: Path, root: Path, folder: Folder, name: str, scratch: Path) -> None:
@@ -1314,16 +1319,16 @@ def run_witness(
             f"{what}: oce verify refused it (exit {result.returncode}):"
             f" {refusal_codes(result.stdout)} (W-9)"
         )
-    receipt = read_document(
+    document = read_document(
         out / "receipt.json", MAX_RECEIPT_BYTES, f"{what}: the receipt", "W-9"
     )
-    findings = check_receipt(receipt, witness.mutants)
+    findings = check_receipt(document, witness.mutants)
     if result.returncode != 0 and not findings:
         findings.append(f"oce verify exited {result.returncode} (W-9)")
     if findings:
         raise WitnessError("\n".join(f"{what}: {finding}" for finding in findings))
-    body = receipt["body"]
-    return body["totals"]["scenarios"]["pass"], body["mutants"]["caught"]
+    receipt = read_vector_receipt(document)
+    return receipt.scenarios_passed, receipt.score().caught
 
 
 def cell_text(value: object, kind: str) -> str:
@@ -1628,42 +1633,40 @@ def check_replay_only(
         raise WitnessError("\n".join(f"{what}: {finding}" for finding in findings))
 
 
-def replay_only_findings(receipt: dict, listed: tuple[str, ...]) -> list[str]:
+def replay_only_findings(document: dict, listed: tuple[str, ...]) -> list[str]:
     """W-17 on the receipt of a clock witness run with the replay-only mutants `listed` instead
     of its own: its scenarios passed on the graph, it scored exactly those mutants, and each
     survived. The receipt is the judge, whatever `oce verify` exited with: a scenario that fails
     leaves the receipt not passed. Each finding is one sentence."""
     try:
-        if receipt["schema"] != RECEIPT_SCHEMA or receipt["kind"] != "vectors":
-            return [f"the receipt is not an {RECEIPT_SCHEMA} vector receipt (W-17)"]
-        body = receipt["body"]
-        if receipt["passed"] is not True or body["status"] != "pass":
+        receipt = read_vector_receipt(document)
+        if receipt.passed is not True or receipt.status != "pass":
             return [
-                f"its scenarios did not pass on the graph (status {body['status']!r}), so it shows"
+                f"its scenarios did not pass on the graph (status {receipt.status!r}), so it shows"
                 " nothing of the replay-only mutants (W-17)"
             ]
-        entries = body["mutants"]["entries"]
-        findings = []
-        if tuple(entry["path"] for entry in entries) != listed:
+        mutants = receipt.score().entries
+    except UnreadableReceipt as error:
+        return [unreadable_receipt(error, "W-17")]
+    findings = []
+    if tuple(mutant.path for mutant in mutants) != listed:
+        findings.append(
+            f"the receipt's mutants are not the {len(listed)} replay-only mutants it ran with,"
+            " in their order (W-17)"
+        )
+    for mutant in mutants:
+        if mutant.status == "survived":
+            continue
+        if mutant.status == "caught":
             findings.append(
-                f"the receipt's mutants are not the {len(listed)} replay-only mutants it ran with,"
-                " in their order (W-17)"
+                f"kills {mutant.path}, which only replay witnesses name"
+                f" ({describe(mutant.failure)}); a mutant a clock witness kills is named by it"
+                " (W-17)"
             )
-        for entry in entries:
-            if entry["status"] == "survived":
-                continue
-            if entry["status"] == "caught":
-                findings.append(
-                    f"kills {entry['path']}, which only replay witnesses name"
-                    f" ({describe(entry.get('failure'))}); a mutant a clock witness kills is named"
-                    " by it (W-17)"
-                )
-            else:
-                findings.append(
-                    f"{entry['path']} was {entry['status']!r}, not shown to survive it (W-17)"
-                )
-    except (KeyError, TypeError):
-        return ["the receipt does not have the oce/receipt/v1 vector shape (W-17)"]
+        else:
+            findings.append(
+                f"{mutant.path} was {mutant.status!r}, not shown to survive it (W-17)"
+            )
     return findings
 
 
