@@ -600,9 +600,16 @@ cards. The 83 envelopes and the registry digest moved with them. Every other req
 byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
 digest is still `91f12e39`).
 
+For #500, which gives HP-0002 one shorter limit for the time between two readings, says on AHU-0004
+and FCU-0001 how a host cleans the mode and which time each frame carries, and corrects one sentence
+on AHU-0002 and AHU-0003, the script reproduced every committed lock on base `3fc11e79`. On the
+branch the `base` requests of these five rules moved, on `c` alone. The 5 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
+
 For #504, which changes the estimation and emissions methods of 17 cards, 16 of them to a proxy and
 HX-0002 to qualitative, and corrects what PMP-0003 and AHU-0011 say about other cards, the script
-reproduced every committed lock on base `3fc11e79`. On the branch the `base` requests of these 19
+reproduced every committed lock on base `e52ba7a8`. On the branch the `base` requests of these 19
 rules moved, on `c` alone. Their 19 envelopes and the registry digest moved with them. Every other
 request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
 answer digest is still `91f12e39`).
@@ -719,8 +726,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `3c478a6869b9285fd383aa6f26c97220513d381a495102938e90c4e2d4314d07` |
-| 165 private answer envelopes | `6f2c00506d5b3f8bb47272827dafa7bc69ff4891ebf3e087dd06a81b756caf9c` |
+| 165 complete requests, as frozen | `9c4cbefb769fc91b8e681b1375145d07698db6eb1843ea95d208906402f7637c` |
+| 165 private answer envelopes | `31bfbb74102dbd4ed6bcfef608299a6bad0283c8d4ae1c6e0bc3e8a7739efd92` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

@@ -137,10 +137,11 @@ year-round. Avoided-emissions basis: N/A.
 - **Single combined tolerance instead of G36's per-sensor error bands.** G36's
   precise form is `MAT_AVG + eps_MAT < min[(RAT_AVG − eps_RAT), (OAT_AVG −
   eps_OAT)]`; the HVAC FDD Reference collapses that to one `eps_MAT` applied
-  once and this card inherits the simplification. One combined band needs a
-  larger true error before it fires — fewer false positives, less sensitivity
-  to drift in any individual sensor. The G36 form would need three parameters
-  and an offset block on each sensor path ahead of the `Min`.
+  once and this card inherits the simplification. At the default of 2.0 °C the
+  combined band is narrower than the guideline's allowances added up (4 °C, or
+  6 °C on the outdoor side with a global outdoor air sensor). The rule therefore
+  fires at a smaller error and gives more false alarms. The G36 form would need
+  three parameters and an offset block on each sensor path ahead of the `Min`.
 - **Instantaneous samples instead of averaged signals.** G36 compares
   time-averaged temperatures; this rule compares raw samples and leans on the
   30-minute `persist` delay to reject noise. The two are not equivalent —

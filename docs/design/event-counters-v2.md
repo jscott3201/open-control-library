@@ -975,6 +975,11 @@ The order of #285. Each step is one pull request unless stated.
      counters and [#390](https://github.com/jscott3201/open-control-library/issues/390) for the start
      counters.
    - Fragments: identity and migration.
+   - HP-0002's duration and mild-weather conditions time a defrost and do not count, so the longest
+     gap does not replace their limit. For these two the card keeps the limit of
+     [#500](https://github.com/jscott3201/open-control-library/issues/500): readings no further apart
+     than the smaller of 300 s and the shortest time between two defrosts, which the site enters.
+     A longest gap of 180 s is within the 300 s, but not within a shorter time between two defrosts.
    - HP-0002 moves as it is, with one count. Its three separate conditions are
      [#372](https://github.com/jscott3201/open-control-library/issues/372), which follows this step
      and decides whether it needs a second count.
