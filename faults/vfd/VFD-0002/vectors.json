@@ -38,7 +38,7 @@
     },
     {
       "name": "at_minimum_with_load_unsatisfied",
-      "description": "The motivating case: the drive sits at 20% while the process variable stays 15 units below setpoint. Where more speed raises the process value, a loop that works would have sped up long ago, so the fault is in the control: the loop is off or in manual, or its output is held down. Both terms hold from t=0, so delayOnInit puts the alarm at 900 s.",
+      "description": "The motivating case: the drive sits at 20% while the process variable stays 15 units below setpoint. Where more speed raises the process value, a loop that works would have sped up long ago, so the cause lies in the control and not in the machine, such as a loop that is off or in manual, or one that acts the wrong way round. Both terms hold from t=0, so delayOnInit puts the alarm at 900 s.",
       "inputs": {
         "Motor_Speed_Sensor": 20.0,
         "Sensor__process": 90.0,
@@ -175,7 +175,7 @@
     },
     {
       "name": "pv_above_setpoint_at_minimum",
-      "description": "The over-delivery direction: at minimum speed the process variable runs 15 units above setpoint. The reference's absolute value makes this a fault too. Where more speed raises the process value, the loop delivers too much: the minimum is set too high for the load, or the process sensor reads on the side that asks for less speed.",
+      "description": "The over-delivery direction: at minimum speed the process variable runs 15 units above setpoint. The reference's absolute value makes this a fault too. Where more speed raises the process value, the reading says that the loop delivers too much: the minimum is set too high for the load, or the process sensor is stuck or reads high and the load may need more.",
       "inputs": {
         "Motor_Speed_Sensor": 20.0,
         "Sensor__process": 120.0,

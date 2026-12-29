@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote (40%) · On-site (60%) |
 | **Typical time** | 5–15 min remote; 30 min–2 h on-site |
 | **Typical cost** | $0 remote / $100–$800 on-site (belt, contactor, overload reset; motor or drive repairs run higher) |
-| **Energy impact** | Direction-dependent: fail-to-start costs delivery, not energy; unexpected-run wastes power (for a tower fan the measured energy is an upper bound, because some of the heat it rejects may still be useful) — a 10 kW pump left in HAND over a weekend is ~640 kWh nobody asked for. A fan in HAND at the starter runs at full speed. Along a fixed system curve fan power goes with the cube of speed, so by that estimate it draws about twice what it draws at 80% |
+| **Energy impact** | Direction-dependent: fail-to-start costs delivery, not energy; unexpected-run wastes power (for a tower fan the measured energy is an upper bound, because some of the heat it rejects may still be useful) — a 10 kW pump left in HAND over a weekend is ~640 kWh nobody asked for. A fan in HAND at the starter runs at full speed whatever speed the BAS commands, so size its waste from measured power |
 
 **Library-authored playbook** for the proof-of-operation family: command
 versus status, in both directions: a device that is commanded on and not proven,

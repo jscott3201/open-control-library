@@ -131,17 +131,14 @@ EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-11, PNNL-25985).
 Raising CHWST by 1 °C typically improves chiller efficiency by 2–3%; the
 whole-site figure is 0.5–2%, cooling-dominant. Prevalence is above 30% of
 buildings (PNNL 151-building study). The savings are pure sequence work, but
-they are capped by the coils — raise CHWST past what they can still dehumidify
-with and the plant trades chiller kW for humidity complaints, which is why the
-reference's estimate is parameterised on a `potential_chwst_increase` the host
-supplies rather than on the fault alone.
-
-Confidence is MEDIUM because that estimate usually reads high. It takes the
-chiller's design power, while a reset raises the setpoint mostly at part load,
-when the chiller draws less. It also leaves out the pumps: warmer water needs more
-flow for the same load, so with variable flow they draw more. Measure the power of
-the chillers and of the chilled water pumps together, before and after, at
-comparable load and weather.
+they are capped by the coils: past what they can still dehumidify with, chiller kW
+is traded for humidity complaints. So the host supplies the
+`potential_chwst_increase` of the reference's estimate. Confidence is MEDIUM
+because that estimate usually reads high: it takes the chiller's design power,
+while a reset raises the setpoint mostly at part load, and it leaves out the pumps,
+which draw more on a variable-flow loop because warmer water needs more flow.
+Measure chillers and pumps together, before and after, at comparable load and
+weather.
 
 ## Emissions Impact
 
@@ -158,11 +155,12 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   though the full range is below 1.5 °C. Monotonic drift can also differ: a setpoint ramping by
   1.4 °C across the week clears the dwell where a range test would still call it
   flat.
-- **MEDIUM confidence, where the reference has HIGH.** PNNL-25985 names both limits
-  of the estimate for this measure: the pumps work harder with warmer water (p. 4.10),
-  and the savings come from operation at part load (p. 6.1). It also says that its
-  own simulated savings for this measure cannot be considered strictly accurate
-  (p. A.20). HW-0008 has MEDIUM too.
+- **MEDIUM confidence, where the reference has HIGH.** PNNL-25985 notes both
+  things that the formula leaves out: the pumps work harder with warmer water
+  (p. 4.10), and the savings come from operation at part load (p. 6.1). It also says
+  that its own simulated savings for this measure are not strictly accurate, because
+  the model's fans speed up where a real building's would not (p. A.20). HW-0008 has
+  MEDIUM too.
 - **Sampling limits.** A moving average would measure a mean, not the
   deviation from the weekly reference. The
   sampler-and-dwell chain has no lower bound on tick period, and its upper bound

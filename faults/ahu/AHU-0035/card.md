@@ -119,17 +119,14 @@ serves that window in full after a fresh start.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral
-to compute here — nothing is being simultaneously added and removed, as it is on
-the cold side. The cost is airflow: every zone that has to open further to
-compensate for warm supply air costs fan power, and the comfort it buys is
-negative, because the zones are losing the space while they do it. The preferred
-estimate is matched measured fan kW: metered power before and after the setpoint
-is lowered, at comparable cooling load, zone setpoints and outdoor conditions.
-The airflow must not be matched, because less airflow is what the correction
-brings. No cube is applied. Fan power goes with the cube of speed only along a
-fixed system curve, and a lower supply temperature lets the zone dampers close,
-which changes the system resistance.
+COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral:
+nothing is added and removed at once, as on the cold side. The cost is airflow:
+zones that open further to make up for warm supply air cost fan power and still
+lose the space. The preferred estimate is fan power metered before and after the
+setpoint is lowered, at comparable cooling load, zone setpoints and outdoor
+conditions. Do not match the airflow, because less of it is what the correction
+brings. No cube is applied: it is one of speed along a fixed system curve, and a
+lower supply temperature lets the zone dampers close, which changes that curve.
 Correcting the setpoint recovers 1–4.4% of site energy on the EEM-05 basis
 (2.5% national median), partly offset by the extra chiller load colder air
 implies — PNNL-27338 §2.3 names that trade explicitly. Cooling-dominant, and the

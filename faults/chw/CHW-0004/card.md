@@ -69,7 +69,7 @@ validation:
     fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July week, plant mode at 60 s"
     scenarios: 1
     failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; gated only where chiller load exceeded 40%. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
+    notes: "single RunPeriod with timeline/cadence validation; gated only where the highest part-load ratio of any chiller exceeded 40%: the harness did not check the load of the loop, which this card asks for, and #505 runs it again. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
   content_id: "oce:canon1:cf1b2a775db0fc32628b2a82ffeb8634f2a571f78f0ec4a735f61778d007fd1e"
   engine_version: "0.14.0"
