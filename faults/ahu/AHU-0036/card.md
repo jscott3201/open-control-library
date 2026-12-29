@@ -120,8 +120,8 @@ pressure. The recoverable energy is second-order — fan hours extended to chase
 temperatures, a supply air setpoint dropped to compensate for airflow that never
 arrives, and overrides layered on to quiet complaints. The thresholds are published
 and the mechanism is well described. Confidence is MEDIUM rather than HIGH because
-damper feedback that is scaled wrong can make the population read open when it is
-not (diagnosis 5), and because the test is only as good as the host's zone list.
+oversized minimum airflow setpoints in the zones can give the same alarm (diagnosis
+5), and because the test is only as good as the host's zone list.
 
 ## Emissions Impact
 

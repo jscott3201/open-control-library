@@ -622,11 +622,11 @@ first needs it.
   - `BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline for
     it, such as a fitted line, a commissioned value or a comparable clean period.
   - `PROXY_ESTIMATION`: another quantity stands in for the waste, and the figure is an estimate.
-  - `QUALITATIVE_ONLY`: the rule's own points and outputs do not size a waste. The card may say which
-    other data a host needs to do that.
+  - `QUALITATIVE_ONLY`: the card takes no figure for the waste from what the rule reads or computes.
+    It may say how a host can size one from other data.
 - **`emissions.method`** is one name in capitals. `DIRECT_EMISSIONS` stands only beside the
-  `estimation_method` `DIRECT_MEASUREMENT`. This section lists no other values, because the field
-  goes when the structured estimate of
+  `estimation_method` `DIRECT_MEASUREMENT`. The lint accepts any other name of that form, a misspelt
+  one too. This section lists no other values, because the field goes when the structured estimate of
   [issue #292](https://github.com/jscott3201/open-control-library/issues/292) replaces it.
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
   concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that

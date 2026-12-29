@@ -155,10 +155,10 @@ homologous operating points with a site-calibrated pump model; a reset changes v
 positions and system resistance, so no cube is applied across changed
 resistance/staging, and cubing a pressure-setpoint reduction is never valid.
 The saving depends on surplus pressure and achieved speed these points cannot
-measure. Confidence is MEDIUM because a working reset that writes to another point
-than the one trended gives the alarm, and so can a DP sensor at the pump discharge
-(diagnoses 5 and 4). Heating-dominant because that is where the loop runs for
-months.
+measure. Confidence is MEDIUM because the rule cannot check the limits that the site
+enters: where one lies beyond what the reset really reaches, a healthy reset can
+still alarm (Host requirements). Heating-dominant because that is where the loop
+runs for months.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS; no annual figure is claimed (the former range was by

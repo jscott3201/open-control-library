@@ -114,16 +114,14 @@ The reference's four, in its order:
 
 CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except for the method
 (see Deviations). While the fault is active the whole circuit is waste: `waste_kw =
-lighting_circuit_kw`, with no thermal term and no baseline to model. Confidence is
-HIGH because two independent witnesses, the occupancy sensor and the hours of use,
-must both say that the space is empty. The rule reads a circuit status, an occupancy
-sensor and the hours of use, so the host supplies the power: metered, or else from
-the nameplate. EEM-18 puts occupancy-based lighting control at 15-20% of annual
-lighting energy. Climate-neutral: the waste scales with unoccupied hours, not
-weather. The reference's severity 4 (info) against CRITICAL_WASTE answers a
-different question — every kilowatt-hour is unnecessary, but nothing breaks and
-nobody is uncomfortable, so it is a work order for the next scheduled visit rather
-than a callout.
+lighting_circuit_kw`, with no thermal term and no baseline to model. The rule reads
+a circuit status, an occupancy sensor and the hours of use, so the host supplies the
+power: metered, or else from the nameplate. EEM-18 puts occupancy-based lighting
+control at 15-20% of annual lighting energy. Climate-neutral: the waste scales with
+unoccupied hours, not weather. The reference's severity 4 (info) against
+CRITICAL_WASTE answers a different question — every kilowatt-hour is unnecessary,
+but nothing breaks and nobody is uncomfortable, so it is a work order for the next
+scheduled visit rather than a callout.
 
 ## Emissions Impact
 

@@ -3,6 +3,7 @@
 import json
 import math
 import re
+import reprlib
 from collections import Counter
 from pathlib import Path
 
@@ -28,6 +29,8 @@ CATEGORIES = (
     "COMFORT_ENERGY",
     "PROTECTIVE",
 )
+# Shows a wrong value of a card in a finding, cut to one short line.
+SHORT = reprlib.Repr(maxlevel=1)
 CONFIDENCES = ("HIGH", "MEDIUM", "LOW")
 ESTIMATION_METHODS = (
     "DIRECT_MEASUREMENT",
@@ -421,13 +424,13 @@ def check_estimate(card: dict) -> None:
     ):
         if card.get(field) not in values:
             raise ValueError(
-                f"card.md: {field} is {card.get(field)!r}, not one of {', '.join(values)} (C-3)"
+                f"card.md: {field} is {SHORT.repr(card.get(field))}, not one of {', '.join(values)} (C-3)"
             )
     emissions = card.get("emissions")
     method = emissions.get("method") if isinstance(emissions, dict) else None
     if not isinstance(method, str) or not re.fullmatch(r"[A-Z]+(_[A-Z]+)*", method):
         raise ValueError(
-            f"card.md: emissions.method is {method!r}, not one name in capitals (C-17)"
+            f"card.md: emissions.method is {SHORT.repr(method)}, not one name in capitals (C-17)"
         )
     if method == "DIRECT_EMISSIONS" and card["estimation_method"] != "DIRECT_MEASUREMENT":
         raise ValueError(

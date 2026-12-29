@@ -159,7 +159,7 @@ the chiller (MOER). Convert only the host-estimated fuel/kWh change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed. The confidence, HIGH before, is MEDIUM because an exhaust fan that pulls outdoor air in past the minimum position gives the alarm with a sound damper (diagnosis 4).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed. The confidence, HIGH before, is MEDIUM because a healthy unit can alarm where the temperature sensors are in error by more than the margin allows, above all at a small difference between outdoor and return air (the bullet on the smallest `oaf_temp_threshold` below).
 
 - The reference's `AND NOT econ_favorable` term is not in the block graph.
   Economizer operation is an operating state, not a measurement, and this

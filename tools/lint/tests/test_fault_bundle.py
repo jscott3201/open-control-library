@@ -146,6 +146,34 @@ class FaultBundleTests(unittest.TestCase):
                 self.assertEqual(row, r" \| ".join(f"`{value}`" for value in values))
                 [text] = re.findall(rf"^- \*\*`{field}`\*\*(.*?)^- \*\*", schema, re.MULTILINE | re.DOTALL)
                 self.assertEqual(tuple(re.findall(r"^  - `([A-Z_]+)`:? \w", text, re.MULTILINE)), values)
+        flat = " ".join(schema.split())
+        for sentence in (
+            "**`confidence`** says how sure a sustained alarm is, with every gate met.",
+            "`HIGH`: no healthy state is known that gives it.",
+            "`MEDIUM`: the card names a healthy state or another fault that can still give it.",
+            "`LOW`: a hint that needs a check on site.",
+            "It does not speak about the energy figure; `estimation_method` does",
+            "`DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power",
+            "`BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline",
+            "`PROXY_ESTIMATION`: another quantity stands in for the waste, and the figure is an estimate.",
+            "`QUALITATIVE_ONLY`: the card takes no figure for the waste from what the rule reads",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, flat)
+
+    def test_a_very_long_wrong_value_gives_a_short_message(self):
+        text = "x" * 1_000_000
+        for value in (text, [text] * 1000, {text: [text]}, [[[text] * 9] * 9] * 9):
+            for fields in (
+                {"confidence": value},
+                {"estimation_method": value},
+                {"emissions": {"method": value}},
+            ):
+                card = {"confidence": "LOW", "estimation_method": "PROXY_ESTIMATION", **fields}
+                with self.subTest(field=list(fields)[0], value=type(value)):
+                    with self.assertRaisesRegex(ValueError, r"\(C-(3|17)\)$") as caught:
+                        check_estimate(card)
+                    self.assertLess(len(str(caught.exception)), 400)
 
     def test_emissions_method_is_one_name_in_capitals(self):
         for method in ("PROXY_EMISSIONS", "QUALITATIVE_EMISSIONS", "MEASURED_KWH_X_GRID_FACTOR", "NONE"):

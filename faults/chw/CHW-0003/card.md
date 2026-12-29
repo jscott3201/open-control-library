@@ -127,13 +127,12 @@ comparable flow, served load and staging. A speed cube (`measured_chw_pump_kw ×
 changes the valve positions and with them the system resistance, so no cube is
 applied, and cubing a reduction of the pressure setpoint is never valid. The rule
 reads a setpoint and a valve position, and neither says how much slower the pump can
-run. Confidence is MEDIUM because two other faults can give the alarm: valve
-feedback that is not connected can read as a low maximum, and a DP sensor in the
-wrong place makes a flat setpoint that reads as a missing reset (diagnoses 3 and 4).
-Prevalence above 30% of buildings. Diagnosis 4 changes the economics — moving a DP
-sensor to the hydraulically most remote coil is a pipe-fitting job rather than a
-desk job, and the reference lists it because a sensor at the pump discharge makes a
-correct reset impossible rather than merely absent.
+run. Confidence is MEDIUM because another fault can give the alarm: valve feedback
+that is not connected can read as a low maximum (diagnosis 3). Prevalence above 30%
+of buildings. Diagnosis 4 changes the economics — moving a DP sensor to the
+hydraulically most remote coil is a pipe-fitting job rather than a desk job, and the
+reference lists it because a sensor at the pump discharge makes a correct reset
+impossible rather than merely absent.
 
 ## Emissions Impact
 
@@ -176,8 +175,8 @@ Avoided-emissions basis: MOER (marginal).
   Pump power goes with the cube of speed along a fixed system curve, and a reset
   opens the valves while the flow stays, so the pump's head decides. The reference's
   emissions range rests on that formula, so this card states no range.
-- **MEDIUM confidence, where the reference has HIGH.** Diagnoses 3 and 4 give the
-  same alarm, and the rule cannot tell them from a missing reset (Blind spots).
+- **MEDIUM confidence, where the reference has HIGH.** Diagnosis 3 gives the same
+  alarm, and the rule cannot tell it from a missing reset (Blind spots).
 - **`AlarmDelay` = 24 h implemented as `TrueDelay` on the fault conjunction**;
   the evaluation window itself is enforced by the two dwells. `delayOnInit =
   true` on every `TrueDelay` (startup conservatism per AHU-0016).

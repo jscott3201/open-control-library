@@ -155,7 +155,7 @@ and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging). The confidence, HIGH before, is MEDIUM because a fan that does not follow its setpoint can give the alarm with the setpoint right (diagnosis 5).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging). The confidence, HIGH before, is MEDIUM because a healthy reset or pressure loop can still give the alarm (Host requirements, "False alarms that remain").
 
 - The reference's `dsp >= dsp_sp × high_sp_fraction` becomes a strict `>`:
   CDL has no `Reals.GreaterEqual`, the exact-equality case has measure zero on
