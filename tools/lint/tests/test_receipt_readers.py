@@ -249,6 +249,32 @@ class EveryReader(unittest.TestCase):
                 refusal = self.readers.ask(reader, data.ljust(limit + 1))
                 self.assertIn(f"larger than {limit} bytes", refusal)
 
+    def test_no_reader_opens_a_receipt_file_that_is_too_large(self):
+        """The refusal alone does not show it: the decoder refuses the bytes too, once read."""
+        opened = []
+        path_open = Path.open
+
+        def watched(path, mode="r", *arguments, **options):
+            if path.name == "receipt.json" and "r" in mode:
+                opened.append(path)
+            return path_open(path, mode, *arguments, **options)
+
+        for reader, good in self.readers.good().items():
+            if reader == "the matrix":  # It reads the output of oce, not a file.
+                continue
+            data = json.dumps(good).encode()
+            with (
+                self.subTest(reader),
+                mock.patch.object(Path, "open", watched),
+                mock.patch.object(vector_receipt, "MAX_RECEIPT_BYTES", len(data)),
+                mock.patch.object(witnesses, "MAX_RECEIPT_BYTES", len(data)),
+            ):
+                self.readers.ask(reader, data)
+                self.assertTrue(opened)
+                opened.clear()
+                self.readers.ask(reader, data + b" ")
+                self.assertEqual(opened, [])
+
     def assert_read(self, reader: str, data: bytes) -> None:
         """The reader answers as it does for the good receipt; W-15's answer is the receipt."""
         answer = self.readers.ask(reader, data)
@@ -294,6 +320,18 @@ class FailedReceipts(unittest.TestCase):
         )
         scenario = read_vector_receipt(self.readers.red).failed_scenarios()[0]
         self.assertEqual((scenario.refused_frames(), scenario.failed_instants()), (0, 1))
+
+    def test_a_scenario_that_only_checked_execution_refused_is_named(self):
+        document = copy.deepcopy(self.readers.passed)
+        document["passed"], document["body"]["status"] = False, "fail"
+        scenario = document["body"]["scenarios"][1]
+        scenario["status"] = "fail"
+        scenario["checked"]["refusal"] = {"t": 0.0, "tick": 0, "refusal": "numeric"}
+        self.assertEqual((scenario["reference_status"], scenario["failures"]), ("pass", []))
+        self.assertEqual(
+            self.readers.ask("failures", json.dumps(document).encode()),
+            f"; not as expected: {SCENARIO}",
+        )
 
     def test_the_checks_that_want_a_pass_refuse_it(self):
         self.assertEqual(

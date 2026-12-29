@@ -2,8 +2,8 @@
 
 The size is known before the bytes are read, and the nesting before they are decoded. Every refusal
 is an `UnreadableJson` whose text is the reason alone: the caller puts the name of the file before
-it. The document is strict UTF-8 without a byte order mark. No object repeats a key, every number is
-a finite binary64 and every string is text that UTF-8 can hold.
+it. The document is strict UTF-8 without a byte order mark. No object repeats a key, no number is
+past binary64's finite range and every string is text that UTF-8 can hold.
 """
 
 import json
@@ -34,9 +34,9 @@ class Refused(Exception):
 
 def read_bounded(path: Path, limit: int) -> bytes:
     """The bytes of a regular file of at most `limit` bytes; never follows a symbolic link."""
-    if path.is_symlink() or not path.is_file():
-        raise UnreadableJson("not a regular file")
     try:
+        if path.is_symlink() or not path.is_file():
+            raise UnreadableJson("not a regular file")
         if path.stat().st_size > limit:
             raise UnreadableJson(f"larger than {limit} bytes")
         with path.open("rb") as handle:

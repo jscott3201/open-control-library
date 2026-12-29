@@ -1,6 +1,8 @@
 """The bounded decoder of a JSON object: each refusal, and the nearest value that passes."""
 
+import io
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -41,6 +43,8 @@ class Refusals(unittest.TestCase):
             (b"\xff{}", "not UTF-8"),
             ('{"a": "é"}'.encode("latin-1"), "not UTF-8"),
             ("{}".encode("utf-16"), "not UTF-8"),
+            # Half of a surrogate pair as raw bytes, not as an escape.
+            (b'{"a": "\xed\xa0\x80"}', "not UTF-8"),
             (b"[]", "not a JSON object"),
             (b"null", "not a JSON object"),
             (b'"text"', "not a JSON object"),
@@ -75,7 +79,8 @@ class Refusals(unittest.TestCase):
             with self.subTest(number[:12], digits=len(number)):
                 self.assertEqual(self.refused(b'{"a": ' + number + b"}"), reason)
         largest = b"1" + b"0" * (MAX_INTEGER_DIGITS - 1)
-        self.assertEqual(decode_object(b'{"a": ' + largest + b"}", LIMIT), {"a": 10**308})
+        for sign, value in ((b"", 10**308), (b"-", -(10**308))):
+            self.assertEqual(decode_object(b'{"a": ' + sign + largest + b"}", LIMIT), {"a": value})
 
     def test_a_number_of_a_million_digits_is_read_or_refused_at_once(self):
         started = time.monotonic()
@@ -157,17 +162,51 @@ class Size(unittest.TestCase):
             load_object(self.path, LIMIT)
         opened.assert_not_called()
 
-    def test_a_file_that_grows_after_the_look_at_its_size_is_refused(self):
-        self.path.write_bytes(b"{}".ljust(LIMIT + 1))
-        grown = self.path.open("rb")
-        self.addCleanup(grown.close)
-        small = self.path.with_name("small.json")
-        small.write_bytes(b"{}")
+    def test_a_file_that_grows_after_the_look_at_its_size_is_read_only_past_the_limit(self):
+        taken = []
+
+        class Grown(io.BytesIO):
+            def read(self, size=-1):
+                data = super().read(size)
+                taken.append(len(data))
+                return data
+
+        self.path.write_bytes(b"{}")
         with (
-            mock.patch.object(Path, "open", return_value=grown),
+            mock.patch.object(Path, "open", return_value=Grown(b"{}".ljust(LIMIT * 100))),
             self.assertRaisesRegex(UnreadableJson, "^larger than 4096 bytes$"),
         ):
-            load_object(small, LIMIT)
+            load_object(self.path, LIMIT)
+        self.assertEqual(sum(taken), LIMIT + 1)
+
+    def test_a_file_that_cannot_be_opened_or_read_is_refused_in_words(self):
+        self.path.write_bytes(b"{}")
+        handle = mock.MagicMock()
+        handle.__enter__.return_value.read.side_effect = OSError(5, "Input/output error")
+        for opened, reason in (
+            ({"side_effect": PermissionError(13, "Permission denied")}, "Permission denied"),
+            ({"return_value": handle}, "Input/output error"),
+        ):
+            with (
+                self.subTest(reason),
+                mock.patch.object(Path, "open", **opened),
+                self.assertRaisesRegex(UnreadableJson, f"^cannot be read: {reason}$"),
+            ):
+                load_object(self.path, LIMIT)
+
+    def test_a_name_that_is_too_long_is_refused_in_words(self):
+        with self.assertRaisesRegex(UnreadableJson, "^cannot be read: File name too long$"):
+            load_object(self.path.with_name("n" * 300), LIMIT)
+
+    @unittest.skipIf(os.geteuid() == 0, "root enters every folder")
+    def test_a_file_in_a_folder_that_cannot_be_entered_is_refused_in_words(self):
+        folder = self.path.with_name("closed")
+        folder.mkdir()
+        (folder / "document.json").write_bytes(b"{}")
+        self.addCleanup(folder.chmod, 0o700)
+        folder.chmod(0o600)
+        with self.assertRaisesRegex(UnreadableJson, "^cannot be read: Permission denied$"):
+            load_object(folder / "document.json", LIMIT)
 
     def test_only_a_regular_file_is_read(self):
         self.path.write_bytes(b"{}")
