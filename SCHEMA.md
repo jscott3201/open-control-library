@@ -743,7 +743,8 @@ and with pieces that only some groups of cards carry, and `cards` holds the valu
 each card. Change the file, not the card, then run `python3 tools/lint/shared_text.py --write` and
 `python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
 last words of each text (`from` and `to`) where the text belongs. A card holds every text of its
-file, or those that it names in `texts`, from any of the files. `counting-rules.yaml` holds the
+file, or those that it names in the list `texts`, from any of the files, so no two files have a text of
+the same name. `counting-rules.yaml` holds the
 conditions of the eight rules that count starts or changes. The gate step
 `tools/lint/tests/counting_rules_replay.py` replays them with the pinned `oce`: two hosts that make
 the frames of the cards from the same readings and with the same zero of time never differ in a

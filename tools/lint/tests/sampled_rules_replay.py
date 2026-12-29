@@ -8,22 +8,37 @@ one status.
 
 - The five rules that hold a reference take a frame on every sample instant and one for each reading.
 - The four others take frames on the sample instants only.
-- The last class replays three ways to set `sample_ok` on AHU-0023 and AHU-0024. Their cards do not
+- `FramesThatNoCardAsksFor` replays a host of the card against one that also repeats its last reading.
+- The last class replays five ways to set `sample_ok` on AHU-0023 and AHU-0024. Their cards do not
   say yet which one holds (#534).
 
 An alarm is a frame with yFault and every evaluability output true. All equipment here is assumed.
 """
 
+import json
 import math
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 
+from tools.lint.tests import counting_rules_replay
 from tools.lint.tests.counting_rules_host import Host, streamed
-from tools.lint.tests.counting_rules_replay import ROOT, alarm, polled, replay
+from tools.lint.tests.counting_rules_replay import (
+    HOUR,
+    ROOT,
+    alarm,
+    apart,
+    polled,
+    replay,
+    signal,
+    ten_seconds,
+)
 
 SOURCE = ROOT / "tools/shared-text/sampled-rules.yaml"
+COUNTING = counting_rules_replay.RULES
 DAY = 86400
 # A zero of time that is a whole number of sample periods away for every rule here, near 2024.
 WHOLE_FOR_ALL = 940 * 21 * DAY
@@ -73,6 +88,21 @@ def alarms(verdicts: list[tuple]) -> list[float]:
     """When each alarm begins."""
     before = [None, *(v for _, v in verdicts)]
     return [t for (t, v), b in zip(verdicts, before) if v == "alarm" != b]
+
+
+def spans(verdicts: list[tuple]) -> list[tuple]:
+    """The first and the last frame of each alarm."""
+    found, before = [], None
+    for time, verdict in verdicts:
+        if verdict == "alarm":
+            found.append((found.pop()[0] if before == "alarm" else time, time))
+        before = verdict
+    return found
+
+
+def repeating(frames: list[tuple], every: int, end: float) -> list[tuple]:
+    """The frames, and between them the last one again on a timer. No card asks for the second kind."""
+    return polled(frames, sorted({*(float(t) for t in range(0, int(end) + 1, every)), *dict(frames)}))
 
 
 def moved(readings: list[tuple], seconds: float) -> list[tuple]:
@@ -227,7 +257,9 @@ class ReferenceRules(unittest.TestCase):
 
     def test_a_frame_on_an_instant_in_a_stop_carries_the_settled_values(self):
         """A plant stops around an instant and the setpoint goes to another value. The host feeds the
-        last settled value. One that puts the live reading on the instant hides the fault."""
+        last settled value. One that puts the live reading on the instant hides the fault: for one
+        window its reference is wrong, and then the value has to stay flat for the next window and
+        the alarm delay."""
         for rule, window, every, delay in self.rules():
             with self.subTest(rule.fid):
                 if "stop" not in CARDS[rule.fid]["texts"]:
@@ -240,25 +272,16 @@ class ReferenceRules(unittest.TestCase):
                 [live] = self.readings(rule, [(window, window + 1)], [window])
                 wrong = [live if t == window else (t, row) for t, row in frames]
                 self.assertIsNone(alarm(rule.run(wrong)))
-
-    def test_more_frames_than_the_text_asks_for_can_show_an_alarm(self):
-        """The text names two kinds of frames and does not rule out others. Here a host repeats the
-        last reading every 60 s or less. The alarm delay ends between two readings, and the second
-        one is no longer flat. Only the host with more frames alarms, up to that reading."""
-        for rule, window, every, delay in self.rules():
-            with self.subTest(rule.fid):
-                begin = 6 * every + 5  # flat from here on
-                ends = begin + window + delay
-                moves = [(3 * every, 6 * every), (ends + 1, math.inf)]
-                times = [t for t in self.after_the_instants(2 * window, every) if t != ends]
-                readings = self.readings(rule, moves, times)
-                frames = rule.both_kinds(readings, 2 * window - 1)
-                self.assertIsNone(alarm(rule.run(frames)))
-                more = sorted({*(float(t) for t in range(0, 2 * window, every // 10)), *dict(frames)})
-                verdicts = rule.run(polled(frames, more))
-                shown = [t for t, verdict in verdicts if verdict == "alarm"]
-                self.assertLess(ends, shown[0])
-                self.assertLess(shown[-1], ends + every)
+                # The stop falls on the second instant, where the alarm is already there.
+                end = 5 * window - 1
+                settled = self.readings(rule, [], self.after_the_instants(end, every))
+                frames = rule.both_kinds(settled, end)
+                self.assertEqual(spans(rule.run(frames)), [(window + delay + 5, frames[-1][0])])
+                [live] = self.readings(rule, [(2 * window, 2 * window + 1)], [2 * window])
+                wrong = [live if t == 2 * window else (t, row) for t, row in frames]
+                [_, (again, _)] = spans(rule.run(wrong))
+                self.assertEqual(again, 4 * window + delay + 5)
+                self.assertEqual(again - 5 - 2 * window, {604800: 15 * DAY, 259200: 7 * DAY}[window])
 
 
 class InstantsOnly(unittest.TestCase):
@@ -403,32 +426,184 @@ class InstantsOnly(unittest.TestCase):
                     self.assertEqual([v for v in repeated if v[0] % step == 0], right)
 
 
+class FramesThatNoCardAsksFor(unittest.TestCase):
+    """The text of the counting rules names two kinds of frames, one on every sample instant and one
+    for each reading, and does not say that there are no others. Here one host makes these two kinds
+    and another also repeats its last reading on a timer. The second makes frames that the card does
+    not ask for. So a difference here is not one between two hosts of the card."""
+
+    readings = ReferenceRules.readings
+    rules = ReferenceRules.rules
+    SIGNALS = ReferenceRules.SIGNALS
+    after_the_instants = staticmethod(ReferenceRules.after_the_instants)
+
+    def both(self, rule: Rule, readings: list[tuple], every: int, end: float) -> tuple[list, list]:
+        """When the host of the card alarms, and when the one that also repeats its readings does."""
+        frames = rule.both_kinds(readings, end)
+        return spans(rule.run(frames)), spans(rule.run(repeating(frames, every, end)))
+
+    def test_an_alarm_up_to_the_next_reading(self):
+        """One reading is lost where the alarm delay ends, and the next one is no longer flat."""
+        for rule, window, every, delay in self.rules():
+            with self.subTest(rule.fid):
+                begin, end = 6 * every + 5, 2 * window - 1  # flat from `begin` on
+                ends = begin + window + delay
+                moves = [(3 * every, 6 * every), (ends + 1, math.inf)]
+                times = [t for t in self.after_the_instants(end, every) if t != ends]
+                card, more = self.both(rule, self.readings(rule, moves, times), every // 10, end)
+                self.assertEqual(card, [])
+                step = every // 10
+                self.assertEqual(more, [(ends - 5 + step, ends - 5 + every)])
+
+    def test_an_alarm_with_no_reading_lost(self):
+        """Readings every 620 s. Two delays follow one another, and each begins and ends on a frame, so
+        the host with more frames is ahead. It alarms through a reading that is still flat."""
+        rule = RULES["CHW-0002"]
+        times = [0.0, *(5.0 + 620 * k for k in range(1300))]
+        flat = (times[4], 693785.0)
+        readings = self.readings(rule, [(1, flat[0]), (flat[1], math.inf)], times)
+        self.assertEqual(flat[0], 1865)
+        self.assertIn((693165.0, 7.0), [(t, row[0]) for t, row in readings])
+        self.assertEqual(self.both(rule, readings, 60, 800000), ([], [(693120, 693780)]))
+
+    def test_an_alarm_that_is_gone_for_a_day(self):
+        """The setpoint never moves. The other input, which has to vary, is flat for one window less one
+        reading, and the reading at the end of it is lost. The host with more frames sees that
+        window as over between two readings, takes the rule for not evaluable and starts the alarm
+        delay again."""
+        gone = {
+            "CHW-0002": (950460, 1037405),
+            "HW-0008": (950460, 1037405),
+            "HW-0006": (432060, 519005),
+        }
+        for fid, (lost, back) in gone.items():
+            with self.subTest(fid):
+                rule = RULES[fid]
+                window, end = rule.step, 3 * rule.step
+                value, _, (low, high), delay = self.SIGNALS[fid]
+                last = lost - 55.0  # the reading that is lost
+                readings = []
+                for t in self.after_the_instants(end, 600):
+                    flat = last - window <= t <= last
+                    hour = t % 7200 < 3600 and t not in (last - window - 600, last + 600)
+                    if t != last:
+                        readings.append((t, (value, low if flat or hour else high)))
+                card, more = self.both(rule, readings, 60, end)
+                self.assertEqual(card, [(window + delay + 5, end)])
+                self.assertEqual(more, [(window + delay, lost - 60), (back, end)])
+
+    def test_a_defrost_in_mild_weather(self):
+        """HP-0002 also reads its status without a counter: a defrost at 15 °C starts the alarm delay.
+        One of 2030 s, read every 290 s, alarms only on the host with more frames."""
+        rule, end = COUNTING["HP-0002"], 4 * HOUR
+        times = [0.0, *(5.0 + 290 * k for k in range(end // 290))]
+        frames = rule.host(set_time=0).frames(polled(signal(rule, [7545], 2030), times), end)
+        [air] = rule.others
+        for degrees, expected in ((15, [(9350, 9570)]), (0, [])):
+            rows = [(t, (on, degrees)) for t, on in frames]
+            runs = Rule("HP-0002", rule.step)
+            self.assertEqual(runs.inputs, [rule.status, air])
+            self.assertEqual(spans(runs.run(rows)), [])
+            self.assertEqual(spans(runs.run(repeating(rows, 10, end))), expected)
+
+    def test_the_other_counting_rules_do_not_differ_as_shipped(self):
+        """Their counts change on the sample instants only and every delay is a whole number of sample
+        periods, so nothing can end between two instants. With an alarm delay that is not, it can."""
+        just_enough = counting_rules_replay.TwoHosts.just_enough
+        for fid in COUNTING.keys() - {"HP-0002"}:
+            with self.subTest(fid):
+                rule, end = COUNTING[fid], 6 * HOUR
+                text = rule.graph.with_name("graph.oce").read_text("utf-8")
+                delays = [float(d) for d in re.findall(r"delayTime = ([\d.]+)", text)]
+                self.assertTrue(delays)
+                self.assertEqual([d for d in delays if d % rule.step], [])
+                for only_b in (True, False):
+                    events = [2 * HOUR + t for t in just_enough(rule, only_b)]
+                    values = polled(signal(rule, events), ten_seconds(end))
+                    frames = rule.host().frames(values, end)
+                    card, more = rule.run(frames), rule.run(repeating(frames, 1, end))
+                    self.assertEqual(alarm(card) is None, not only_b)
+                    # Each verdict begins on an instant, on both hosts.
+                    self.assertEqual(alarm(card), alarm(more))
+                    self.assertEqual(apart(card, more, end, 0), 0)
+
+    def test_a_counting_rule_with_another_alarm_delay(self):
+        """RTU-0001 with 900 s as shipped and with 1000 s, seven starts and readings every 60 s."""
+        shipped, end = COUNTING["RTU-0001"], 4 * HOUR
+        events = [7170 + 2570 * i / 6 for i in range(7)]
+        times = [0.0, *(float(t) for t in range(30, end, 60))]
+        frames = shipped.host().frames(polled(signal(shipped, events), times), end)
+        document = json.loads(shipped.graph.read_text("utf-8"))
+        [delay] = [n for n in document["@graph"] if n["@id"].endswith(".persist.delayTime")]
+        self.assertEqual(delay["S231:value"]["@value"], "900.0")
+        for seconds, card in ((900, [(10680, 10770)]), (1000, [])):
+            delay["S231:value"]["@value"] = f"{seconds}.0"
+            with tempfile.TemporaryDirectory() as folder:
+                rule = Rule("RTU-0001", shipped.step)
+                rule.graph = Path(folder) / "graph.cxf.jsonld"
+                rule.graph.write_text(json.dumps(document), encoding="utf-8")
+                rows = [(t, (value,)) for t, value in frames]
+                self.assertEqual(spans(rule.run(rows)), card)
+                more = [(9780 + seconds, 10795)]
+                self.assertEqual(spans(rule.run(repeating(rows, 5, end))), more)
+
+    def test_frames_for_the_readings_of_one_input_only(self):
+        """The text says one frame for each reading and not of which input. The setpoint is read 5 s
+        and the load 35 s after each multiple of 600 s, and the setpoint reading at the end of the
+        alarm delay is lost."""
+        rule, end = RULES["CHW-0002"], 800000
+        value, move, (low, high), _ = self.SIGNALS["CHW-0002"]
+        setpoint, load = [(0.0, value)], [(0.0, high)]
+        for t in range(600, end - 35, 600):
+            if t != 694800:
+                flat = 3600 <= t < 695400
+                setpoint.append((t + 5.0, value + move * (not flat)))
+            load.append((t + 35.0, low if t // 75600 % 2 else high))
+        either = sorted({*dict(setpoint), *dict(load)})
+        for times, expected in ((either, [(694835, 694835)]), ([*dict(setpoint)], [])):
+            rows = zip(polled(setpoint, times), polled(load, times), strict=True)
+            readings = [(t, (sp, percent)) for (t, sp), (_, percent) in rows]
+            self.assertEqual(spans(rule.run(rule.both_kinds(readings, end))), expected)
+
+
 class DaySampleForms(unittest.TestCase):
     """AHU-0023 and AHU-0024 take samples on 300 s slots, where `sample_ok` is true, and judge a day
-    with ten or more. Three ways to set `sample_ok` on a host that frames on every slot instant:
+    with ten or more. Five ways to set `sample_ok` on a host that frames on every slot instant:
 
     - (a) true only on the frame of a reading, as the cards ask;
     - (b) kept on the frames of the instants;
-    - (c) true on an instant only if a reading came since the last one and belongs to the same day.
+    - (c) true on an instant only if a new valid reading came since the last one and that reading
+      belongs to the same day. The frame carries it;
+    - (c) with waiting: as (c), and a second reading in a slot waits for the next slot of the day;
+    - (d) the frame of an instant carries a reading from then up to one sample period later, so it
+      goes out one period late, and a second reading in a slot waits as well.
 
-    With (a) and (b) the host also makes a frame for each reading. The days begin at a whole multiple
-    of 86400 s, and the fan is proven on whenever there is a reading."""
+    With (a) and (b) the host also makes a frame for each reading. A reading is valid where the fan is
+    proven on. The days begin at a whole multiple of 86400 s."""
 
     RULES = {"AHU-0023": (13.0, 2.0), "AHU-0024": (250.0, 100.0)}
+    FORMS = ("a", "b", "c", "c, waiting", "d")
 
     @staticmethod
     def frames(form: str, readings: list[tuple], end: int) -> list[tuple]:
-        """Rows of (local_day, sample_ok, setpoint). A reading is a setpoint and if it is good."""
-        own, out = dict(readings), []
-        for t, (value, ok) in Host(300).frames(readings, end):
-            if form == "c" and t % 300:
-                continue
-            if form == "a":
-                ok = ok and t in own
-            elif form == "c":
-                since = [r for r in own if t - 300 < r <= t]
-                ok = ok and bool(since) and since[-1] // DAY == t // DAY
-            out.append((t, (int(t // DAY), ok, value)))
+        """Rows of (local_day, sample_ok, setpoint). A reading is a setpoint and if it is valid."""
+        if form in "ab":
+            own = dict(readings)
+            return [
+                (t, (int(t // DAY), ok and (form == "b" or t in own), value))
+                for t, (value, ok) in Host(300).frames(readings, end)
+            ]
+        out, value, left = [], readings[0][1][0], [(t, v) for t, (v, ok) in readings if ok]
+        for instant in range(0, end + 1, 300):
+            # The readings that have come, in the order of their times, and of them those of this day.
+            come = [r for r in left if (r[0] < instant + 300 if form == "d" else r[0] <= instant)]
+            left = left[len(come) :]
+            come = [r for r in come if r[0] // DAY == instant // DAY]
+            if come:
+                value = come[-1 if form == "c" else 0][1]
+            out.append((float(instant), (instant // DAY, bool(come), value)))
+            if form != "c":
+                left = come[1:] + left
         return out
 
     def days(self, fid: str, form: str, readings: list[tuple]) -> tuple[list, dict]:
@@ -448,11 +623,11 @@ class DaySampleForms(unittest.TestCase):
         self.assertEqual(set(shown), {day for day, n in enumerate(counted) if n > 9})
         return counted, shown
 
-    def test_the_three_forms(self):
+    def test_the_forms(self):
         print("\nsamples counted in each of two days, then (flat, frames that show it) of each day judged:")
         for fid, (value, move) in self.RULES.items():
             for name, (readings, expected) in self.cases(value, move).items():
-                for form in "abc":
+                for form in self.FORMS:
                     with self.subTest(fid, case=name, form=form):
                         found = self.days(fid, form, readings)
                         print(f"  {fid} {name:34} ({form})", *found)
@@ -460,7 +635,8 @@ class DaySampleForms(unittest.TestCase):
 
     @staticmethod
     def cases(low: float, move: float) -> dict:
-        """The setpoint is `low` on the first day and higher from then on, so each day is flat."""
+        """The setpoint is `low` on the first day and higher from then on, so each day is flat, but for
+        the cases that say when it is up."""
 
         def readings(after: int, every: int = 300, good=lambda t: True, jitter=0) -> list[tuple]:
             """Readings `after` seconds after the instants. `good` says when the fan is proven on. With
@@ -472,54 +648,93 @@ class DaySampleForms(unittest.TestCase):
         def fan(begin, end):
             return lambda t: begin <= t < end
 
+        def alike(found: tuple) -> dict:
+            return dict.fromkeys(DaySampleForms.FORMS, found)
+
+        def forms(*found: tuple) -> dict:
+            return dict(zip(DaySampleForms.FORMS, found, strict=True))
+
         flat, moved_day = True, False
         none = ([0, 0], {})
-        midnight = DAY
+        midnight, noon = DAY, DAY // 2
+        first_flat, both_flat = {0: (flat, 1)}, {0: (flat, 1), 1: (flat, 1)}
+        one_reading = [
+            (t, (value + move * (t == 30301), ok)) for t, (value, ok) in readings(0, jitter=1)
+        ]
         return {
-            "all day, on the instants": (
-                readings(0),
-                dict.fromkeys("abc", ([288, 288], {0: (flat, 1), 1: (flat, 1)})),
-            ),
+            "all day, on the instants": (readings(0), alike(([288, 288], both_flat))),
             "all day, 2 min after them": (
                 readings(120),
-                {
-                    "a": none,
-                    "b": ([287, 288], {0: (flat, 2), 1: (moved_day, 2)}),
-                    "c": ([287, 287], {0: (flat, 1), 1: (flat, 1)}),
-                },
+                forms(
+                    none,
+                    ([287, 288], {0: (flat, 2), 1: (moved_day, 2)}),
+                    ([287, 287], both_flat),
+                    ([287, 287], both_flat),
+                    ([288, 288], both_flat),
+                ),
             ),
+            # The fan runs from 23:00 to 00:45.
             "nine good ones after midnight": (
                 readings(120, good=fan(midnight - 3600, midnight + 2700)),
-                {
-                    "a": none,
-                    "b": ([11, 10], {0: (flat, 2), 1: (moved_day, 2)}),
-                    "c": ([11, 9], {0: (flat, 1)}),
-                },
+                forms(
+                    none,
+                    ([11, 10], {0: (flat, 2), 1: (moved_day, 2)}),
+                    ([11, 9], first_flat),
+                    ([11, 9], first_flat),
+                    ([12, 9], first_flat),
+                ),
             ),
             "ten good ones up to midnight": (
                 readings(120, good=fan(midnight - 3000, midnight)),
-                {"a": none, "b": ([9, 1], {}), "c": ([9, 0], {})},
+                forms(none, ([9, 1], {}), ([9, 0], {}), ([9, 0], {}), ([10, 0], first_flat)),
             ),
             "the same, on the instants": (
                 readings(0, good=fan(midnight - 3000, midnight)),
-                dict.fromkeys("abc", ([10, 0], {0: (flat, 1)})),
+                alike(([10, 0], first_flat)),
             ),
             "five good ones, 10 min apart": (
-                readings(120, 600, good=fan(DAY // 2, DAY // 2 + 3000)),
-                {"a": none, "b": ([10, 0], {0: (flat, 2)}), "c": ([5, 0], {})},
+                readings(120, 600, good=fan(noon, noon + 3000)),
+                forms(none, ([10, 0], {0: (flat, 2)}), *[([5, 0], {})] * 3),
             ),
-            # Two readings fall in one slot and none in the next, so (c) has half of the samples.
+            # Two readings fall in one slot and none in the next.
             "all day, 1 s before and after": (
                 readings(0, jitter=1),
-                {
-                    "a": ([1, 0], {}),
-                    "b": ([288, 288], {0: (flat, 1), 1: (moved_day, 1)}),
-                    "c": ([144, 143], {0: (flat, 1), 1: (flat, 1)}),
-                },
+                forms(
+                    ([1, 0], {}),
+                    ([288, 288], {0: (flat, 1), 1: (moved_day, 1)}),
+                    ([144, 143], both_flat),
+                    ([287, 286], both_flat),
+                    ([288, 287], both_flat),
+                ),
             ),
             "ten good ones, the same way": (
-                readings(0, good=fan(DAY // 2 - 1, DAY // 2 + 2999), jitter=1),
-                {"a": none, "b": ([10, 0], {0: (flat, 1)}), "c": ([5, 0], {})},
+                readings(0, good=fan(noon - 1, noon + 2999), jitter=1),
+                forms(none, ([10, 0], first_flat), ([6, 0], {}), *[([10, 0], first_flat)] * 2),
+            ),
+            # Up for the first of two readings in a slot, so the first day moved. Flat is wrong there.
+            "the reading of 30301 s is up": (
+                one_reading,
+                forms(
+                    ([1, 0], {}),
+                    ([288, 288], {0: (flat, 1), 1: (moved_day, 1)}),
+                    ([144, 143], both_flat),
+                    ([287, 286], {0: (moved_day, 1), 1: (flat, 1)}),
+                    ([288, 287], {0: (moved_day, 1), 1: (flat, 1)}),
+                ),
+            ),
+            # Faster than one reading in a slot, the readings that wait become more and more.
+            "ten good ones in ten minutes": (
+                readings(0, 60, good=fan(noon, noon + 600)),
+                forms(([2, 0], {}), ([2, 0], {}), ([3, 0], {}), *[([10, 0], first_flat)] * 2),
+            ),
+            # Each day moves at noon. With waiting, its samples end with the reading of 04:48.
+            "every minute, up from noon": (
+                [(t, (low + move * (t % DAY >= noon), True)) for t, _ in readings(0, 60)],
+                forms(
+                    *[([288, 288], {0: (moved_day, 5), 1: (moved_day, 5)})] * 2,
+                    ([288, 288], {0: (moved_day, 1), 1: (moved_day, 1)}),
+                    *[([288, 288], both_flat)] * 2,
+                ),
             ),
         }
 

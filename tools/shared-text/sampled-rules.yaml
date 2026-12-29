@@ -17,8 +17,8 @@ texts:
     paragraphs:
       - - >-
           The host must make one frame on every whole multiple of {step} s of the time that the
-          frames carry (the sample instants), with the last reading at or before that instant, and
-          none in between.
+          frames carry (the sample instants), with the last reading of every input at or before that
+          instant, and none in between.
         - lookback: >-
             A new reading in between would be compared with the one from up to two periods before,
             so a sound ramp could alarm
