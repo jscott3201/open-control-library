@@ -586,7 +586,7 @@ first needs it.
 | `severity` | int | ✓ | 1 critical, 2 high, 3 warning, 4 info |
 | `category` | enum | ✓ | `CRITICAL_WASTE` \| `EFFICIENCY_LOSS` \| `EXCESS_CONSUMPTION` \| `COMFORT_ENERGY` \| `PROTECTIVE` |
 | `confidence` | enum | ✓ | `HIGH` \| `MEDIUM` \| `LOW`: the strength of the evidence |
-| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY` |
+| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY`. `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A status, a command, a temperature or a rated value makes it `PROXY_ESTIMATION`, even if a host may have a meter. |
 | `source` | list | ✓ | Provenance references: a reference section, a report, a guideline clause |
 | `playbooks` | list | ✓ | Playbook slugs under `playbooks/` |
 | `operating_states` | string | ✓ | The states the rule applies in: `all`, or a list in prose |

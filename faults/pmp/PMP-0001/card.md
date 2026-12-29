@@ -11,7 +11,7 @@ method: rule
 severity: 2
 category: PROTECTIVE
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §15 (ch. 'Pumps', pdf pp. 133-134), PMP-0001"
   - "G36 alarm patterns (the reference's citation; no clause identified — see Deviations)"
@@ -56,7 +56,7 @@ energy_impact:
   runtime_estimation: "waste_kw = metered pump power over the hours of the alarm. Without a meter, pump_rated_kw × (pump_speed/100)³ — the reference's formula — is only an estimate: the cube is one of speed along a fixed system curve, and a radial pump that moves no water usually draws less than its rated power, so it reads high. All terms are outside this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. On a constant-speed pump the cube term is 1"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:9e522b1f96a867ac920da325c3f86aa74384f9a96f9172e63827f2fe82b3fece"
   engine_version: "0.14.0"
@@ -136,11 +136,11 @@ low DP with no flow is a pump that has stopped making head.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, DIRECT_MEASUREMENT. The savings line is the whole
+PROTECTIVE, MEDIUM confidence, PROXY_ESTIMATION. The savings line is the whole
 pump — 100% of its energy while the condition lasts, because none of it is doing
-work — and climate sensitivity is neutral. DIRECT_MEASUREMENT is the reference's
-rating, defensible with one caveat: the measurement it refers to is the pump's
-own power, which this rule does not read. Without a meter,
+work — and climate sensitivity is neutral. The rule reads a command, a status and a
+flow, not the pump's power, so the host supplies it: metered where there is a meter.
+Without a meter,
 `waste_kw = pump_rated_kw × (pump_speed/100)³` is only an estimate, and a high
 one: the cube is one of speed along a fixed system curve, and a radial pump that
 moves no water usually draws less than its rated power. The larger cost is usually
@@ -150,7 +150,7 @@ kilowatt-hours.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, MEDIUM confidence; the reference's typical range is
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; the reference's typical range is
 100–500 kg CO₂e/yr for pump energy doing no useful work, on a marginal operating
 emissions rate (MOER) basis. Pumps are electric everywhere, so the scope
 assignment is not site-dependent the way a heating fault's is. The avoided motor
@@ -159,6 +159,11 @@ it as protective value rather than as CO₂e, and so does this card.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a command, a status and a flow, so this card says PROXY_ESTIMATION,
+  and PROXY_EMISSIONS to match.
 - **`no_flow_threshold` ships an absolute placeholder, not the reference's
   percentage.** The reference gives 5% of design flow; the rule carries L/s
   because CDL parameters carry units and this library does no unit conversion in

@@ -145,7 +145,7 @@ temperature drop the outdoor air had already made. The waste is real and
 continuous but not computable here — two temperatures carry no airflow, no coil
 load, and no counterfactual for the correct state. An upper bound is the
 cooling energy spent over the fault's duration; a host with airflow and coil
-data can substitute the direct measurement AHU-0017 uses. Cooling-dominant,
+data can substitute the estimate that AHU-0017 uses. Cooling-dominant,
 and most common in shoulder seasons when outdoor air swings across the
 changeover point.
 

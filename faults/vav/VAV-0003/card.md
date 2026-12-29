@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §10, VAV-0003"
   - "PNNL retuning"
@@ -55,7 +55,7 @@ energy_impact:
   runtime_estimation: "waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw — with the zone above its heating setpoint there is no useful heating output to net out, so the whole coil load is waste"
 emissions:
   scope: "1"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463"
   engine_version: "0.14.0"
@@ -127,19 +127,19 @@ sensor.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The reference gives 5–15%
-of zone thermal energy, under PNNL-25985's EEM-15 and EEM-38 (minimum flow
-reduction and eliminating simultaneous heating and cooling). Estimation is
-DIRECT because the valve command is the waste: with the zone above its heating
-setpoint there is no useful heating output to subtract, so coil load scaled by
-command position is the whole figure. Two inferences are left: the coil's rated
-capacity, and that the valve follows its command. Heating-dominant, though the
-waste itself does not care about the weather and in cooling season it compounds by
-loading the chiller as well.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The reference gives 5–15% of zone
+thermal energy, under PNNL-25985's EEM-15 and EEM-38 (minimum flow reduction and
+eliminating simultaneous heating and cooling). Estimation is PROXY because the rule
+reads the valve command, not heat. With the zone above its heating setpoint there is
+no useful heating output to subtract, so coil load scaled by command position is the
+whole figure. It rests on three assumptions: the coil's rated capacity, that the
+valve follows its command, and that the heat follows the valve in proportion.
+Heating-dominant, though the waste itself does not care about the weather and in
+cooling season it compounds by loading the chiller as well.
 
 ## Emissions Impact
 
-Scope 1, DIRECT_EMISSIONS, HIGH confidence; typically 300–2,000 kg CO₂e/yr per
+Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 300–2,000 kg CO₂e/yr per
 zone. Scope 1 covers the usual case of a hydronic coil on a gas boiler. Sites
 with electric reheat or a heat-pump-fed hot water loop should read this as scope
 2 and rescale — the kilowatts are the same but the inventory is not.
@@ -147,6 +147,11 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a valve command, the zone temperature and its two setpoints,
+  so it now says PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **The band starts above the heating setpoint, not below it**
   ([#324](https://github.com/jscott3201/open-control-library/issues/324)). The
   reference counts a zone as satisfied from `zone_temp_sp_htg − zone_deadband`. A

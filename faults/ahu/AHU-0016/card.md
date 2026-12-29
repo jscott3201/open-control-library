@@ -11,7 +11,7 @@ method: rule
 severity: 2
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0016"
   - "PNNL-27338 retuning measures (EEM-38)"
@@ -52,7 +52,7 @@ energy_impact:
   runtime_estimation: "waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw + clg_vlv_cmd/100 × ahu_clg_capacity_kw"
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:6178acd87dbc5ff9e5df103dc8b20f95f96630020c857c31c65a3ae3713fd9dc"
   engine_version: "0.14.0"
@@ -108,20 +108,27 @@ with position.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. Waste is directly
-computable from live points and design capacities:
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The rule reads two valve commands
+and no heat, so the waste is an estimate from the commands and the design capacities,
+which the host supplies:
 `waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw + clg_vlv_cmd/100 ×
-ahu_clg_capacity_kw`. Savings range 10–30% of AHU thermal energy (PNNL-27338,
+ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
+proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
 
 ## Emissions Impact
 
-Scope 1 + 2 (gas heating waste + electric cooling waste), DIRECT_EMISSIONS,
+Scope 1 + 2 (gas heating waste + electric cooling waste), PROXY_EMISSIONS,
 HIGH confidence. Typical range 2,000–15,000 kg CO₂e/yr. Avoided-emissions
 basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads two valve commands, so it now says PROXY_ESTIMATION and
+  PROXY_EMISSIONS.
 - The `both_open` windows leave the 900 s expiry tick unasserted. A delay of
   930 s instead of 900 s therefore passes these vectors.
 - The excluded states (freeze protection, valve exercise, commissioning tests,

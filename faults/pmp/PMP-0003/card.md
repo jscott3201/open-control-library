@@ -159,8 +159,8 @@ varies with the plant the way a heating fault's does. The weekend above is about
 240 kg CO₂e on a 0.4 kg/kWh marginal operating emissions rate (MOER) and roughly
 12 t/yr if it repeats — the sibling pair's published 100-500 kg/yr band is for a
 fault that ends when somebody notices; this one's is driven by hours, not by
-hydraulics, and has no natural end. PROXY rather than the pair's DIRECT because
-this rule reads no meter and no flow.
+hydraulics, and has no natural end. PROXY, as on the pair, because this rule does not
+read the pump's power.
 
 ## Deviations
 
@@ -234,10 +234,10 @@ this rule reads no meter and no flow.
   `CDL.Logical.Proof` raises both of its alarms. An unstable point is a
   delivery-quality or sensor-health finding, and SCHEMA.md's design stance puts
   those outside the block graph.
-- **`estimation_method: PROXY_ESTIMATION` and `PROXY_EMISSIONS`, against the
-  sibling pair's DIRECT ratings.** They read a flow meter; this rule reads two
-  booleans. The run hours are exact — the rule measures them itself — and the
-  kilowatts are a nameplate the host supplies, which is what a proxy is.
+- **`estimation_method: PROXY_ESTIMATION` and `PROXY_EMISSIONS`, as on the sibling
+  pair.** This rule reads two booleans. The run hours are exact — the rule measures
+  them itself — and the pump's power comes from the host, which is what makes the
+  estimate a proxy.
 - **`g36: null` even though this card follows two clauses.** `SCHEMA.md` sets the
   field only for a fault condition that Guideline 36 itself numbers (FC#n). The pump
   alarm is not one, so §5.20.17.6 and §5.21.10.5 are in `source`. HW-0009 has the

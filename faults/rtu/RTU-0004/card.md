@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §11, RTU-0004"
   - "PNNL-23790 AFDD1/AFDD3"
@@ -61,7 +61,7 @@ energy_impact:
   runtime_estimation: "waste_kw = comp_status x rtu_cooling_kw — under branch 1 the whole compressor draw is mechanical cooling the economizer would have displaced; under branch 2 it is the extra load the open damper created"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:2c6eed80ef2cf041ee2ecca14e13616f2a8df262aa840523d50056e8c52246b4"
   engine_version: "0.14.0"
@@ -152,19 +152,20 @@ service", item 1 "Manually command the OA damper").
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is compressor
-work the economizer position made unnecessary, and compressor status is one of
-this rule's own inputs: `waste_kw = comp_status × rtu_cooling_kw` — under branch
-1 the mechanical cooling free cooling would have displaced, under branch 2 the
-load the open damper added. The reference's 5–20% of cooling energy is
-consistent with PNNL EEM-06 (OA damper and controls) and EEM-23 (RTU advanced
-controls, 3–11% of unit electricity). HIGH confidence: the condition is read
-directly from a temperature and two commands with no model in between. Strongly
-cooling-dominant, and worth the most in shoulder seasons.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The waste is compressor work the
+economizer position made unnecessary. The rule reads that a compressor runs, not
+what it draws, so `waste_kw = comp_status × rtu_cooling_kw` is an estimate with a
+power that the host supplies — under branch 1 the mechanical cooling free cooling
+would have displaced, under branch 2 the load the open damper added. The reference's
+5–20% of cooling energy is consistent with PNNL EEM-06 (OA damper and controls) and
+EEM-23 (RTU advanced controls, 3–11% of unit electricity). HIGH confidence: the
+condition is read directly from a temperature, a damper command and a compressor
+status with no model in between. Strongly cooling-dominant, and worth the most in
+shoulder seasons.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typically 800–5,000 kg CO₂e/yr for a
+Scope 2, PROXY_EMISSIONS, HIGH confidence; typically 800–5,000 kg CO₂e/yr for a
 single packaged unit. The wasted energy is compressor electricity, so the whole
 impact lands in purchased power. Free-cooling hours cluster in mild daytime and
 overnight weather, so use the marginal operating emissions rate (MOER), not an
@@ -173,6 +174,11 @@ swing.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads an outdoor temperature, a damper command and a compressor
+  status, so it now says PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **The two limits are placeholders, because a wrong limit alarms on a healthy
   unit.** Replayed at 21 and 22 °C with the compressor running: a unit whose own
   limit is 18 °C, correctly at 10 % in 19.5 °C air, alarms at 1800 s, and so does

@@ -11,7 +11,7 @@ method: rule
 severity: 2
 category: PROTECTIVE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §15 (ch. 'Pumps', pdf pp. 134-135), PMP-0002"
   - "Engineering best practice"
@@ -53,7 +53,7 @@ energy_impact:
   runtime_estimation: "waste_kw = metered pump power over the hours of the alarm. Without a meter, pump_rated_kw × (pump_speed/100)³ — the reference's formula — is only an estimate: the cube is one of speed along a fixed system curve, and a radial pump that moves no water usually draws less than its rated power, so it reads high. PMP-0001 carries the same one. No term is an input to this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. A deadheaded pump on DP control usually sits at or near its minimum speed, where the standing waste is smaller than the mechanical risk"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:a4ee122dda3cffe2f889d3e8a08c27e28a5ab56d7a366e63d84cb882e7b05aa4"
   engine_version: "0.14.0"
@@ -139,7 +139,7 @@ makes *no* head while making no flow, and a deadheaded pump makes its maximum.
 
 ## Energy Impact
 
-PROTECTIVE, HIGH confidence, DIRECT_MEASUREMENT. The energy line is the
+PROTECTIVE, HIGH confidence, PROXY_ESTIMATION. The energy line is the
 sibling's — 100% of the pump's draw while the condition lasts, since none of it
 is moving water anywhere — but the number that matters to an owner is the
 $5K–$20K of seal and bearing damage the reference attaches to this card and not
@@ -147,11 +147,13 @@ to PMP-0001: a pump can deadhead for an afternoon and cost a few dollars of
 electricity and a mechanical seal. HIGH confidence is the reference's rating and
 is earned by the second term, two independent measurements agreeing on one
 hydraulic story, though it survives only one direction of sensor failure (see
-Deviations). Climate sensitivity is neutral.
+Deviations). PROXY, because the rule reads a status, a differential pressure and a
+flow, not the pump's power: the host supplies it, metered where there is a meter.
+Climate sensitivity is neutral.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's typical range is
+Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
 100–500 kg CO₂e/yr for pump energy plus the equipment damage risk, on a marginal
 operating emissions rate (MOER) basis. Pump motors are electric, so the scope
 assignment does not vary with the plant the way a heating fault's does. The
@@ -161,6 +163,11 @@ deadhead nobody diagnosed.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a status, a differential pressure and a flow, so it now says
+  PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **The reference's 150%-of-design-head multiplier is above the shutoff head of
   many pumps, and this card says so rather than endorsing it.** Shutoff head is
   typically only 110–130% of head at the design point, so a threshold set at 150%
