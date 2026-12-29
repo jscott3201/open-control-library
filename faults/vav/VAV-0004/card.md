@@ -140,10 +140,10 @@ under-delivery costs unmet load and complaints instead. The mechanism is well
 established (Schein et al. 2006's VPACC rules are the origin of this test, with
 ORNL's Im et al. 2025 dataset as ground truth for stuck boxes) but the per-zone
 figure depends on the direction of failure and on what the reheat coil does about
-it. Confidence is MEDIUM because a fouled airflow sensor that reads low can give the
-alarm while the air reaches the zone (diagnosis 3). Climate-neutral; no PNNL measure
-maps to this fault. The multiplier is the point — what matters is the fraction of a
-building's boxes doing this.
+it. Confidence is MEDIUM because a healthy box with a large inlet can give the alarm
+at a low setpoint where `min_evaluable_setpoint` is left below the figure for that
+inlet (Notes). Climate-neutral; no PNNL measure maps to this fault. The multiplier
+is the point — what matters is the fraction of a building's boxes doing this.
 
 ## Emissions Impact
 

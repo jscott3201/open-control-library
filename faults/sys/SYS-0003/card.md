@@ -142,8 +142,8 @@ actually run.
   card says PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **MEDIUM confidence, where the reference has HIGH
   ([#514](https://github.com/jscott3201/open-control-library/issues/514)).** A
-  sensor that drops a person who sits still gives the alarm in a space that is in
-  use (preconditions).
+  sensor that drops a person who sits still gives the alarm after hours although the
+  space is not empty (preconditions).
 - **Severity 4 (info).** The family index records the chapter severity.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a

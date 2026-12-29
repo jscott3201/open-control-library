@@ -177,7 +177,7 @@ host-estimated kWh/fuel change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic subsystem percentage removed as a site prediction.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic subsystem percentage removed as a site prediction.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an

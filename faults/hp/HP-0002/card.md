@@ -171,9 +171,10 @@ back out of the building, plus the supplementary heat brought on to cover the ga
 and the reference puts the excess at 3–10% of heating energy. `waste_kw ≈
 defrost_fraction × hp_heating_kw` scales the unit's heating draw by the share of
 hours spent in unnecessary defrost. PROXY: the cycle counts are solid, but the share
-of them that was unnecessary is an inference. Confidence is MEDIUM because a coil
-that is really icing is served by cycles that this rule flags. Heating-dominant,
-worst in the humid part of the season around 0–5 °C where frost forms fastest.
+of them that was unnecessary is an inference. Confidence is MEDIUM because a sound
+unit can alarm: a flag that shows on for a moment without a defrost counts as one
+(Host requirements). Heating-dominant, worst in the humid part of the season around
+0–5 °C where frost forms fastest.
 
 ## Emissions Impact
 

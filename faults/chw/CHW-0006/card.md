@@ -265,9 +265,8 @@ on the grid is dispatched.
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.
 - Operating states and preconditions are declared in frontmatter for host
-  enforcement, not encoded in the block graph. Severity 3, `method: rule`, and
-  MEDIUM confidence match CHW-0005 and the CHW chapter's other efficiency-loss
-  cards.
+  enforcement, not encoded in the block graph. Severity 3 and `method: rule` match
+  CHW-0005; CHW-0001, the chapter's other efficiency-loss card, has severity 3 too.
 
 ## Notes
 

@@ -153,7 +153,8 @@ class FaultBundleTests(unittest.TestCase):
             "`MEDIUM`: the card names a healthy state or another fault that can still give it.",
             "A cause of the card's own finding is not a reason, however the finding came about.",
             "`LOW`: a hint that needs a check on site.",
-            "`LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a hint",
+            "`LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a hint "
+            "and that no repair should be ordered on it before a check on site, whatever else it names.",
             "It does not speak about the energy figure; `estimation_method` does",
             "`DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power",
             "`BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline",
