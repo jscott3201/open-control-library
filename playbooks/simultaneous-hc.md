@@ -31,6 +31,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
    two readings lie further apart than the shortest time that the unit stays in
    one state, nor in the first 125 minutes after the last such gap. An alarm
    counts, also after a pause in the readings.
+   Before a visit, look at the number of dropouts that the host took out of the
+   mode. Many of them point to the signal itself. A host whose readings are further
+   apart than the time that the site set for this (30 s to start with) takes
+   nothing out, and an alarm there can come from a flickering signal.
 7. Do not price command overlap alone. Quantify only from verified valve
    position/flow and delivered heating/cooling energy during the overlap.
 

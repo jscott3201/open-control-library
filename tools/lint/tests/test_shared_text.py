@@ -13,13 +13,8 @@ from tools.lint import registry, shared_text
 
 SOURCE = "tools/shared-text/counting-rules.yaml"
 CARDS = yaml.safe_load((registry.REPO / SOURCE).read_text(encoding="utf-8"))["cards"]
-# The groups that no graph shows: a host may clean the status, and HP-0002 also times a defrost.
-BY_HAND = {
-    "HP-0002": {"cleaned", "defrost"},
-    "TOWER-0003": {"cleaned"},
-    "AHU-0004": {"cleaned"},
-    "FCU-0001": {"cleaned"},
-}
+# The group that no graph shows: a host cleans the status before the rule reads it.
+CLEANED = {"HP-0002", "TOWER-0003", "AHU-0004", "FCU-0001"}
 # Rules that count with Integers.OnCounter and whose card does not hold the text, with the reason.
 EXCEPTIONS: dict[str, str] = {}
 
@@ -89,13 +84,25 @@ class SharedTextTests(unittest.TestCase):
                 terms = [int(term) for term in values["sum"].split(" + ")]
                 self.assertEqual(terms, [term for term in (window, delay, step) if term])
                 self.assertEqual((values["wait"], values["wait_min"] * 60), (sum(terms),) * 2)
-                group = "undelayed" if not delay else "covered" if delay >= window else "limited"
-                groups = {group} | ({"gated"} if delay < window else set()) | BY_HAND.get(fid, set())
+                timed = re.findall(r"block tooLong = .*?delayTime = ([\d.]+)", graph)
+                if timed:  # the rule also times how long the status stays on
+                    group = "defrost"
+                else:
+                    group = "undelayed" if not delay else "covered" if delay >= window else "limited"
+                groups = {group}
+                groups |= {"gated"} if delay < window else set()
+                groups |= {"cleaned"} if fid in CLEANED else set()
+                groups |= {"mode"} if "Integers.Change" in graph else set()
                 self.assertEqual(sorted(values["groups"]), sorted(groups))
-                if group != "covered":
+                if group in ("limited", "undelayed"):
                     self.assertEqual(values["over"], int(limit) + 1)
-                if group == "limited":
+                if group in ("limited", "defrost"):
                     self.assertEqual(values["most"], int(limit))
+                if group == "defrost":  # one sound defrost, read as long as the limit allows, is quiet
+                    longest = int(float(timed[0])) + 2 * values["alarm_gap"]
+                    self.assertEqual(values["longest_read"], longest)
+                    self.assertLess(longest, delay)
+                if group == "limited":
                     self.assertGreater(values["false_alarm"], delay)
                     self.assertGreater(values["odd"] % step, 0)
                     self.assertEqual(values["odd_allows"], values["odd"] // step * step)

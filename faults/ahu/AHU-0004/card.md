@@ -22,7 +22,7 @@ suppressed_by: []
 related: [AHU-0016, AHU-0022]
 playbooks: [simultaneous-hc]
 operating_states: "OS 1–5 (all)"
-preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time. The readings must also be close enough together to see every change: no two readings of operating_state that the rule really used, one after the other, further apart than the shortest time that this unit stays in one state, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 9 changes an hour, with every second state lasting 180 s, stay quiet at frames of 300 s while it is true. What the host cleans away is not something that the readings have to show. Slow readings can miss changes and cannot invent them. So an alarm stays valid while yWindowValid is true, also after a pause in the readings, because a change that is counted late leaves the window before the alarm delay is over. That holds only while the delay is at least as long as the window, both 3600 s as shipped. A shorter delay brings a limit. A quiet result is NO_EVAL until the site has entered this time, and it counts only when no two readings were further apart than this time during the last 7500 s. Add two frame intervals to each wait on a host that frames faster than every 300 s (Host requirements). The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean operating_state before the rule reads it: every change that a frame shows counts, so a mode that drops back for a moment adds two changes. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time. The readings must also be close enough together to see every change: no two readings of operating_state that the rule really used, one after the other, further apart than the shortest time that this unit stays in one state, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 9 changes an hour, with every second state lasting 180 s, stay quiet at frames of 300 s while it is true. The host cleans away only a mode that returns to the one before it within a set time. A real step from one mode to another always stays. The site enters that time. The starting value of 30 s is ours and not from a source, and the time must be shorter than the shortest time that this unit stays in one state. A host whose readings are further apart than the set time takes nothing out, and an alarm there can come from a flickering signal. The host counts what it took out and shows the number. What the host cleans away is not something that the readings have to show. Slow readings can miss changes and cannot invent them. So an alarm stays valid while yWindowValid is true, also after a pause in the readings, because a change that is counted late leaves the window before the alarm delay is over. That holds only while the delay is at least as long as the window, both 3600 s as shipped. A shorter delay brings a limit. A quiet result is NO_EVAL until the site has entered this time, and it counts only when no two readings were further apart than this time during the last 7500 s. Add two frame intervals to each wait on a host that frames faster than every 300 s (Host requirements). The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
@@ -239,10 +239,29 @@ and frames on separate timers, the two can add up. With polls of 60 s and frames
 the time that the site entered can still be missed. So read as often as the site can: with readings
 60 s apart only a state of less than a minute is lost.
 
-**Where the host cleans the state.** This card does not ask for it. A host that cleans
-`operating_state` takes out a mode that drops back for a moment before the rule reads the state.
-What it takes out is not something that the readings have to show, and it does not count for this
-time. A real state that is taken out by mistake is lost like one that was never read.
+**Cleaning comes first.** The host takes out a mode that drops back for a moment before the rule
+reads `operating_state` (preconditions). What it takes out is not something that the readings have
+to show, and it does not count for this time. A real state that is taken out by mistake is lost like
+one that was never read.
+
+The cleaning has a limit, because a mode that really flips back and forth is the fault that this
+rule looks for:
+
+- **The host takes out only a mode that returns to the one before it within a set time.** A real
+  step from one mode to another always stays. The time runs from the last reading that showed the
+  mode before to the first one that shows it again, so both must lie within it.
+- **The site enters that time.** The starting value is 30 s. It is ours and not from a source. The
+  time must be shorter than the shortest time that this unit stays in one state. In replay with
+  readings 5 s to 30 s apart, a unit with 10 changes an hour and states of 60 s and 660 s in turn
+  alarmed with 30 s, as it did without cleaning. With 90 s it stayed quiet, and the fault was
+  hidden.
+- **A host whose readings are further apart than that time takes nothing out,** because it cannot
+  tell a dropout from a real change. An alarm there can come from a flickering signal. In replay
+  with four changes an hour and a dropout of 10 s after every second one, this rule alarmed with
+  readings 5 s and 10 s apart, and not once the dropouts were taken out. With readings 60 s apart it
+  alarmed where the dropouts fell on a reading.
+- **The host counts what it took out and shows the number.** Many dropouts are worth a look at the
+  signal itself.
 
 Slow readings can miss changes and cannot invent them:
 
@@ -254,7 +273,8 @@ Slow readings can miss changes and cannot invent them:
   right at its limit can alarm one change early. With readings up to 60 s apart the hour is up to
   3,660 s, otherwise one hour plus the longest time between two readings that the rule used. That
   holds where each frame carries a fresh reading. Where polls and frames run on separate timers, the
-  age of the reading comes on top, up to one frame period.
+  age of the reading comes on top, up to one frame period. On a host that could not clean the mode,
+  some of them can be dropouts (above).
 - **A variant with another alarm delay** puts that delay into the sum below. A delay shorter than
   the window of 3600 s also brings a limit for the alarm: after two readings further apart than that
   delay, the verdict is NO_EVAL, an alarm included, for the same sum. A delay that is not a whole

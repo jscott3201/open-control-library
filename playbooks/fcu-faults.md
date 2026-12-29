@@ -29,6 +29,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 171–172).
    lie further apart than the shortest time that the unit stays in one state, nor
    in the first 123 minutes after the last such gap. An alarm counts, also after
    a pause in the readings.
+   Before a visit, look at the number of dropouts that the host took out of the
+   mode. Many of them point to the signal itself. A host whose readings are further
+   apart than the time that the site set for this (30 s to start with) takes
+   nothing out, and an alarm there can come from a flickering signal.
 4. **SAT deviations (FCU-0002/FCU-0003):** confirm SAT is below setpoint at full
    heating (FC-002) or above setpoint at full cooling (FC-003). Rule out
    plant-side issues first — is the HW/CHW supply temperature adequate?
