@@ -179,7 +179,7 @@ single scope is correct year-round. Avoided-emissions basis: N/A.
 The rule finds a contradiction between three sensors; it cannot say which one is
 lying. Direction narrows the list — a high MAT means MAT reads high or one of its
 bounds reads low — and solar gain earns a place on this side only: a sun-struck
-sensor reads high, never low. Step 1 of the
+sensor reads high, never low. Step 1 "Verify the fault" of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
 ambiguity one sensor at a time; the playbook prices recalibration or replacement
 at $50–$200 per sensor, and relocating a MAT probe out of a sunlit spot fixes

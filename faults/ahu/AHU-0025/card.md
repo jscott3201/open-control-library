@@ -182,7 +182,8 @@ suspect the sensor before the sequence.
 Fix order within CLU-01: clear the trigger (AHU-0016) first, since a valve held open
 by a fighting control loop also reads as a missing lockout. When the lockout is
 genuinely absent, add one with hysteresis — typically disable heating above 16 °C
-and re-enable below 14 °C (playbook `simultaneous-hc`, step 2, item 5).
+and re-enable below 14 °C (playbook `simultaneous-hc`, Step 2 "Remote fix (BAS
+changes, no site visit)", item 5 "Check whether the heating coil has an OAT lockout").
 
 ### Host requirements
 

@@ -302,7 +302,7 @@ cell runs continuously can cycle its lag cell all afternoon and read healthy.
 
 Remediation follows the
 [cooling-tower-performance](../../../playbooks/cooling-tower-performance.md)
-playbook, Step 2E: confirm the starts first, then the deadband, the staging and
+playbook, Step 2E "Fan short-cycling": confirm the starts first, then the deadband, the staging and
 the minimum on/off times, then the drive and the mechanical inspection. The first
 two can be done before the truck roll.
 

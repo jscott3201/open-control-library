@@ -183,7 +183,8 @@ true the host must silence all eleven rules in `suppresses` *and* report every
 verdict that judges something else from MAT as NO_EVAL rather than healthy —
 silence is not a clean bill of health. Both halves are necessary: a rule that
 fires on garbage sensor data erodes operator trust, and a rule that reports "no
-fault" from the same garbage hides real problems. Hence Step 1.3 of the
+fault" from the same garbage hides real problems. Hence Step 1 "Verify the
+fault", item 3 "A drifted sensor may be triggering false alarms", of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).

@@ -131,8 +131,8 @@ restart wait out the full 90 minutes.
 
 The reference's four, in its order:
 
-1. Sensor calibration drift — the intended target, fixed by the playbook's Step
-   3 recalibration
+1. Sensor calibration drift — the intended target, fixed by the
+   recalibration of Step 3 "On-site service" of the `sensor-drift` playbook
 2. Sensor wiring fault — a long run picking up an offset, a loose terminal, or a
    3-wire RTD lead-resistance error reading as a fixed bias
 3. Sensor placement — the two are not in the same air stream after all (a spare
@@ -142,8 +142,9 @@ The reference's four, in its order:
    flatline SYS-0009 will catch when it arrives
 
 Every one of the four names a single sensor and this rule cannot say which of
-the two it is; the playbook's Step 3.4 settles it by taking a reference
-instrument to both members.
+the two it is; the `sensor-drift` playbook settles it by taking a reference
+instrument to both members (Step 3 "On-site service", item 4 "For paired
+installations").
 
 ## Energy Impact
 
@@ -247,7 +248,8 @@ emits nothing. The quantity is entirely cascade, which is why
 
 ## Notes
 
-Read the finding as a work order for two sensors, not one — Step 3.4 of the
+Read the finding as a work order for two sensors, not one — Step 3 "On-site
+service", item 4 "For paired installations", of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook says so, and it is
 the only procedure two points justify. A technician sent to a guessed member has
 a 50% chance of recalibrating a correct sensor against a drifted reference,

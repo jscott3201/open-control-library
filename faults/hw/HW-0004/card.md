@@ -282,7 +282,7 @@ estimate is left to the host's own fuel and electricity factors.
   choice: a loop already below the line at controller restart waits out the full
   hour rather than alarming on the first tick.
 - Both `low-delta-t` and `hot-water-plant-faults` list HW-0004. The latter's
-  Step 3 checks supply/return direction and common-loop binding before investigating bypass flow.
+  Step 3 "Investigate distribution, setpoint, and tracking" checks supply/return direction and common-loop binding before investigating bypass flow.
 - **`clusters: []`.** `clusters/clusters.json` has no hot water cluster; CLU-06
   is chilled water by name and membership. A hot-water plant syndrome (this
   rule, HW-0005, HW-0006 and HW-0007 all describe one plant giving away pump and fuel

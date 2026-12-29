@@ -338,7 +338,9 @@ dispatched.
   are deliberately excluded — a missing CHWST or CHW DP reset is not cleared
   by restoring chiller efficiency — and CHW-0006 is included for the common
   evaporator condition on the same basis as CHW-0005 (see the
-  `playbooks/chiller-efficiency.md` Step 5 note).
+  `playbooks/chiller-efficiency.md` note at Step 5 "Then evaluate efficiency,
+  reset, delta-T, and approach", item 4 "Compare condenser (CHW-0005) and
+  evaporator (CHW-0006) approaches").
 - **`playbooks` cites `chiller-efficiency`,** the reference's own playbook for
   this fault; its Applies-To row names CHW-0001 and CLU-06 directly.
 - Operating states and preconditions are declared in frontmatter for host

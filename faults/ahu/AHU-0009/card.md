@@ -210,7 +210,8 @@ too-warm test fires sooner and the too-cold test waits longer. A site on a
 global OAT sensor recomputes both — 3.0 °C here, 5.0 °C for AHU-0011 — and
 they do not scale together. Check OAT against an independent measurement before
 editing changeover logic. [Economizer Failure](../../../playbooks/economizer-failure.md)
-Step 1, items 2–3, covers the sensor check and an economizer staying open above lockout.
+Step 1 "Verify the fault", item 2 "Compare the OAT sensor" and item 3 "Check both failure modes",
+covers the sensor check and an economizer staying open above lockout.
 
 ### Host requirements
 

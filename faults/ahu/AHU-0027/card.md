@@ -137,7 +137,8 @@ damper can drive both. No magnitude range until the point is known.
 
 ## Notes
 
-Step 2 of the after-hours-operation playbook — release stuck overrides in the
+Step 2 "Remote fix", item 2 "Remove stuck overrides", of the
+after-hours-operation playbook — release stuck overrides in the
 BACnet priority array — is this fault's remote fix verbatim, which is why it
 shares that playbook. The two also co-occur: AHU-0018 treats an active
 override as justification for after-hours fan operation, so a forgotten

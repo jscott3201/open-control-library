@@ -119,8 +119,9 @@ Transcribed from the reference's PMP-0002 card:
 1. Downstream isolation valve closed — the single-valve case, usually left shut
    after service on a branch, and the cheapest of the four to fix
 2. Severe system blockage — a plugged strainer basket after a piping repair, or
-   debris carried into a reducer; the playbook's step 2.4 checks the strainer
-   before anything is disassembled
+   debris carried into a reducer; the `vfd-pump-faults` playbook checks the
+   strainer (Step 6 "Separate pump delivery signatures", item 7 "On-site: check for
+   closed isolation valves and a blocked strainer") before anything is disassembled
 3. Check valve installed backwards — a commissioning error rather than a
    failure, worth suspecting on a pump that has never made flow since it was
    installed or repaired
@@ -260,8 +261,10 @@ physical directions and only one of them fits a pump making full head. Before
 deploying on a fleet, do two things that cost one trend each: confirm where the
 DP transmitter is tapped, and compare `deadhead_dp_threshold` against the pump
 curve's shutoff head. The
-[vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook's step 2 is the
-service order, and its first two entries are remote — the DP setpoint may simply
+[vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook has the
+service order, and the two fixes to try first are remote:
+Step 6 "Separate pump delivery signatures", item 5 "Remote fix: check the differential pressure setpoint" and
+item 6 "Remote fix: implement a differential pressure reset sequence" — the DP setpoint may simply
 be too high, and a loop with no DP reset sequence pumps against closed valves by
 design (EEM-10, 0.5–2% of site energy). That playbook's header and the chapter
 README both still list the pump family as future work; both belong to other

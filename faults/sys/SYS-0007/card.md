@@ -161,8 +161,8 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
 - **No cross-zone aggregation in the graph, and the count is where the real
   diagnosis lives.** One zone reheating in summer is a zone problem; half the
   zones on an air handler is a supply-air-temperature problem, and the
-  [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook's
-  step 1.4 turns that ratio into the discriminator. The graph cannot express a
+  [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook
+  (Step 1 "Verify the fault", item 4 "Count how many boxes are flagged") turns that ratio into the discriminator. The graph cannot express a
   variable-width zone vector, so the rollup is the host's.
 - **Overlaps VAV-0006 deliberately, and the two ask different questions.**
   VAV-0006 is reheat *at minimum flow* during the cooling season: three terms,
@@ -186,8 +186,8 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
   the `adjudicates` fan-out.
 - **`clusters: [CLU-05]` is a declaration, not an edit.** CLU-05 already lists
   SYS-0007 as a member with VAV-0006 as trigger.
-  `playbooks/vav-min-flow-reheat.md` already names SYS-0007 in its step 2.3
-  text and in its Applies-To row.
+  `playbooks/vav-min-flow-reheat.md` already names SYS-0007 in the text of
+  Step 2 "Remote fix", item 3 "Enable a summer reheat lockout", and in its Applies-To row.
 - **The reference's Notes block is truncated mid-sentence in the source
   document** — "Found in ~20% of buildings. In perimeter zones this is
   especially" — and is quoted below as far as the source runs. The perimeter-zone
@@ -211,8 +211,8 @@ any box, so the normal shape is dozens of zones alarming on the same warm
 afternoon and clearing together when one lockout is programmed. A single zone
 alarming while its neighbours stay quiet points at diagnoses 2, 3 and 4.
 
-The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
-playbook's step 2.3, worked from the [zone-heating-warm-weather](../../../playbooks/zone-heating-warm-weather.md)
+The remote fix is Step 2 "Remote fix", item 3 "Enable a summer reheat lockout", of the
+[vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook, worked from the [zone-heating-warm-weather](../../../playbooks/zone-heating-warm-weather.md)
 guide this card also binds directly: a summer reheat lockout above an outdoor air temperature,
 applied in batch, at no cost. Set it at the reference's 21 degC before arguing
 about the number — lower and the site fights genuine morning heating loads in

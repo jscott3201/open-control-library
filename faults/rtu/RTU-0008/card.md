@@ -13,7 +13,7 @@ category: EFFICIENCY_LOSS
 confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
-  - "Library-authored — HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for packaged units; its playbook reaches charge only as a cause of short-cycling (Step 2.1.2)"
+  - "Library-authored — HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for packaged units; its playbook reaches charge only as a cause of short-cycling (original Step 2.1.2)"
   - "NIST SP 1087, Kim, Yoon, Payne & Domanski, *Cooling Mode Fault Detection and Diagnosis Method for a Residential Heat Pump*, NIST, October 2008: §5.4.3 Table 5.2 (undercharge fault-direction rows, zones A and B), §5.4.2 and §5.4.4 (the 0.5 °C upstream-subcooling test and its role in selecting a chart), §5.5.1 Figs. 5.16-5.17 (fault level versus EER degradation), §5.5.2 Table 5.16 (undercharge diagnosis results) — a residential heat-pump study restated here for unitary packaged equipment (see Deviations)"
   - "Breuker & Braun 1998b and Rossi & Braun 1997, reproduced as SP 1087 Table 5.1(a) — the fixed-orifice refrigerant-leakage row, which is the half of the packaged population SP 1087's own TXV rig does not represent"
   - "Li, H. & Braun, J.E. (2009), *Decoupling features and virtual sensors for diagnosis of faults in vapor compression air conditioners*, HVAC&R Research 15(1) — the virtual-refrigerant-charge sensor built from four surface-mounted temperatures and validated across seven unitary systems; the lineage for reading charge off exactly the temperatures this rule reads"
@@ -231,8 +231,10 @@ refrigerant-tracking obligations should account for it separately.
 - **Strict `>` and `<` at both bands.** The rule leaves equality clear on each band. The
   disagreement is measure-zero on real-valued signals; both sides of both bands,
   and of the two-phase floor, are pinned bit-exactly by vectors.
-- **The playbook lists this rule.** Step 1 item 6 checks superheat and
-  subcooling against the charging chart. Step 3 item 1.2 also covers charge
+- **The playbook lists this rule.** In `rtu-compressor-refrigerant`, Step 1
+  "Verify the fault", item 6 "Refrigerant charge", checks superheat and
+  subcooling against the charging chart. Step 3 "On-site service", item 1.2
+  "Refrigerant charge: low charge", also covers charge
   when investigating short-cycling.
 - `persist.delayOnInit = true` (CDL default is `false`), the library's standing
   choice. Severity 3 and `category: EFFICIENCY_LOSS` follow HP-0004 and

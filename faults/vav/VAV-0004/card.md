@@ -208,7 +208,8 @@ rate (MOER).
 This rule says the flow loop is failing, not which part. The cheapest split of
 diagnoses 1–3 is to plot `zone_dmpr_pos` alongside the two flow points for a
 day: a damper that never moves while the error persists is actuator or linkage
-([stuck-actuator](../../../playbooks/stuck-actuator.md) step 3), a damper that
+([stuck-actuator](../../../playbooks/stuck-actuator.md), Step 3 "On-site
+service"), a damper that
 strokes its full range while the measurement barely responds is a sensor, a
 plugged pickup, or an obstruction — check the sensor first, since a fouled
 pickup and a collapsed flex duct look identical from the BAS and one is a

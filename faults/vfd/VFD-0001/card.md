@@ -218,7 +218,8 @@ the drive serves, neither of which this rule measures.
 Read `yFault` and `yCmdOk` together. An alarming drive can go quiet because the
 loop backed its command below the evaluation floor rather than because it
 recovered — both outputs fall on the same tick, and only the pair distinguishes
-that from a genuine recovery. Step 9.2 of the
+that from a genuine recovery. Step 9 "Confirm resolution", item 2 "Verify
+output tracks command", of the
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook, verifying that
 the output tracks the command within the commissioned tolerance, is this rule's
 threshold read as an acceptance test: the same number that raises the alarm closes the work order.

@@ -264,11 +264,13 @@ basis: N/A.
 
 ## Notes
 
-The fix is a deadband, and it is remote and free. Step 2.1 of the
+The fix is a deadband, and it is remote and free. Step 2 "Remote fix", item 1
+"Cycling", of the
 [fcu-faults](../../../playbooks/fcu-faults.md) playbook puts the minimum at 2 °F
 (1 °C) between heating and cooling setpoints and also calls for a sensor-noise check.
 Check noise before widening: widening a deadband around a jittery input
-hides the noise without fixing it. Step 4.2 asks for fewer than 7 transitions/h after repair.
+hides the noise without fixing it. Step 4 "Confirm resolution", item 2
+"For cycling: verify state transitions", asks for fewer than 7 transitions/h after repair.
 The rule itself also reads clear at exactly 7/h.
 
 The reason to run this rule is fleet triage — the list of which forty units out

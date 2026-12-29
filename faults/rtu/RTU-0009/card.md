@@ -18,7 +18,7 @@ source:
   - "Li, H. & Braun, J.E. (2009), *Decoupling features and virtual sensors for diagnosis of faults in vapor compression air conditioners*, HVAC&R Research 15(1) — the virtual-refrigerant-charge sensor built from surface-mounted temperatures and validated across unitary systems; the lineage for reading charge off the temperatures this card reads, cited for the measurement rather than for a threshold"
   - "Kim, W. & Braun, J.E. (2020), Energy and Buildings 225 — integrated virtual sensors demonstrated on rooftop units, the packaged-equipment continuation of that work"
   - "Hu, Y. et al. (2021), Energy and Buildings 248 — single-feature charge inference degrades when other faults are present; the simultaneous-fault caveat, which on a rooftop is the normal case"
-  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), in the original numbering, touch charge once — Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
+  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), in the original numbering, touch charge once — original Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
   - "points/rtu.points.json cond_sat_temp and liquid_temp — the host-derived P-T contract and the RTU-0008/RTU-0009 charge pair the dictionary notes name"
   - "Sibling precedent: HP-0005 (the heat-pump instance of this rule, whose graph this mirrors), RTU-0007 (condenser-side degradation, in-graph runtime gate), RTU-0002 (a fixed baseline shipped as a named simplification of a fitted model)"
 g36: null
@@ -224,8 +224,10 @@ this card's estimate.
   (Li & Braun 2009; Kim & Braun 2020) is calibrated the same way. One boolean on
   one feature inherits no ranking error, but read the diagnosis list as a family
   whenever a second fault is plausible.
-- **The playbook lists this rule.** Step 1 item 6 checks subcooling
-  and superheat against the charging chart. Step 3 item 1.2 also covers
+- **The playbook lists this rule.** In `rtu-compressor-refrigerant`, Step 1
+  "Verify the fault", item 6 "Refrigerant charge", checks subcooling
+  and superheat against the charging chart. Step 3 "On-site service", item 1.2
+  "Refrigerant charge: low charge", also covers
   charge in the short-cycling investigation.
 - Severity 3, `category: EFFICIENCY_LOSS` and `clusters: []` are authored — the
   reference chapter has no card for this fault. `method: rule` describes this

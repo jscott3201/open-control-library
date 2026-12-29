@@ -228,9 +228,9 @@ grid is dirtiest.
 ## Notes
 
 The [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders
-the service. Step 1, item 5 is the manual version of this rule — command a mode
-change, wait ten minutes, compare the discharge against return air. Step 3, item 4 is
-the diagnosis: listen for the solenoid click first, because no click is a
+the service. Step 1 "Verify the fault", item 5 "Reversing valve", is the manual version of this rule — command a mode
+change, wait ten minutes, compare the discharge against return air. Step 3
+"On-site service", item 4 "Reversing valve", is the diagnosis: listen for the solenoid click first, because no click is a
 $100–$300 solenoid rather than a $500–$2,000 valve body; then the wiring; then
 the charge. Expect company — a valve failing to shift cleanly usually degrades
 COP first, so HP-0001 may be reporting on the same unit, and a unit short

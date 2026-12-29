@@ -173,8 +173,8 @@ one fired. Sites without position feedback on an actuator simply do not
 instantiate the rule there; there is no degraded mode.
 
 Remote fixes are limited to releasing overrides and checking for demand-limiting
-that clamps the command range (playbook `stuck-actuator`, step 2). Everything
-else is on-site: $0–$50 to reconnect a linkage, $200–$800 for an actuator,
+that clamps the command range (playbook `stuck-actuator`, Step 2 "Remote
+check (limited options)"). Everything else is on-site: $0–$50 to reconnect a linkage, $200–$800 for an actuator,
 $500–$2,000 for a seized valve body. After the repair, stroke the device
 0 → 100 → 0 and confirm feedback tracks within 5%.
 

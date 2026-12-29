@@ -119,7 +119,9 @@ Transcribed from the reference's PMP-0001 card:
 1. Pump impeller failure — eroded, corroded, or spun loose on the shaft; the
    pump turns, the head collapses, and the loop gets nothing
 2. Isolation valve closed — the cheapest cause and the most common one, and what
-   the playbook's first on-site step (2.3) goes looking for
+   the first on-site check of the `vfd-pump-faults` playbook goes looking for
+   (Step 6 "Separate pump delivery signatures", item 7 "On-site: check for closed
+   isolation valves")
 3. Air lock in the pump — a bubble the pump cannot push through, often
    self-clearing and then recurring
 4. Broken coupling between motor and pump — near no-load motor current with a
@@ -253,9 +255,10 @@ Read `yRunOk` before reading `yFault`. On a lead/lag pair the standby pump's
 `yRunOk` is false for weeks at a time, and every `yFault = false` under it means
 "not evaluated", not "no problem". The
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook owns the
-service procedure — its Step 6 takes this fault and PMP-0002 together in the
+service procedure — Step 6 "Separate pump delivery signatures" takes this fault and PMP-0002 together in the
 order that costs least: DP setpoint and reset sequence remotely, then closed
-isolation valves and a blocked strainer on site, then the impeller. Step 6.9 is
+isolation valves and a blocked strainer on site, then the impeller. Step 6
+"Separate pump delivery signatures", item 9 "For variable-primary CHW systems", is
 worth reading before deploying on a variable-primary chilled water plant, where
 a missing minimum-flow bypass deadheads the lead pump whenever the last AHU
 valve closes and presents as a fleet of these alarms.

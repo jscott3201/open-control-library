@@ -277,7 +277,8 @@ N/A.
   and swing percentages), not tick traces, so each is re-expressed as a damper
   trajectory producing the stated statistics, following AHU-0022's treatment of
   the same problem; the remaining scenarios are authored here.
-- **`playbooks: []`.** No playbook covers the flow loop of a VAV box. Step 2 of
+- **`playbooks: []`.** No playbook covers the flow loop of a VAV box. Step 2
+  "Remote fix: separate tuning, authority, and sequence fights" of
   [sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written for
   AHU-0033, covers a supply air loop that hunts around its setpoint, not this one.
 - **`related` adds VAV-0004.** The reference lists AHU-0022 only, which this

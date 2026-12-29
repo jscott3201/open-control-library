@@ -104,7 +104,7 @@ serves that window in full after a fresh start.
 1. **SAT setpoint parked too high** — set for a load profile that no longer
    exists, or a reset whose upper bound is above what the zones can absorb. The
    [missing-reset](../../../playbooks/missing-reset.md) playbook carries this
-   heuristic verbatim at step 2.5.
+   heuristic verbatim at Step 2 "Remote fix", item 5 "High-SAT heuristics (PNNL-27338)".
 2. **The AHU cannot make its setpoint** — chilled-water valve not modulating,
    chiller off, CHW pumps failing (PNNL-27338 §2.3 names all three). Identical
    population signature, entirely different work order; AHU-0013 and AHU-0012
@@ -189,8 +189,8 @@ adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Notes
 
-Bound to `missing-reset` rather than a playbook of its own: step 2.5 of that
-playbook already carries both PNNL heuristics, this one included, and the fix is
+Bound to `missing-reset` rather than a playbook of its own: Step 2 "Remote
+fix", item 5 "High-SAT heuristics (PNNL-27338)", already carries both PNNL heuristics, this one included, and the fix is
 the same trim-and-respond programming AHU-0023 asks for — from the other end of
 the reset band. Run the pair. AHU-0019 firing on the same unit at a different
 hour is not a contradiction; it is a reset whose band is wrong in both

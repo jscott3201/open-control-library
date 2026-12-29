@@ -215,7 +215,8 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
 
 ## Notes
 
-The fix is a deadband, and it is remote and free. Step 2.1 of the
+The fix is a deadband, and it is remote and free. Step 2 "Remote fix (BAS
+changes, no site visit)", item 2 "Check the ordinary control sequence", of the
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook gives the
 numbers for the heating/cooling case — G36 §5.16's 2.8 °C (5 °F) minimum — and
 the same reasoning applies to whatever pair of states this unit oscillates

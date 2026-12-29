@@ -207,8 +207,8 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Notes
 
-The remote check is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
-playbook's step 2.2. Start at the controller and find what holds the command open:
+The remote check is Step 2 "Remote fix", item 2 "If the reheat valve is commanded open",
+of the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook. Start at the controller and find what holds the command open:
 the loop output, the mode logic, a configured minimum, an override, or a heating
 setpoint that differs from the one bound here.
 

@@ -210,9 +210,9 @@ reading 3 °C low adds 0.11 to the fraction. A unit at its design minimum of 0.1
 silent, but from a true fraction of about 0.19 the rule alarms although the limit is
 0.30, and AHU-0028 stays silent throughout. If the fraction is genuinely high, command
 the OA damper to minimum and watch MAT. It should climb toward return
-temperature within minutes; if it does not, the problem is mechanical and the
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook's
-on-site steps apply. If it does, the sequence never commanded minimum position
+temperature within minutes; if it does not, the problem is mechanical and Step 3
+"On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook applies. If it does, the sequence never commanded minimum position
 and the fix is at a desk.
 
 ### Host requirements

@@ -13,7 +13,7 @@ category: EFFICIENCY_LOSS
 confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
-  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 161-163), carried in playbooks/chiller-efficiency.md: Step 1.3 compares BOTH approaches to design and states that an approach more than 2x design indicates fouling on that side — the rule of thumb behind approach_fault_multiple; Step 3.2 names evaporator tube fouling and chilled-water flow as the evaporator-side repairs; its 'design typically 1-2 °F' is the only evaporator-specific approach magnitude any source in this card's grounding states"
+  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 161-163), original step numbers (playbooks/chiller-efficiency.md carries them on under other numbers): original Step 1.3 compares BOTH approaches to design and states that an approach more than 2x design indicates fouling on that side — the rule of thumb behind approach_fault_multiple; original Step 3.2 names evaporator tube fouling and chilled-water flow as the evaporator-side repairs; its 'design typically 1-2 °F' is the only evaporator-specific approach magnitude any source in this card's grounding states"
   - "BEE/Devki Energy Consultancy, Best Practice Manual: HVAC Chillers (2006), §2.5.2 and §3.2 (Table 3.2) — each 1 °C gained on the EVAPORATING side buys roughly 2-4% lower specific power, stated in this card's own direction; §3.10 — fouling and oil carryover as heat-transfer mechanisms, with a 4x-design fouling factor associated with roughly 20% energy loss. §3.8 gives approach bands for condensers ONLY and states no evaporator equivalent (see Deviations)"
   - "DOE/PNNL, O&M Best Practices Guide Release 3.0 (2010) §9.4, and PNNL-13890 (2002) §7.4 — fouling described as requiring an enlarged temperature difference between water and refrigerant, the mechanism this rule detects, plus the compressor-type-split sensitivity (1.7%/°F centrifugal, 1.2%/°F reciprocating) stated for chilled-water supply temperature, which is this card's own side of the machine"
   - "ASHRAE RP-1043 — PENDING primary source for a fault-grade evaporator approach threshold, named in faults/chw/README.md"
@@ -253,8 +253,11 @@ is when the dirtiest generator on the grid is dispatched.
   CLU-06 member, for the common evaporator condition that drives kW/ton up
   as the cluster describes.
 - **`playbooks: [chiller-efficiency]`.** The Applies-To row names CHW-0006
-  individually. Step 5, item 4 compares the two approaches;
-  Step 6, item 2 gives the evaporator-side remediation.
+  individually. In `chiller-efficiency`, Step 5 "Then evaluate efficiency, reset, delta-T, and approach",
+  item 4 "Compare condenser (CHW-0005) and evaporator (CHW-0006) approaches",
+  compares the two; Step 6 "On-site service after controls and sensors are
+  cleared", item 2 "High evaporator approach", gives the evaporator-side
+  remediation.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.

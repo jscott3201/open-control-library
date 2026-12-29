@@ -194,10 +194,12 @@ marginal generator is dirtiest.
   common cause and listing the other three in Possible Diagnoses is the honest
   form — the same trade CHW-0004 makes at plant scale.
 - **`playbooks: [low-delta-t, coil-valve-baseline-maintenance]`.** The
-  low-delta-t playbook's Step 2.4 (CHW DP reset), Step 3.1 (coil fouling), Step
-  3.2 (valve sizing) and Step 3.3 (air in the piping) are exactly the four causes
-  above, in order — but its Step 1 verifies plant delta-T and its Step 4 confirms
-  at the plant, where this finding is one coil. The coil-valve baseline
+  low-delta-t playbook has exactly the four causes above, in order: Step 2 "Remote
+  fix", item 4 "Check CHW differential pressure reset", and Step 3 "On-site
+  service", item 1 "Inspect air handler coils for fouling", item 2 "Check chilled
+  water valve sizing" and item 3 "Check for trapped air". But Step 1 "Verify the
+  fault" verifies plant delta-T and Step 4 "Confirm resolution" confirms at the
+  plant, where this finding is one coil. The coil-valve baseline
   maintenance playbook supplies that AHU-level framing; the low-delta-t binding
   is retained for the plant-level sum this card feeds.
 - **`clusters: []`.** CLU-06 is chilled-water plant inefficiency triggered by

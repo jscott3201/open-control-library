@@ -226,7 +226,8 @@ fuel/kWh change from metered data.
   full window plus delay. PNNL has no analog to the delay, its evaluation being
   one shot per midnight.
 - Both `missing-reset` and `hot-water-plant-faults` list HW-0008. The former
-  illustrates the trend method on air systems; the latter's Step 3 checks the
+  illustrates the trend method on air systems; the latter's Step 3
+  "Investigate distribution, setpoint, and tracking" checks the
   distribution-side supply temperature, reset endpoints and operating state.
 - **Blind spots.** The rule reads the setpoint, never the water: a plant whose
   setpoint schedules beautifully while the boilers make design-temperature water
@@ -242,7 +243,8 @@ fuel/kWh change from metered data.
 ## Notes
 
 See [Missing Reset](../../../playbooks/missing-reset.md) for the trend method and
-[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md) Step 3
+[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md)
+Step 3 "Investigate distribution, setpoint, and tracking"
 for the distribution-side checks. The commissioned-sequence workup is
 [Hydronic DP and HWS Reset](../../../playbooks/hydronic-dp-hws-reset.md), which
 binds this card and HW-0006 directly. Plot

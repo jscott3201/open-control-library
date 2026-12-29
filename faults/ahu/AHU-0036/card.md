@@ -141,7 +141,7 @@ emissions rate (MOER).
   parameter.
 - **The sort is across zones, not across time.** PNNL-27338 §2.6.2 describes
   `zn_dmpr_arr` as a per-timestep average across the terminal boxes, which
-  would make §2.6.3 step 3 a sort of the time series; step 3's own wording
+  would make §2.6.3 step 3 a sort of the time series; its own wording
   ("the largest 50% of the zone terminal box damper commands") and the Figure
   2.14/2.15 discussion read it across the zone population. This card takes the
   across-zones reading — it is the one that makes a two-threshold test a
@@ -172,7 +172,9 @@ emissions rate (MOER).
 - **`missing-reset` is the playbook, where AHU-0001 binds none.** AHU-0001's
   diagnoses are all mechanical repairs with no desk step. Here the first fix is
   a setpoint change and the second is trim-and-respond configuration, which is
-  that playbook's step 1.2 and step 2.3-2.4 verbatim.
+  that playbook verbatim: Step 1 "Verify the fault", item 2 "Read AHU-0024's
+  completed-day verdict"; Step 2 "Remote fix", item 3 "If no DSP reset exists" and
+  item 4 "If trim-and-respond is active but ineffective".
 - **Severity 3, `category: COMFORT_ENERGY`, `estimation_method:
   QUALITATIVE_ONLY`** are library-authored, following AHU-0001's treatment of a
   fault with no computable waste term. The reference's own statement that the

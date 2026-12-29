@@ -217,8 +217,8 @@ eSAT + eMAT − ΔTSF = 3.0 °C; this one tests `SAT − MAT` against
 eSAT + eMAT + ΔTSF = 5.0 °C. The sensor allowances are identical and the fan
 heat is what differs: expected warming excuses SAT running warm and indicts SAT
 running cold. Start with the two sensor diagnoses: verify SAT and MAT against an
-independent reference first, per the [sensor-drift](../../../playbooks/sensor-drift.md)
-guide's verification step (this card does not bind that guide directly), and
+independent reference first, per Step 1 "Verify the fault" of the
+[sensor-drift](../../../playbooks/sensor-drift.md) guide (this card does not bind that guide directly), and
 note that an active AHU-0028 should already be suppressing this rule. If the sensors check out, the
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook covers the
 rest: the heat source is on, and what remains is whether the command, the
