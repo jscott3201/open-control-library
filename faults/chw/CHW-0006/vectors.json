@@ -167,7 +167,7 @@
     },
     {
       "name": "approach_widens_mid_run",
-      "description": "A machine holding a 2 K approach loses it at t = 1800 s — chilled water flow falling away, or refrigerant charge migrating out of the barrel. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
+      "description": "A machine holding a 2 K approach loses it at t = 1800 s — the approach widens to 12 K, as a loss of refrigerant charge would widen it. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 7.0,
         "Evaporating_Refrigerant_Saturation_Temperature": [
@@ -184,7 +184,7 @@
     },
     {
       "name": "approach_recovers_after_alarm",
-      "description": "Recovery: the alarm asserts at 3600 s and the evaporator is cleaned — or the charge is restored, or the pump comes back — at t = 5400 s. TrueDelay passes the falling edge with no delay, so yFault drops on that tick.",
+      "description": "Recovery: the alarm asserts at 3600 s and the evaporator is cleaned — or the charge is restored — at t = 5400 s. TrueDelay passes the falling edge with no delay, so yFault drops on that tick.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 7.0,
         "Evaporating_Refrigerant_Saturation_Temperature": [
@@ -221,7 +221,7 @@
     },
     {
       "name": "intermittent_high_approach_never_alarms",
-      "description": "Approach alternating between 12 K and 2 K every 1200 s — a hunting expansion device, or a machine cycling between capacity steps. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a machine spending half its day at 12 K is a real finding this rule cannot make.",
+      "description": "Approach alternating between 12 K and 2 K every 1200 s at an even load. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a machine spending half its day at 12 K is a real finding this rule cannot make.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 7.0,
         "Evaporating_Refrigerant_Saturation_Temperature": [

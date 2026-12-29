@@ -141,7 +141,7 @@
     },
     {
       "name": "delta_t_collapses_mid_run",
-      "description": "A plant running at a healthy 6 K delta-T loses it at t = 1800 s — a three-way valve opening its bypass, or a coil starving. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
+      "description": "A plant running at a healthy 6 K delta-T loses it at t = 1800 s — as when a three-way valve opens its bypass on a loop that is meant to have variable flow. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 6.0,
         "Entering_Chilled_Water_Temperature_Sensor": [
@@ -176,7 +176,7 @@
     },
     {
       "name": "load_drops_after_alarm",
-      "description": "The evaluability release: an alarming plant unloads to 20% at t = 5400 s with the low delta-T unchanged. yFault and yLoadOk fall on the same tick, and only the pair tells the host that the chiller unloaded rather than that the delta-T recovered.",
+      "description": "The evaluability release: the load of an alarming loop falls to 20% at t = 5400 s with the low delta-T unchanged. yFault and yLoadOk fall on the same tick, and only the pair tells the host that the load fell rather than that the delta-T recovered.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 6.0,
         "Entering_Chilled_Water_Temperature_Sensor": 8.0,
@@ -195,7 +195,7 @@
     },
     {
       "name": "intermittent_low_delta_never_alarms",
-      "description": "Delta-T alternating between 2 K and 6 K every 1200 s — a hunting control valve, or a plant cycling between two coils. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a loop spending half its day at 2 K delta-T is a real finding this rule cannot make.",
+      "description": "Delta-T alternating between 2 K and 6 K every 1200 s. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a loop spending half its day at 2 K delta-T is a real finding this rule cannot make.",
       "inputs": {
         "Leaving_Chilled_Water_Temperature_Sensor": 6.0,
         "Entering_Chilled_Water_Temperature_Sensor": [

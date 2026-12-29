@@ -38,7 +38,7 @@
     },
     {
       "name": "at_minimum_with_load_unsatisfied",
-      "description": "The motivating case: the drive sits at 20% while the process variable stays 15 units below setpoint. The loop cannot slow down any further to help itself and cannot speed up to close the gap. Both terms hold from t=0, so delayOnInit puts the alarm at 900 s.",
+      "description": "The motivating case: the drive sits at 20% while the process variable stays 15 units below setpoint. Where more speed raises the process value, a loop that works would have sped up long ago, so the fault is in the control: the loop is off or in manual, or its output is held down. Both terms hold from t=0, so delayOnInit puts the alarm at 900 s.",
       "inputs": {
         "Motor_Speed_Sensor": 20.0,
         "Sensor__process": 90.0,
@@ -61,7 +61,7 @@
     },
     {
       "name": "modulating_above_minimum",
-      "description": "The same 15-unit setpoint miss with the drive at 60%. The loop still has headroom, so the miss is a tuning or capacity question rather than this fault \u2014 the minimum-speed term is what makes it actionable.",
+      "description": "The same 15-unit setpoint miss with the drive at 60%. The drive is not at its minimum, so the speed term is false and the rule stays silent whatever the reason for the miss is.",
       "inputs": {
         "Motor_Speed_Sensor": 60.0,
         "Sensor__process": 90.0,
@@ -175,7 +175,7 @@
     },
     {
       "name": "pv_above_setpoint_at_minimum",
-      "description": "The over-delivery direction: at minimum speed the process variable runs 15 units above setpoint. The reference's absolute value makes this a fault too, and it is diagnosis 1 read backwards \u2014 the minimum is set too high for the load, so the loop cannot stop overshooting.",
+      "description": "The over-delivery direction: at minimum speed the process variable runs 15 units above setpoint. The reference's absolute value makes this a fault too. Where more speed raises the process value, the loop delivers too much: the minimum is set too high for the load, or the process sensor reads on the side that asks for less speed.",
       "inputs": {
         "Motor_Speed_Sensor": 20.0,
         "Sensor__process": 120.0,
@@ -224,7 +224,7 @@
     },
     {
       "name": "drive_modulates_up_after_alarm",
-      "description": "Recovery through the speed term: the alarm asserts at 900 s, then the drive leaves minimum for 45% at t=1800 s (the loop was released, or the obstruction cleared). yFault drops on that tick even though the process variable is still short of setpoint.",
+      "description": "Recovery through the speed term: the alarm asserts at 900 s, then the drive leaves minimum for 45% at t=1800 s (the loop is back in automatic, or the limit on its output is gone). yFault drops on that tick even though the process variable is still short of setpoint.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {

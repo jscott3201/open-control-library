@@ -73,9 +73,9 @@ comfortable. Trim-and-respond does what it was written to do: the AHU answers
 the loudest zone, walks its supply temperature or duct static setpoint to the
 aggressive end of the reset range, and leaves it there. The cost lands on every
 other box on that air handler — colder air than they asked for, which they
-reheat, or more static pressure than they need, which the fan pays for cubed —
-while the rogue zone itself usually stays uncomfortable, because whatever is
-wrong with it is not something more cooling fixes. The whole design turns on
+reheat, or more static pressure than they need, for which the fan draws more
+power — while the rogue zone itself usually stays uncomfortable, because
+whatever is wrong with it is not something more cooling fixes. The whole design turns on
 telling a rogue zone from a messenger: a saturated request means "I need more
 cooling", and what makes it a fault is the company it keeps. With half the
 building unsatisfied the same request is a correct report of a building-wide
