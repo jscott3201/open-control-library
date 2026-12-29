@@ -135,7 +135,7 @@ def validate_retired(
     return failures
 
 
-def validate(repo: Path) -> list[str]:
+def validate(repo: Path, steps: playbook_steps.Result | None = None) -> list[str]:
     try:
         rules = [row for row in read_rows(repo) if row["kind"] == "fault"]
         retired = read_retired(repo)
@@ -215,13 +215,14 @@ def validate(repo: Path) -> list[str]:
                 " not contiguous from 0001"
             )
     failures.extend(shared_text_findings(repo))
-    failures.extend(playbook_steps.check(repo).failures)
+    failures.extend((steps or playbook_steps.check(repo)).failures)
     return failures
 
 
 if __name__ == "__main__":
-    failures = validate(REPO)
-    print(playbook_steps.check(REPO).summary())
+    steps = playbook_steps.check(REPO)
+    failures = validate(REPO, steps)
+    print(steps.summary())
     if failures:
         print("\n".join(failures))
         sys.exit(1)

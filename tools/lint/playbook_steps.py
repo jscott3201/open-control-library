@@ -8,8 +8,16 @@ else. So a reference quotes the title of the step, and the first words of an ite
 
     the `low-delta-t` playbook, Step 2 "Remote fix", item 4 "Check CHW differential pressure reset"
 
-It reads every Markdown file under `faults/` and `routines/`. Text that looks like a reference and
-has another form is refused, so that nothing is passed over.
+It reads every Markdown file under `faults/` and `routines/`, and compares the number and title of the
+step and the number and first words of the item. The other forms of a reference that it knows are
+refused. These pass unseen:
+
+- a change of the rest of an item, or of the items of a step that is cited whole;
+- an item that moved to the same number in another list of its step;
+- a pointer without a number or the word "step", such as "branch E" or "the playbook's remote fix", a
+  number in parentheses, "step (2.3)", and in a paragraph without a reference "its second entry";
+- "original step 3" and "§2.6.3 step 3", which are counted as steps of another document;
+- the title of a section that is no step, references inside the playbooks, and `vectors.json`.
 """
 
 import re
@@ -26,8 +34,22 @@ REFERENCE = re.compile(rf'\bStep\s+(\d+[A-Z]?)\s+"([^"]+)"((?:(?:,|,?\s+and)\s+{
 OTHER_DOCUMENT = re.compile(r"(?:§\d[\d.]*|\boriginal)\s+step\s+\d[\d.]*", re.IGNORECASE)
 PLAYBOOK_LINK = re.compile(r"\[[^\[\]]*\]\([^)\s]*playbooks/([\w-]+)\.md[^)\s]*\)")
 PLAYBOOK_PATH = re.compile(r"`?(?:\.\./)*playbooks/([\w-]+)\.md`?")
-# Where a new paragraph, list entry, heading, table row or front matter key begins.
-BLOCK = re.compile(r"(?m)^(?=[ \t]*$|[ \t]*(?:[-*+]|\d+[.)])[ \t]|#|\||[a-z_]+:)")
+# Where a new paragraph, list entry, heading or table row begins, and a key of the front matter.
+BLOCK = re.compile(r"(?m)^(?=[ \t]*$|[ \t]*(?:[-*+]|\d+[.)])[ \t]|#|\|)")
+FRONT_MATTER = re.compile(r"---\n.*?^---$", re.DOTALL | re.MULTILINE)
+KEY = re.compile(r"(?m)^(?=[a-z_]+:)")
+SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
+
+# Between "step" and its number. A blank line or a bullet on the next line ends the text.
+GAP = r"(?:[^\S\n]|&nbsp;|[#*_-]|\n(?![ \t]*(?:\n|[-*+][ \t])))"
+NUMBER = r"(?:one|two|three|four|five|six|seven|eight|nine|ten)"
+ORDINAL = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|next)"
+# A pointer to a step or an item in words. Only after a reference is it sure to mean a playbook.
+IN_WORDS = re.compile(
+    rf"\bentr(?:y|ies)\s+(?:\d|{NUMBER}\b)"
+    rf"|\b{ORDINAL}\s+(?:(?:\d+|{NUMBER})\s+)?(?:steps?|items?|entry|entries)\b",
+    re.IGNORECASE,
+)
 
 
 def plain(text: str) -> str:
@@ -142,11 +164,15 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
     known = "|".join(map(re.escape, sorted(playbooks))) or "(?!)"
     # `@slug@` stands for a playbook that the text names by its link or path.
     name = rf"(?:@([\w-]+)@|`({known})`|(?<![\w-])({known})(?=\s+playbook))"
-    before, after = re.compile(name), re.compile(rf",?\s+of\s+(?:the\s+)?{name}")
+    before, after = re.compile(name), re.compile(rf",?\s+(?:of|in|from)\s+(?:the\s+)?{name}")
+    # A name right before a reference belongs to that one.
+    next_one = re.compile(r"(?:\s+playbook)?[,:]?\s+\(?(?=\0)")
     called = rf"(?:\bplaybook|\bguide|{name})"
     unknown_form = re.compile(
-        r"\b(?:steps?|items?)[\s#*_-]+(?:no\.\s*)?\d"
-        r"|\bsteps?\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b"
+        rf"\b(?:steps?|items?){GAP}+(?:(?:no\b\.?|number){GAP}*)?\d"
+        rf"|\b(?:steps?|items?)\s+{NUMBER}\b"
+        r"|\b\d+(?:st|nd|rd|th)\s+(?:steps?|items?|entry|entries)\b"
+        rf"|{name}(?:\s+playbook)?,?\s+\d+\.\d"
         rf"|{called}(?:['’]s)?\s+(?:[\w-]+\s+){{0,3}}steps?\b"
         rf"|\bsteps?\s+(?:of|in)\s+(?:(?:the|its|that|this)\s+)?(?:[\w-]+\s+)?{called}",
         re.IGNORECASE,
@@ -157,51 +183,79 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
         return f"@{match[1]}@" + "\n" * match[0].count("\n")
 
     text = PLAYBOOK_PATH.sub(slug, PLAYBOOK_LINK.sub(slug, text.replace('\\"', '"')))
+    front = FRONT_MATTER.match(text)
+    keys = KEY.finditer(text, 0, front.end()) if front else ()
+    starts = sorted({0, *(match.start() for match in [*BLOCK.finditer(text), *keys])})
+
+    def report(position: int, what: str) -> None:
+        line = text.count("\n", 0, position) + 1
+        result.failures.append(f"{where}:{line}: {what} (C-16)")
+
+    def report_form(match: re.Match, offset: int = 0) -> None:
+        form = " ".join(match[0].replace("@", "").split())
+        report(
+            offset + match.start(),
+            f'"{form}" is no reference that can be checked: write Step <number> "<title>",'
+            ' item <number> "<its first words>"',
+        )
+
+    def blank(match: re.Match) -> str:
+        return re.sub(r"[^\n]", "\0", match[0])
+
     references = 0
-    starts = [match.start() for match in BLOCK.finditer(text)]
-    for start, end in zip([0, *starts], [*starts, len(text)]):
+    rest = ""  # the text without what is a reference or a step of another document
+    for start, end in zip(starts, [*starts[1:], len(text)]):
         block = text[start:end]
-
-        def report(position: int, what: str) -> None:
-            line = text.count("\n", 0, start + position) + 1
-            result.failures.append(f"{where}:{line}: {what} (C-16)")
-
-        for match in REFERENCE.finditer(block):
-            references += 1
+        others = REFERENCE.sub(blank, block)
+        rest += others
+        found = list(REFERENCE.finditer(block))
+        references += len(found)
+        for match in found:
             label, title = match[1], " ".join(match[2].split())
             cited = f'Step {label} "{title}"'
-            # Without a name right after it, a reference belongs to the last one before it.
-            earlier = [None, *before.finditer(block, 0, match.start())]
-            named = after.match(block, match.end()) or earlier[-1]
-            if not named:
-                report(match.start(), f"{cited}: the paragraph does not name its playbook")
-                continue
-            playbook = next(filter(None, named.groups()))
             items = [(n, " ".join(w.split())) for n, w in re.findall(ITEM, match[3])]
             result.items += len(items)
+            named = after.match(block, match.end())
+            if not named:
+                # Then it belongs to the last one before it, unless its sentence goes on to another.
+                earlier = [None, *before.finditer(others, 0, match.start())]
+                named = earlier[-1]
+                if not named:
+                    report(start + match.start(), f"{cited}: the paragraph does not name its playbook")
+                    continue
+                stop = SENTENCE_END.search(others, match.end())
+                playbook = next(filter(None, named.groups()))
+                later = {
+                    next(filter(None, name.groups()))
+                    for name in before.finditer(others, match.end(), stop.start() if stop else end)
+                    if not next_one.match(others, name.end())
+                } - {playbook}
+                if later:
+                    report(
+                        start + match.start(),
+                        f"{cited}: it may belong to {' or '.join([playbook, *sorted(later)])}:"
+                        " name its playbook right after it, with \"of\"",
+                    )
+                    continue
+            playbook = next(filter(None, named.groups()))
             if playbook not in playbooks:
-                report(match.start(), f"{cited}: there is no playbook {playbook}")
+                report(start + match.start(), f"{cited}: there is no playbook {playbook}")
                 continue
             steps = playbooks[playbook]
             if problem := step_problem(steps, label, title):
-                report(match.start(), f"{cited} of {playbook}: {problem}")
+                report(start + match.start(), f"{cited} of {playbook}: {problem}")
                 continue
             for number, words in items:
                 if problem := item_problem(steps[label], number, words):
-                    report(match.start(), f"{cited}, item {number} of {playbook}: {problem}")
+                    report(start + match.start(), f"{cited}, item {number} of {playbook}: {problem}")
+        if found:
+            for match in IN_WORDS.finditer(others, found[0].end()):
+                report_form(match, start)
 
-        def blank(match: re.Match) -> str:
-            return re.sub(r"[^\n]", "\0", match[0])
-
-        result.other_documents += len(OTHER_DOCUMENT.findall(block))
-        rest = OTHER_DOCUMENT.sub(blank, REFERENCE.sub(blank, block))
-        for match in unknown_form.finditer(rest):
-            form = " ".join(match[0].replace("@", "").split())
-            report(
-                match.start(),
-                f'"{form}" is no reference that can be checked: write Step <number> "<title>",'
-                ' item <number> "<its first words>"',
-            )
+    # A number at the start of a line may look like a list entry, so this reads across the blocks.
+    result.other_documents += len(OTHER_DOCUMENT.findall(rest))
+    for match in unknown_form.finditer(OTHER_DOCUMENT.sub(blank, rest)):
+        report_form(match)
     result.steps += references
     result.files += bool(references)
 

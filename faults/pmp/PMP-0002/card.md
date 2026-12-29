@@ -266,6 +266,4 @@ service order, and the two fixes to try first are remote:
 Step 6 "Separate pump delivery signatures", item 5 "Remote fix: check the differential
 pressure setpoint" and item 6 "Remote fix: implement a differential pressure reset
 sequence" — the DP setpoint may simply be too high, and a loop with no DP reset sequence
-pumps against closed valves by design (EEM-10, 0.5–2% of site energy). That playbook's
-header and the chapter README both still list the pump family as future work; both
-belong to other owners to correct.
+pumps against closed valves by design (EEM-10, 0.5–2% of site energy).

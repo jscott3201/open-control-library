@@ -243,13 +243,10 @@ this rule reads no meter and no flow.
   alarm is not one, so §5.20.17.6 and §5.21.10.5 are in `source`. HW-0009 has the
   same null for another reason: the guideline does not judge a boiler by its status,
   so that card departs from it where this one follows it.
-- **Two playbooks are bound and only one names this rule.**
-  `proof-of-operation` is batch 23's purpose-built procedure and lists PMP-0003
-  in its Applies-To row; `vfd-pump-faults` is the pump family's service playbook
-  and its Step 2 "Compare speed command and feedback", item 3 "Check the drive
-  display", is where a drive lockout gets diagnosed, but its Applies-To row
-  still names only VFD-0001/0002 and PMP-0001/0002. That row belongs to the
-  playbook's owner; the binding is kept because the diagnosis list points at it.
+- **Two playbooks are bound, and both name this rule in their Applies-To row.**
+  `proof-of-operation` is batch 23's purpose-built procedure. `vfd-pump-faults` is
+  the pump family's service playbook, and its Step 2 "Compare speed command and
+  feedback", item 3 "Check the drive display", is where a drive lockout gets diagnosed.
 - **`related` carries one addition beyond the batch brief's list.** VFD-0001 is
   added because its own Deviations reserve exactly this check from the
   electrical side, and a pump whose proof fails on a drive fault trips both.
