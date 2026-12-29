@@ -53,7 +53,11 @@ The ids that are no longer in use, with the rules that replace them, are in
   Step 2E "Fan short-cycling" of its own. It counts
   fan starts: a quiet result needs readings no further apart than the fan's
   shortest time on or off, and an alarm needs readings without a pause longer
-  than the alarm delay (see the card).
+  than the alarm delay (see the card). The host cleans nothing until the site
+  enters a set time, so an alarm can come from a flickering contact. With a set
+  time it takes out a drop of the proof (on, off, on), by the cleaning rule on
+  the card, and never a short on. It shows a notice when the starts before the
+  cleaning are above the limit and those after it are not.
 - **TOWER-0005, TOWER-0007 and TOWER-0008** stay outside CLU-10. Proof
   disagreement and overcooling control waste do not share the cluster's
   degradation repair contract. TOWER-0007 takes away the running-fan premise of

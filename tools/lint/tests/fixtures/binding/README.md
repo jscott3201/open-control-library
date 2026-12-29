@@ -614,13 +614,21 @@ rules moved, on `c` alone. Their 19 envelopes and the registry digest moved with
 request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
 answer digest is still `91f12e39`).
 
-For #514 and #515, which correct on 36 cards what they say about their confidence, lower the
-confidence of HW-0002 to MEDIUM and change the emissions method of ERV-0002 to qualitative, the
-script reproduced every committed lock on base `e5a523be`. On the branch the `base` requests of
-these 36 rules moved, on `c` alone, and so did the 14 site scenarios on AHU-0031, the four on
-HW-0003 and the two on VAV-0005, which cite their cards. The 56 envelopes and the registry digest
-moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
-provided controls (the baseline answer digest is still `91f12e39`).
+For #509, which gives HP-0002 and TOWER-0003 a cleaning rule for a drop of the status flag, says on
+these two, AHU-0004 and FCU-0001 what a host does with the first reading, late readings and two of one time, and
+says on all eight rules that count when a value sent only on a change counts as read, the script
+reproduced every committed lock on base `e5a523be`. On the branch the `base` requests of these eight
+rules moved, on `c` alone. Their 8 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
+For #514 and #515, which correct on 39 cards what they say about their confidence, lower the
+confidence of HW-0002 and SYS-0003 to MEDIUM and change the emissions method of ERV-0002 to
+qualitative, the script reproduced every committed lock on base `1e271bcd`. On the branch the `base`
+requests of these 39 rules moved, on `c` alone, and so did the 14 site scenarios on AHU-0031, the
+four on HW-0003 and the two on VAV-0005, which cite their cards. The 59 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
 
 ## Re-freezes
 
@@ -734,8 +742,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `411ede121f908fcacd1ac77c4830a2afdb85f173f81946397a61869dae70d45e` |
-| 165 private answer envelopes | `7e926270424c7d20a95b2869e14e5988c706f23116bba77fd6919a69ca7da2b8` |
+| 165 complete requests, as frozen | `63339673ffa7b849dcf5cc20419ff6d117790488128bb7db269fa301a986b8ae` |
+| 165 private answer envelopes | `1cb80a6f37902a2f16a28b00d9b2c0a5957d6301c5239c3b4e81f12138351114` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
