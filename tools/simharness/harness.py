@@ -34,7 +34,7 @@ apply to any conclusion drawn from proxied points.
 """
 
 from __future__ import annotations
-import argparse, csv, json, os, re, shutil, subprocess, sys
+import argparse, csv, json, math, os, re, shutil, subprocess, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -49,6 +49,14 @@ MAPPED_POINTS = {"Supply_Air_Temperature_Sensor", "Supply_Air_Temperature_Setpoi
 STEP_S = 300           # configured by --step-s and written into the epJSON
 FAN_ON_W = 50.0
 ROUND = 3
+OCE = REPO / "target/gate/oce-tools/bin/oce"
+
+
+def shown(value) -> str:
+    """A value from a file as a refusal quotes it: never more than a short start of it."""
+    text = str(value)
+    return repr(text if len(text) <= 80 else text[:80] + "...")
+
 
 # ---------------------------------------------------------------- epJSON
 
@@ -72,10 +80,18 @@ def configure_period_and_timestep(b: dict, begin, end) -> None:
         b["Timestep"] = {"simharness timestep": {"number_of_timesteps_per_hour": tph}}
 
 
+def read_rows(csv_path: Path) -> list[list[str]]:
+    """The header and the data rows of an EnergyPlus output."""
+    try:
+        with open(csv_path) as f:
+            return list(csv.reader(f))
+    except csv.Error as error:
+        raise ValueError(f"{csv_path}: not readable as CSV: {error}") from error
+
+
 def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     """Validate cadence and prove that CSV dates match the requested period."""
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     if len(rows) < 3:
         raise ValueError(f"{csv_path}: not enough rows to establish cadence")
     period_start = datetime(2001, *begin)
@@ -85,9 +101,10 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     crosses_year = period_end.year > period_start.year
     stamps = []
     for row in rows[1:]:
-        m = re.match(r"\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})", row[0])
+        date_time = row[0] if row else ""
+        m = re.match(r"\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})", date_time)
         if not m:
-            raise ValueError(f"{csv_path}: cannot parse EnergyPlus Date/Time {row[0]!r}")
+            raise ValueError(f"{csv_path}: cannot parse EnergyPlus Date/Time {shown(date_time)}")
         month, day, hour, minute, second = map(int, m.groups())
         year = 2002 if crosses_year and (month, day) < tuple(begin) else 2001
         stamp = datetime(year, month, day, hour % 24, minute, second)
@@ -143,7 +160,6 @@ def receipt_outcome(receipt: VectorReceipt, code: int) -> str:
 
 def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]:
     """One receipt per generated scenario. A refused input is not a false positive."""
-    oce = REPO / "target/gate/oce-tools/bin/oce"
     outcomes = {}
     if not dirs:
         log_path.write_text("No evaluable windows; no scenarios ran.\n")
@@ -153,7 +169,7 @@ def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]
     with log_path.open("w") as log:
         for directory in dirs:
             run = subprocess.run(
-                [oce, "verify", "vectors.json", "--subject", "graph.cxf.jsonld"],
+                [OCE, "verify", "vectors.json", "--subject", "graph.cxf.jsonld"],
                 cwd=directory,
                 capture_output=True,
                 check=False,
@@ -252,11 +268,26 @@ def col(header: list[str], key: str, var: str) -> int:
     for i, h in enumerate(header):
         if h.upper().startswith(pat.upper()):
             return i
-    raise KeyError(pat)
+    raise ValueError(f"the EnergyPlus output has no column {shown(pat)}")
+
+
+def cells(rows: list[list[str]], idx: int) -> list[str]:
+    """One column of the data rows. A row that ends before the column is refused.
+
+    A row can end early and be sound: EnergyPlus leaves the columns at its end off where they
+    have no value, such as those of an hourly variable between the hours. So the bound is each
+    column that the harness reads, and not the length of the header.
+    """
+    for number, row in enumerate(rows, 1):
+        if len(row) <= idx:
+            raise ValueError(
+                f"data row {number} has {len(row)} values and ends before column {idx + 1}, "
+                "which the harness reads; the output is not complete")
+    return [row[idx] for row in rows]
 
 
 def series(rows, idx, scale=1.0):
-    return [round(float(r[idx]) * scale, ROUND) for r in rows]
+    return [round(float(text) * scale, ROUND) for text in cells(rows, idx)]
 
 
 def to_steps(vals: list) -> list | float | bool:
@@ -272,8 +303,7 @@ def to_steps(vals: list) -> list | float | bool:
 
 
 def extract(csv_path: Path, loops: dict) -> dict:
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
     out = {}
     oat_i = col(header, "Environment", "Site Outdoor Air Drybulb Temperature")
@@ -502,17 +532,50 @@ PMP_ON_W = 0.0
 WATER_DENSITY_KG_M3 = 997.0
 
 
-def plant_side_component_names(b: dict, pl: dict, object_types: set[str]) -> list[str]:
-    """Return exact supply-side equipment membership from PlantLoop topology."""
+def plant_side_components(b: dict, pl: dict) -> list[tuple[str, str]]:
+    """Return the (type, name) of everything on the supply branches of a PlantLoop."""
     list_name = pl.get("plant_side_branch_list_name")
     branch_list = b.get("BranchList", {}).get(list_name, {})
-    names = []
+    components = []
     for branch_ref in branch_list.get("branches", []):
         branch = b.get("Branch", {}).get(branch_ref.get("branch_name"), {})
         for component in branch.get("components", []):
-            if component.get("component_object_type") in object_types:
-                names.append(component["component_name"])
-    return list(dict.fromkeys(names))
+            components.append((component.get("component_object_type"), component["component_name"]))
+    return list(dict.fromkeys(components))
+
+
+def plant_side_component_names(b: dict, pl: dict, object_types: set[str]) -> list[str]:
+    """Return exact supply-side equipment membership from PlantLoop topology."""
+    return list(dict.fromkeys(
+        name for kind, name in plant_side_components(b, pl) if kind in object_types))
+
+
+# The chillers whose output the harness reads, and the object types that make no cooling.
+CHILLER_TYPES = ("Chiller:Electric:ReformulatedEIR", "Chiller:Electric:EIR")
+PASSIVE_SUPPLY_TYPES = ("PIPE:", "PUMP:", "HEADEREDPUMPS:")
+
+
+def check_loop_chillers(b: dict, name: str, pl: dict) -> None:
+    """Refuse a model where the outputs of the chillers do not add up to the load of the loop.
+
+    The harness reads every chiller of `CHILLER_TYPES` in the model. The sum of their outputs is
+    the load of this loop only when they are exactly the cooling equipment on its supply
+    branches, by type and name: a second chilled water loop, or a cooling source that the
+    harness does not read, makes the sum too high or too low without any other sign.
+    EnergyPlus does not tell upper from lower case in names, so neither does this.
+    """
+    read = {(kind.upper(), chiller.upper()) for kind in CHILLER_TYPES for chiller in b.get(kind, {})}
+    equipment = {(str(kind).upper(), str(item).upper())
+                 for kind, item in plant_side_components(b, pl)
+                 if not str(kind).upper().startswith(PASSIVE_SUPPLY_TYPES)}
+    if not read or read != equipment:
+        def names(items):
+            return shown(", ".join(f"{kind} {item}" for kind, item in sorted(items)) or "none")
+        raise ValueError(
+            f"the chillers that the harness reads in this model ({names(read)}) are not exactly the "
+            f"equipment on the supply branches of the loop {shown(name)} ({names(equipment)}), so "
+            "the sum of their outputs is not the cooling output of the loop that CHW-0004 is gated "
+            "on; a model with two chilled water loops is not supported")
 
 
 def plant_nodes(b: dict) -> dict:
@@ -520,12 +583,13 @@ def plant_nodes(b: dict) -> dict:
     out = {}
     for name, pl in b.get("PlantLoop", {}).items():
         fluid = pl.get("fluid_type", "Water")
-        entry = {"out_node": pl["plant_side_outlet_node_name"],
+        entry = {"name": name,
+                 "out_node": pl["plant_side_outlet_node_name"],
                  "in_node": pl["plant_side_inlet_node_name"],
                  "sp_node": pl.get("loop_temperature_setpoint_node_name")}
         if any(name.startswith(p) for p in ("CoolSys", "CHW")) and "Demand" not in name:
-            entry["chillers"] = [c for c in b.get("Chiller:Electric:ReformulatedEIR", {})
-                                 ] + [c for c in b.get("Chiller:Electric:EIR", {})]
+            entry["chillers"] = [c for kind in CHILLER_TYPES for c in b.get(kind, {})]
+            check_loop_chillers(b, name, pl)
             out["chw"] = entry
         elif any(name.startswith(p) for p in ("HeatSys", "HW")) and "SWH" not in name:
             entry["boilers"] = plant_side_component_names(
@@ -564,6 +628,7 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
         req(c["sp_node"], "System Node Setpoint Temperature")
         for ch in c["chillers"]:
             req(ch, "Chiller Part Load Ratio")
+            req(ch, "Chiller Evaporator Cooling Rate")
             req(ch, "Chiller Electricity Rate")
             req(ch, "Chiller Evaporator Outlet Temperature")
     if "tower" in pn:
@@ -595,10 +660,104 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
     return b
 
 
+def finite(text: str) -> float:
+    """The number that a field of an EnergyPlus file holds; NaN if it holds none, or no finite one."""
+    try:
+        value = float(text)
+    except ValueError:
+        return math.nan
+    return value if math.isfinite(value) else math.nan
+
+
+def loop_design_load_w(eio_path: Path, loop: str) -> float:
+    """The design cooling load of a plant loop, from the sizing results of the same run.
+
+    EnergyPlus writes it to `eplusout.eio` as the "Design Capacity [W]" of the PlantLoop. It is
+    not the installed capacity: chillers with a capacity of their own can be larger or smaller.
+    """
+    if not eio_path.is_file():
+        raise ValueError(
+            f"no sizing results at {eio_path}: the design load of {shown(loop)} is not known")
+    wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), "DESIGN CAPACITY [W]"]
+    text = None
+    with open(eio_path, errors="replace") as f:
+        for line in f:
+            fields = [field.strip() for field in line.split(",")]
+            if [field.upper() for field in fields[:4]] != wanted:
+                continue
+            if not line.endswith("\n"):
+                raise ValueError(
+                    f"{eio_path}: the file ends inside the line with the design load of "
+                    f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
+            value = ",".join(fields[4:])
+            if text is not None and value != text:
+                raise ValueError(
+                    f"{eio_path}: two design loads for {shown(loop)}, {shown(text)} and {shown(value)}")
+            text = value
+    if text is None:
+        raise ValueError(
+            f"{eio_path}: no 'Design Capacity [W]' for the plant loop {shown(loop)}; "
+            "the loop must be sized by the run that is replayed")
+    design = finite(text)
+    if not design >= sys.float_info.min:
+        raise ValueError(
+            f"{eio_path}: the design load of {shown(loop)} is {shown(text)}, "
+            "not a normal number of watts above 0")
+    return design
+
+
+# A cooling rate this far below 0 is the rounding of a chiller of megawatts that is off.
+ROUNDING_W = 1.0
+
+
+def cooling_rates(header: list[str], data: list[list[str]], chiller: str) -> list[float]:
+    """The evaporator cooling rate of one chiller in W, one value per time step."""
+    wanted = f"{chiller}:Chiller Evaporator Cooling Rate [W](TimeStep)".upper()
+    columns = [i for i, h in enumerate(header) if h.strip().upper() == wanted]
+    if len(columns) != 1:
+        raise ValueError(
+            f"the EnergyPlus output has {len(columns)} columns {shown(wanted)}, not one; "
+            "an output of an older harness has none: run it again without --reuse")
+    rates = []
+    for number, text in enumerate(cells(data, columns[0]), 1):
+        rate = finite(text)
+        if not rate > -ROUNDING_W:
+            raise ValueError(
+                f"data row {number}: the cooling rate of {shown(chiller)} is "
+                f"{shown(text)}, not a number of watts from 0 up")
+        rates.append(max(rate, 0.0))
+    return rates
+
+
+# A full set of spare chillers and cold condenser water (120% of the design capacity each) make
+# 240% of the design load. A loop above 300% has a wrong cooling rate or a wrong design load.
+MAX_LOAD_PERCENT = 300.0
+
+
+def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float]:
+    """The load signal of CHW-0004: the output of the whole loop in percent of its design load.
+
+    `outputs` holds the cooling rates in W of every chiller of the loop, one list per chiller.
+    """
+    load = []
+    for number, rates in enumerate(zip(*outputs, strict=True), 1):
+        percent = sum(rates) / design_w * 100.0
+        if not percent <= MAX_LOAD_PERCENT:
+            raise ValueError(
+                f"data row {number}: the chillers make {percent}% of the design load of "
+                f"{design_w:.4g} W, above the limit of {MAX_LOAD_PERCENT:.0f}% for a plausible "
+                "loop; a cooling rate or the design load is wrong")
+        load.append(round(percent, ROUND))
+    return load
+
+
 def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
+    for number, row in enumerate(data, 1):
+        if len(row) > len(header):
+            raise ValueError(
+                f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
     oat = series(data, col(header, "Environment", "Site Outdoor Air Drybulb Temperature"))
     fams = {}
     if "chw" in pn:
@@ -607,6 +766,9 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         powers = [series(data, col(header, ch, "Chiller Electricity Rate")) for ch in c["chillers"]]
         leaving = [series(data, col(header, ch, "Chiller Evaporator Outlet Temperature"))
                    for ch in c["chillers"]]
+        design_w = loop_design_load_w(csv_path.with_name("eplusout.eio"), c["name"])
+        load = loop_load_percent([cooling_rates(header, data, ch) for ch in c["chillers"]], design_w)
+        print(f"{c['name']}: design cooling load {design_w:.0f} W from the sizing results")
         loop_chwst = series(data, col(header, c["out_node"], "System Node Temperature"))
         loop_sp = series(data, col(header, c["sp_node"], "System Node Setpoint Temperature"))
         fams["chw"] = {
@@ -614,10 +776,9 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
             "Entering_Chilled_Water_Temperature_Sensor": series(data, col(header, c["in_node"], "System Node Temperature")),
             "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
-            # stand-in for the plant chiller_load: max PLR across chillers x100.
-            # The CHW-0004 card gates on the cooling output of the whole loop in
-            # percent of its design load, which this is not (#505)
-            "Chiller_Load_Sensor": [round(max(v) * 100.0, ROUND) for v in zip(*plrs)],
+            # Not the part-load ratio: that is the output of one chiller against
+            # its capacity at the present temperatures (#505).
+            "Chiller_Load_Sensor": load,
         }
         fams["_chillers"] = {
             ch: {
@@ -839,8 +1000,7 @@ def vavcal(b, bdir, out, epw, begin, end, args):
         print(f"vavcal: {len(zones)} terminals; running EnergyPlus…")
         csv_path = run_energyplus(pj, epw, out / "ep")
     validate_csv_timeline(csv_path, begin, end)
-    with open(csv_path) as f:
-        rows = list(csv.reader(f))
+    rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
     import statistics as st
     temperr_stats, dterr_stats = [], []
@@ -919,7 +1079,7 @@ def main():
                       help="TPR mode: add DELTA to POINT in the replayed inputs "
                            "(faulted-sensor-as-seen-by-FDD); FAILs are DETECTIONS")
     args = ap.parse_args()
-    if args.mode != "vavcal" and not (REPO / "target/gate/oce-tools/bin/oce").is_file():
+    if args.mode != "vavcal" and not OCE.is_file():
         ap.error("missing pinned oce; fetch the pinned sources and run the gate first")
     if args.step_s < 60 or 3600 % args.step_s:
         ap.error("--step-s must be at least 60 and divide 3600 exactly")
@@ -931,7 +1091,7 @@ def main():
     src = bdir / "building.epjson"
     if not src.is_file():
         src = next(bdir.glob("*.epJSON"))
-    b = json.load(open(src))
+    b = json.loads(src.read_text())
     epw = next(bdir.glob("*.epw"))
     begin = tuple(int(x) for x in args.begin.split("-"))
     end = tuple(int(x) for x in args.end.split("-"))
@@ -1014,10 +1174,18 @@ def main():
             wins = plant_gate_windows(PLANT_GATE.get(rid), pts, n)
             if not wins:
                 print(f"  {rid}: no gated windows this period"); continue
-            if rid == "HW-0010":
+            if rid in ("CHW-0004", "HW-0010"):
+                kind = "loaded" if rid == "CHW-0004" else "settled tracking"
                 evaluated_ticks = sum((b_ - a) // STEP_S + 1 for a, b_ in wins)
-                print(f"  HW-0010: {len(wins)} settled tracking window(s), "
-                      f"{evaluated_ticks} evaluated tick(s)")
+                lowest = ""
+                if rid == "CHW-0004":
+                    delta_t = [r - s for r, s in zip(
+                        pts["Entering_Chilled_Water_Temperature_Sensor"],
+                        pts["Leaving_Chilled_Water_Temperature_Sensor"])]
+                    lowest = min(min(delta_t[a // STEP_S:b_ // STEP_S + 1]) for a, b_ in wins)
+                    lowest = f", lowest delta-T {lowest:.2f} K"
+                print(f"  {rid}: {len(wins)} {kind} window(s), "
+                      f"{evaluated_ticks} evaluated tick(s){lowest}")
             d = replay / rid
             d.mkdir(parents=True)
             if rid == "HW-0010":
@@ -1029,6 +1197,14 @@ def main():
                     "with its own final node setpoint only in windows beginning 1800 s after "
                     "both proxies are active and restarting on setpoint change. Any FAIL is a "
                     "false positive."
+                )
+            elif rid == "CHW-0004":
+                description = (
+                    f"Healthy-baseline EnergyPlus week ({bdir.name}); the load is the summed "
+                    "evaporator cooling rate of the chillers of the loop in percent of the loop's "
+                    f"design load from the sizing results. Windows begin {OS_LEAD_S} s after it "
+                    "passes 40%. The graph keeps its shipped design_delta_t, and the temperatures "
+                    "are those of the loop that holds the chillers. Any FAIL is a false positive."
                 )
             else:
                 description = (f"Healthy-baseline EnergyPlus week ({bdir.name}); "
@@ -1216,5 +1392,14 @@ def main():
         raise SystemExit(exit_code)
 
 
+def cli() -> None:
+    """Run `main`, and end an input that cannot be judged with its reason and no traceback."""
+    try:
+        main()
+    except ValueError as error:
+        text = str(error)  # Python quotes a whole field that is no number
+        sys.exit(f"simharness: {text if len(text) <= 1000 else text[:1000] + '...'}")
+
+
 if __name__ == "__main__":
-    main()
+    cli()

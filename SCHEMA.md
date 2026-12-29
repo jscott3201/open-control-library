@@ -1818,7 +1818,7 @@ an Integer input replay as the gate writes them.
 
 **Other files under `evidence/<ID>/`**, outside `witnesses/`, are supplemental records that a
 person replays by hand, such as the commissioning replays in `evidence/RTU-0002/`. No gate runs
-them, and nothing rests on them.
+them, and no stamp rests on them; a card's `validation` record may.
 
 ## Supplemental verification
 
