@@ -136,24 +136,26 @@ deviation.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION.
-`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime needed
-to deliver the same cooling at a degraded EER. NIST SP 1087 sizes `d` directly:
-every fault it tested except compressor leakage needed a fault level above 10%
-to cost 5% of EER, and a 20% charge shortfall cost 6.5-13% of EER, the largest
-hit in its Figure 5.17. Confidence is MEDIUM because the rule fires on a pattern,
-not a severity — it reports that the charge is low, not by how much, so `d` is a
-population number until the technician's gauge set supplies a real one.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. `waste_kw = compressor_kw × d / (1 − d)`, the
+extra compressor runtime needed to deliver the same cooling at a degraded EER. NIST
+SP 1087 sizes `d` directly: every fault it tested except compressor leakage needed a
+fault level above 10% to cost 5% of EER, and a 20% charge shortfall cost 6.5-13% of
+EER, the largest hit in its Figure 5.17. The rule fires on a pattern, not a
+severity, and does not say by how much the charge is low, so `d` is a population
+number until the technician's gauge set supplies a real one. Confidence is MEDIUM
+because a severe condenser airflow restriction can give the same pattern, and a
+wrong P-T derivation or a badly mounted liquid-line probe can fabricate it on a
+correctly charged machine (diagnoses 3 and 4).
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 300-2,000 kg CO₂e/yr for
-a commercial packaged heat pump, all of it compressor electricity, so the
-avoided-emissions basis is the marginal operating emissions rate (MOER). A
-leaking circuit also vents refrigerant, and R410A carries a GWP near 2,000 —
-that release is a scope 1 emission this card does not estimate, because the
-leak rate is not observable from any point the rule reads. A site with
-refrigerant-tracking obligations should account for it separately.
+Scope 2, PROXY_EMISSIONS; typically 300-2,000 kg CO₂e/yr for a commercial packaged
+heat pump, all of it compressor electricity, so the avoided-emissions basis is the
+marginal operating emissions rate (MOER). A leaking circuit also vents refrigerant,
+and R410A carries a GWP near 2,000 — that release is a scope 1 emission this card
+does not estimate, because the leak rate is not observable from any point the rule
+reads. A site with refrigerant-tracking obligations should account for it
+separately.
 
 ## Deviations
 

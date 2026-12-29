@@ -135,26 +135,26 @@ delays.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. There is no waste term to
-compute from this rule's inputs — it sees a state index and cannot say what any
-transition cost. The reference puts the loss at 1–3% of zone energy, split
-between actuator wear and coils charged then abandoned before the air stream has
-settled. Size the opportunity host-side per Energy Impact Reference §4.4
-(unstable hours × FCU coil and fan power); this rule contributes the hours. LOW
-confidence: no controlled study isolates cycling losses from the deadband change
-that fixes them, and no PNNL measure covers zone-level sequencing stability.
+COMFORT_ENERGY, QUALITATIVE_ONLY. There is no waste term to compute from this rule's
+inputs — it sees a state index and cannot say what any transition cost. The
+reference puts the loss at 1–3% of zone energy, split between actuator wear and
+coils charged then abandoned before the air stream has settled. Size the opportunity
+host-side per Energy Impact Reference §4.4 (unstable hours × FCU coil and fan
+power); this rule contributes the hours. No controlled study isolates cycling losses
+from the deadband change that fixes them, and no PNNL measure covers zone-level
+sequencing stability. Confidence is LOW because the alarm is a hint: the rule counts
+state changes and reads nothing that shows why, so confirm the cause on site.
 Climate-neutral.
 
 ## Emissions Impact
 
-Scope 1 + 2, QUALITATIVE_EMISSIONS, LOW confidence; on the order of
-5–15 kg CO₂e/yr per FCU from cycling losses. Both scopes appear because the
-transitions cross between them — a unit oscillating between heating and cooling
-burns a little gas at the boiler and a little electricity at the chiller for the
-same hour of indecision. The magnitude is an order of magnitude, not an
-estimate; the reason to chase it is the fleet, where three hundred units at
-10 kg CO₂e/yr is three tonnes against a setpoint change. Avoided-emissions
-basis: N/A.
+Scope 1 + 2, QUALITATIVE_EMISSIONS; on the order of 5–15 kg CO₂e/yr per FCU from
+cycling losses. Both scopes appear because the transitions cross between them — a
+unit oscillating between heating and cooling burns a little gas at the boiler and a
+little electricity at the chiller for the same hour of indecision. The magnitude is
+an order of magnitude, not an estimate; the reason to chase it is the fleet, where
+three hundred units at 10 kg CO₂e/yr is three tonnes against a setpoint change.
+Avoided-emissions basis: N/A.
 
 ## Deviations
 

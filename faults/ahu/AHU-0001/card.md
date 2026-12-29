@@ -112,24 +112,26 @@ after a bank of boxes opens at once — and any interruption restarts the timer.
 
 ## Energy Impact
 
-PROTECTIVE, LOW confidence, QUALITATIVE_ONLY. No waste term is computable and
-none is published: the alarm is about equipment damage and undeliverable
-airflow, not kilowatt-hours. What energy there is depends on the cause — duct
-leakage means the fan produces air that never reaches a zone, an obstruction
-means the fan spends pressure across the blockage, and a slipping belt or
-derated drive costs comfort and a repair bill instead. No PNNL measure covers
-this fault, hence LOW confidence and no range. Climate-neutral. If a leakage or
-obstruction cause is confirmed, size the recovered fan energy per Energy Impact
-Reference §4.4 from fan hours and the pressure spent against the defect.
+PROTECTIVE, QUALITATIVE_ONLY. No waste term is computable and none is published: the
+alarm is about equipment damage and undeliverable airflow, not kilowatt-hours. What
+energy there is depends on the cause — duct leakage means the fan produces air that
+never reaches a zone, an obstruction means the fan spends pressure across the
+blockage, and a slipping belt or derated drive costs comfort and a repair bill
+instead. No PNNL measure covers this fault, hence no range. Confidence is LOW
+because the alarm is only a hint, and no repair should be ordered on it before a
+check on site: a plugged sensing tube on a healthy duct gives the same trace as a
+collapsed one (diagnosis 5). Climate-neutral. If a leakage or obstruction cause is
+confirmed, size the recovered fan energy per Energy Impact Reference §4.4 from fan
+hours and the pressure spent against the defect.
 
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence; negligible direct emissions. A fan
-already at 100% draws what it draws whether or not the duct is short of
-pressure, so detecting this fault avoids no emissions on its own. Scope is
-`N/A` — there is no emitting stream to attribute, the general shape of a
-PROTECTIVE fault. Any credit belongs to the repair that follows and to the DSP
-reset it enables, which is AHU-0031's to claim. Avoided-emissions basis: N/A.
+QUALITATIVE_EMISSIONS; negligible direct emissions. A fan already at 100% draws what
+it draws whether or not the duct is short of pressure, so detecting this fault
+avoids no emissions on its own. Scope is `N/A` — there is no emitting stream to
+attribute, the general shape of a PROTECTIVE fault. Any credit belongs to the repair
+that follows and to the DSP reset it enables, which is AHU-0031's to claim.
+Avoided-emissions basis: N/A.
 
 ## Deviations
 

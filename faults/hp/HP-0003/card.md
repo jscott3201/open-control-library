@@ -149,23 +149,23 @@ compare supply air with return air.
 
 ## Energy Impact
 
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The reference gives 20–50%
-of mode energy and the estimator `waste_kw = hp_capacity_kw × (1 + 1/COP)`,
-counting both the misdirected thermal output and the electricity that produced
-it. PROXY because the rule sees a command and a temperature, not capacity or
-power — `hp_capacity_kw` and `COP` come from the nameplate or from HP-0001's
-fitted baseline. MEDIUM because the fault is unambiguous once detected but its
-cost depends on how long it ran and what else was compensating. Both climates: a
-heat pump has two ways to be in the wrong mode and this rule watches both.
+CRITICAL_WASTE, PROXY_ESTIMATION. The reference gives 20–50% of mode energy and the
+estimator `waste_kw = hp_capacity_kw × (1 + 1/COP)`, counting both the misdirected
+thermal output and the electricity that produced it. PROXY because the rule sees a
+command and a temperature, not capacity or power — `hp_capacity_kw` and `COP` come
+from the nameplate or from HP-0001's fitted baseline. The cost depends on how long
+the fault ran and what else was compensating. Confidence is MEDIUM because a
+discharge sensor that reads far too low gives the alarm in heating on a healthy
+unit, and nothing in the rule cross-checks it (preconditions). Both climates: a heat
+pump has two ways to be in the wrong mode and this rule watches both.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 1,000–6,000 kg CO₂e/yr
-while a unit runs in the wrong mode — the largest single-fault range in the heat
-pump chapter. An all-electric heat pump puts the whole impact in scope 2, and
-the avoided-emissions basis is the marginal operating emissions rate (MOER): a
-valve stuck in heating on a hot afternoon draws its worst power at the hour the
-grid is dirtiest.
+Scope 2, PROXY_EMISSIONS; typically 1,000–6,000 kg CO₂e/yr while a unit runs in the
+wrong mode — the largest single-fault range in the heat pump chapter. An
+all-electric heat pump puts the whole impact in scope 2, and the avoided-emissions
+basis is the marginal operating emissions rate (MOER): a valve stuck in heating on a
+hot afternoon draws its worst power at the hour the grid is dirtiest.
 
 ## Deviations
 

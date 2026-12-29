@@ -179,9 +179,9 @@ A damper commanded to minimum but mechanically stuck open never raises
 AHU-0030 while the unit heats, recorded as a blind spot under Deviations.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The sensible-load
-term for outdoor air imported above the ventilation minimum is a proxy: the
-rule reads damper *command*, not outdoor-air fraction or airflow:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The sensible-load term for outdoor air
+imported above the ventilation minimum is a proxy: the rule reads damper *command*,
+not outdoor-air fraction or airflow:
 
 ```
 excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat)
@@ -196,15 +196,14 @@ as a class, including AHU-0017's direction, so no member-specific percentage
 is claimed. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
-former 1,000–6,000 kg CO₂e/yr range was scaled from AHU-0017 and is not an
-observed result). For purchased cooling electricity, a host estimate needs
-the change in kWh for the flagged hours multiplied by the marginal operating
-emissions rate (MOER) for those hours.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed (the former 1,000–6,000 kg
+CO₂e/yr range was scaled from AHU-0017 and is not an observed result). For purchased
+cooling electricity, a host estimate needs the change in kWh for the flagged hours
+multiplied by the marginal operating emissions rate (MOER) for those hours.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** Damper command stood in for outdoor-air fraction and a family band plus a scaled annual range were carried as member results (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, sensible-only and signed, with no member-specific percentage or annual figure claimed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** Damper command stood in for outdoor-air fraction and a family band plus a scaled annual range were carried as member results (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, sensible-only and signed, with no member-specific percentage or annual figure claimed. The confidence, HIGH before, is MEDIUM because an outdoor sensor that reads high gives the alarm with the damper right to be open (diagnosis 5).
 
 - This rule is a library extension, not a transcription: the reference's AHU entries correspond to AHU-0001–0031 in the current index. The name, severity 3, phase 2 and `method: rule`
   are assigned here — severity 3 to match AHU-0017 and AHU-0030, phase 2

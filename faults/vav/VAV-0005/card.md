@@ -176,26 +176,25 @@ So an alarm that ends does not mean that the loop is repaired.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. There is no waste term to
-compute from this rule's inputs: it sees a damper position and cannot price a
-stroke. The reference puts the loss at 1–3% of zone energy from inefficient
-control and names actuator wear as the affected subsystem, which is the honest
-ordering. Size the opportunity host-side per Energy Impact Reference §4.4
-(hunting hours × zone fan and reheat energy); this rule contributes the hours.
-LOW confidence for AHU-0022's reason — no controlled study isolates the losses
-of a hunting loop from the tuning change that fixes it, and no PNNL measure
-covers loop stability. Climate-neutral. Per zone the number is small enough to
-ignore, which is why it goes unfixed; several hundred boxes with 5% hunting is a
-dozen actuators being consumed years early against a fix that costs a gain
-setting.
+COMFORT_ENERGY, QUALITATIVE_ONLY. There is no waste term to compute from this rule's
+inputs: it sees a damper position and cannot price a stroke. The reference puts the
+loss at 1–3% of zone energy from inefficient control and names actuator wear as the
+affected subsystem, which is the honest ordering. Size the opportunity host-side per
+Energy Impact Reference §4.4 (hunting hours × zone fan and reheat energy); this rule
+contributes the hours. No controlled study isolates the losses of a hunting loop
+from the tuning change that fixes it, and no PNNL measure covers loop stability.
+Confidence is LOW because the alarm is only a hint, and no repair should be ordered
+on it before a check on site: a real load near the thermostat can give it with
+nothing broken (diagnosis 5). Climate-neutral. Per zone the number is small enough
+to ignore, which is why it goes unfixed; several hundred boxes with 5% hunting is a
+dozen actuators being consumed years early against a fix that costs a gain setting.
 
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, LOW confidence. Minimal in absolute terms: the
-direct emissions are the marginal fan and reheat energy above, and the reference
-records the concern as actuator wear rather than emissions. The larger indirect
-term is embodied carbon in actuators replaced early. Avoided-emissions basis:
-N/A.
+Scope 2, QUALITATIVE_EMISSIONS. Minimal in absolute terms: the direct emissions are
+the marginal fan and reheat energy above, and the reference records the concern as
+actuator wear rather than emissions. The larger indirect term is embodied carbon in
+actuators replaced early. Avoided-emissions basis: N/A.
 
 ## Deviations
 

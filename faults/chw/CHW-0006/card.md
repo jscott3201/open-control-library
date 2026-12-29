@@ -138,24 +138,25 @@ from a verdict. `persist` requires 60 continuous minutes and carries
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. The estimator is
-`waste_kw ≈ chiller_kw × lift_sensitivity × (approach − clean_approach)`: the share
-of compressor power spent boiling colder than the machine should have to. A machine
-5 K past its commissioned approach spends roughly 11-16% of its compressor power on
-it, bracketing BEE 2006 §3.10's report of about 20% at four times the design
-fouling factor. Both source families state the sensitivity for this side of the
-machine, so the ratio is firmer here than on the condenser side; MEDIUM stands
-because the excess it multiplies is only as good as the commissioned baseline.
-Cooling-dominant, worst on design days.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. The estimator is `waste_kw ≈ chiller_kw ×
+lift_sensitivity × (approach − clean_approach)`: the share of compressor power spent
+boiling colder than the machine should have to. A machine 5 K past its commissioned
+approach spends roughly 11-16% of its compressor power on it, bracketing BEE 2006
+§3.10's report of about 20% at four times the design fouling factor. Both source
+families state the sensitivity for this side of the machine, so the ratio is firmer
+here than on the condenser side, but the excess it multiplies is only as good as the
+commissioned baseline. Confidence is MEDIUM because a wrong-refrigerant P-T lookup,
+chwst bound to the return water or a drifting sensor can give the alarm with a clean
+evaporator (diagnosis 6). Cooling-dominant, worst on design days.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; the same order as CHW-0001's
-1,000-10,000 kg CO₂e/yr, since both findings are compressor electricity on one
-machine, and toward the lower end of it because this rule accuses one heat
-exchanger rather than the whole machine. Marginal operating emissions rate basis.
-The timing works against the building: the approach costs most at high load, which
-is when the dirtiest generator on the grid is dispatched.
+Scope 2, PROXY_EMISSIONS; the same order as CHW-0001's 1,000-10,000 kg CO₂e/yr,
+since both findings are compressor electricity on one machine, and toward the lower
+end of it because this rule accuses one heat exchanger rather than the whole
+machine. Marginal operating emissions rate basis. The timing works against the
+building: the approach costs most at high load, which is when the dirtiest generator
+on the grid is dispatched.
 
 ## Deviations
 
@@ -211,7 +212,7 @@ is when the dirtiest generator on the grid is dispatched.
   states the 2-4%/°C rule for the evaporating side and the DOE/PNNL split
   (1.7%/°F centrifugal, 1.2%/°F reciprocating) is stated for chilled-water supply
   temperature, so this card borrows nothing across the machine the way CHW-0005 had
-  to — a firmer ratio at the same MEDIUM confidence.
+  to, and its ratio is firmer.
 - **`min_load_for_eval` is entirely adopted; no source gates this test.** 40% is
   CHW-0004's and CHW-0005's floor on the same `chiller_load` point, so the three
   chiller rules read the load axis identically. Approach shrinks with heat flux, so
@@ -264,9 +265,8 @@ is when the dirtiest generator on the grid is dispatched.
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.
 - Operating states and preconditions are declared in frontmatter for host
-  enforcement, not encoded in the block graph. Severity 3, `method: rule`, and
-  MEDIUM confidence match CHW-0005 and the CHW chapter's other efficiency-loss
-  cards.
+  enforcement, not encoded in the block graph. Severity 3 and `method: rule` match
+  CHW-0005; CHW-0001, the chapter's other efficiency-loss card, has severity 3 too.
 
 ## Notes
 

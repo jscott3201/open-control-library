@@ -113,23 +113,23 @@ output. `persist` requires 15 minutes of continuous violation and
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. There is no savings term
-to publish, and the reference declines to claim one: raising the setpoint can require more fan power. The rule measures neither
-fan speed nor power, and the affinity law does not cube pressure. The recoverable energy is second-order — fan hours extended to
-chase zone temperatures, a supply air setpoint dropped to compensate for
-airflow that never arrives, and overrides layered on to quiet complaints.
-Confidence is MEDIUM rather than HIGH because the thresholds are published and
-the mechanism is well described, but nothing quantifies the impact and the test
-is only as good as the host's zone list.
+COMFORT_ENERGY, QUALITATIVE_ONLY. There is no savings term to publish, and the
+reference declines to claim one: raising the setpoint can require more fan power.
+The rule measures neither fan speed nor power, and the affinity law does not cube
+pressure. The recoverable energy is second-order — fan hours extended to chase zone
+temperatures, a supply air setpoint dropped to compensate for airflow that never
+arrives, and overrides layered on to quiet complaints. The thresholds are published
+and the mechanism is well described. Confidence is MEDIUM rather than HIGH because
+oversized minimum airflow setpoints in the zones can give the same alarm (diagnosis
+5), and because the test is only as good as the host's zone list.
 
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, MEDIUM confidence. No direct term, and the sign
-is not guaranteed: correcting the setpoint spends fan energy to buy back
-airflow. Any net credit comes from the compensating measures the starved
-condition provoked — extended fan schedules and a depressed SAT setpoint — both
-electric at the common site. Avoided-emissions basis: marginal operating
-emissions rate (MOER).
+Scope 2, QUALITATIVE_EMISSIONS. No direct term, and the sign is not guaranteed:
+correcting the setpoint spends fan energy to buy back airflow. Any net credit comes
+from the compensating measures the starved condition provoked — extended fan
+schedules and a depressed SAT setpoint — both electric at the common site.
+Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 

@@ -130,34 +130,32 @@ out morning start-up and the settling period after a setpoint change;
    requirements)
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads duct static pressure and damper commands; it measures no fan speed
-and no power. Preferred estimate for reducing an excessive setpoint is
-matched measured fan kW — metered power before/after at comparable airflow,
-damper demand and staging. Cubing a pressure ratio is dimensionally the
-wrong law (affinity relates power to speed), and cubing speeds across the
-setpoint change itself is also invalid: the change moves zone dampers,
-hence system resistance, away from the fixed system curve (homologous
-operating points, flow proportional to speed, site-calibrated fan model)
-where the affinity cube holds. Within one unchanged system curve, with
-measured speeds at that curve's operating points and metered power,
-`measured_fan_kw × [1 − (needed_speed/actual_speed)³]` bounds the excess;
-otherwise meter. The reference's 5–30% of fan energy is a population
-estimate for this correction class, not a site prediction. Climate-neutral.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-12). This rule reads duct static pressure
+and damper commands; it measures no fan speed and no power. Preferred estimate for
+reducing an excessive setpoint is matched measured fan kW — metered power
+before/after at comparable airflow, damper demand and staging. Cubing a pressure
+ratio is dimensionally the wrong law (affinity relates power to speed), and cubing
+speeds across the setpoint change itself is also invalid: the change moves zone
+dampers, hence system resistance, away from the fixed system curve (homologous
+operating points, flow proportional to speed, site-calibrated fan model) where the
+affinity cube holds. Within one unchanged system curve, with measured speeds at that
+curve's operating points and metered power, `measured_fan_kw × [1 −
+(needed_speed/actual_speed)³]` bounds the excess; otherwise meter. The reference's
+5–30% of fan energy is a population estimate for this correction class, not a site
+prediction. Climate-neutral.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Excess fan energy is purchased electricity: convert only the matched
-measured kWh difference for the setpoint change (metered fan power
-before/after at comparable airflow/damper demand/staging) at the marginal
-operating emissions rate (MOER) for the occupied hours. A speed-cube
-illustration along an unchanged system curve at homologous points is a
-separate fan-model exercise, not an estimate across the setpoint change,
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed. Excess fan energy is
+purchased electricity: convert only the matched measured kWh difference for the
+setpoint change (metered fan power before/after at comparable airflow/damper
+demand/staging) at the marginal operating emissions rate (MOER) for the occupied
+hours. A speed-cube illustration along an unchanged system curve at homologous
+points is a separate fan-model exercise, not an estimate across the setpoint change,
 and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY/HIGH with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging). The confidence, HIGH before, is MEDIUM because a healthy reset or pressure loop can still give the alarm (Host requirements, "False alarms that remain").
 
 - The reference's `dsp >= dsp_sp × high_sp_fraction` becomes a strict `>`:
   CDL has no `Reals.GreaterEqual`, the exact-equality case has measure zero on
