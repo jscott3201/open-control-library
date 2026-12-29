@@ -50,6 +50,7 @@ VALVES = """# Playbook: Valves
 """
 PUMPS = "# Playbook: Pumps\n\n## Step 1 — Verify the fault\n\n1. Read the run proof first.\n"
 CARD = "faults/ahu/AHU-0001/card.md"
+VECTOR_WORDS = dict(playbook_steps.VECTOR_WORDS)
 
 
 class PlaybookStepTests(unittest.TestCase):
@@ -57,6 +58,9 @@ class PlaybookStepTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.repo = Path(temporary.name)
+        words = mock.patch.dict(playbook_steps.VECTOR_WORDS, clear=True)  # of files that are not here
+        words.start()
+        self.addCleanup(words.stop)
         self.write("playbooks/stuck-valve.md", VALVES)
         self.write("playbooks/pump-faults.md", PUMPS)
 
@@ -76,6 +80,7 @@ class PlaybookStepTests(unittest.TestCase):
             (result.cards.steps, result.cards.items, result.cards.other_documents),
             (steps, items, other_documents),
         )
+        self.assertEqual(result.cards.files, bool(steps))
 
     def refuse(self, text, *messages):
         self.assertEqual(
@@ -580,6 +585,9 @@ class PlaybookStepTests(unittest.TestCase):
                 steps = playbook_steps.read_playbook(f"## Step 1 — One\n\n{text}\n1. A a\n").steps
                 self.assertEqual((list(steps), len(steps["1"].items)), (["1"], 1))
         self.assertIn("2", playbook_steps.read_playbook("  ## Step 2 — Two\n").steps)
+        # Far in, it goes on with a paragraph too.
+        steps = playbook_steps.read_playbook("## Step 1 — One\n\nText\n    ## Step 2 — Two\n").steps
+        self.assertEqual(list(steps), ["1"])
 
     def test_a_deep_item_is_cited_by_all_its_numbers(self):
         self.edit("   2. Check the signal", "      1. Look at the wire first.\n   2. Check the signal")
@@ -610,6 +618,107 @@ class PlaybookStepTests(unittest.TestCase):
         self.edit("2. Check the linkage of the damper.", "2. The damper:\n   1. Check its linkage.")
         self.assertEqual(problems(), [])
 
+    def test_an_item_ends_where_its_text_does(self):
+        for body, texts in (
+            ("1. A\n\n```\ncode\n```\nMore.\n", ["A"]),
+            ("1. A\n```\ncode\n```\nMore.\n", ["A"]),
+            ("1. A\n### Group\nMore.\n", ["A"]),
+            ("1. A\n\n        code\n\n2. B\n", ["A", "B"]),
+            ("1. A\n   goes on.\n", ["A goes on."]),
+        ):
+            with self.subTest(body=body):
+                steps = playbook_steps.read_playbook(f"## Step 1 — One\n\n{body}").steps
+                self.assertEqual([item.text for item in steps["1"].items], texts)
+
+    def test_where_code_begins_and_ends(self):
+        for body, items in (
+            # A paragraph does not go on after code, so this number begins a list.
+            ("Text.\n```\ncode\n```\n2. B b\n", [("2", "B b")]),
+            # A fence with a word behind it does not close the code.
+            ("```\n``` sh\n1. A a\n```\n2. B b\n", [("2", "B b")]),
+            # Three backticks inside a sentence begin no code.
+            ("```oce fmt``` is a command.\n\n1. A a\n", [("1", "A a")]),
+            ("```oce``` and ```fmt```\n\n1. A a\n", [("1", "A a")]),
+            # Four columns in is code, inside an entry too, and a fence there is part of it.
+            ("Text.\n\n    9. A a\n\n1. B b\n", [("1", "B b")]),
+            ("1. A a\n\n       9. B b\n\n2. C c\n", [("1", "A a"), ("2", "C c")]),
+            ("Text.\n\n    ```\n\n1. A a\n", [("1", "A a")]),
+            # Near: less than that is a list, and in a paragraph the text only goes on.
+            ("1. A a\n\n      1. B b\n", [("1", "A a"), ("1.1", "B b")]),
+            ("Text.\n\n   1. A a\n", [("1", "A a")]),
+            ("Text\n    1. A a\n", []),
+            # A line at the margin that goes on with a paragraph leaves the list open.
+            ("1. A a\nlazy.\n   1. B b\n", [("1", "A a"), ("1.1", "B b")]),
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(self.items(body), items)
+
+    def test_which_headings_are_steps_branches_and_sections(self):
+        playbook = playbook_steps.read_playbook(VALVES)
+        self.assertEqual(list(playbook.steps), ["1", "2", "2A", "3"])
+        self.assertEqual(playbook.sections, {"Playbook: Valves", "Too much water"})
+        self.assertEqual(list(playbook_steps.read_playbook("# Step 1 — One\n").steps), ["1"])
+        # A letter below a section that is no step is no branch.
+        self.assertEqual(playbook_steps.read_playbook("## Other\n\n### A. Valve\n").steps, {})
+
+    def test_the_numbers_of_a_list_follow_each_other(self):
+        def problems(old, new):
+            self.edit(old, new)
+            self.write(CARD, "No reference.")
+            return playbook_steps.check(self.repo).failures
+
+        file = "playbooks/stuck-valve.md: "
+        for old, new, message in (
+            ("2. **Leaking valve (AHU-0014/0015):** command it shut and watch the coil.\n", "",
+             "Step 1 has item 3 where item 2 is due"),
+            ("1. Trend both", "2. Trend both", "Step 1 has 2 items 2: a number stands once in a step"),
+            ("1. This item stands", "0. This item stands", "Step 2 has item 0 where item 1 is due"),
+            ("   2. Check the signal", "   3. Check the signal", "Step 2A has item 1.3 where item 1.2 is due"),
+            ("2. Release the cooling", "3. Release the cooling", "Step 3 has item 3 where item 2 is due"),
+        ):
+            with self.subTest(new=new):
+                self.assertEqual(problems(old, new), [f"{file}{message} (C-16)"])
+        # Near: numbers below a bullet cannot be cited, so they may be those of another list.
+        self.assertEqual(problems("## Step 2 —", "- In this order:\n  1. One.\n  2. Two.\n\n## Step 2 —"), [])
+
+    def test_a_second_number_without_its_word_is_refused(self):
+        item = 'Step 1 "Verify the fault", item 1 "Trend both valves"'
+        for text, form in (
+            (f'{item} and 9 "No such item"', "and 9"),
+            (f"{item} to 9", "to 9"),
+            (f"{item} or 9", "or 9"),
+            (f"{item}, 2 and 3", ", 2"),
+            (f"{item}–3", "–3"),
+            ('Step 1 "Verify the fault" and 9 "No such step"', "and 9"),
+            ('Step 1 "Verify the fault"\nand 2A', "and 2A"),
+        ):
+            with self.subTest(text=text):
+                self.refuse(
+                    f"`stuck-valve`, {text}.",
+                    f'1: Step 1 "Verify the fault": "{form}" after it has no "Step" or "item" and no words'
+                    " of its own",
+                )
+        # Near: a measurement, a number after other words, and one in the next sentence.
+        for text in (f"{item}, 5 K above it", f"{item} and then 9 more", f"{item}. 9 of them"):
+            with self.subTest(text=text):
+                self.accept(f"`stuck-valve`, {text}.", items=1)
+
+    def test_a_reference_in_the_text_of_a_link_is_refused(self):
+        after = "is the text of a link: write the reference beside the link"
+        for words, form in (
+            ("Step 9", "Step 9"),
+            ("see step\ntwo", "step two"),
+            ('Step 1 "Verify the fault", item 9 "No such item"',
+             'Step 1 "Verify the fault", item 9 "No such item"'),
+        ):
+            with self.subTest(words=words):
+                self.refuse(f"Text.\n[{words}](../../../playbooks/stuck-valve.md).", f'2: "{form}" {after}')
+                self.assert_inside(f"[{words}](stuck-valve.md).", f'"{form}" {after}')
+                self.write("playbooks/pump-faults.md", PUMPS)
+        # Near: the name of the playbook, and a link to something else, whose text is read.
+        self.accept("The [valve steps](../../../playbooks/stuck-valve.md).", steps=0)
+        self.assert_form("[Step 9](#below)", "Step 9")
+
     def test_a_section_is_cited_by_its_title(self):
         for text in (
             '`stuck-valve`, "Too much water".',
@@ -625,6 +734,10 @@ class PlaybookStepTests(unittest.TestCase):
             (
                 '`stuck-valve`, "Verify the fault".',
                 'stuck-valve: "Verify the fault" is Step 1: cite it as a step',
+            ),
+            (
+                '`stuck-valve`,\n"Too much waters".',
+                'stuck-valve: the playbook has no section "Too much waters"',
             ),
             (
                 '[gone](../../../playbooks/gone.md), "Too much water".',
@@ -660,6 +773,7 @@ class PlaybookStepTests(unittest.TestCase):
             f"See {other} of [valves](stuck-valve.md).",
             f"[valves](stuck-valve.md) \u2014 when {own} of this guide says so.",
             f"Use [valves](stuck-valve.md) after this playbook's {own}.",
+            f"In the `pump-faults` playbook, {own}.",
         ):
             with self.subTest(text=text):
                 result = self.inside(text)
@@ -691,6 +805,13 @@ class PlaybookStepTests(unittest.TestCase):
                 self.assertIn("is no reference that can be checked", failures[0])
         # A heading that is not written as one of a step is no reference either.
         self.assertIn('"Step 2" is no reference', self.inside("## Step 2: Remote fix").failures[0])
+        for heading in ("## Step 2 — Two", "  ## Step 2 — Two", "# Step 2 — Two"):
+            with self.subTest(heading=heading):
+                self.assertEqual(self.inside(heading).failures, [])
+
+    def test_the_line_of_a_finding_after_a_name_that_wraps(self):
+        (failure,) = self.inside("Read this\nplaybook.\nGo to Step 9.").failures
+        self.assertIn('playbooks/pump-faults.md:9: "Step 9" is no reference', failure)
 
     def test_a_reference_inside_a_playbook_says_which_playbook_it_means(self):
         step = 'Step 1 "Verify the fault"'
@@ -708,6 +829,10 @@ class PlaybookStepTests(unittest.TestCase):
         for text in (
             f"In the Stuck Valve playbook, {step}.",
             f"Do {step}, as the valve guide says.",
+            f"Once this guide is done, do {step} of the Stuck Valve guide.",
+            f"Do {step} of the Stuck Valve Playbook.",
+            f"Do {step}, as both guides say.",
+            f"As [pumps](pump-faults.md), {step} of the Stuck Valve guide.",
         ):
             with self.subTest(text=text):
                 self.assert_inside(
@@ -715,7 +840,13 @@ class PlaybookStepTests(unittest.TestCase):
                     f"{step}: its paragraph names a playbook in words:"
                     ' link that playbook, or write "of this playbook" after the reference',
                 )
+        # The link right before a reference is what it belongs to, but not when the sentence goes on so.
+        self.assertIn(
+            "its paragraph names a playbook in words",
+            self.inside(f"[valves](stuck-valve.md) {step} of the Cooling Tower guide.").failures[0],
+        )
         for text in (
+            f"After the tower guide, see [valves](stuck-valve.md) {step}.",
             f"Read [valves](stuck-valve.md). Then do {step} of this playbook.",
             f"Do {step}. The valve guide is another.",
             f"Read [valves](stuck-valve.md).\n\nThen do {step}.",
@@ -745,6 +876,42 @@ class PlaybookStepTests(unittest.TestCase):
                 failures, counts = self.vectors(f"Repaired ({cited}). Then clear.", {cited: (title, words)})
                 self.assertEqual(failures, [])
                 self.assertEqual((counts.files, counts.steps, counts.items), (1, 1, 1))
+        self.assertEqual(self.vectors("No step.", {})[1].files, 0)
+
+    def test_the_words_before_a_number_in_the_vectors_name_one_list(self):
+        cited = "playbook Step 2A, Actuator item 2"
+        words = {cited: ("Valve stuck open", "Check the signal")}
+        for old, new, count in (
+            ("**Actuator:**", "**Actuators:**", 0),
+            ("2. Check the linkage of the damper.", "2. **Actuator again:** look.", 2),
+        ):
+            with self.subTest(new=new):
+                self.edit(old, new)
+                self.assertEqual(
+                    self.vectors(f"Repaired ({cited}).", words)[0],
+                    [
+                        f'"{cited}" of stuck-valve: {count} items have words in bold that begin with'
+                        ' "Actuator"'
+                    ],
+                )
+
+    def test_a_second_number_in_the_vectors_is_refused(self):
+        for cited in ("playbook step 1.1", "playbook Step 2A, Actuator item 1"):
+            for more in (" and 2.9", " to 2.9", ", 2.9", "-9", "(b)", " (b)", " or 9", "–9", " through 9", "/9"):
+                with self.subTest(cited=cited, more=more):
+                    failures = self.vectors(f"Repaired ({cited}{more}).", {})[0]
+                    self.assertTrue(failures)
+                    for failure in failures:
+                        self.assertIn("is no reference that can be checked", failure)
+
+    def test_words_for_vectors_that_are_gone_are_refused(self):
+        self.write(CARD, "No reference.")
+        where = "faults/ahu/AHU-0009/vectors.json"
+        with mock.patch.dict(playbook_steps.VECTOR_WORDS, {where: {}}):
+            self.assertEqual(
+                playbook_steps.check(self.repo).failures,
+                [f"{where}: VECTOR_WORDS has the file, which is not there (C-16)"],
+            )
 
     def test_a_wrong_reference_in_the_vectors_is_refused(self):
         trend = ("Verify the fault", "Trend both valves")
@@ -782,6 +949,12 @@ class PlaybookStepTests(unittest.TestCase):
             ("See step 2.1.", "step 2"),
             ("See Step\n2.", "Step 2"),
             ("See item 4.", "item 4"),
+            ("See step no. 4.", "step no. 4"),
+            ("See step number 4.", "step number 4"),
+            ("See step nine.", "step nine"),
+            ("See entry 9 of the playbook.", "entry 9"),
+            ("See the second entry of the playbook.", "entry of the playbook"),
+            ("See the steps in that valve guide.", "steps in that valve guide"),
             ("See items 2 and 3.", "items 2"),
             ("See the playbook's on-site steps.", "playbook's on-site steps"),
             ("See the guide, second entry.", "guide, second entry"),
@@ -852,6 +1025,7 @@ class PlaybookStepTests(unittest.TestCase):
         with (
             contextlib.redirect_stdout(output),
             mock.patch.object(sys, "argv", ["registry.py"]),
+            mock.patch.dict(playbook_steps.VECTOR_WORDS, VECTOR_WORDS),
             mock.patch.object(playbook_steps, "check", wraps=playbook_steps.check) as check,
         ):
             runpy.run_path(str(registry.REPO / "tools/lint/registry.py"), run_name="__main__")
@@ -906,8 +1080,10 @@ class RepositoryTests(unittest.TestCase):
         result = self.change_every_playbook(
             r"^(\d+)\. ", lambda match: f"{int(match[1]) + 1}. "
         )
+        failures = [failure for failure in result.failures if " is due (C-16)" not in failure]
+        self.assertLess(len(failures), len(result.failures))
         # Two of the three in the vectors name the list by its words, so they still lead to their item.
-        self.assertEqual(len(result.failures), result.cards.items + result.inside.items + 1)
+        self.assertEqual(len(failures), result.cards.items + result.inside.items + 1)
 
     def test_a_wrong_reference_planted_in_a_real_file_is_refused(self):
         playbook, card = "playbooks/", "faults/ahu/"
@@ -932,18 +1108,35 @@ class RepositoryTests(unittest.TestCase):
                 path.write_text(before, encoding="utf-8")
                 self.assertTrue(any(message in failure for failure in failures), failures)
 
+    def test_an_item_left_out_of_a_real_list_is_refused(self):
+        """The page would show the cited item 5 as item 4."""
+        path = self.repo / "playbooks/economizer-failure.md"
+        text = path.read_text(encoding="utf-8")
+        without = re.sub(r"\n4\. RTUs: verify barometric.*?(?=\n5\. )", "", text, flags=re.DOTALL)
+        self.assertNotEqual(text, without)
+        path.write_text(without, encoding="utf-8")
+        self.assertEqual(
+            playbook_steps.check(self.repo).failures,
+            ["playbooks/economizer-failure.md: Step 3 has item 5 where item 4 is due (C-16)"],
+        )
+
     def test_two_lists_of_a_step_with_the_same_numbers_are_refused(self):
         """AHU-0031, AHU-0036 and VAV-0002 cite items below the first list of this step."""
         path = self.repo / "playbooks/missing-reset.md"
         text = path.read_text(encoding="utf-8")
         # The two lists as they were, with the cited item 2 and another item 2 above it.
-        first, cited = "- **Speed above the command", "2. Read AHU-0024's completed-day"
+        first, cited = "- Check in this order:\n", "\n2. Read AHU-0024's completed-day"
         for old in (first, cited):
             self.assertIn(old, text)
-        path.write_text(text.replace(first, "2. **Speed above the command"), encoding="utf-8")
+        before, _, after = text.partition(first)
+        lists = re.sub(r"^  ([123]\. )", r"\1", after, flags=re.MULTILINE)
+        path.write_text(before + lists, encoding="utf-8")
         self.assertEqual(
             playbook_steps.check(self.repo).failures,
-            ["playbooks/missing-reset.md: Step 1 has 2 items 2: a number stands once in a step (C-16)"],
+            [
+                f"playbooks/missing-reset.md: Step 1 has 2 items {n}: a number stands once in a step (C-16)"
+                for n in (1, 2, 3)
+            ],
         )
 
 

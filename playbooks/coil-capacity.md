@@ -127,5 +127,6 @@ SAT.
   Step 1 "Verify the fault and clear the cheap explanations first" of this guide, and any
   SAT or MAT reading that fails them.
 - [stuck-actuator](stuck-actuator.md) — when Step 3 "On-site service: separate valve,
-  flow, coil, and plant", item 1 "Did the valve move?", of this guide proves it did not.
+  flow, coil, and plant", item 1 "Did the valve move?", of this guide proves the valve
+  did not move.
 - [simultaneous-hc](simultaneous-hc.md) — when a fighting source is proven.

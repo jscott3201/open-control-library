@@ -10,7 +10,7 @@ else. So a reference quotes the title of the step, and the first words of an ite
 
 It reads every Markdown file under `faults/`, `routines/` and `playbooks/`, and compares the number and
 title of the step and the number and first words of the item. A number stands once in a step, so a
-playbook with two items of one number in a step is refused. The other forms of a reference that it
+playbook with two items of one number in a step, or with a number left out, is refused. The other forms of a reference that it
 knows are refused, and with them some prose that only looks like one; SCHEMA.md lists both.
 
 A section of a playbook that is no step is cited by its title, right after the playbook and a comma.
@@ -63,7 +63,8 @@ FRONT_MATTER = re.compile(r"---\n.*?^---$", re.DOTALL | re.MULTILINE)
 KEY = re.compile(r"[a-z_]+:")
 HEADING = re.compile(r" {0,3}(#{1,6})[ \t]+(.*)")
 STEP_HEADING = re.compile(r"^ {0,3}#{1,2}[ \t]+Step \d+ — ", re.MULTILINE)
-CODE_FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})")
+# Three backticks with another one behind them in the line are code inside a sentence.
+CODE_FENCE = re.compile(r"[ \t]*(`{3,}(?!.*`)|~{3,})")
 # The next sentence begins with anything but a small letter, and no abbreviation ends one.
 SENTENCE_END = re.compile(
     r"(?<!\b[Ee]\.g)(?<!\b[Ii]\.e)(?<!\bvs)(?<!\bcf)[.!?][)\]\"”*_]*(?=\s+[^a-z\s]|\s*$)"
@@ -77,6 +78,9 @@ MEASUREMENT = (
 )
 NUMBER = r"(?:one|two|three|four|five|six|seven|eight|nine|ten)"
 ORDINAL = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|next)"
+# What joins a second number to a first: "2.1 and 2.9", "2.1-9".
+JOINED = r"(?:\s*(?:[,;&+/~…–—-]|\b(?:and|or|to|through|until)\b))+\s*"
+SECOND_NUMBER = re.compile(rf"{JOINED}(?!{MEASUREMENT})\d+(?:\.\d+)*[A-Z]?", re.IGNORECASE)
 # A pointer to a step or an item in words. Only after a reference is it sure to mean a playbook.
 IN_WORDS = re.compile(
     rf"\bentr(?:y|ies)\s+(?:(?:no\b\.?|number)\s*)?\d"
@@ -87,12 +91,19 @@ IN_WORDS = re.compile(
 
 # The references in `vectors.json`: "playbook step 2.1", and "playbook Step 3, COP item 1" for entry 1
 # below the item of Step 3 whose words in bold begin with "COP".
-IN_VECTORS = re.compile(r"\bplaybook [Ss]tep (\d+[A-Z]?)(?:\.(\d+(?:\.\d+)*)|, (\w+) item (\d+))(?![\w.]*\w)")
+# A second number behind it, or a letter in parentheses, makes it another form.
+IN_VECTORS = re.compile(
+    r"\bplaybook [Ss]tep (\d+[A-Z]?)(?:\.(\d+(?:\.\d+)*)|, (\w+) item (\d+))(?![\w.]*\w)"
+    rf"(?!{JOINED}\d|\s*\(\w\))"
+)
 # What else in a sentence of `vectors.json` is a number of a step or an item. "The command steps 20% up" is
 # none, so "steps" counts only after a playbook.
 OTHER_IN_VECTORS = re.compile(
     rf"\b(?:step|items?)[\s#*_-]*(?:(?:no\b\.?|number)\s*)?(?!{MEASUREMENT})\d"
-    r"|\b(?:playbook|guide)\b[^.!?]*?\b(?:steps?|items?|entry|entries)\b",
+    rf"|\b(?:step|items?)\s+(?:(?:no\.|number)\s+)?{NUMBER}\b"
+    r"|\bentr(?:y|ies)\s+(?:(?:no\b\.?|number)\s*)?\d"
+    r"|\b(?:playbook|guide)\b[^.!?]*?\b(?:steps?|items?|entry|entries)\b"
+    r"|\b(?:steps?|items?|entry|entries)\s+(?:of|in)\s+(?:[\w-]+\s+){0,3}(?:playbook|guide)\b",
     re.IGNORECASE,
 )
 # The title of the step and the first words of the item that each of them means.
@@ -201,14 +212,26 @@ class Playbook:
     steps: dict[str, Step] = field(default_factory=dict)
     sections: set[str] = field(default_factory=set)
 
-    def repeated(self) -> list[str]:
-        """The items whose number stands more than once in their step."""
-        return [
-            f"Step {label} has {count} items {number}: a number stands once in a step"
-            for label, step in self.steps.items()
-            for number, count in Counter(item.number for item in step.items).items()
-            if count > 1
-        ]
+    def misnumbered(self) -> list[str]:
+        """The items whose number stands twice in their step, or does not follow the one before it.
+
+        A page numbers a list on from its first entry, whatever the numbers of the others are.
+        """
+        problems = []
+        for label, step in self.steps.items():
+            repeated = {n: c for n, c in Counter(item.number for item in step.items).items() if c > 1}
+            problems += [
+                f"Step {label} has {count} items {number}: a number stands once in a step"
+                for number, count in repeated.items()
+            ]
+            last = Counter()  # the last number of each list, by the numbers around it
+            for item in step.items if not repeated else ():
+                list_, _, number = item.number.rpartition(".")
+                if int(number) != last[list_] + 1:
+                    due = item.number.removesuffix(number) + str(last[list_] + 1)
+                    problems.append(f"Step {label} has item {item.number} where item {due} is due")
+                last[list_] = int(number)
+        return problems
 
 
 def read_playbook(text: str) -> Playbook:
@@ -228,9 +251,14 @@ def read_playbook(text: str) -> Playbook:
 
     for line in text.expandtabs(4).splitlines():
         indent = len(line) - len(line.lstrip())
+        # Four columns inside the entry it stands in, a line is code, or goes on with a paragraph.
+        far_in = indent >= 4 + max((column for column, _ in around if column <= indent), default=0)
         if fence:
             if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
                 fence = ""
+        elif far_in and line.strip() and not is_open:
+            leave(indent)
+            item = None
         elif mark := CODE_FENCE.match(line):
             fence, item, is_open = mark[1], None, False
         elif heading := HEADING.match(line):
@@ -256,7 +284,8 @@ def read_playbook(text: str) -> Playbook:
             item, is_open = None, False
         elif (marker := MARKER.match(line)) and not (
             # As in block_starts: this number only begins the next line of a paragraph.
-            marker[1] not in (None, "1") and is_open and indent >= (around[-1][0] if around else 0)
+            far_in
+            or marker[1] not in (None, "1") and is_open and indent >= (around[-1][0] if around else 0)
         ):
             leave(indent)
             item, is_open = None, True
@@ -376,7 +405,17 @@ def check_text(
     def slug(match: re.Match) -> str:
         return f"@{match[1]}@" + "\n" * match[0].count("\n")
 
-    text = PLAYBOOK_PATH.sub(slug, PLAYBOOK_LINK.sub(slug, text.replace('\\"', '"')))
+    text = text.replace('\\"', '"')
+    for link in (PLAYBOOK_LINK, SIBLING_LINK) if own else (PLAYBOOK_LINK,):
+        for match in link.finditer(text):
+            words = match[0][: match[0].index("](")]
+            if form := REFERENCE.search(words) or unknown_form.search(words):
+                line = text.count("\n", 0, match.start()) + 1
+                failures.append(
+                    f'{where}:{line}: "{" ".join(form[0].split())}" is the text of a link:'
+                    " write the reference beside the link (C-16)"
+                )
+    text = PLAYBOOK_PATH.sub(slug, PLAYBOOK_LINK.sub(slug, text))
     if own:
         text = STEP_HEADING.sub(lambda match: " " * len(match[0]), text)
         text = SIBLING_LINK.sub(slug, text)
@@ -437,9 +476,12 @@ def check_text(
                     f"{cited}: it may belong to {own} or {playbook}:"
                     ' name its playbook right after it, with "of" ("of this playbook")'
                 )
-        if own and not earlier:
-            in_words = re.sub(rf"{name}\s+(?:playbook|guide)", blank, others[:sentence_end])
-            if re.search(r"\b(?:playbook|guide)\b", in_words):
+        if own:
+            # "this playbook" earlier in the paragraph does not say that this reference is in it. A link
+            # right before the reference does, unless the sentence goes on to another playbook.
+            words = others[0 if playbook == own else match.end() : sentence_end]
+            words = re.sub(rf"{name}\s+(?i:playbook|guide)", blank, words)
+            if re.search(r"\b(?:playbook|guide)s?\b", words, re.IGNORECASE):
                 return "", (
                     f"{cited}: its paragraph names a playbook in words:"
                     " link that playbook, or write \"of this playbook\" after the reference"
@@ -457,6 +499,12 @@ def check_text(
         for match in found:
             label, title = match[1], quoted(match[2])
             cited = f'Step {label} "{title}"'
+            if second := SECOND_NUMBER.match(block, match.end()):
+                form = " ".join(second[0].split())
+                report(
+                    start + match.start(),
+                    f'{cited}: "{form}" after it has no "Step" or "item" and no words of its own',
+                )
             items = [(n, quoted(w)) for n, w in re.findall(ITEM, match[3])]
             counts.items += len(items)
             playbook, problem = playbook_of(match, block, others, cited)
@@ -562,10 +610,13 @@ def check_vectors(
 def check(repo: Path) -> Result:
     result = Result()
     playbooks = {}
+    for where in VECTOR_WORDS:
+        if not (repo / where).is_file():
+            result.failures.append(f"{where}: VECTOR_WORDS has the file, which is not there (C-16)")
     for path in sorted((repo / "playbooks").glob("*.md")):
         try:
             playbooks[path.stem] = playbook = read_playbook(path.read_text(encoding="utf-8"))
-            problems = playbook.repeated()
+            problems = playbook.misnumbered()
         except ValueError as error:
             playbooks[path.stem] = Playbook()
             problems = [str(error)]

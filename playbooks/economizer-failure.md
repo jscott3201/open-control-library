@@ -108,7 +108,7 @@ them. RTU-0005 is the same finding on a rooftop unit.
 3. The fault should clear within 24 hours. For AHU-0017 and AHU-0034, count a
    clear result only after `yTempDeltaOk` has been true for the whole
    `alarm_delay` (30 min) in the weather that rule needs (Step 1 "Verify the
-   fault", item 1 "Wait for favorable conditions"): a false
+   fault"): a false
    `yFault` at a small temperature difference says nothing about the repair.
 4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
    affected siblings is assumed.

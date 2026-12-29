@@ -36,17 +36,18 @@ reset on a day that should move the setpoint.
 Compare the duct pressure with its setpoint. If it is no more than 25 Pa or 10% above,
 whichever is more, the fan follows: go on with the steps below. If it is higher, read the
 speed at the drive itself, because a frozen feedback point looks the same. Use percent of
-full speed for the speed, the command and the minimum. Check in this order:
+full speed for the speed, the command and the minimum.
 
-- **The fan is at its minimum speed:** it cannot go lower, and a lower setpoint changes
-   nothing. The minimum of the drive can be above the one in the controller: a speed of 30%
-   at a command of 20% is then not a drive in hand. A heating or cooling stage can also
-   hold the speed up. Check whether the minimum is higher than the fan, its motor and the
-   stage need.
-- **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
-   runs on its bypass. Find out why, then put it back in automatic.
-- **Speed equal to the command, both above minimum:** the pressure loop was left in manual
-   or its output is overridden. Release it.
+- Check in this order:
+  1. **The fan is at its minimum speed:** it cannot go lower, and a lower setpoint changes
+     nothing. The minimum of the drive can be above the one in the controller: a speed of 30%
+     at a command of 20% is then not a drive in hand. A heating or cooling stage can also
+     hold the speed up. Check whether the minimum is higher than the fan, its motor and the
+     stage need.
+  2. **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
+     runs on its bypass. Find out why, then put it back in automatic.
+  3. **Speed equal to the command, both above minimum:** the pressure loop was left in manual
+     or its output is overridden. Release it.
 
 Then wait until the pressure is back at its setpoint, and judge the setpoint again.
 
