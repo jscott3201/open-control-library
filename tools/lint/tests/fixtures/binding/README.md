@@ -650,12 +650,12 @@ comparison with AHU-0019 out of AHU-0035, the script reproduced every committed 
 envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
-For #539, which changes the confidence of VAV-0001, AHU-0016 and FCU-0007 to MEDIUM and has FCU-0007
-say that a missing log of commissioning tests does not block the rule, the script reproduced every
-committed lock on base `2cb1263d`. On the branch the `base` requests of these three rules moved, on
-`c` alone. Their 3 envelopes and the registry digest moved with them. Every other request is
-byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
-digest is still `91f12e39`).
+For #539, which changes the confidence of VAV-0001, AHU-0016 and FCU-0007 to MEDIUM, has FCU-0007
+say that a missing log of commissioning tests does not block the rule, and corrects how VAV-0006
+quotes a playbook step, the script reproduced every committed lock on base `2cb1263d`. On the branch
+the `base` requests of these four rules moved, on `c` alone. Their 4 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
 
 ## Re-freezes
 
@@ -769,8 +769,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `9bff08c1f3a3a2d0aa338bd0e6e0a5ab080700863aebb516c68feb07a6dd0e90` |
-| 165 private answer envelopes | `b85f9efe450ee0df025914d01e02c335e07d962db3bdc36551fa8d8eea9060bd` |
+| 165 complete requests, as frozen | `ed106623684d56499928b6fff7f02ea694eb97979e692751a9117bfe2138fc66` |
+| 165 private answer envelopes | `59a3712bcabc5a0034bf5408e98619fc8d7aee1f311cfc5b80ec369ee3783177` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
