@@ -46,7 +46,7 @@ energy_impact:
   affected_subsystem: Entire AHU energy during unoccupied run
   savings_range: 3-16% site energy (PNNL-25985); 100% of AHU energy while the fault is active
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kw = ahu_fan_design_kw × (sf_speed/100)³ + active heating/cooling"
+  runtime_estimation: "waste_kw = metered fan power + active heating/cooling. Without a meter, ahu_fan_design_kw × (sf_speed/100)³ is only an estimate of the fan power: a cube of speed along a fixed system curve"
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
@@ -105,9 +105,11 @@ would alarm 15 minutes later, which is why the preconditions leave planned runs 
 ## Energy Impact
 
 CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. While active, the entire
-AHU draw is waste: `waste_kw = ahu_fan_design_kw × (sf_speed/100)³ + active
-heating/cooling` (cubed fan law on speed; thermal penalty typically 1.5–3× the
-fan energy). Savings range 3–16% of site energy (PNNL-25985 EEM-04 shortened
+AHU draw is waste: the metered fan power plus the active heating or cooling
+(thermal penalty typically 1.5–3× the fan energy). Without a meter,
+`ahu_fan_design_kw × (sf_speed/100)³` is only an estimate of the fan power: a
+cube of speed along a fixed system curve. Savings range 3–16% of site energy
+(PNNL-25985 EEM-04 shortened
 schedules / EEM-16 night setbacks). Climate-neutral: waste scales with
 operating hours, not weather. Prevalence ~15%.
 

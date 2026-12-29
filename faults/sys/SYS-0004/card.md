@@ -42,7 +42,7 @@ energy_impact:
   affected_subsystem: Exhaust fan energy + conditioning
   savings_range: "100% fan energy while active; 0.5-3% site energy (PNNL-25985, EEM-07); ~35% prevalence (PNNL RetuningOpps S08)"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = ef_rated_kw × (ef_speed/100)³ + conditioning penalty"
+  runtime_estimation: "waste_kw = metered fan power + conditioning penalty. Without a meter, ef_rated_kw × (ef_speed/100)³ is only an estimate of the fan power: a cube of speed along a fixed system curve"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
@@ -115,8 +115,10 @@ The reference's four, in its order:
 ## Energy Impact
 
 CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-`waste_kw = ef_rated_kw × (ef_speed/100)³ + conditioning penalty`: the cube law
-on speed, plus the thermal cost of replacing what went out the roof. PNNL-25985
+The waste is the metered fan power plus the conditioning penalty, the thermal
+cost of replacing what went out the roof. Without a meter,
+`ef_rated_kw × (ef_speed/100)³` is only an estimate of the fan power: a cube of
+speed along a fixed system curve. PNNL-25985
 puts EEM-07 at 0.5-3% of site energy, modest per fan and additive because
 buildings have many of them and roughly a third have the problem. Climate
 sensitivity is heating-dominant: the fan does not care about the weather, the
@@ -176,7 +178,7 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 - **The rule sees run status, never speed or power.** `ef_speed` and
   `ef_rated_kw` in `runtime_estimation` are host-side; no such point is bound,
   and a VFD-driven fan idling at 20% trips this rule exactly as hard as one at
-  full speed while wasting an eighth of the energy. Accumulation and ranking are
+  full speed, although its motor draws far less. Accumulation and ranking are
   the host's.
 - Operating states and preconditions are declared in frontmatter for host
   enforcement rather than encoded in the block graph. There is no NO_EVAL logic

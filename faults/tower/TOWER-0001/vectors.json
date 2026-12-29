@@ -37,7 +37,7 @@
     },
     {
       "name": "part_load_high_approach_stays_silent",
-      "description": "The design result the fan gate exists for: approach 8.0 °C at 60% fan speed. That is a bigger approach than the fault scenario carries and it is healthy — the study found un-gated healthy approach spanning 1.6-13.3 °C, driven by nothing but VFD modulation at part load. The approach conjunct is true here and the fan conjunct alone blocks the alarm.",
+      "description": "The design result the fan gate exists for: approach 8.0 °C at 60% fan speed. That is a bigger approach than the fault scenario carries and it is healthy — the study found un-gated healthy approach spanning 1.6-13.3 °C, over runs that differ in fan speed, load and wet-bulb together. The approach conjunct is true here and the fan conjunct alone blocks the alarm.",
       "inputs": { "Entering_Condenser_Water_Temperature_Sensor": 32.0, "Outside_Air_Wet_Bulb_Temperature_Sensor": 24.0, "Motor_Speed_Sensor__Cooling_Tower_Fan": 60.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false },
