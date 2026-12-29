@@ -145,7 +145,7 @@ def check_text(text: str, where: str, playbooks: dict[str, dict[str, Step]], res
     before, after = re.compile(name), re.compile(rf",?\s+of\s+(?:the\s+)?{name}")
     called = rf"(?:\bplaybook|\bguide|{name})"
     unknown_form = re.compile(
-        r"\b(?:steps?|items?)[\s#*_-]+\d"
+        r"\b(?:steps?|items?)[\s#*_-]+(?:no\.\s*)?\d"
         r"|\bsteps?\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b"
         rf"|{called}(?:['’]s)?\s+(?:[\w-]+\s+){{0,3}}steps?\b"
         rf"|\bsteps?\s+(?:of|in)\s+(?:(?:the|its|that|this)\s+)?(?:[\w-]+\s+)?{called}",

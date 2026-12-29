@@ -676,6 +676,7 @@ symbols to them explicitly.
 | C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 | C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
+| C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and that item under its number. Text that looks like such a reference in another form is refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/` and `routines/`; that the step is about what the card says: `reader` |
 
 ### Prose
 
@@ -702,6 +703,27 @@ each card. Change the file, not the card, then run `python3 tools/lint/shared_te
 `python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
 last words of each text (`from` and `to`) where the text belongs. `counting-rules.yaml` holds the
 conditions of the eight rules that count starts or changes.
+
+**Steps of a playbook.** A number alone goes stale without a sign, because the step that has it now
+may be about something else. So a card quotes the title too (C-16):
+
+```markdown
+the `low-delta-t` playbook, Step 2 "Remote fix", item 4 "Check CHW differential pressure reset"
+Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbook
+```
+
+- The title is the whole heading after the number, without the rule ids at its end.
+- An item is quoted from its first word, with enough words that no other item of the step begins with
+  them: three or more, or all of the words in bold with which it begins. `item 2.1` is entry 1 of the
+  list below item 2. More items follow with a comma or "and", each with its words.
+- The playbook is the one named right after the reference with "of", or else the last one named before
+  it in the same paragraph or list entry: by a link, by its path, by its slug in backticks, or by its
+  slug before the word "playbook".
+- A step of another document stands right after its section (`§2.6.3 step 3`) or the word "original"
+  (`original Step 1.3`, for the numbers of the reference's own playbooks). The check counts these and
+  does not look them up.
+
+The lint prints how many references it checked. Compare the count when a card gains one.
 
 ## Diagrams: `diagram.svg`
 
@@ -1315,6 +1337,11 @@ without commas. Fault IDs are exactly the cards that bind this guide; cluster ID
 exactly the clusters that name it as their playbook. A cluster ID does not stand in
 for its members. Related cases and source notes belong outside the row.
 `tools/lint/catalog.py` checks both directions; the book links these IDs to their entries.
+
+A step is a heading `## Step <number> — <title>`, and a branch of it a heading
+`### <letter>. <title>`, which cards cite as `Step 2D`. Each number and letter stands once. Cards quote
+these titles and the first words of the items, so a change of either is made in the playbook and in
+every card that cites it (C-16).
 
 ## The data package
 

@@ -206,8 +206,9 @@ check the SAT reset when more than 25% of zones have reheat open and the
 fleet-average reheat command exceeds 50%.
 
 The remote fix is Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", of
-the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook: reduce the minimum to the lowest primary airflow the zone
-needs for ventilation, reviewing the heating maximum on dual-maximum boxes at the
-same time. Clearing this fault should also quiet VAV-0006 on the same box, since an
-oversized minimum is its diagnosis 1; it will not quiet VAV-0003, which reports a
-valve commanded open with the zone already warmer than its heating setpoint asks for.
+the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook: reduce
+the minimum to the lowest primary airflow the zone needs for ventilation, reviewing the
+heating maximum on dual-maximum boxes at the same time. Clearing this fault should also
+quiet VAV-0006 on the same box, since an oversized minimum is its diagnosis 1; it will
+not quiet VAV-0003, which reports a valve commanded open with the zone already warmer
+than its heating setpoint asks for.

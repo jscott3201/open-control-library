@@ -244,9 +244,9 @@ fuel-side counterpart. Convert only the host-estimated kWh change above.
   Diagnosis 4 is worse than invisible — it produces a plausible flat setpoint
   this rule reports as a missing reset, which is why Step 1 "Verify
   against the commissioned sequence", item 1 "Obtain the commissioned sequence", of the
-  `hydronic-dp-hws-reset` playbook asks where the sensor is. A loop cycling on and off around a fixed speed reads as
-  one steady speed, because the host feeds the last settled values through each
-  stop, so its verdict is NO_EVAL. And a reset written
+  `hydronic-dp-hws-reset` playbook asks where the sensor is. A loop cycling on and off
+  around a fixed speed reads as one steady speed, because the host feeds the last
+  settled values through each stop, so its verdict is NO_EVAL. And a reset written
   backwards is a working reset as far as a range test is concerned.
 
 ## Notes

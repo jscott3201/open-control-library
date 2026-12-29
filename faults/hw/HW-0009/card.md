@@ -228,7 +228,8 @@ and electric backup heat usually carries it badly.
   its hot water plant AFDD routine (§5.21.11) has no command-versus-status fault
   at all. The citations live in `source`.
 - `hot-water-plant-faults` Step 2 "Resolve operating and proof contradictions" covers
-  HW-0009: read the direction flag, then verify a real call to fire or investigate local authority and the status source.
+  HW-0009: read the direction flag, then verify a real call to fire or investigate local
+  authority and the status source.
 - **Name, severity 2, `category: PROTECTIVE` and `method: rule` are authored**,
   mirrored from PMP-0001 and VFD-0001, the library's other command-versus-proof
   cards. No published test vectors exist for this rule; every scenario in

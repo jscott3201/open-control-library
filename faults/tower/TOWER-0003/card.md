@@ -302,9 +302,9 @@ cell runs continuously can cycle its lag cell all afternoon and read healthy.
 
 Remediation follows the
 [cooling-tower-performance](../../../playbooks/cooling-tower-performance.md)
-playbook, Step 2E "Fan short-cycling": confirm the starts first, then the deadband, the staging and
-the minimum on/off times, then the drive and the mechanical inspection. The first
-two can be done before the truck roll.
+playbook, Step 2E "Fan short-cycling": confirm the starts first, then the deadband, the
+staging and the minimum on/off times, then the drive and the mechanical inspection. The
+first two can be done before the truck roll.
 
 If TOWER-0001 alarms on the same fan at the same time, check the run proof first.
 TOWER-0001 needs the fan above 95% for 30 min without a break, and a fan that

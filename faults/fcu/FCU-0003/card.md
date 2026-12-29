@@ -241,11 +241,11 @@ afternoon. Omit the rule on such a unit rather than bind it; that is the common
 case on older fan coils.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service,
-and Step 1 "Verify the fault", item 4 "SAT deviations", has the right instruction: rule out the plant first, because a
-CHW riser running warm produces this fault simultaneously on every fan coil it
-serves, and the fleet-wide pattern is the cheapest discriminator available. A
-single unit alarming alone points at the coil, the valve, or the fan on that
-unit; Step 3 "On-site service", item 1 "SAT deviations with adequate plant supply",
+and Step 1 "Verify the fault", item 4 "SAT deviations", has the right instruction: rule
+out the plant first, because a CHW riser running warm produces this fault simultaneously
+on every fan coil it serves, and the fleet-wide pattern is the cheapest discriminator
+available. A single unit alarming alone points at the coil, the valve, or the fan on
+that unit; Step 3 "On-site service", item 1 "SAT deviations with adequate plant supply",
 covers the coil work.
 
 ### Host requirements

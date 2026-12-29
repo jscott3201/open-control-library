@@ -219,8 +219,9 @@ watch `ef_status`. A fan on a local timeclock or a janitor's wall switch does no
 answer, and the
 [exhaust-fan-schedule-misalignment](../../../playbooks/exhaust-fan-schedule-misalignment.md)
 playbook files reprogramming that timer under Step 2 "Remote fix", item 3 "For exhaust
-fans controlled by standalone timers" — which it is not. Its own better answer is in the same step: an interlock relay that makes the
-exhaust follow supply status, a small capital job worth naming in the work order.
+fans controlled by standalone timers" — which it is not. Its own better answer is in the
+same step: an interlock relay that makes the exhaust follow supply status, a small
+capital job worth naming in the work order.
 
 Where this rule and SYS-0004 both fire on the same fan they are one problem
 with two views — SYS-0004 says the fan runs when the building is empty, this

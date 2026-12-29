@@ -279,9 +279,9 @@ alarm needs CO₂ or a measured outdoor-air flow. Check the minimum position
 setpoint before sending anyone to the roof — a minimum dialled up during a
 ventilation complaint is the most common high-side cause and a $0 desk fix,
 ahead of Step 3 "On-site service" of the
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook. If commanding the damper closed does not move the
-fraction, measure building pressure: an oversized exhaust fan reads the same as
-a stuck damper from these three points.
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook. If commanding
+the damper closed does not move the fraction, measure building pressure: an oversized
+exhaust fan reads the same as a stuck damper from these three points.
 
 ### Host requirements
 

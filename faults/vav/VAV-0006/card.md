@@ -194,7 +194,8 @@ once, while lowering one box's minimum flow fixes one box; the
 counting rule discriminates — more than half the boxes flagged points at the air
 handler, one to three at zone configuration. In Step 2 "Remote fix", item 3 "Enable a
 summer reheat lockout" is the quick fix. The durable one is Step 2 "Remote fix", item 1
-"Reduce the minimum airflow setpoint" (down to the ASHRAE 62.1 requirement); both are $0 and batchable.
+"Reduce the minimum airflow setpoint" (down to the ASHRAE 62.1 requirement); both are $0
+and batchable.
 
 The rule reads `zone_dmpr_pos` as evidence of what the box is doing, not what it
 was told. On boxes exposing only the damper command, a blade stuck open while

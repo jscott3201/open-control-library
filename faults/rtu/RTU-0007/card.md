@@ -258,9 +258,9 @@ marginal operating emissions rate (MOER) for the flagged hours.
   confirms the fix at the split returning within 20% of baseline while the
   rule alarms at 30%, so a coil cleaned back to 25% over clears the alarm
   without being fixed — the same trap as for RTU-0002 (Step 4 "Confirm
-  resolution", item 2 "Low cooling capacity"). The playbook carries this fault in its Applies-To row and also in
-  Step 1 "Verify the fault", item 5 "Condenser fouling", which reads
-  `yBaselineInvalid` before the split, and Step 3 "On-site service", item 3
+  resolution", item 2 "Low cooling capacity"). The playbook carries this fault in its
+  Applies-To row and also in Step 1 "Verify the fault", item 5 "Condenser fouling",
+  which reads `yBaselineInvalid` before the split, and Step 3 "On-site service", item 3
   "Condenser fouling".
 - **`clusters: []` and `suppressed_by: []`, both deliberate.** CLU-10
   (condenser-side degradation) is the water-side syndrome behind a shared

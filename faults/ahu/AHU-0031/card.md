@@ -331,7 +331,8 @@ the status of the bypass is read, an active bypass counts as a speed above the m
   enough to hide it. The same readings also come from a healthy box whose damper opens
   only between two readings. If the setpoint keeps moving while all dampers read low,
   look for a single zone that asks again and again (a rogue zone:
-  `missing-reset`, Step 1 "Verify the fault", item 2 "Read AHU-0024's completed-day verdict").
+  `missing-reset`, Step 1 "Verify the fault", item 2 "Read AHU-0024's completed-day
+  verdict").
 - With a design interval of more than 15 minutes, every fault of a unit with a reset, if
   the fan stops, the host starts fresh or the readings have a gap again and again, one
   interval plus 30 minutes apart or less. At an interval of 45 minutes that is every 75

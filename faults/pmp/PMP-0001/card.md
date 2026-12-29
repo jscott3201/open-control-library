@@ -255,10 +255,10 @@ Read `yRunOk` before reading `yFault`. On a lead/lag pair the standby pump's
 `yRunOk` is false for weeks at a time, and every `yFault = false` under it means
 "not evaluated", not "no problem". The
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook owns the
-service procedure — Step 6 "Separate pump delivery signatures" takes this fault and PMP-0002 together in the
-order that costs least: DP setpoint and reset sequence remotely, then closed
-isolation valves and a blocked strainer on site, then the impeller. Step 6
-"Separate pump delivery signatures", item 9 "For variable-primary CHW systems", is
-worth reading before deploying on a variable-primary chilled water plant, where
-a missing minimum-flow bypass deadheads the lead pump whenever the last AHU
-valve closes and presents as a fleet of these alarms.
+service procedure — Step 6 "Separate pump delivery signatures" takes this fault and
+PMP-0002 together in the order that costs least: DP setpoint and reset sequence
+remotely, then closed isolation valves and a blocked strainer on site, then the
+impeller. Step 6 "Separate pump delivery signatures", item 9 "For variable-primary CHW
+systems", is worth reading before deploying on a variable-primary chilled water plant,
+where a missing minimum-flow bypass deadheads the lead pump whenever the last AHU valve
+closes and presents as a fleet of these alarms.

@@ -253,11 +253,10 @@ is when the dirtiest generator on the grid is dispatched.
   CLU-06 member, for the common evaporator condition that drives kW/ton up
   as the cluster describes.
 - **`playbooks: [chiller-efficiency]`.** The Applies-To row names CHW-0006
-  individually. In `chiller-efficiency`, Step 5 "Then evaluate efficiency, reset, delta-T, and approach",
-  item 4 "Compare condenser (CHW-0005) and evaporator (CHW-0006) approaches",
-  compares the two; Step 6 "On-site service after controls and sensors are
-  cleared", item 2 "High evaporator approach", gives the evaporator-side
-  remediation.
+  individually. In `chiller-efficiency`, Step 5 "Then evaluate efficiency, reset,
+  delta-T, and approach", item 4 "Compare condenser (CHW-0005) and evaporator (CHW-0006)
+  approaches", compares the two; Step 6 "On-site service after controls and sensors are
+  cleared", item 2 "High evaporator approach", gives the evaporator-side remediation.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.
