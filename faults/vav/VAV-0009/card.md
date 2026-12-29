@@ -165,16 +165,16 @@ direction flags narrow it further.
 
 ## Energy Impact
 
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. Leak heat is bought at the
+CRITICAL_WASTE, PROXY_ESTIMATION. Leak heat is bought at the
 plant and then removed by cooling the same air back down — the same
 double-payment as VAV-0003, seen from the temperature side instead of the
 command side. The rule deliberately consumes no airflow point, so it prices
 nothing in-rule; the proxy is `(dTerror − error_mean) × airflow` for a host
 that wants numbers, and the leak-hours count alone ranks boxes for a valve
-walk-down. Confidence is MEDIUM on the sibling cards' terms: the method is
-validated on physically injected faults (§5.2), the shipped parameters are one
-simulated box plus the source's campaign. Heating-season biased, since the
-leak needs a live heat source behind the valve.
+walk-down. Confidence is MEDIUM because a discharge sensor that has drifted more
+than about 1.2 °C above the baseline at the shipped values (3.0 × 0.39 °C), or
+a `sat` that reads as much too low, gives the alarm with a sound coil (diagnosis 4).
+Heating-season biased, since the leak needs a live heat source behind the valve.
 
 ## Emissions Impact
 

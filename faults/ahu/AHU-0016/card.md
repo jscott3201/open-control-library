@@ -108,7 +108,7 @@ with position.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The rule reads two valve commands
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads two valve commands
 and no heat, so the waste is an estimate from the commands and the design capacities,
 which the host supplies:
 `waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw + clg_vlv_cmd/100 ×
@@ -116,10 +116,15 @@ ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
 proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
 
+Confidence is HIGH because the rule reads two commands and no sensor, and the
+preconditions give NO_EVAL for each healthy state that opens both valves. A
+commissioning test is known only from its log, so ask whether a test was running before
+a repair is ordered.
+
 ## Emissions Impact
 
-Scope 1 + 2 (gas heating waste + electric cooling waste), PROXY_EMISSIONS,
-HIGH confidence. Typical range 2,000–15,000 kg CO₂e/yr. Avoided-emissions
+Scope 1 + 2 (gas heating waste + electric cooling waste), PROXY_EMISSIONS.
+Typical range 2,000–15,000 kg CO₂e/yr. Avoided-emissions
 basis: marginal operating emissions rate (MOER).
 
 ## Deviations

@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0018"
@@ -101,10 +101,12 @@ would alarm 15 minutes later, which is why the preconditions leave planned runs 
    remains false and no override is reported
 5. Night setback / morning warmup running too long: past the longest time that the
    site has entered for it
+6. Wind or stack pressure, through an open damper, that holds an airflow or pressure proof
+   on while the fan stands still. Nothing is broken. Measure the motor current
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. While active, the entire
+CRITICAL_WASTE, PROXY_ESTIMATION. While active, the entire
 AHU draw is waste: the metered fan power plus the active heating or cooling
 (thermal penalty typically 1.5–3× the fan energy). The rule reads a fan status, the
 schedule and an override flag, so the host supplies both terms. Without a meter,
@@ -114,9 +116,13 @@ cube of speed along a fixed system curve. Savings range 3–16% of site energy
 schedules / EEM-16 night setbacks). Climate-neutral: waste scales with
 operating hours, not weather. Prevalence ~15%.
 
+Confidence is MEDIUM because the rule takes the run status alone as the sign that the fan
+runs. Wind or stack pressure, through an open damper, can hold an airflow or pressure
+proof on while the fan stands still (diagnosis 6).
+
 ## Emissions Impact
 
-Scope 1 + 2, PROXY_EMISSIONS, HIGH confidence; typical 3,000–20,000 kg
+Scope 1 + 2, PROXY_EMISSIONS; typical 3,000–20,000 kg
 CO₂e/yr (full AHU energy during unoccupied hours). After-hours waste lands in
 evening/overnight hours when the marginal grid generator is often coal or gas
 peaking — in solar-heavy regions the nighttime MOER can be 2–3× the midday

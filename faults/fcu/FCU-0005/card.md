@@ -23,7 +23,7 @@ suppressed_by: []
 related: [FCU-0004, FCU-0003, FCU-0007, FCU-0008, FCU-0009, FPB-0003]
 playbooks: [fcu-faults]
 operating_states: "OS#2 (no active coils) — host-gated"
-preconditions: "The fan must be running. sat is only a coil leaving temperature while air is moving over the coil; on a cycling-fan FCU the discharge sensor sits in stagnant duct air between cycles and reads whatever the coil above it is doing, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0008 alarm makes this verdict NO_EVAL (see Deviations). Suspend evaluation for a settling window after the heating valve closes — a coil giving up the hot water standing in it shows the same rise for several minutes, and alarm_delay is sized to ride out the usual case rather than to replace the gate. rat and sat must both be trustworthy and must both be in the airstream: this binding uses them as the coil entering and leaving temperatures, so a return sensor mounted on the wall as a space sensor, or a discharge sensor in a supply plenum shared with another unit, breaks the premise with no other symptom. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
+preconditions: "The fan must be running. sat is only a coil leaving temperature while air is moving over the coil; on a cycling-fan FCU the discharge sensor sits in stagnant duct air between cycles and reads whatever the coil above it is doing, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0008 alarm makes this verdict NO_EVAL (see Deviations). Suspend evaluation for a settling window after the heating valve closes — a coil giving up the hot water standing in it shows the same rise for several minutes, and alarm_delay is sized to ride out the usual case rather than to replace the gate. rat and sat must both be trustworthy and must both be in the airstream: this binding uses them as the coil entering and leaving temperatures, so a return sensor mounted on the wall as a space sensor, or a discharge sensor in a supply plenum shared with another unit, breaks the premise with no other symptom. Do not bind the rule to a unit that takes ducted outdoor air upstream of the coils: the return sensor then does not read the air that enters the coil. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
 points:
   - Valve_Position_Command__Heating_Valve
   - Supply_Air_Temperature_Sensor
@@ -135,13 +135,15 @@ own diagnosis order.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION, 3–10% of zone heating
+CRITICAL_WASTE, PROXY_ESTIMATION, 3–10% of zone heating
 energy, mapped by the reference to PNNL EEM-03 (fix leaking valves).
 The rule measures two air temperatures, not heat. The runtime formula turns their
 difference into thermal power with the design airflow, since an FCU almost never has a
 flow station, and with an allowance for the fan's own heat. That makes it an estimate.
-HIGH confidence because a sustained rise across a coil commanded shut has no
-benign explanation other than a sensor. Cooling-dominant per the chapter, and the
+Confidence is HIGH because one sensor with an error of ordinary size cannot give the
+alarm. The fan's 1 °C and one sensor at its limit of ±1.4 °C show a rise of 2.4 °C, below
+the 3.0 °C threshold. It takes one sensor that is more than 2 °C wrong, or both near
+their limits in opposite directions at once. Cooling-dominant per the chapter, and the
 reason also explains when the rule can see anything: heat leaking into a zone in
 cooling season is paid for twice, and that is the season the heating valve is
 commanded shut for weeks at a time — precisely the state `yCmdOk` requires. In
@@ -149,7 +151,7 @@ deep heating weather the same leak hides behind legitimate calls for heat.
 
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 100–800 kg CO₂e/yr per unit
+Scope 1, PROXY_EMISSIONS; typically 100–800 kg CO₂e/yr per unit
 of parasitic heating, MOER basis. Scope 1 is the reference's assignment and it
 assumes a fuel-fired hot water plant; on a site whose hot water comes from an
 electric boiler or a heat pump the same leaked heat is Scope 2, and the cooling

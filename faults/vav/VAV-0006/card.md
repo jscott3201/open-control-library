@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §10, VAV-0006"
@@ -122,10 +122,13 @@ after a restart.
    holding it at the cold end, and this box is paying for it (VAV-0002)
 4. Zone has low internal loads but a high minimum flow requirement — a corner
    office or a perimeter zone sized for a load that never materialized
+5. A damper blade stuck open under a minimum-flow command, on a box without position
+   feedback. The minimum is right and the damper is the fault: stroke it before the
+   setpoint is changed
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The rule reads the valve command,
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads the valve command,
 not heat, so `waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw` is an estimate: it
 takes the heat to follow the command in proportion, up to the coil's rated capacity.
 It counts every hour the condition holds, with no counterfactual to model — and the
@@ -136,9 +139,13 @@ matters: a building runs dozens to hundreds of these boxes, and EEM-15 is the
 highest-impact individual measure across all building types in the PNNL study at
 5–16% of site energy, 7.7% nationally.
 
+Confidence is MEDIUM because another fault can give the alarm. On a box without position
+feedback, a damper blade that is stuck open under a minimum-flow command reads as this
+fault (diagnosis 5).
+
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 500–3,000 kg CO₂e/yr per
+Scope 1, PROXY_EMISSIONS; typically 500–3,000 kg CO₂e/yr per
 zone. The reference reports scope 1 because hot-water reheat is usually fed by a
 gas-fired boiler, so the waste is on-site combustion. Boxes with electric reheat
 coils, or hot water from a heat pump or district loop, move the same kilowatts

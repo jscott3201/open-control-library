@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2018 addendum x, §5.20.17.6 — the pump and tower fan alarm of a chilled water plant: 15 s of status against command; the off side is judged once the fan has been commanded off for 60 s and is a Level 4 alarm"
@@ -106,12 +106,18 @@ too short or too long fails.
 4. A proof that stays on: switch, airflow or rotation sensor, or auxiliary contact
 5. A long coast-down: `command_off_time` is shorter than the ramp-down and coast-down,
    and the alarm comes at every stop and clears by itself
+6. Wind that turns the stopped fan or blows through the cell, and so holds a rotation or
+   airflow proof on. Nothing is broken. Measure the motor current: a fan that the wind
+   turns looks like one that runs
 
 ## Energy Impact
 
 EXCESS_CONSUMPTION, PROXY_ESTIMATION. The estimate is the measured kW of the same fan
 times the hours with the alarm active. Read it as an upper bound, because some of the
 heat that the fan rejects may still be useful.
+
+Confidence is MEDIUM because wind can hold a rotation or airflow proof on while the fan
+stands without power (diagnosis 6).
 
 ## Emissions Impact
 

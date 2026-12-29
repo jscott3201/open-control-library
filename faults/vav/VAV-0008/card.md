@@ -179,23 +179,20 @@ temperature sensor faults (§5.1.3); the direction flags split them.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. The rule reports that a
+COMFORT_ENERGY, QUALITATIVE_ONLY. The rule reports that a
 zone spent hours outside its band and in which direction; it cannot say what
 that cost, because the cost depends entirely on which of the five diagnoses is
 true. A starved zone wastes almost nothing directly and delivers the discomfort
 the whole system exists to prevent; a zone held above its cooling setpoint by a
 leaking reheat coil is burning heat and then paying to remove it, which is
-VAV-0009's finding. Confidence is MEDIUM rather than LOW because the method
-is not speculative — the source validated VPACC against physically injected
-faults on instrumented boxes at the Iowa Energy Center (§5.2) — and not HIGH
-because the shipped slack and alarm limits are an illustration, so the
-false-positive rate of *this parameterization* is uncharacterized. Climate-
-neutral: a zone out of band is out of band in every climate.
+VAV-0009's finding. Confidence is MEDIUM because, where a box cannot
+hold the reading in its band, a zone sensor that has drifted or sits in a poor
+place raises the alarm with the box in good order (diagnosis 3). Climate-neutral: a zone out of band is out of band in every climate.
 
 ## Emissions Impact
 
 Scope 1 or 2 depending on which side trips and what serves the box,
-QUALITATIVE_EMISSIONS, MEDIUM confidence, avoided-emissions basis N/A. A `yLow`
+QUALITATIVE_EMISSIONS, avoided-emissions basis N/A. A `yLow`
 finding on a hydronic box points at heating energy, Scope 1 where the boiler
 burns gas; a `yHigh` finding points at cooling and fan energy, Scope 2. The
 split is real and this card does not collapse it, because the direction flag

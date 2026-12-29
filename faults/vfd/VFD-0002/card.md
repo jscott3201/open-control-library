@@ -150,7 +150,7 @@ not slow down.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. The reference offers no model
+COMFORT_ENERGY, QUALITATIVE_ONLY. The reference offers no model
 and this card does not invent one — the waste depends entirely on which
 diagnosis holds. Where the loop is short, the machine saves energy and fails its
 load: comfort is the primary impact, which is what COMFORT_ENERGY records. A
@@ -159,9 +159,14 @@ Price that with the drive's measured power before and after the minimum is
 lowered. A cube of speed is only an illustration, along a fixed system curve.
 Neutral climate sensitivity.
 
+Confidence is LOW because the points show a drive at its minimum speed and off its
+setpoint, not whether the loop, the minimum speed or the process sensor is wrong. On
+site, check the loop's mode and output limits, and compare the process sensor with a
+second reading, before anything is changed.
+
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, LOW confidence, basis N/A. VFD-driven equipment
+Scope 2, QUALITATIVE_EMISSIONS, basis N/A. VFD-driven equipment
 is electric, so the whole consequence is purchased electricity, and the
 reference's own range is "context-dependent; equipment undersized or
 obstructed", two causes that this rule does not find (see Deviations). The one

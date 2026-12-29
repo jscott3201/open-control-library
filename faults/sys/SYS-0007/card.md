@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0007 (pdf pp. 145-146) — equation, all three tunables, the four diagnoses, the whole impact profile, and the truncated notes line"
@@ -121,7 +121,7 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except
 for the method (see Deviations). The waste term needs no counterfactual: `waste_kw =
 rht_vlv_cmd/100 × vav_rht_capacity_kw` for every hour the condition holds, all of it
 pure loss because the heat is applied to air the plant just paid to cool. It is an
@@ -133,9 +133,13 @@ active and up to 20% of the zone's annual energy, at ~20% prevalence across the 
 the defect is nearly always systemic, so the site number is the per-zone number
 times the count of zones sharing the sequence.
 
+Confidence is MEDIUM because an outdoor sensor that has drifted high gives the alarm in
+zones that rightly reheat in mild weather: at 3 K high, above 18 °C outdoors with the
+shipped 21 °C limit (see Deviations).
+
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, HIGH confidence; the reference gives 500-4,000 kg
+Scope 1, PROXY_EMISSIONS; the reference gives 500-4,000 kg
 CO₂e/yr for reheat waste during warm weather, on a static Scope 1 factor. That
 assumes hot-water reheat from a gas-fired boiler, the common case. Electric
 reheat, or hot water from a heat pump or district loop, moves the same kilowatts

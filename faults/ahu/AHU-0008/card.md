@@ -134,7 +134,7 @@ Per G36 §5.16.14 Table 5.16.14.7, FC#8:
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY — the grades in the
+COMFORT_ENERGY, QUALITATIVE_ONLY — the grades in the
 reference's §5.8.1 index row, which maps the fault to PNNL-25985 EEM-01 (sensor
 recalibration) and publishes savings as sensor-dependent. Nothing is estimated
 from the rule's inputs: two temperatures and no airflow give no power term, and
@@ -144,9 +144,13 @@ valve leaking through in free cooling burns plant energy continuously, and
 worse than the same leak elsewhere because the unit entered OS#2 on the finding
 that outdoor air could do the job unaided. Climate-neutral.
 
+Confidence is LOW because the rule cannot tell an error of the SAT or MAT sensor from a
+leaking coil valve. Compare both sensors with a reference reading on site before a
+valve is repaired.
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence; the block is library-assigned, as the
+QUALITATIVE_EMISSIONS; the block is library-assigned, as the
 §5.8.1 index carries no emissions column. Scope `1|2` because the equation
 cannot tell which coil is leaking: a hot water valve passing flow lands in
 Scope 1 (Scope 2 for electric resistance or heat pump heat), a chilled water
@@ -164,9 +168,10 @@ emissions. Avoided-emissions basis: N/A — no quantity is estimated.
 - **Severity 3 is library-assigned.** The index has no severity column, and
   G36's Level 3 alarm grading (§5.16.14.14) is a reporting priority rather than
   a ranking. The value matches every other G36 001-range card here.
-- **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY / LOW /
+- **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY /
   QUAL, EEM-01, savings "sensor-dependent"); the emissions block is
-  library-assigned.
+  library-assigned. The row's LOW grades the energy figure; the card's `confidence`
+  rates the alarm and has its own reason (Energy Impact).
 - **Root-sum-square threshold shipped as one number.** G36 writes the bound as
   `sqrt(eSAT² + eMAT²)`; the graph carries the rounded 3.1623 °C in
   `devBig.t`, so a host retunes one parameter and no square root runs at

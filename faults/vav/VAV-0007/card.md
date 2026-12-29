@@ -159,20 +159,20 @@ sensor faults, and unstable airflow control.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. The mechanism is
+COMFORT_ENERGY, PROXY_ESTIMATION. The mechanism is
 VAV-0004's and so is the waste term — over-delivered air costs
 `(zone_airflow − zone_airflow_sp) × cp × |sat − zone_temp|`, assembled host-side
 because neither temperature is an input here; under-delivery costs unmet load and
 complaints instead. What differs is scale: this rule fires on biases below the
 threshold rule's 30%, so each box's number is small and the case for the work
 order is the count of boxes and the months of drift caught early rather than the
-instantaneous kilowatts. Confidence is MEDIUM because the method is validated on
-real VAV boxes (the source detected all three of its injected faults with no
-false alarms) while every parameter is per-site. Climate-neutral.
+instantaneous kilowatts. Confidence is MEDIUM because a box that behaves
+correctly alarms where its branch pressure is short of what it needs (diagnosis 5).
+Climate-neutral.
 
 ## Emissions Impact
 
-Scope 1 or 2, PROXY_EMISSIONS, MEDIUM confidence. Which applies follows what
+Scope 1 or 2, PROXY_EMISSIONS. Which applies follows what
 conditions the excess air: a hot-water reheat coil working against an
 over-delivering box is on-site combustion, while the fan moving the air and the
 chiller cooling it are purchased electricity. Avoided-emissions basis: marginal

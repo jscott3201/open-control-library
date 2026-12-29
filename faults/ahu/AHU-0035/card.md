@@ -119,7 +119,7 @@ serves that window in full after a fresh start.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral:
+COMFORT_ENERGY, PROXY_ESTIMATION. There is no waste integral:
 nothing is added and removed at once, as on the cold side. The cost is airflow:
 zones that open further to make up for warm supply air cost fan power and still
 lose the space. The preferred estimate is fan power metered before and after the
@@ -134,7 +134,7 @@ latent benefit of drier supply air grows with humidity.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed.
 Convert only the measured change in kWh, net of the chiller power the correction
 adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
 
@@ -173,7 +173,7 @@ adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
   zones that are not reheating, so the more of them the unit serves, the lower the
   share. When fewer than a quarter of the boxes have a coil, the share stays below
   0.25 with all of them at full reheat, and the test no longer holds an alarm back.
-- **`confidence: MEDIUM`, against AHU-0019's HIGH.** The population evidence is
+- **`confidence: MEDIUM`.** The population evidence is
   unambiguous about the symptom and the source publishes every threshold, but
   three unrelated causes produce it (diagnoses 2–4) and the graph cannot rank
   them. `severity: 3` and `category: COMFORT_ENERGY` follow the mirror

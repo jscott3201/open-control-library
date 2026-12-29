@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 2
 category: PROTECTIVE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "Library proof-of-operation precedents AHU-0040 and AHU-0041, TOWER-0007 and TOWER-0008, PMP-0003, and HW-0009 — final command versus independent status, separate direction timers, and initialization-safe persistence"
@@ -91,12 +91,18 @@ starts the other timer from zero; elapsed time never transfers between lanes.
 3. Failed or misconfigured current, airflow, speed, or auxiliary proof.
 4. Post-heat fan delay or purge omitted from the final command binding.
 5. Unauthorized local/manual operation, welded contactor, or second owner.
+6. Unexpected run only: wind or stack pressure through an open outdoor air damper that
+   holds an airflow, speed or rotation proof on while the fan stands still. Nothing is
+   broken. Measure the motor current.
 
 ## Energy Impact
 
 The effect is direction-dependent. Unexpected operation can waste measured
 electrical energy during the mismatch. Fail-to-start is primarily availability,
 comfort, and diagnostic-coverage loss; these two booleans cannot price it.
+
+Confidence is MEDIUM because wind or stack pressure through an open outdoor air damper
+can hold an airflow, speed or rotation proof on while the fan stands still (diagnosis 6).
 
 ## Emissions Impact
 

@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §11, RTU-0005"
@@ -127,7 +127,7 @@ minutes if excess is present at initialization.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The rule reads three
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The rule reads three
 temperatures and infers the outdoor air fraction from them. It measures no airflow
 and no heat, so `excess_oa_kw = (actual_oaf − design_min_oa_fraction) × airflow × cp
 × |oat − rat|` is an estimate with an airflow that the host supplies. The graph
@@ -139,9 +139,13 @@ ventilation) and EEM-23 (RTU advanced controls); this rule screens both, since a
 unit that cannot hold its design fraction will not benefit from either until the
 mechanical problem is fixed.
 
+Confidence is MEDIUM because an error of ordinary size in the mixed air sensor gives the
+alarm on a healthy unit: 2 °C is enough when outdoor and return air are 10 °C apart (see
+Notes).
+
 ## Emissions Impact
 
-Scope 1 + 2, PROXY_EMISSIONS, HIGH confidence; typically 300–2,500 kg CO₂e/yr
+Scope 1 + 2, PROXY_EMISSIONS; typically 300–2,500 kg CO₂e/yr
 for the excess ventilation load. The split follows the season and the unit:
 winter excess burns scope 1 gas at the furnace section, summer excess draws
 scope 2 electricity at the compressors, and on an all-electric packaged unit the

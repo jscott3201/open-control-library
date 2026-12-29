@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §11, RTU-0004"
@@ -152,20 +152,21 @@ service", item 1 "Manually command the OA damper").
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The waste is compressor work the
+CRITICAL_WASTE, PROXY_ESTIMATION. The waste is compressor work the
 economizer position made unnecessary. The rule reads that a compressor runs, not
 what it draws, so `waste_kw = comp_status × rtu_cooling_kw` is an estimate with a
 power that the host supplies — under branch 1 the mechanical cooling free cooling
 would have displaced, under branch 2 the load the open damper added. The reference's
 5–20% of cooling energy is consistent with PNNL EEM-06 (OA damper and controls) and
-EEM-23 (RTU advanced controls, 3–11% of unit electricity). HIGH confidence: the
-condition is read directly from a temperature, a damper command and a compressor
-status with no model in between. Strongly cooling-dominant, and worth the most in
+EEM-23 (RTU advanced controls, 3–11% of unit electricity). Confidence is MEDIUM
+because an outdoor sensor that reads a little low or high gives the alarm with the
+economizer working as designed, where the unit has a sensor of its own (diagnosis 4).
+Strongly cooling-dominant, and worth the most in
 shoulder seasons.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typically 800–5,000 kg CO₂e/yr for a
+Scope 2, PROXY_EMISSIONS; typically 800–5,000 kg CO₂e/yr for a
 single packaged unit. The wasted energy is compressor electricity, so the whole
 impact lands in purchased power. Free-cooling hours cluster in mild daytime and
 overnight weather, so use the marginal operating emissions rate (MOER), not an

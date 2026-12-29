@@ -115,7 +115,7 @@ AHU-0003's.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. A mis-read temperature costs
+COMFORT_ENERGY, QUALITATIVE_ONLY. A mis-read temperature costs
 nothing directly; the cost is downstream. A MAT biased low reads as excess cold
 in the mixture, so the mixed-air loop closes outdoor air below what the mixture
 needs — giving up free cooling in mild weather — and can call for preheat that
@@ -123,9 +123,13 @@ nothing requires. PNNL-25985 EEM-01 (sensor recalibration) puts the recoverable
 range at 0–5% of site energy across a whole sensor population, sensor-dependent
 and climate-neutral. Prevalence ~15% of buildings have sensor faults.
 
+Confidence is LOW because three sensors contradict each other and the rule cannot say
+which one is wrong. Before a repair, compare each of them with a reference reading on
+site.
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence; no direct emissions. Scope is `1|2`
+QUALITATIVE_EMISSIONS; no direct emissions. Scope is `1|2`
 because it depends on which subsystem the bad reading distorts: unnecessary
 preheat lands in Scope 1 (on-site combustion), a disabled economizer calling
 for mechanical cooling lands in Scope 2 (purchased electricity). The same

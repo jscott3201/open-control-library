@@ -149,9 +149,18 @@ class FaultBundleTests(unittest.TestCase):
         flat = " ".join(schema.split())
         for sentence in (
             "**`confidence`** says how sure a sustained alarm is, with every gate met.",
-            "`HIGH`: no healthy state is known that gives it.",
+            "`HIGH`: no healthy state and no other fault is known that gives it.",
+            "A sensor that has failed outright, or two sensors in error at once, does not count here; "
+            "an error of ordinary size does (below).",
             "`MEDIUM`: the card names a healthy state or another fault that can still give it.",
             "A cause of the card's own finding is not a reason, however the finding came about.",
+            "An error of the rule's own sensors is a reason for `MEDIUM` where an error of ordinary size, "
+            "the drift or tolerance that the card names, can give the alarm on a healthy unit.",
+            "Where the card names no drift or tolerance, take the usual tolerance of that kind of sensor.",
+            "It is no reason where the alarm needs a sensor that has failed outright, or two at once; "
+            "the card then says so in its reason.",
+            "A site value that was entered wrongly is no reason for `MEDIUM`; a healthy plant that departs "
+            "from a rightly entered value is.",
             "`LOW`: a hint that needs a check on site.",
             "`LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a hint "
             "and that no repair should be ordered on it before a check on site, whatever else it names.",
@@ -228,7 +237,7 @@ class FaultBundleTests(unittest.TestCase):
     def test_the_values_of_the_141_cards(self):
         cards = [read_card(path.parent)[0] for path in sorted(REPO.glob("faults/*/*/card.md"))]
         self.assertEqual(
-            Counter(card["confidence"] for card in cards), {"HIGH": 32, "MEDIUM": 88, "LOW": 21}
+            Counter(card["confidence"] for card in cards), {"HIGH": 17, "MEDIUM": 106, "LOW": 18}
         )
         self.assertEqual(
             Counter(card["estimation_method"] for card in cards),

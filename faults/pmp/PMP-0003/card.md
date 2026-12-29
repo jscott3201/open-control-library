@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 2
 category: PROTECTIVE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2018 addendum x, §5.20.17.6 (chilled water plant pumps and tower fans), and addendum y, §5.21.10.5 (hot water plant pumps) — the pump command/status alarm this card instantiates: commanded on with status off is Level 2 after 15 s; commanded off with status on is Level 4, not evaluated until the command has been off for 60 s. Both proof-time defaults are the guideline's own numbers"
@@ -136,10 +136,13 @@ proven, never NO_EVAL.
 9. A second controller commanding the same pump: a boiler's own pump control, a
    chiller interlock, a packaged plant sequencer. The pump is obeying somebody
    this rule cannot see
+10. Another pump on the same header, and a check valve on this one that does not
+    close. The header pressure then holds a differential-pressure switch on across a
+    pump that stands still. Measure the motor current; PMP-0005 finds the valve
 
 ## Energy Impact
 
-PROTECTIVE, HIGH confidence, PROXY_ESTIMATION. Only one direction spends
+PROTECTIVE, PROXY_ESTIMATION. Only one direction spends
 electricity, and it is exactly calculable. Take a 10 kW pump — an ordinary
 mid-size building's secondary chilled-water pump — left in HAND when a service
 call ends Friday afternoon and found Monday morning: 60 h x 10 kW = 600 kWh,
@@ -148,9 +151,13 @@ and $3,000-$4,700, and on a hot-water loop the pump's own kW is the floor rather
 than the total, because a circulating loop bleeds heat and the boiler answers.
 `yFailToStart` spends no pump energy at all; its cost is the loop that did not
 circulate — a chiller tripping on low evaporator flow, a heating coil with no
-water in freezing weather. HIGH confidence because there is nothing to
-calibrate; PROXY because the hours are measured and the kilowatts come from the
-host: metered, or else from the nameplate.
+water in freezing weather. PROXY because the hours are measured and the
+kilowatts come from the host: metered, or else from the nameplate.
+
+Confidence is MEDIUM because another fault can give the unexpected-run alarm. With
+another pump running on the same header, a check valve that does not close lets the
+header pressure hold a differential-pressure switch on across the stopped pump
+(diagnosis 10).
 
 ## Emissions Impact
 
