@@ -609,9 +609,9 @@ first needs it.
   - `LOW`: a hint that needs a check on site.
 
   It does not speak about the energy figure; `estimation_method` does, and the two move
-  independently. Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence". Such a line
-  repeats the field. New or edited cards leave the confidence out of it. A sentence that gives the
-  reason for the value stays, and the reason is about the alarm.
+  independently. Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence".
+  Such a line repeats the field. New or edited cards leave the confidence out of it. A sentence that
+  gives the reason for the value stays, and the reason is about the alarm.
 - **`estimation_method`** says where the energy figure of the card comes from.
   - `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A
     heat rate that the host calculates from measured flows and measured temperatures counts as
@@ -625,8 +625,9 @@ first needs it.
   - `QUALITATIVE_ONLY`: the rule's own points and outputs do not size a waste. The card may say which
     other data a host needs to do that.
 - **`emissions.method`** is one name in capitals. `DIRECT_EMISSIONS` stands only beside the
-  `estimation_method` `DIRECT_MEASUREMENT`. This section lists no other values, because the field goes
-  with [issue #292](https://github.com/jscott3201/open-control-library/issues/292).
+  `estimation_method` `DIRECT_MEASUREMENT`. This section lists no other values, because the field
+  goes when the structured estimate of
+  [issue #292](https://github.com/jscott3201/open-control-library/issues/292) replaces it.
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
   concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that
   exact bare name. Record evidence comes from the defining dictionary, including for imports.
