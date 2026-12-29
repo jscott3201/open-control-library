@@ -28,6 +28,7 @@ from tools.lint.routine_bundle import (
     validate_frame,
     value_valid,
 )
+from tools.lint.vector_receipt import UnreadableReceipt, decode_receipt, read_vector_receipt
 
 REGISTRY_SCHEMA = "oce/registry/v1"
 ARTIFACTS = CLASS_FILES | {"graph.oce", "graph.cxf.jsonld", "vectors.json", "receipt.json", "card.md", "diagram.svg"}
@@ -195,14 +196,18 @@ def replay_matrix(oce: Path, directory: Path, row: dict, contract: dict) -> dict
         matrix = matrix_vectors(row, contract)
         vectors.write_text(json.dumps(matrix, allow_nan=False))
         result = subprocess.run([oce, "verify", vectors, "--subject", directory / "graph.cxf.jsonld"],
-                                capture_output=True, text=True, timeout=120, check=False)
-        require(result.returncode == 0, f"{row['id']}: matrix replay failed: {result.stdout} {result.stderr}")
-        totals = json.loads(result.stdout)["body"]["totals"]
+                                capture_output=True, timeout=120, check=False)
+        output, errors = (text.decode(errors="replace") for text in (result.stdout, result.stderr))
+        require(result.returncode == 0, f"{row['id']}: matrix replay failed: {output} {errors}")
         cases = len(matrix["scenarios"])
-        require(totals["scenarios"]["pass"] == cases and totals["frames"]["executed"] == cases
-                and totals["instants"]["passed"] == cases * len(contract["outputs"]),
-                f"{row['id']}: matrix receipt did not cover every case and output")
-        return totals
+        try:
+            receipt = read_vector_receipt(decode_receipt(result.stdout))
+            covered = (receipt.scenarios_passed == receipt.executed_frames() == cases
+                       and receipt.passed_instants() == cases * len(contract["outputs"]))
+        except UnreadableReceipt as error:
+            raise InvalidReference(f"{row['id']}: the matrix receipt {error}") from error
+        require(covered, f"{row['id']}: matrix receipt did not cover every case and output")
+        return receipt.totals
 
 
 def main() -> int:

@@ -8,7 +8,12 @@ from pathlib import Path
 
 import yaml
 
-from tools.lint.vector_receipt import UnreadableReceipt, VectorReceipt, read_vector_receipt
+from tools.lint.vector_receipt import (
+    UnreadableReceipt,
+    VectorReceipt,
+    load_receipt,
+    read_vector_receipt,
+)
 from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
@@ -271,13 +276,10 @@ def check_score(receipt: VectorReceipt, paths: set[str]) -> None:
 def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
     vectors = json.loads((directory / "vectors.json").read_bytes())
     scenarios = [scenario["name"] for scenario in vectors["scenarios"]]
-    data = (directory / "receipt.json").read_bytes()
     try:
-        receipt = read_vector_receipt(json.loads(data))
+        receipt = read_vector_receipt(load_receipt(directory / "receipt.json"))
         check_runs(receipt, scenarios, vectors.get("clock"))
         check_score(receipt, paths)
-    except (json.JSONDecodeError, UnicodeDecodeError) as error:
-        raise ValueError(f"receipt.json: is not JSON: {error} (V-5); {UPDATE}") from error
     except UnreadableReceipt as error:
         raise ValueError(f"receipt.json: {error} (V-5); {UPDATE}") from error
     check_stamp_fields(receipt, stamp)
