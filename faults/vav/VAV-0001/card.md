@@ -202,10 +202,26 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
   relationship is carried by the shared playbook and by `related`; worth
   revisiting when the cluster set is next reviewed, since an oversized minimum
   is diagnosis 1 for VAV-0006.
-- `g36: null`. This is a research-backed fault rule; G36's own guidance on
-  VAV minimums (20% of design airflow or the ventilation minimum, whichever is
-  greater) informs the playbook's remediation but is not the source of the
+- `g36: null`. This is a research-backed fault rule; G36 is not the source of the
   detection logic.
+- **A minimum is not a share of design airflow.** Ventilation and the needs in
+  diagnosis 4 set it. The addenda that ASHRAE publishes for G36 say the same for
+  ventilation by 62.1: unless the designer enters a value, the zone minimum is 1.5 × the
+  zone outdoor airflow, or that airflow itself while the air handler supplies only
+  outdoor air (§5.2.1.3 in [Addendum j to the 2021 edition](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_j_20240229.pdf)).
+  The rest of the guideline was not read.
+- **20% of design airflow comes from energy codes, as an upper limit** on the airflow
+  while the zone neither heats nor cools. California's Title 24 §140.4(d) allowed the
+  larger of 20% and the design zone outdoor airflow in its
+  [2016 edition](https://energycodeace.com/site/custom/public/reference-ace-2016/Documents/section1404prescriptiverequirementsforspaceconditioningsystems.htm);
+  the [2022 edition](https://www.energy.ca.gov/sites/default/files/2022-12/CEC-400-2022-010_CMF.pdf)
+  dropped the 20%. Washington's
+  [WAC 51-11C-40360](https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20%2051%20%20TITLE/WAC%20%2051%20-%2011C%20CHAPTER/WAC%20%2051%20-%2011C-40360.htm),
+  in effect from March 2024, still has it, with exceptions. ASHRAE 90.1-2016 allowed
+  20% until its Addendum au, says
+  [Addendum e to G36-2018](https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_e_20190827.pdf).
+  A box set to 20% of design alarms here, while reheat is active, when that is more
+  than 1.5 × `ventilation_requirement`.
 
 ## Notes
 

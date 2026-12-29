@@ -64,9 +64,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    The minimum does not go below the highest of them, nor below the ventilation
    figure. Do not go down to the zone's outdoor air figure when part of the air is
    recirculated: the zone would get too little outdoor air.
+   Do not set a share of the design airflow as the minimum: a box is often larger
+   than its zone needs. The 20% of design airflow that some energy codes name is an
+   upper limit, with exceptions, for the airflow while the zone neither heats nor
+   cools. It is not a value to set
+   ([VAV-0001](../faults/vav/VAV-0001/card.md), Deviations, names the sources).
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
-   be higher than necessary. G36 recommends a minimum of 20% of design
-   airflow or the ventilation minimum, whichever is greater.
+   be higher than necessary.
 2. If the reheat valve is commanded open while the zone is already satisfied
    (VAV-0003): find what holds the command open and correct it — the zone
    heating loop, the mode logic, a minimum output, an override, or a setpoint
