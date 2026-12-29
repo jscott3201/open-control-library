@@ -473,11 +473,14 @@ class LateAndTogether(unittest.TestCase):
         self.assertFalse(host.readings(messages)[-1].held)
         host.wrong = "an earlier notification explains"
         self.assertTrue(host.readings(messages)[-1].held)
-        # One that arrived before the question explains nothing, whatever time it carries.
+        # One that arrived before the question explains nothing, whatever time it carries. Nor does
+        # one that arrived in the second in which the host asked.
         host = Host(60, set_time=30, delay=8, drops=False)
-        messages = [read(0, 3), change(6, 4, 7), change(5, 5, 12), read(13, 4, asked=10)]
-        self.used(host, *messages)
-        self.assertFalse(host.readings(messages)[1].held)
+        for arrived, explained in ((7, False), (10, False), (11, True)):
+            told = change(6, 4, arrived), change(5, 5, 12)
+            messages = [read(0, 3), *told, read(13, 4, asked=10)]
+            self.used(host, *messages)
+            self.assertEqual(host.readings(messages)[1].held, explained)
 
     def test_a_return_between_an_answer_and_a_notification(self):
         """#533, 1. The notification of the old value came back between the two, so the one after it
@@ -500,11 +503,23 @@ class LateAndTogether(unittest.TestCase):
         late = on, off, change(45, True, 64), change(55, False)
         self.assertFalse(held(*late))
         self.assertTrue(held(*late, set_time=3))  # that frame went out at 63
+        # Of two, the one that arrived first decides whether the host knew in time.
+        self.assertFalse(held(*late, change(48, True, 50), set_time=3))
+        # One that arrived too late to be used lies between the two as well, but explains nothing.
+        self.assertFalse(held(on, off, change(45, True, 66), change(55, False)))
+        self.assertTrue(held(on, off, change(45, True, 66), change(55, False), set_time=5))
+        self.assertFalse(held(on, read(40, False), change(40, False, 61)))
         # A third mode between the two does not matter, the old mode does. The place of the answer
         # is before the 4, because no notification up to its stamp reports the 5.
         old, answer = read(0, 3), read(13, 5, asked=10)
         for between, expected in (([], True), ([change(12, 3)], False), ([change(12, 6)], True)):
             messages = [old, change(11, 4), *between, answer, change(14, 5)]
+            self.assertEqual(held(*messages, drops=False), expected)
+        # A notification of the 5 that arrived too late to be used does not explain the answer, also
+        # when it arrives within the delay after the stamp.
+        old, first, answer = read(0, 3), change(40, 4, 45), read(50, 5, asked=35)
+        for arrived, expected in ((61, True), (62, False)):
+            messages = [old, first, answer, change(41, 5, arrived)]
             self.assertEqual(held(*messages, drops=False), expected)
 
     def test_a_return_between_the_two_would_hide_a_fault(self):
@@ -521,6 +536,26 @@ class LateAndTogether(unittest.TestCase):
         for t in stops:
             messages += [read(t + 40, False, asked=t + 39), change(t + 45, True)]
             messages += [change(t + 55, False), change(t + 100, True)]
+        host = rule.host(set_time=30, delay=20)
+        self.used(host, *messages)
+        self.assertEqual(alarm(rule.run(host.frames(host.values(messages), end))), 4620)
+        host.wrong = "a return between is no matter"
+        self.assertIsNone(alarm(rule.run(host.frames(host.values(messages), end))))
+
+    def test_a_late_return_between_the_two_would_hide_a_fault(self):
+        """#533, 1, on the rule. Six times an hour a fan stops for 45 s, and the notification of the
+        stop is lost. The one of the return arrives after 21 s, 1 s too late to be used. A dropout
+        of 10 s follows, and its notification comes in time for the answer of 40."""
+        rule, end = RULES["TOWER-0003"], 3 * HOUR
+        stops = range(600, end, 600)
+        messages = [
+            read(t + 1, True, asked=t)
+            for t in range(0, end, 30)
+            if not any(stop - 1 <= t <= stop + 66 for stop in stops)
+        ]
+        for t in stops:
+            messages += [read(t + 40, False, asked=t + 39), change(t + 45, True, t + 66)]
+            messages += [change(t + 55, False), change(t + 65, True)]
         host = rule.host(set_time=30, delay=20)
         self.used(host, *messages)
         self.assertEqual(alarm(rule.run(host.frames(host.values(messages), end))), 4620)
@@ -574,6 +609,11 @@ class LateAndTogether(unittest.TestCase):
         messages = [read(0, True), change(9, False, 15), read(12, True, asked=10), read(70, True)]
         self.assertEqual(self.used(host, *messages), [(0, True), (9, False), (70, True)])
         self.assertFalse(host.readings(messages)[2].held)
+        # A later notification that reports the value of the answer takes it instead.
+        messages = [read(0, True), change(9, False, 15), change(18, True), read(20, True, asked=10)]
+        host = Host(60, set_time=30, delay=10)
+        self.assertEqual(self.used(host, *messages), [(0, True), (9, False), (18, True)])
+        self.assertEqual(host.order, [(0, True), (9, False), (18, True), (18, True)])
 
     def test_with_no_lost_message_the_host_counts_the_true_changes(self):
         """States of 60 to 200 s with dropouts of 1 to 5 s, and re-reads around each change. A flag
@@ -706,6 +746,10 @@ class LateAndTogether(unittest.TestCase):
         # A stamp that is the time of the notification is not earlier, so the answer matches it.
         messages = [change(5, 4), change(10, 5), read(10, 5, asked=4)]
         self.assertEqual(self.used(Host(60, delay=8, drops=False), *messages), [(10, 5)])
+        # No frame goes out before the first answer. The frame for 1 is due at 9, and the answer
+        # comes at 12. By then the host knows the 5, so the 4 is not used.
+        messages = [change(1, 4, 5), change(9, 5, 11), read(12, 5, asked=4)]
+        self.assertEqual(self.used(Host(60, delay=8, drops=False), *messages), [(9, 5)])
 
     def test_an_answer_without_a_time_that_comes_too_late(self):
         """#533, 3. Asked at 4800 and answered with a delivery delay of 5 s. An answer after 6 s is
@@ -765,6 +809,24 @@ class LateAndTogether(unittest.TestCase):
             for answer in (in_time, too_late, none)
         ]
         self.assertEqual(gaps, [30, 60, 60])
+
+    def test_a_late_notification_with_the_time_of_a_read(self):
+        """The read of 100 says on, and the off of 100 arrives too late to be used. The read counts
+        first, so the on is known to be old from there. The gap runs from 100 to the off of 121."""
+        late, others = change(100, False, 114), (change(121, False), change(137, True))
+        messages = [read(0, True), read(100, True), late, *others]
+        host = Host(60, set_time=30, delay=5)
+        self.used(host, *messages)
+        self.assertEqual(host.clean(host.readings(messages))[1], [])
+        self.assertEqual(longest_gap(host.readings(messages)[1:]), 21)
+        host.wrong = "as merged"  # the dropout of 121 to 137 went
+        self.assertEqual(host.clean(host.readings(messages))[1], [137])
+        # The frame for 121 goes out at 156. What the host learns later does not change it.
+        for arrived, taken in ((156, []), (157, [137])):
+            messages = [read(0, True), read(100, True), change(100, False, arrived), *others]
+            host = Host(60, set_time=30, delay=5)
+            self.used(host, *messages)
+            self.assertEqual(host.clean(host.readings(messages))[1], taken)
 
     def test_a_frame_that_has_gone_out_stays(self):
         """Decision 5. The re-read of two hours has no answer. The off of 7190 arrives 40 s after

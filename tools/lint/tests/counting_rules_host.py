@@ -77,28 +77,30 @@ class Host:
             same = []
         return min((c.time for c in same), default=earliest)
 
-    def lost(self, m: Message, time: float, before: object, used: list[Message]) -> float | None:
+    def lost(self, m: Message, time: float, before: object, told: list[Message]) -> float | None:
         """None where a notification explains the read `m`, which counts for `time` and differs from
-        `before`, the value held until then. Else when the host knows that a change was lost.
+        `before`, the value held until then. Else when the host knows that a change was lost. `told`
+        holds all notifications in the order of their arrival, also those that came too late.
 
         A notification of the same time or a later one explains what it reports too. For an answer
         without a time, a later one must have arrived after the host asked. In both cases it arrives
         no later than the delivery delay after the answer. None that reports `before` may lie
-        between the two. One that arrives after that delay still counts from then on."""
+        between the two, also none that came too late to be used. One that arrives after the delay
+        of the answer still counts from then on."""
         limit = m.time + self.delay
         if self.wrong in ("as merged", "a lost change at once"):
             limit = m.arrived
         if self.wrong == "the new value is a lost change":
             return limit
         early = self.wrong == "an earlier notification explains"
-        # The read comes before the notifications of its time. `used` has the order of arrival.
-        after = [c for c in used if c.change and (c.time >= time or early)]
-        after.sort(key=lambda c: c.time)
+        # The read comes before the notifications of its time.
+        after = sorted((c for c in told if c.time >= time or early), key=lambda c: c.time)
         back = []  # when each notification of the old value arrived
         for c in after:
             if c.value == before:
                 back.append(c.arrived)
-            if c.value == m.value and (c.time == time or self.in_reach(m, c)):
+            fits = c.value == m.value and self.in_time(c)
+            if fits and (c.time == time or self.in_reach(m, c)):
                 if not back or self.wrong in ("as merged", "a return between is no matter"):
                     return None
                 return max(limit, min(back))
@@ -115,6 +117,7 @@ class Host:
         """The readings that the rule uses, in the order of their times."""
         messages = sorted(messages, key=lambda m: m.arrived)
         doubts = []  # (time, known): what the host held at that time was old
+        told = [m for m in messages if m.change]
         used = []
         for m in messages:
             if m.value is not None and self.in_time(m):
@@ -148,12 +151,16 @@ class Host:
                 for m in entries:
                     if m.change or m.value == previous.value:
                         continue
-                    known = self.lost(m, time, previous.value, used)
+                    known = self.lost(m, time, previous.value, told)
                     if known is not None:
                         doubts.append((time, known))
                     # Without a doubt the old value counts as read up to this answer.
                     held |= m is last and self.wrong != "as merged"
                 held &= not any(previous.time < t <= time and k <= gone_out for t, k in doubts)
+                # A late notification with the time of the reading before comes after that reading.
+                late = [c for c in told if c.time == previous.time and not self.in_time(c)]
+                if self.wrong != "as merged":
+                    held &= not any(c.arrived <= gone_out for c in late)
             result.append(Reading(time, last.value, held))
         return result
 
