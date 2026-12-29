@@ -615,6 +615,9 @@ first needs it.
     names no drift or tolerance, take the usual tolerance of that kind of sensor. It is no reason
     where the alarm needs a sensor that has failed outright, or two at once; the card then says so in
     its reason.
+
+    A site value that was entered wrongly is no reason for `MEDIUM`; a healthy plant that departs from
+    a rightly entered value is.
   - `LOW`: a hint that needs a check on site.
 
   It does not speak about the energy figure; `estimation_method` does, and the two move
