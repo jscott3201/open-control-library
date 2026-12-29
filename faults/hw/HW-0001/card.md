@@ -138,23 +138,23 @@ Transcribed from the reference's HW-0001 card:
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, QUALITATIVE_ONLY. The rule sees one boolean and
-cannot price a start, so there is no waste term computable from its inputs. Size
-the opportunity host-side: cycling hours × rated fuel input × the 3–5%
-efficiency penalty (Energy Impact Reference §4.4), with the $10K–$100K of
-avoided boiler damage as the larger and more probabilistic term. Confidence is
-MEDIUM because the efficiency figure depends on cycle length, return water
-temperature and how far the vessel gets from steady state, none of which this
-rule measures. Heating-dominant: the plant only runs in the heating season.
+PROTECTIVE, QUALITATIVE_ONLY. The rule sees one boolean and cannot price a start, so
+there is no waste term computable from its inputs. Size the opportunity host-side:
+cycling hours × rated fuel input × the 3–5% efficiency penalty (Energy Impact
+Reference §4.4), with the $10K–$100K of avoided boiler damage as the larger and more
+probabilistic term. The efficiency figure depends on cycle length, return water
+temperature and how far the vessel gets from steady state, none of which this rule
+measures. Confidence is MEDIUM because a burner right at the limit can alarm one
+start early (Host requirements). Heating-dominant: the plant only runs in the
+heating season.
 
 ## Emissions Impact
 
-Scope 1, QUALITATIVE_EMISSIONS, MEDIUM confidence. This is combustion at the
-building, so the 3–5% loss is fuel burned on site rather than purchased
-electricity whatever the grid is doing. The reference records the range as
-"protective; indirect via boiler degradation" and sets the avoided-emissions
-basis to N/A, which this card keeps — the larger term is the embodied carbon of
-a pressure vessel replaced years early.
+Scope 1, QUALITATIVE_EMISSIONS. This is combustion at the building, so the 3–5% loss
+is fuel burned on site rather than purchased electricity whatever the grid is doing.
+The reference records the range as "protective; indirect via boiler degradation" and
+sets the avoided-emissions basis to N/A, which this card keeps — the larger term is
+the embodied carbon of a pressure vessel replaced years early.
 
 ## Deviations
 

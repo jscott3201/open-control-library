@@ -74,9 +74,9 @@ not hold temperature, a heating branch that never warms — but by then the
 finding is a comfort complaint being chased at the air handler, a subsystem away
 from the pump that caused it. The rule is the direct test: the pump says it is
 on, the starter says it is running, the flow meter says nothing is moving. Its
-value is coverage — impeller damage, a closed isolation valve, an air lock, a
-sheared coupling and a failed flow meter all fire it, which is also why the
-confidence rating is MEDIUM rather than HIGH.
+value is coverage — impeller damage, a closed isolation valve, an air lock and a
+sheared coupling all fire it. So can a failed flow meter on a pump that delivers,
+which is why the confidence rating is MEDIUM rather than HIGH.
 
 ## Detection Logic
 
@@ -136,26 +136,25 @@ low DP with no flow is a pump that has stopped making head.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, PROXY_ESTIMATION. The savings line is the whole
-pump — 100% of its energy while the condition lasts, because none of it is doing
-work — and climate sensitivity is neutral. The rule reads a command, a status and a
-flow, not the pump's power, so the host supplies it: metered where there is a meter.
-Without a meter,
-`waste_kw = pump_rated_kw × (pump_speed/100)³` is only an estimate, and a high
-one: the cube is one of speed along a fixed system curve, and a radial pump that
-moves no water usually draws less than its rated power. The larger cost is usually
-not energy at all — a pump running dry runs its mechanical seal without the water
-that lubricates and cools it, and that damage is measured in thousands rather than
-kilowatt-hours.
+PROTECTIVE, PROXY_ESTIMATION. The savings line is the whole pump — 100% of its
+energy while the condition lasts, because none of it is doing work — and climate
+sensitivity is neutral. The rule reads a command, a status and a flow, not the
+pump's power, so the host supplies it: metered where there is a meter. Without a
+meter, `waste_kw = pump_rated_kw × (pump_speed/100)³` is only an estimate, and a
+high one: the cube is one of speed along a fixed system curve, and a radial pump
+that moves no water usually draws less than its rated power. The larger cost is
+usually not energy at all — a pump running dry runs its mechanical seal without the
+water that lubricates and cools it, and that damage is measured in thousands rather
+than kilowatt-hours.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; the reference's typical range is
-100–500 kg CO₂e/yr for pump energy doing no useful work, on a marginal operating
-emissions rate (MOER) basis. Pumps are electric everywhere, so the scope
-assignment is not site-dependent the way a heating fault's is. The avoided motor
-and seal damage is real and deliberately not in the range — the reference counts
-it as protective value rather than as CO₂e, and so does this card.
+Scope 2, PROXY_EMISSIONS; the reference's typical range is 100–500 kg CO₂e/yr for
+pump energy doing no useful work, on a marginal operating emissions rate (MOER)
+basis. Pumps are electric everywhere, so the scope assignment is not site-dependent
+the way a heating fault's is. The avoided motor and seal damage is real and
+deliberately not in the range — the reference counts it as protective value rather
+than as CO₂e, and so does this card.
 
 ## Deviations
 

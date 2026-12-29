@@ -121,23 +121,24 @@ setback; recovery is immediate because `TrueDelay` has no off-delay, and
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The reference gives
-2–5% of zone heating energy. PROXY because the rule sees three signals and none
-of them is airflow or power: the heat not delivered is
-`fcu_airflow × ρ × cp × (sat_sp − sat)`, with airflow coming from the nameplate.
-MEDIUM confidence because what the shortfall costs depends on what picks up the
-load — an unheated hotel room at 3 a.m. costs nothing, the same room with an
-electric space heater under the desk costs a great deal. Heating-dominant by
-construction: the rule only evaluates in the heating state.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The reference gives 2–5% of zone heating
+energy. PROXY because the rule sees three signals and none of them is airflow or
+power: the heat not delivered is `fcu_airflow × ρ × cp × (sat_sp − sat)`, with
+airflow coming from the nameplate. What the shortfall costs depends on what picks up
+the load — an unheated hotel room at 3 a.m. costs nothing, the same room with an
+electric space heater under the desk costs a great deal. Confidence is MEDIUM
+because a discharge sensor that reads low gives the alarm on a healthy unit
+(diagnosis 4). Heating-dominant by construction: the rule only evaluates in the
+heating state.
 
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, MEDIUM confidence; typically 50–400 kg CO₂e/yr per FCU.
-Scope 1 because the heat a fan coil fails to deliver is heat a boiler burned gas
-to make — the emissions are the combustion the plant did on this unit's behalf,
-whether or not the air ever carried it. Avoided-emissions basis is the marginal
-operating emissions rate (MOER) where the makeup heat is electric; where it is
-more of the same hot water, the saving is fuel at the boiler.
+Scope 1, PROXY_EMISSIONS; typically 50–400 kg CO₂e/yr per FCU. Scope 1 because the
+heat a fan coil fails to deliver is heat a boiler burned gas to make — the emissions
+are the combustion the plant did on this unit's behalf, whether or not the air ever
+carried it. Avoided-emissions basis is the marginal operating emissions rate (MOER)
+where the makeup heat is electric; where it is more of the same hot water, the
+saving is fuel at the boiler.
 
 ## Deviations
 

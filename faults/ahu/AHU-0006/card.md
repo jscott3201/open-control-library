@@ -152,10 +152,10 @@ sensor within its rated accuracy can account for most of a deviation this rule
 reports.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air fraction is
-inferred from three temperatures (a mixing-box proxy), not measured airflow, and
-the graph exposes no fraction or power. For the high branch only, and only where
-the host-recomputed excess fraction is positive:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The outdoor-air fraction is inferred from
+three temperatures (a mixing-box proxy), not measured airflow, and the graph exposes
+no fraction or power. For the high branch only, and only where the host-recomputed
+excess fraction is positive:
 
 ```
 delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × (oat − rat)
@@ -169,11 +169,11 @@ Sensor bias alone changes the inferred fraction without changing energy use.
 There is no savings estimate for the under-ventilation branch.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-On the high branch the split follows the heating/cooling source: fuel at the
-heating coil is Scope 1 (static combustion factor), purchased cooling is
-Scope 2 (marginal operating emissions rate, MOER). The low branch has nothing
-to attribute. Convert only the host-estimated kWh/fuel change above.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. On the high branch the
+split follows the heating/cooling source: fuel at the heating coil is Scope 1
+(static combustion factor), purchased cooling is Scope 2 (marginal operating
+emissions rate, MOER). The low branch has nothing to attribute. Convert only the
+host-estimated kWh/fuel change above.
 
 ## Deviations
 
@@ -257,10 +257,11 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
 - **The energy profile is no longer the index row's copied values.** The
   §5.8.1 row's confidence/estimation/savings/EEM fields were copied here
   originally; under GitHub #165 they are replaced by this library's own
-  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM, no generic
-  percentage — see the catalog-correction bullet above), because the fraction
-  is temperature-inferred and airflow is host-supplied, not measured. Scope
-  `1+2` follows AHU-0021's reading of the same physics; the formula is
+  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, no generic percentage — see the
+  catalog-correction bullet above), because the fraction is temperature-inferred and
+  airflow is host-supplied, not measured. Confidence is MEDIUM because a temperature
+  sensor that reads wrong can give the alarm with the damper right (diagnoses 1 to
+  3). Scope `1+2` follows AHU-0021's reading of the same physics; the formula is
   mirrored from AHU-0021 with the sign check added.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a deviation already present at load waits out the full 30

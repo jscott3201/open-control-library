@@ -119,25 +119,27 @@ the earliest possible alarm from cold start is after `evaluation_window + alarm_
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-10, PNNL-25985).
-Savings 0.5–2% of site energy for the whole measure, climate-neutral. The
-preferred estimate for a commissioned reset is matched measured pump kW: metered
-power before and after at comparable flow, served load and staging. A speed cube
-(`measured_chw_pump_kw × [1 − (target_speed/actual_speed)³]`) holds only along a
-fixed system curve. A reset changes the valve positions and with them the system
-resistance, so no cube is applied, and cubing a reduction of the pressure
-setpoint is never valid. Confidence is MEDIUM because the rule reads a setpoint
-and a valve position, and neither says how much slower the pump can run.
-Prevalence above 30% of buildings. Diagnosis 4 changes the economics — moving a DP sensor to the
-hydraulically most remote coil is a pipe-fitting job rather than a desk job, and
-the reference lists it because a sensor at the pump discharge makes a correct
-reset impossible rather than merely absent.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-10, PNNL-25985). Savings 0.5–2% of site
+energy for the whole measure, climate-neutral. The preferred estimate for a
+commissioned reset is matched measured pump kW: metered power before and after at
+comparable flow, served load and staging. A speed cube (`measured_chw_pump_kw × [1 −
+(target_speed/actual_speed)³]`) holds only along a fixed system curve. A reset
+changes the valve positions and with them the system resistance, so no cube is
+applied, and cubing a reduction of the pressure setpoint is never valid. The rule
+reads a setpoint and a valve position, and neither says how much slower the pump can
+run. Confidence is MEDIUM because two other faults can give the alarm: valve
+feedback that is not connected can read as a low maximum, and a DP sensor in the
+wrong place makes a flat setpoint that reads as a missing reset (diagnoses 3 and 4).
+Prevalence above 30% of buildings. Diagnosis 4 changes the economics — moving a DP
+sensor to the hydraulically most remote coil is a pipe-fitting job rather than a
+desk job, and the reference lists it because a sensor at the pump discharge makes a
+correct reset impossible rather than merely absent.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence. No annual figure is claimed, because
-the reference's range rests on the pressure cube. Convert only the measured
-change in kWh. Avoided-emissions basis: MOER (marginal).
+Scope 2, PROXY_EMISSIONS. No annual figure is claimed, because the reference's range
+rests on the pressure cube. Convert only the measured change in kWh.
+Avoided-emissions basis: MOER (marginal).
 
 ## Deviations
 
@@ -172,9 +174,10 @@ change in kWh. Avoided-emissions basis: MOER (marginal).
   question stays in `preconditions`.
 - **The reference's formula is not used.** It takes the cube of the pressure.
   Pump power goes with the cube of speed along a fixed system curve, and a reset
-  opens the valves while the flow stays, so the pump's head decides. The
-  reference's HIGH confidence and its emissions range rest on that formula, so
-  this card states MEDIUM and no range.
+  opens the valves while the flow stays, so the pump's head decides. The reference's
+  emissions range rests on that formula, so this card states no range.
+- **MEDIUM confidence, where the reference has HIGH.** Diagnoses 3 and 4 give the
+  same alarm, and the rule cannot tell them from a missing reset (Blind spots).
 - **`AlarmDelay` = 24 h implemented as `TrueDelay` on the fault conjunction**;
   the evaluation window itself is enforced by the two dwells. `delayOnInit =
   true` on every `TrueDelay` (startup conservatism per AHU-0016).

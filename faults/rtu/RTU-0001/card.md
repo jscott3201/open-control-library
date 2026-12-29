@@ -136,24 +136,24 @@ delays.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, QUALITATIVE_ONLY. The rule sees one boolean and
-cannot price a start, so there is no waste term computable from its inputs. Size
-the opportunity host-side from cycling hours × rated compressor power × the
-reference's 3–5% efficiency penalty, and treat the $2,000–$8,000 avoided
-compressor replacement as the larger term — that probabilistic term is why the
-fault is severity 2. MEDIUM confidence: the mechanism is not in doubt and the
-sources (Albayati et al. 2023; Ebrahimifakhar et al. 2020) are field studies of
-packaged-unit faults, but the efficiency figure depends on cycle length and
-ambient conditions, which this rule does not measure. Cooling-dominant.
+PROTECTIVE, QUALITATIVE_ONLY. The rule sees one boolean and cannot price a start, so
+there is no waste term computable from its inputs. Size the opportunity host-side
+from cycling hours × rated compressor power × the reference's 3–5% efficiency
+penalty, and treat the $2,000–$8,000 avoided compressor replacement as the larger
+term — that probabilistic term is why the fault is severity 2. The mechanism is not
+in doubt and the sources (Albayati et al. 2023; Ebrahimifakhar et al. 2020) are
+field studies of packaged-unit faults, but the efficiency figure depends on cycle
+length and ambient conditions, which this rule does not measure. Confidence is
+MEDIUM because a compressor right at the limit can alarm one start early (Host
+requirements). Cooling-dominant.
 
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, MEDIUM confidence. AHU-0001's convention gives
-a PROTECTIVE fault with no emitting stream scope "N/A"; this card does not
-qualify, because the 3–5% efficiency loss is electricity a compressor actually
-draws. The larger emissions term is indirect: a compressor replaced years early
-carries the embodied carbon of a new compressor plus its refrigerant charge.
-Avoided-emissions basis: N/A.
+Scope 2, QUALITATIVE_EMISSIONS. AHU-0001's convention gives a PROTECTIVE fault with
+no emitting stream scope "N/A"; this card does not qualify, because the 3–5%
+efficiency loss is electricity a compressor actually draws. The larger emissions
+term is indirect: a compressor replaced years early carries the embodied carbon of a
+new compressor plus its refrigerant charge. Avoided-emissions basis: N/A.
 
 ## Deviations
 

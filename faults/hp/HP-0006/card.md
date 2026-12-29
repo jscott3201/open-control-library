@@ -168,24 +168,25 @@ All five comparisons are strict. `persist` requires 30 continuous minutes, and
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. NIST SP 1087 Table 5.12
-measured EER degradation tracking leakage close to one-for-one across four test
-conditions: 5.0% leakage → 5.5% EER lost, 9.3% → 8.9%, 27.2% → 23.0%, 38.2% →
-33.5%. The estimator is `waste_kw = elec_power × eer_degradation_fraction`,
-with the fraction taken from that relationship or from HP-0001's fitted
-baseline on the same unit. PROXY because this rule reads four temperatures and
-no power at all. MEDIUM because the direction evidence is a controlled
-fault-imposition study but the magnitudes come from one lab unit in one mode.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. NIST SP 1087 Table 5.12 measured EER degradation
+tracking leakage close to one-for-one across four test conditions: 5.0% leakage →
+5.5% EER lost, 9.3% → 8.9%, 27.2% → 23.0%, 38.2% → 33.5%. The estimator is `waste_kw
+= elec_power × eer_degradation_fraction`, with the fraction taken from that
+relationship or from HP-0001's fitted baseline on the same unit. PROXY because this
+rule reads four temperatures and no power at all. The direction evidence is a
+controlled fault-imposition study, but the magnitudes come from one lab unit in one
+mode. Confidence is MEDIUM because a leak inside the compressor gives the same
+pattern, and stale nominals or a wrong P-T lookup can give it with a sound valve
+(diagnoses 2, 4 and 5).
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 200–1,500 kg CO₂e/yr for
-a commercial packaged heat pump, all of it compressor electricity, so the
-avoided-emissions basis is the marginal operating emissions rate (MOER). Note
-what is *not* here: an internally leaking valve loses nothing to atmosphere, so
-there is no scope 1 refrigerant component to add — the whole impact is the
-extra electricity, and it is worst at high lift, when the unit runs longest and
-the grid is dirtiest.
+Scope 2, PROXY_EMISSIONS; typically 200–1,500 kg CO₂e/yr for a commercial packaged
+heat pump, all of it compressor electricity, so the avoided-emissions basis is the
+marginal operating emissions rate (MOER). Note what is *not* here: an internally
+leaking valve loses nothing to atmosphere, so there is no scope 1 refrigerant
+component to add — the whole impact is the extra electricity, and it is worst at
+high lift, when the unit runs longest and the grid is dirtiest.
 
 ## Deviations
 

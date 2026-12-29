@@ -112,24 +112,26 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
-for the method (see Deviations). While the fault is active the whole circuit is
-waste: `waste_kw = lighting_circuit_kw`, with no thermal term and no baseline to
-model, which is why confidence is HIGH on a rule this simple. The rule reads a
-circuit status, an occupancy sensor and the hours of use, so the host supplies the
-power: metered, or else from the nameplate. EEM-18 puts occupancy-based lighting
-control at 15-20% of annual lighting energy. Climate-neutral: the waste scales with
-unoccupied hours, not weather. The reference's severity 4 (info) against
-CRITICAL_WASTE answers a different question — every kilowatt-hour is unnecessary,
-but nothing breaks and nobody is uncomfortable, so it is a work order for the next
-scheduled visit rather than a callout.
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except for the method
+(see Deviations). While the fault is active the whole circuit is waste: `waste_kw =
+lighting_circuit_kw`, with no thermal term and no baseline to model. Confidence is
+HIGH because two independent witnesses, the occupancy sensor and the hours of use,
+must both say that the space is empty. The rule reads a circuit status, an occupancy
+sensor and the hours of use, so the host supplies the power: metered, or else from
+the nameplate. EEM-18 puts occupancy-based lighting control at 15-20% of annual
+lighting energy. Climate-neutral: the waste scales with unoccupied hours, not
+weather. The reference's severity 4 (info) against CRITICAL_WASTE answers a
+different question — every kilowatt-hour is unnecessary, but nothing breaks and
+nobody is uncomfortable, so it is a work order for the next scheduled visit rather
+than a callout.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's range is 500-5,000
-kg CO₂e/yr, and its parenthetical is the point — "lighting waste, high MOER
-overnight." Avoided-emissions basis MOER (marginal). A closed schedule can include weekends and holidays in daylight.
-Use the grid's marginal rate for the hours when the lights actually run.
+Scope 2, PROXY_EMISSIONS; the reference's range is 500-5,000 kg CO₂e/yr, and its
+parenthetical is the point — "lighting waste, high MOER overnight."
+Avoided-emissions basis MOER (marginal). A closed schedule can include weekends and
+holidays in daylight. Use the grid's marginal rate for the hours when the lights
+actually run.
 
 ## Deviations
 

@@ -138,23 +138,24 @@ a tower that cannot make its setpoint is TOWER-0001's finding, not this one.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. The estimator is
-`waste_kw ≈ chiller_kw × lift_sensitivity × (approach − clean_approach)`: the
-share of compressor power spent lifting across a resistance that should not be
-there. A machine 5 K past its commissioned approach spends roughly 11-16% of its
-compressor power on it, which brackets BEE 2006 §3.10's report of about 20% at
-four times the design fouling factor. MEDIUM because the sensitivity ratio is
-well corroborated while the excess it multiplies is only as good as the
-commissioned baseline. Cooling-dominant, worst on design days.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. The estimator is `waste_kw ≈ chiller_kw ×
+lift_sensitivity × (approach − clean_approach)`: the share of compressor power spent
+lifting across a resistance that should not be there. A machine 5 K past its
+commissioned approach spends roughly 11-16% of its compressor power on it, which
+brackets BEE 2006 §3.10's report of about 20% at four times the design fouling
+factor. The sensitivity ratio is well corroborated, while the excess it multiplies
+is only as good as the commissioned baseline. Confidence is MEDIUM because a
+wrong-refrigerant P-T lookup, a mis-bound cwst or a drifting sensor can give the
+alarm with a clean condenser (diagnosis 6). Cooling-dominant, worst on design days.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; the same order as CHW-0001's
-1,000-10,000 kg CO₂e/yr, since both findings are compressor electricity on one
-machine, and toward the lower end of it because this rule accuses one heat
-exchanger rather than the whole machine. Marginal operating emissions rate
-basis. The timing works against the building: condenser fouling costs most on
-hot afternoons, which are also the hours the dirtiest generator is dispatched.
+Scope 2, PROXY_EMISSIONS; the same order as CHW-0001's 1,000-10,000 kg CO₂e/yr,
+since both findings are compressor electricity on one machine, and toward the lower
+end of it because this rule accuses one heat exchanger rather than the whole
+machine. Marginal operating emissions rate basis. The timing works against the
+building: condenser fouling costs most on hot afternoons, which are also the hours
+the dirtiest generator is dispatched.
 
 ## Deviations
 

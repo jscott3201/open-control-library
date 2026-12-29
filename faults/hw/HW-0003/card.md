@@ -125,12 +125,11 @@ low sensor that raises this alarm:
    out: compare the two sensors with each other and with a weather station
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION — contingent on host
-metering this rule does not perform. The rule's inputs are two operation
-proofs and outdoor-air temperature; it has no fuel, thermal or electrical
-meter input, so hardware the plant may not have determines whether any
-number exists at all. Where the host independently meters both sums and no
-legitimate heating/DHW/freeze/process load is being served:
+CRITICAL_WASTE, PROXY_ESTIMATION — contingent on host metering this rule does not
+perform. The rule's inputs are two operation proofs and outdoor-air temperature; it
+has no fuel, thermal or electrical meter input, so hardware the plant may not have
+determines whether any number exists at all. Where the host independently meters
+both sums and no legitimate heating/DHW/freeze/process load is being served:
 
 ```
 waste_kw = Σ fuel_power over firing boilers + Σ pump_kw over running pumps
@@ -142,21 +141,21 @@ prices a multi-boiler plant. Where either sum is unmetered, the finding is
 qualitative only (plant proven running above lockout) and no kW figure is
 claimed. Climate sensitivity is "both": cost peaks in swing seasons, and in
 a cooling-dominant climate the shed pipe heat also loads the chillers.
-Confidence is MEDIUM because the classification rests on host metering and
-the trust in the outdoor sensor, not on rule inputs.
+Confidence is MEDIUM because a plant that is right to run can still give the alarm:
+one that serves a process load, which no precondition excludes, or one on a cool day
+that an outdoor sensor in the sun reads as warm.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence, contingent as in Energy
-Impact; no annual figure is claimed. Only where the host meters the fuel
-and pump sums above: boiler fuel is Scope 1 on a static combustion factor,
-pump electricity is Scope 2 on the marginal operating emissions rate
-(MOER). Where the sums are unmetered there is no emissions quantity to
-convert, only the qualitative finding that fuel/electricity are being spent
-above lockout.
+Scope 1 + 2, PROXY_EMISSIONS, contingent as in Energy Impact; no annual figure is
+claimed. Only where the host meters the fuel and pump sums above: boiler fuel is
+Scope 1 on a static combustion factor, pump electricity is Scope 2 on the marginal
+operating emissions rate (MOER). Where the sums are unmetered there is no emissions
+quantity to convert, only the qualitative finding that fuel/electricity are being
+spent above lockout.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The rule has no meter input — boiler_status, hw_pump_status and oat only — so its energy/emissions classification cannot be unconditional: reclassified from DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH to contingent PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, quantified only where the host independently meters fuel per firing boiler and power per running pump. The former >25% lockout-prevalence figure is deleted (unsupported: no primary page or denominator supplied).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The rule has no meter input — boiler_status, hw_pump_status and oat only — so its energy/emissions classification cannot be unconditional: reclassified from DIRECT_MEASUREMENT/DIRECT_EMISSIONS to contingent PROXY_ESTIMATION/PROXY_EMISSIONS, quantified only where the host independently meters fuel per firing boiler and power per running pump. The confidence, HIGH before, is MEDIUM for a reason of its own (Energy Impact). The former >25% lockout-prevalence figure is deleted (unsupported: no primary page or denominator supplied).
 
 - **There is one timer, and it is the reference's `lockout_check_duration`.**
   The tunables line ends at "`lockout_check_duration = 60 min,`" and no

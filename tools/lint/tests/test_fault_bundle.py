@@ -1,20 +1,36 @@
 """Fault bundle findings that a successful subject replay alone cannot detect."""
 
 import json
+import re
 import shutil
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import yaml
 
-from tools.lint.fault_bundle import lint_fault
+from tools.lint.fault_bundle import (
+    CONFIDENCES,
+    ESTIMATION_METHODS,
+    check_estimate,
+    lint_fault,
+    read_card,
+)
 from tools.point_resolution import load_point_corpus
 
 REPO = Path(__file__).resolve().parents[3]
 BUNDLE = REPO / "faults/ahu/AHU-0016"
 SCENARIOS = [row["name"] for row in json.loads((BUNDLE / "vectors.json").read_bytes())["scenarios"]]
 RENEW = "(V-5); run python3 tools/update_digests.py --write"
+
+# What is not a value of a field that holds one name: a wrong type, or a text that is close to one.
+NOT_A_NAME = (True, False, 0, 0.0, None, "", " ", [], {}, ["HIGH"], {"HIGH": "HIGH"})
+
+
+def near(value: str) -> tuple[str, ...]:
+    """Texts that are close to an allowed value and are not it."""
+    return (value.lower(), value.title(), f" {value}", f"{value} ", f"{value}\n", value[:-1], value + "S")
 
 
 def counts(executed, refused=0, substituted=0) -> str:
@@ -76,6 +92,144 @@ class FaultBundleTests(unittest.TestCase):
                 self.write_card_fields(**{field: value})
                 with self.assertRaisesRegex(ValueError, rule):
                     lint_fault(self.bundle, "verified", self.corpus)
+
+    def refuse_card(self, message, **fields):
+        """The card with these fields is refused with this message."""
+        self.write_card_fields(**fields)
+        with self.assertRaisesRegex(ValueError, message):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def without_field(self, field):
+        """Take a field out of the front matter of the card on disk."""
+        _, front, body = self.card.read_text().split("---\n", 2)
+        card = yaml.safe_load(front)
+        del card[field]
+        self.card.write_text("---\n" + yaml.safe_dump(card) + "---\n" + body)
+
+    def test_confidence_and_estimation_method_hold_only_a_listed_value(self):
+        for field, values in (
+            ("confidence", ("HIGH", "MEDIUM", "LOW")),
+            (
+                "estimation_method",
+                (
+                    "DIRECT_MEASUREMENT",
+                    "BASELINE_COMPARISON",
+                    "PROXY_ESTIMATION",
+                    "QUALITATIVE_ONLY",
+                ),
+            ),
+        ):
+            refusal = rf"^card\.md: {field} is .*, not one of {', '.join(values)} \(C-3\)$"
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    self.write_card_fields(**{field: value})
+                    lint_fault(self.bundle, "verified", self.corpus)
+            wrong = [text for value in values for text in near(value)]
+            other = "PROXY_EMISSIONS" if field == "estimation_method" else "PROXY_ESTIMATION"
+            for value in (*NOT_A_NAME, list(values), "OTHER", other, *wrong):
+                with self.subTest(field=field, value=value):
+                    self.refuse_card(refusal.replace(".*", re.escape(repr(value))), **{field: value})
+            with self.subTest(field=field, value="missing"):
+                self.write_card_fields()
+                self.without_field(field)
+                with self.assertRaisesRegex(ValueError, refusal.replace(".*", "None")):
+                    lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_the_schema_lists_each_value_with_a_line_of_meaning(self):
+        schema = (REPO / "SCHEMA.md").read_text()
+        for field, values in (
+            ("confidence", CONFIDENCES),
+            ("estimation_method", ESTIMATION_METHODS),
+        ):
+            with self.subTest(field=field):
+                [row] = re.findall(rf"^\| `{field}` \| enum \| ✓ \| (.*); see below \|$", schema, re.MULTILINE)
+                self.assertEqual(row, r" \| ".join(f"`{value}`" for value in values))
+                [text] = re.findall(rf"^- \*\*`{field}`\*\*(.*?)^- \*\*", schema, re.MULTILINE | re.DOTALL)
+                self.assertEqual(tuple(re.findall(r"^  - `([A-Z_]+)`:? \w", text, re.MULTILINE)), values)
+
+    def test_emissions_method_is_one_name_in_capitals(self):
+        for method in ("PROXY_EMISSIONS", "QUALITATIVE_EMISSIONS", "MEASURED_KWH_X_GRID_FACTOR", "NONE"):
+            with self.subTest(method=method):
+                self.write_card_fields(emissions={"scope": "2", "method": method})
+                lint_fault(self.bundle, "verified", self.corpus)
+        for method in (
+            *NOT_A_NAME,
+            *near("PROXY_EMISSIONS")[:-2],
+            "PROXY EMISSIONS",
+            "PROXY-EMISSIONS",
+            "_PROXY",
+            "PROXY_",
+            "PROXY__EMISSIONS",
+        ):
+            with self.subTest(method=method):
+                self.refuse_card(
+                    rf"emissions\.method is {re.escape(repr(method))}, not one name in capitals \(C-17\)$",
+                    emissions={"scope": "2", "method": method},
+                )
+        for emissions in (True, 0, 0.0, None, "", "PROXY_EMISSIONS", [], ["method"], {}, {"scope": "2"}):
+            with self.subTest(emissions=emissions):
+                self.refuse_card(r"emissions\.method is None, .* \(C-17\)$", emissions=emissions)
+        with self.subTest(emissions="missing"):
+            self.write_card_fields()
+            self.without_field("emissions")
+            with self.assertRaisesRegex(ValueError, r"emissions\.method is None, .* \(C-17\)$"):
+                lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_direct_emissions_need_a_direct_measurement(self):
+        direct = {"scope": "2", "method": "DIRECT_EMISSIONS"}
+        self.write_card_fields(estimation_method="DIRECT_MEASUREMENT", emissions=direct)
+        lint_fault(self.bundle, "verified", self.corpus)
+        for estimation in ("BASELINE_COMPARISON", "PROXY_ESTIMATION", "QUALITATIVE_ONLY"):
+            with self.subTest(estimation=estimation):
+                self.refuse_card(
+                    rf"DIRECT_EMISSIONS needs estimation_method DIRECT_MEASUREMENT, not {estimation} \(C-17\)$",
+                    estimation_method=estimation,
+                    emissions=direct,
+                )
+        for estimation in ESTIMATION_METHODS:
+            for method in ("PROXY_EMISSIONS", "QUALITATIVE_EMISSIONS", "DIRECT_EMISSION"):
+                with self.subTest(estimation=estimation, method=method):
+                    self.write_card_fields(
+                        estimation_method=estimation, emissions={"scope": "2", "method": method}
+                    )
+                    lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_the_values_of_the_141_cards(self):
+        cards = [read_card(path.parent)[0] for path in sorted(REPO.glob("faults/*/*/card.md"))]
+        self.assertEqual(
+            Counter(card["confidence"] for card in cards), {"HIGH": 33, "MEDIUM": 87, "LOW": 21}
+        )
+        self.assertEqual(
+            Counter(card["estimation_method"] for card in cards),
+            {
+                "DIRECT_MEASUREMENT": 1,
+                "BASELINE_COMPARISON": 8,
+                "PROXY_ESTIMATION": 79,
+                "QUALITATIVE_ONLY": 53,
+            },
+        )
+        self.assertEqual(
+            Counter(card["emissions"]["method"] for card in cards),
+            {
+                "PROXY_EMISSIONS": 84,
+                "QUALITATIVE_EMISSIONS": 56,
+                "MEASURED_KWH_X_GRID_FACTOR": 1,
+            },
+        )
+
+    def test_no_card_is_exempt_from_the_check_of_its_method_fields(self):
+        for path in sorted(REPO.glob("faults/*/*/card.md")):
+            card, _ = read_card(path.parent)
+            check_estimate(card)
+            for change in (
+                {"confidence": "high"},
+                {"estimation_method": "PROXY"},
+                {"emissions": {"scope": "2", "method": "proxy"}},
+                {"estimation_method": "PROXY_ESTIMATION", "emissions": {"method": "DIRECT_EMISSIONS"}},
+            ):
+                with self.subTest(card=card["id"], change=change):
+                    with self.assertRaisesRegex(ValueError, r"\(C-(3|17)\)$"):
+                        check_estimate({**card, **change})
 
     def test_card_point_must_resolve_in_its_family_dictionary(self):
         self.write_card_fields(points=["Unknown_Point"])

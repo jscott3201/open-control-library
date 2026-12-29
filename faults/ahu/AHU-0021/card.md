@@ -136,8 +136,8 @@ starts the full window again at a restart.
    past the minimum position
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste estimate is
-a temperature-inferred mixing proxy, not measured airflow or metered energy:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The waste estimate is a temperature-inferred
+mixing proxy, not measured airflow or metered energy:
 
 ```
 delta_sensible_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × (oat − rat)
@@ -152,15 +152,14 @@ coil has to offset the load. Air that serves a cooling demand is not a
 cooling penalty. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-The split follows the season and the plant: excess outdoor air in winter
-usually burns Scope 1 fuel at the heating coil (static combustion factor), in
-summer it draws Scope 2 electricity at the chiller (MOER). Convert only the
-host-estimated fuel/kWh change above.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. The split follows the
+season and the plant: excess outdoor air in winter usually burns Scope 1 fuel at the
+heating coil (static combustion factor), in summer it draws Scope 2 electricity at
+the chiller (MOER). Convert only the host-estimated fuel/kWh change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed. The confidence, HIGH before, is MEDIUM because an exhaust fan that pulls outdoor air in past the minimum position gives the alarm with a sound damper (diagnosis 4).
 
 - The reference's `AND NOT econ_favorable` term is not in the block graph.
   Economizer operation is an operating state, not a measurement, and this

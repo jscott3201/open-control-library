@@ -121,25 +121,26 @@ window after restart.
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. Overcharge was the fault
-EER tolerated best of the six the source imposed: 20% too much refrigerant cost
-1.1-3.4% of EER across four operating conditions, and reaching a 5% hit took
-32-42% overcharge — several times the charge error undercharge needs for the
-same damage. `waste_kw ≈ eer_penalty × elec_power`. PROXY and MEDIUM because the
-rule measures a temperature difference and borrows the penalty from published
-lab results. The case for fixing it is only partly the meter: excess charge
-raises head pressure and discharge temperature and pushes liquid toward the
-compressor, a reliability cost this rule cannot size.
+EFFICIENCY_LOSS, PROXY_ESTIMATION. Overcharge was the fault EER tolerated best of
+the six the source imposed: 20% too much refrigerant cost 1.1-3.4% of EER across
+four operating conditions, and reaching a 5% hit took 32-42% overcharge — several
+times the charge error undercharge needs for the same damage. `waste_kw ≈
+eer_penalty × elec_power`. PROXY because the rule measures a temperature difference
+and borrows the penalty from published lab results. Confidence is MEDIUM because a
+machine with the right charge can give the alarm: flooded-condenser head-pressure
+control holds liquid in the condenser on purpose at low ambient (diagnosis 5). The
+case for fixing it is only partly the meter: excess charge raises head pressure and
+discharge temperature and pushes liquid toward the compressor, a reliability cost
+this rule cannot size.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 50-400 kg CO₂e/yr for a
-commercial packaged heat pump — HP-0001's range scaled down by this fault's
-much smaller efficiency penalty. The waste is compressor electricity, so the
-avoided-emissions basis is the marginal operating emissions rate (MOER). The
-larger climate term is off that meter entirely: the excess charge must be
-recovered rather than vented, and the R-410A still in most of this equipment has
-a GWP above 2,000.
+Scope 2, PROXY_EMISSIONS; typically 50-400 kg CO₂e/yr for a commercial packaged heat
+pump — HP-0001's range scaled down by this fault's much smaller efficiency penalty.
+The waste is compressor electricity, so the avoided-emissions basis is the marginal
+operating emissions rate (MOER). The larger climate term is off that meter entirely:
+the excess charge must be recovered rather than vented, and the R-410A still in most
+of this equipment has a GWP above 2,000.
 
 ## Deviations
 
