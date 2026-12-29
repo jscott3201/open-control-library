@@ -562,6 +562,103 @@ class LateAndTogether(unittest.TestCase):
         host.wrong = "a return between is no matter"
         self.assertIsNone(alarm(rule.run(host.frames(host.values(messages), end))))
 
+    def test_a_newer_re_read_between_an_answer_and_a_notification(self):
+        """#533, 1. A re-read shows the old value again before the notification comes. It shows that
+        the change of the answer was lost, unless the re-read overtook the return as well."""
+        on, off, told = read(0, True), read(40, False, asked=39), change(55, False)
+
+        def held(*others, first=off, set_time=30, **kwargs):
+            host = Host(60, set_time=set_time, delay=20, **kwargs)
+            messages = [read(0, 3) if "drops" in kwargs else on, first, *others]
+            self.used(host, *messages)
+            return next(r.held for r in host.readings(messages) if r.time >= 40)
+
+        again = read(45, True, asked=44)
+        self.assertFalse(held(again, told))
+        # The notification of the return follows, no later than 20 s after the re-read. It counts,
+        # although the off lies between the re-read and it.
+        self.assertTrue(held(again, told, change(65, True)))
+        self.assertFalse(held(again, told, change(65, True), wrong="every newer re-read counts"))
+        self.assertFalse(held(again, told, change(66, True)))
+        self.assertFalse(held(again, told, change(60, True, 81)))  # too late to be used
+        # It can have arrived before the host asked. Then the re-read shows the run after the stop.
+        device = change(50, False, 60), change(55, True, 56)
+        self.assertTrue(held(read(61, True, asked=58), *device))
+        # Newer: asked after the answer arrived, or a later time of its own.
+        for between, expected in (
+            (read(45, True, asked=39), True),
+            (read(45, True, asked=40), True),
+            (read(45, True, asked=41), False),
+            (read(41, True, 45), False),
+            (read(45, True, 45), False),
+        ):
+            self.assertEqual(held(between, told), expected)
+        self.assertTrue(held(read(39, True, 45), told, first=read(40, False, 41)))
+        # It lies between the two also at the place of the notification, and not after it.
+        self.assertFalse(held(read(56, True, asked=54), told))
+        self.assertTrue(held(read(56, True, asked=55), told))
+        # So does one that is asked after the time of the notification and before it arrives. A late
+        # notification does not show that such a re-read overtook the return.
+        early = change(46, False, 57)
+        self.assertFalse(held(read(68, True, asked=51), early))
+        self.assertFalse(held(read(60, True, asked=51), early, change(47, True, 68)))
+        self.assertTrue(held(read(60, True, asked=51), early, change(47, True, 67)))
+        # A re-read that is answered too late counts as one without an answer.
+        self.assertTrue(held(read(45, True, 66), told))
+        # The host knows it at 65, 20 s after the re-read. By then the frame can be out.
+        self.assertFalse(held(again, told, set_time=5))
+        self.assertTrue(held(again, told, set_time=4))
+        self.assertTrue(held(read(65, True, asked=50), told, set_time=4))  # it arrives after that
+        # Only the value held before the answer counts, in the re-read and in what follows.
+        mode = {"first": read(40, 5, asked=39), "drops": False}
+        self.assertTrue(held(read(45, 4, asked=44), change(55, 5), **mode))
+        self.assertFalse(held(read(45, 3, asked=44), change(55, 5), change(60, 4), **mode))
+        # The answer was put at 45, before the 4. A re-read of 47 is older than its stamp of 50.
+        mode["first"] = read(50, 5, asked=44)
+        self.assertTrue(held(change(45, 4), read(47, 3, 52), change(55, 5), **mode))
+
+    def test_a_newer_re_read_would_show_a_fault(self):
+        """#533, 1, on the rule. Three times an hour a fan stops for 45 s and again for 45 s, with a
+        run of 10 s between. Both notifications of the first stop are lost, and only a re-read shows
+        the run. Without it the two stops would count as one."""
+        rule, end = RULES["TOWER-0003"], 3 * HOUR
+        host = rule.host(set_time=30, delay=20)
+        messages = self.shown_again(end, spacing=1200, answered=45, back=100)
+        for wrong, expected in (("", 4620), ("a newer re-read is no matter", None)):
+            host.wrong = wrong
+            self.used(host, *messages)
+            self.assertEqual(alarm(rule.run(host.frames(host.values(messages), end))), expected)
+
+    def test_a_lost_stop_and_a_dropout_soon_after_it(self):
+        """#533, a limit that the cards name. Six times an hour a fan stops for 45 s, and both
+        notifications are lost. A stop of 5 s follows, and both of its notifications come. A
+        sound fan sends the same messages: it drops out from 39 to 45, nothing is lost, and the
+        notifications are 16 s and 15 s late. The host counts it as sound, so there is no alarm."""
+        rule, end = RULES["TOWER-0003"], 3 * HOUR
+        host = rule.host(set_time=30, delay=20)
+        messages = self.shown_again(end, spacing=600, answered=46, back=60)
+        counts = "every newer re-read counts"
+        for wrong, expected in (("", None), ("as merged", 4620), (counts, 4620)):
+            host.wrong = wrong
+            self.used(host, *messages)
+            self.assertEqual(alarm(rule.run(host.frames(host.values(messages), end))), expected)
+
+    @staticmethod
+    def shown_again(end: int, spacing: int, answered: int, back: int) -> list:
+        """An answer says off at 40 and a re-read says on again. The notification of an off comes at
+        55, and that of the return at `back`."""
+        stops = range(600, end, spacing)
+        messages = [
+            read(t + 1, True, asked=t)
+            for t in range(0, end, 30)
+            if not any(stop - 1 <= t <= stop + back + 1 for stop in stops)
+        ]
+        for t in stops:
+            messages.append(read(t + 40, False, asked=t + 39))
+            messages.append(read(t + answered, True, asked=t + answered - 1))
+            messages += [change(t + 55, False), change(t + back, True)]
+        return messages
+
     def test_an_answer_with_a_device_time_before_the_question(self):
         """#533, 1. A gateway returns the value of its last sample. The answer keeps that time. As
         an answer without a time it would show a start that never happened."""
@@ -648,20 +745,20 @@ class LateAndTogether(unittest.TestCase):
                 host = Host(60, set_time=30, delay=delay, drops=not mode)
                 self.assertEqual(changes(host.values(messages)), true)
 
-    def test_a_notification_an_hour_later_would_hide_a_fault(self):
-        """#533, 1, on the rule. A fan starts 8 times an hour and is off for 45 s each time, longer
-        than the set time. No notification comes but that of the last stop. Re-reads show each stop
-        after 20 s and the run after it after 46 s. If the last notification could explain them all,
-        each off time would count from its re-read, 26 s, and go."""
+    def test_a_notification_that_comes_too_long_after_would_hide_a_fault(self):
+        """#533, 1, on the rule. A fan starts 8 times an hour and is off for 32 s each time, longer
+        than the set time. No notification of it comes, and an answer shows it after 20 s. A dropout
+        of 8 s follows. If its notification could explain the answer 20 s later, the off time would
+        count from the answer, 28 s, and go."""
         rule, end = RULES["TOWER-0003"], 3 * HOUR
         stops = range(610, end, 450)
         messages = [read(0, True)]
         for t in range(30, end, 30):
-            if not any(stop - 1 <= t <= stop + 45 for stop in stops):
+            if not any(stop - 1 <= t <= stop + 48 for stop in stops):
                 messages.append(read(t + 1, True, asked=t))
         for t in stops:
-            messages += [read(t + 20, False, asked=t + 19), read(t + 46, True, asked=t + 45)]
-        messages.append(change(stops[-1] + 1, False))
+            messages += [read(t + 20, False, asked=t + 19)]
+            messages += [change(t + 40, False), change(t + 48, True)]
         host = rule.host(set_time=30, delay=5)
         self.used(host, *messages)
         self.assertIsNotNone(alarm(rule.run(host.frames(host.values(messages), end))))

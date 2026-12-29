@@ -91,16 +91,33 @@ texts:
             after the host asked. In both cases it arrives no later than the delivery delay after
             the time of the answer (the host's stamp, where the answer has no time). A notification
             explains an answer only if no notification that reports the value held before the answer
-            lies between the two, also one that arrived too late to be used. An answer without a
-            time lies where the host put it (above). Where a notification explains the answer, the
-            old value counts as read up to where the answer lies, the answer is the reading that
-            shows the change, and the notification is one more reading. Where none does, the answer
-            is a sign of a lost change. A live host knows that only when the delivery delay after
-            the answer is over, and does not call the answer a lost change before. The host counts
-            the readings that it replaced in these ways. Two changes with one time stamp can hide a
-            whole dropout or a whole state. The host then does not see it
+            lies between the two, also one that arrived too late to be used. A newer re-read that
+            shows the value held before the answer, and lies between the two, blocks the explanation
+            too, unless a notification of that value comes after the one that explains the answer,
+            and no later than the delivery delay after that re-read. A re-read is newer if its own
+            time is later than that of the answer, or if the host asked it after the answer arrived.
+            Whether it blocks, the host knows when the delay after that re-read is over. An answer
+            without a time lies where the host put it (above). Where a notification explains the
+            answer, the old value counts as read up to where the answer lies, the answer is the
+            reading that shows the change, and the notification is one more reading. Where none
+            does, the answer is a sign of a lost change. A live host knows that only when the
+            delivery delay after the answer is over, and does not call the answer a lost change
+            before. The host counts the readings that it replaced in these ways. Two changes with
+            one time stamp can hide a whole dropout or a whole state. The host then does not see it
         - cleaned: ", and the count of dropouts does not hold it"
         - "."
+        - flag: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, a real stop can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            Where the notification of a change is lost and another one with the same value comes
+            within the delivery delay after the answer, a real state can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - raw: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, the host does not see that a change was
+            lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
         - mode: >-
             An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
@@ -350,14 +367,32 @@ texts:
             after the host asked. In both cases it arrives no later than the delivery delay after
             the time of the answer (the host's stamp, where the answer has no time). A notification
             explains an answer only if no notification that reports the value held before the answer
-            lies between the two, also one that arrived too late to be used. An answer without a
-            time lies where the host put it (above). Where a notification explains the answer, the
-            old value counts as read up to where the answer lies, the answer is the reading that
-            shows the change, and the notification is one more reading. Where none does, the answer
-            is a sign of a lost change. A live host knows that only when the delivery delay after
-            the answer is over, and does not call the answer a lost change before. The frame for the
-            time of the answer goes out no sooner than that. Where the answer went before an earlier
-            notification, the frame for that time can be out already, and it stays.
+            lies between the two, also one that arrived too late to be used. A newer re-read that
+            shows the value held before the answer, and lies between the two, blocks the explanation
+            too, unless a notification of that value comes after the one that explains the answer,
+            and no later than the delivery delay after that re-read. A re-read is newer if its own
+            time is later than that of the answer, or if the host asked it after the answer arrived.
+            Whether it blocks, the host knows when the delay after that re-read is over. An answer
+            without a time lies where the host put it (above). Where a notification explains the
+            answer, the old value counts as read up to where the answer lies, the answer is the
+            reading that shows the change, and the notification is one more reading. Where none
+            does, the answer is a sign of a lost change. A live host knows that only when the
+            delivery delay after the answer is over, and does not call the answer a lost change
+            before. The frame for the time of the answer goes out no sooner than that. Where the
+            answer went before an earlier notification, the frame for that time can be out already,
+            and it stays.
+        - flag: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, a real stop can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            Where the notification of a change is lost and another one with the same value comes
+            within the delivery delay after the answer, a real state can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - raw: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, the host does not see that a change was
+            lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
         - mode: >-
             An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can

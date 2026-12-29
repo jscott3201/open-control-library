@@ -1,6 +1,6 @@
 ---
 section: Changed
 ---
-- On the eight rules that count, the cards name what stays open: on AHU-0004 and FCU-0001 an answer that
-  overtakes two changes, and on all eight a notification from before the question that arrives after it
-  (#533).
+- On the eight rules that count, the cards name what stays open: an answer that overtakes two changes
+  (AHU-0004 and FCU-0001), a notification from before the question that arrives after it, and a lost
+  notification with another one of the same value soon after, which can hide a real stop (#533).
