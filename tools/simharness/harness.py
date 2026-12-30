@@ -46,9 +46,10 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 # How a run ends (README.md, "Exit codes"). An error comes before an alarm, and an alarm before a
-# refusal, because a run can have all three. So a run that refused something never ends with 0. A rule
-# that is left out by design, or that has no window in the period, does not change the code: a run
-# with such rules can end with 0, and its report names them.
+# refusal, because a run can have all three. So a run that refused something, or left a loop with a
+# chiller or a boiler unread, never ends with 0. A rule that is left out by design or by the caller, or
+# that has no window in the period, does not change the code: a run with such rules can end with 0, and
+# its report names them.
 EXIT_FAILED, EXIT_ERROR, EXIT_REFUSED = 1, 2, 3
 
 
@@ -97,10 +98,10 @@ def short(error) -> str:
 
 
 # Why a rule is not replayed. Only the first is an input that the harness could not judge.
-REFUSED, UNREAD, NO_WINDOW, EXCLUDED = (
-    "refused", "at a loop that is not read", "without a window to judge", "excluded")
+REFUSED, UNREAD, LEFT_OUT, NO_WINDOW, EXCLUDED = (
+    "refused", "at a loop that is not read", "left out by the caller", "without a window to judge", "excluded")
 # What in the report ends a run with 3 where no replay has an error or an alarm.
-ENDS_WITH_3 = (REFUSED,)
+ENDS_WITH_3 = (REFUSED, UNREAD)
 
 
 class NotReplayed:
@@ -119,7 +120,7 @@ class NotReplayed:
 
     def report(self) -> str:
         """One line for each place and reason, and the number of rules in the last line."""
-        kinds = (REFUSED, UNREAD, NO_WINDOW, EXCLUDED)
+        kinds = (REFUSED, UNREAD, LEFT_OUT, NO_WINDOW, EXCLUDED)
         lines = [f"not replayed: {', '.join(rules)}{f' at {place}' if place else ''}: "
                  f"{'refused, ' if kind == REFUSED else ''}{reason}"
                  for kind, place, reason in sorted(self.rules, key=lambda key: kinds.index(key[0]))
@@ -1144,12 +1145,12 @@ def safe_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:80]
 
 
-def plant_nodes(b: dict, loops: PlantLoops | None = None) -> list[Loop]:
+def plant_nodes(b: dict, loops: PlantLoops | None = None, left_out: list[str] = []) -> list[Loop]:
     """The chilled water, condenser and heating loops of the model, with their nodes and equipment.
 
     A chilled water loop is one whose supply branches hold a chiller, or one with such a name. A
     loop with such a name that only heat exchangers of a chiller loop supply is that loop's
-    secondary loop, and is read with it.
+    secondary loop, and is read with it. The names in `left_out` are checked.
     """
     def nodes(fields: dict, side: str, setpoint: str, owner: str) -> dict:
         return {"out_node": name_in(fields, f"{side}_side_outlet_node_name", owner),
@@ -1201,6 +1202,7 @@ def plant_nodes(b: dict, loops: PlantLoops | None = None) -> list[Loop]:
             loop.nodes = nodes(cl, "condenser", "condenser_loop_temperature_setpoint_node_name",
                                f"the condenser loop {shown(name)}")
         found.append(loop)
+    check_left_out(left_out, loops, found)
     if not found:
         unread = [f"{shown(name)} holds {equipment_names(held)}" for (_, name), held in unread_loops(loops, []).items()]
         raise Refused(
@@ -1221,6 +1223,20 @@ def unread_loops(loops: PlantLoops, plant: list[Loop]) -> dict[tuple[str, str], 
     held = {(kind, name): {item for item in loops.equipment(name, "plant") if item[0].startswith(types)}
             for name in loops.fields for kind, types in SOURCE_TYPES.items() if (kind, name) not in read}
     return {key: items for key, items in held.items() if items}
+
+
+def check_left_out(names: list[str], loops: PlantLoops, plant: list[Loop]) -> None:
+    """Take a name of `--leave-out-loop` only for a loop that has something unread.
+
+    So a typing error, or a loop that the harness reads one day, does not pass without a word.
+    """
+    unread = {name for _, name in unread_loops(loops, plant)}
+    for name in names:
+        if name not in loops.fields:
+            raise HarnessError(f"--leave-out-loop {shown(name)}: the model has no PlantLoop with this name")
+        if name not in unread:
+            raise HarnessError(f"--leave-out-loop {shown(name)}: this loop has no chiller or boiler that is not read, "
+                               "so there is nothing to leave out; a loop that is refused cannot be left out")
 
 
 def patch_plant(b: dict, plant: list[Loop], begin, end) -> dict:
@@ -1838,13 +1854,14 @@ def expected_silent(wins: list) -> list[dict]:
     return [{"output": "yFault", "from_s": a, "to_s": b_, "equals": False} for a, b_ in wins]
 
 
-def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool) -> int:
+def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool, left_out: list[str]) -> int:
     """Replay the plant rules. A rule is replayed at a loop when each part that it reads is accepted.
 
-    Returns the exit code of the run.
+    `left_out` names loops whose unread chillers and boilers do not end the run with 3. It changes
+    nothing else. Returns the exit code of the run.
     """
     loops = PlantLoops(b)
-    plant = plant_nodes(b, loops)
+    plant = plant_nodes(b, loops, left_out)
     csv_path = out / "ep" / "eplusout.csv"
     timeline = None
     if any(loop.accepts(part) for loop in plant for part in loop.parts if part != "coils"):
@@ -1881,8 +1898,12 @@ def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool
         if of_family["hw"] else {}
     for (kind, name), held in unread.items():
         for rid in {**of_family[kind], **(all_pump_rules if kind == "hw" else {})}:
-            skipped.add(UNREAD, rid, f"not read, it holds {equipment_names(held)}, and {UNREAD_REASONS[kind]}",
-                        f"the loop {shown(name)}")
+            if name in left_out:
+                skipped.add(LEFT_OUT, rid, f"left out by the caller, it holds {equipment_names(held)}",
+                            f"the loop {shown(name)}")
+            else:
+                skipped.add(UNREAD, rid, f"not read, it holds {equipment_names(held)}, and {UNREAD_REASONS[kind]}",
+                            f"the loop {shown(name)}")
     rules = {rid: rule for fam in ("chw", "hw") if of_kind[fam] for rid, rule in of_family[fam].items()
              if rid not in chiller_rules}
     pump_rules = all_pump_rules if of_kind["hw"] else {}
@@ -2109,6 +2130,9 @@ def main() -> int:
     runp.add_argument("--bias", default=None, type=name_and_delta, metavar="POINT=DELTA",
                       help="TPR mode: add DELTA to POINT in the replayed inputs "
                            "(faulted-sensor-as-seen-by-FDD); FAILs are DETECTIONS")
+    runp.add_argument("--leave-out-loop", default=[], action="append", metavar="NAME",
+                      help="plant mode: accept that the chillers and boilers of this PlantLoop, which the "
+                           "harness does not read, are left out (exit code 3 otherwise); once for each loop")
     args = ap.parse_args()
     if args.mode != "vavcal" and not OCE.is_file():
         ap.error("missing pinned oce; fetch the pinned sources and run the gate first")
@@ -2118,6 +2142,15 @@ def main() -> int:
         ap.error(f"--bias and --faultmodel apply to --mode airloop only, not to {args.mode}")
     if args.faultmodel and args.faultmodel[0] != "oa_temp_offset":
         ap.error("--faultmodel takes only the kind oa_temp_offset")
+    if args.mode != "plant" and args.leave_out_loop:
+        ap.error(f"--leave-out-loop applies to --mode plant only, not to {args.mode}")
+    named = set()
+    for name in args.leave_out_loop:
+        if not name.strip():
+            raise HarnessError("--leave-out-loop needs the name of a PlantLoop, and one is empty")
+        if name in named:
+            raise HarnessError(f"--leave-out-loop names {shown(name)} twice")
+        named.add(name)
     STEP_S = args.step_s
 
     bdir = Path(args.building)
@@ -2129,7 +2162,7 @@ def main() -> int:
     begin, end = args.begin, args.end
 
     if args.mode == "plant":
-        return run_plant(b, bdir, out, epw, begin, end, args.reuse)
+        return run_plant(b, bdir, out, epw, begin, end, args.reuse, args.leave_out_loop)
 
     if args.mode == "vavcal":
         vavcal(b, bdir, out, epw, begin, end, args)

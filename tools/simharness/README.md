@@ -63,21 +63,20 @@ the exit code.
 
 | Code | Meaning |
 | --- | --- |
-| 2 | An error: a wrong argument, a missing file, no `ENERGYPLUS_PATH`, an EnergyPlus that fails or leaves no CSV, a replay that the engine refuses or that has no data, no window to judge and nothing refused, or a fault of the harness itself, such as a missing Python module. |
+| 2 | An error: a wrong argument, a missing file, no `ENERGYPLUS_PATH`, an EnergyPlus that fails or leaves no CSV, a replay that the engine refuses or that has no data, no window to judge and nothing refused or unread, or a fault of the harness itself, such as a missing Python module. |
 | 1 | A replayed rule has an alarm that counts: a false positive, or in air loop mode a detection with `--bias` or `--faultmodel`. |
-| 3 | The harness refused a loop, or the whole model or output, and no rule that it did replay has an alarm that counts. The last lines name the rules that were not replayed, or the last line gives the reason for the whole. |
-| 0 | The harness refused nothing, and no rule that it replayed has an alarm that counts. |
+| 3 | The harness refused a loop, or the whole model or output, or it left a loop with a chiller or a boiler unread that the caller did not name, and no rule that it did replay has an alarm that counts. The last lines name the rules that were not replayed, or the last line gives the reason for the whole. |
+| 0 | The harness refused nothing and left no such loop unread, and no rule that it replayed has an alarm that counts. |
 
 An alarm that does not count is one of CHW-0004 at the primary loop of a decoupled plant, which
 is replayed to show a wrong binding ([below](#the-design-delta-t-and-where-a-delta-t-rule-is-read)).
 It is printed with `(not counted)`.
 
-So a run that refused something never ends with 0, and 1 does not say that all was replayed:
-read the report at the end. Three more kinds of rules are in that report and do not change the
-exit code as long as another rule was replayed: rules that the harness leaves out by design, rules
-whose operating state does not occur in the period, and the rules of a loop with a chiller or a
-boiler that the harness does not read ([plant mode](#which-rules-a-refused-loop-leaves-out)). So 0
-does not say that every rule was replayed at every loop.
+So 1 does not say that all was replayed: read the report at the end. Three more kinds of rules
+are in that report and do not change the exit code as long as another rule was replayed: rules
+that the harness leaves out by design, rules whose operating state does not occur in the period,
+and the rules of a loop that the caller leaves out ([below](#a-loop-that-is-not-read)). So 0 does
+not say that every rule was replayed at every loop.
 
 ## Point mapping (packaged VAV)
 
@@ -250,11 +249,33 @@ it holds a chiller of one of the two types that the harness reads,
 does not hold `SWH`. Where the plant has two loops of a kind, each is replayed, and
 the name of the loop is at the end of the name of its replay, such as `CHW-0004__coolsys1`.
 
+#### A loop that is not read
+
 A loop that holds a chiller of another type, or a boiler under another name, is not read. The
 report names each such `PlantLoop` with its chillers or boilers, and the rules that were therefore
 not replayed there: the chilled water rules for a chiller, and the hot water and pump rules for a
 boiler. A loop whose heating or cooling comes from other equipment only, such as purchased heat or a heat
 pump, is not named, unless its name makes it one of the loops above.
+
+Such a loop makes a run without an error or an alarm end with exit code 3. Where that is known and accepted, name the loop:
+
+```
+python3 tools/simharness/harness.py run --building <dir> --mode plant --leave-out-loop "Single Water Plant Loop"
+```
+
+The option is given once for each loop, with the name exactly as the model has it. The report then
+says `left out by the caller` for the loop, and it no longer changes the exit code. The option takes
+away nothing else:
+
+- a name that is no `PlantLoop` of the model, or that of a loop with nothing unread, is an error
+  (exit code 2). So a typing error does not pass, and neither does a loop that the harness reads
+  one day;
+- a loop that is read for its chiller and holds a boiler that is not read, or the other way round,
+  keeps its replays, alarms and refusals;
+- a refused loop stays refused, and a model in which the harness reads no loop at all still ends
+  with 3.
+
+#### Condenser loops, air loops and the report
 
 The harness reads one condenser loop, the last one of the model, and assigns every tower of the
 model to it. In a plant with two condenser loops, a tower of the other one is therefore compared
@@ -266,7 +287,8 @@ such as `VAV 1` and `VAV 10`, by the longer one.
 
 The run ends with a report. It has a line for the rules that were not replayed at a place, with
 the reason, and its last line gives the number of rules. A reason that begins with `refused` is an
-input that the harness could not judge, and one that begins with `not read` is a loop as above.
+input that the harness could not judge, one that begins with `not read` is a loop as above, and
+`left out by the caller` is such a loop that the command names.
 The others are a rule that had no window to judge, and a rule that the harness leaves out by
 design (`PLANT_EXCLUDE`). What concerns the whole run, such
 as an output for another period, refuses the whole run.

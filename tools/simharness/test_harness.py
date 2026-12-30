@@ -1544,7 +1544,7 @@ class RefusedByLoopTests(unittest.TestCase):
         return model
 
     # What a run ends with that leaves a loop with a chiller or a boiler unread, and has no alarm.
-    UNREAD_CODE = 0
+    UNREAD_CODE = 3
 
     def test_a_loop_with_a_chiller_or_a_boiler_that_is_not_read_is_named_with_its_rules(self):
         chilled, heating, pumps = (self.rules(cases) for cases in (self.CHILLED, self.HEATING, self.PUMPS))
@@ -1581,6 +1581,19 @@ class RefusedByLoopTests(unittest.TestCase):
                 self.assertEqual(self.code, self.UNREAD_CODE if unread else 0)
                 number = len(set().union(*unread.values()))
                 self.assertRegex(last, rf": {number} at a loop that is not read, \d+ excluded$" if unread else r": \d+ excluded$")
+                if not unread:
+                    continue
+                # The caller names the loops: the same replays, and the loops are in the report in another way.
+                self.assertEqual(self.run_day(model, arguments=self.leave_out(*unread)), cases)
+                self.assertEqual(self.code, 0, self.printed)
+                named = {}
+                for line in self.printed.splitlines():
+                    m = re.match(r"not replayed: ([A-Z0-9, -]+) at the loop '(.*?)': left out by the caller, it holds '[A-Z]", line)
+                    if m:
+                        named.setdefault(m[2], set()).update(m[1].split(", "))
+                self.assertEqual(named, unread)
+                self.assertNotIn("not read", self.printed)
+                self.assertRegex(self.printed.splitlines()[-1], rf": {number} left out by the caller, \d+ excluded$")
 
     def test_a_boiler_on_a_loop_that_is_read_for_its_chiller_is_named(self):
         model = json.loads(json.dumps(self.PLANT))
@@ -1594,6 +1607,83 @@ class RefusedByLoopTests(unittest.TestCase):
         for result, code in [("fail", 1), ("malformed", 2)]:
             with self.subTest(result):
                 self.run_day(model, results={"CHW-0004": result})
+                self.assertEqual(self.code, code)
+
+    @staticmethod
+    def leave_out(*names):
+        return [f"--leave-out-loop={name}" for name in names]
+
+    def test_a_name_that_leaves_nothing_out_is_an_error_before_energyplus_runs(self):
+        dummy = "Single Water Plant Loop"
+        model = self.beside("SHWSys1", ("WaterHeater:Mixed", "w"), model=self.beside(dummy, ("Boiler:HotWater", "Dummy Boiler")))
+        refused = ModelTests.changed(model, ("PlantLoop", "CoolSys1", "plant_side_inlet_node_name"), None)
+        missing, nothing = "the model has no PlantLoop with this name", "this loop has no chiller or boiler that is not read"
+        for case, plant, names, reason in [
+            ("a typing error", model, ["Single Water Plant Lop"], missing),
+            ("upper case", model, [dummy.upper()], missing),
+            ("a blank at the end", model, [f"{dummy} "], missing),
+            ("the condenser loop", model, ["Tower"], missing),
+            ("a right and a wrong name", model, [dummy, "x"], missing),
+            ("a loop that is read", model, ["HeatSys1"], nothing),
+            ("a right name and a loop that is read", model, [dummy, "CoolSys1"], nothing),
+            ("a loop with neither", model, ["SHWSys1"], nothing),
+            ("a refused loop", refused, ["CoolSys1"], f"{nothing}.*a loop that is refused cannot be left out"),
+            ("a wrong name where no loop is read", {"PlantLoop": {"Boilers": {}}}, ["x"], missing),
+        ]:
+            with self.subTest(case):
+                self.run_day(plant, arguments=self.leave_out(*names))
+                self.assertEqual((self.code, self.ran), (harness.EXIT_ERROR, []), self.printed)
+                self.assertRegex(self.printed, rf"^simharness: --leave-out-loop '{names[-1]}': {reason}.*\n$")
+
+    def test_one_unread_loop_that_is_not_named_still_ends_with_a_refusal(self):
+        model = self.beside("Second", ("Boiler:HotWater", "s"), model=self.beside("First", ("Boiler:HotWater", "f")))
+        for names, code in [([], 3), (["First"], 3), (["Second"], 3), (["First", "Second"], 0)]:
+            with self.subTest(names):
+                self.run_day(model, arguments=self.leave_out(*names))
+                self.assertEqual(self.code, code)
+
+    def test_a_loop_that_is_read_for_one_kind_and_named_for_the_other_keeps_the_rest(self):
+        # HeatSys1 is read for its boiler, and its absorption chiller is not read.
+        model = json.loads(json.dumps(self.PLANT))
+        model["Branch"]["h"]["components"].append({"component_object_type": "Chiller:Absorption", "component_name": "x"})
+        everything = self.CHILLED | self.HEATING | self.PUMPS | self.TOWER
+        named = self.leave_out("HeatSys1")
+        for case, columns, results, arguments, cases, code in [
+            ("not named", {}, {}, [], everything, 3),
+            ("named", {}, {}, named, everything, 0),
+            ("an alarm there", {}, {"HW-0003": "fail"}, named, everything, 1),
+            ("an error there", {}, {"HW-0003": "malformed"}, named, everything, 2),
+            ("a refusal there", {("e", "System Node Temperature"): "nan"}, {}, named, everything - self.HEATING, 3),
+        ]:
+            with self.subTest(case):
+                self.assertEqual(self.run_day(model, columns=columns, results=results, arguments=arguments), cases)
+                self.assertEqual(self.code, code)
+                self.assertEqual("left out by the caller, it holds 'CHILLER:ABSORPTION X'" in self.printed, bool(arguments))
+                self.assertEqual(set(self.not_replayed()[0]), {"the loop 'HeatSys1'"} if "refusal" in case else set())
+        # CoolSys1 is refused because it holds a boiler too. The name takes the boiler away, not the refusal.
+        model = json.loads(json.dumps(self.PLANT))
+        model["Branch"]["l"]["components"].append({"component_object_type": "Boiler:HotWater", "component_name": "second"})
+        self.assertEqual(self.run_day(model, arguments=self.leave_out("CoolSys1")), everything - self.CHILLED)
+        self.assertEqual(self.code, harness.EXIT_REFUSED)
+        self.assertEqual(self.not_replayed()[0], {"the loop 'CoolSys1'": self.rules(self.CHILLED)})
+
+    def test_a_model_in_which_no_loop_is_read_is_refused_also_when_every_loop_is_named(self):
+        model = self.renamed(self.PLANT, "HeatSys1", "Boiler Loop")
+        del model["PlantLoop"]["CoolSys1"], model["CondenserLoop"]
+        for names in ([], ["Boiler Loop"]):
+            with self.subTest(names):
+                self.run_day(model, arguments=self.leave_out(*names))
+                self.assertEqual((self.code, self.ran), (harness.EXIT_REFUSED, []))
+                self.assertIn("simharness: refused, the model has no loop that the harness reads", self.printed)
+
+    def test_a_loop_that_is_not_read_beside_one_without_a_window(self):
+        # Nothing is left to judge. That is an error only where nothing is refused or unread.
+        model = self.renamed(self.PLANT, "HeatSys1", "Boiler Loop")
+        del model["PlantLoop"]["CoolSys1"]
+        still = {("t", "Cooling Tower Fan Electricity Rate"): 0.0}
+        for names, code in [([], 3), (["Boiler Loop"], 2)]:
+            with self.subTest(names):
+                self.assertEqual(self.run_day(model, columns=still, arguments=self.leave_out(*names)), set())
                 self.assertEqual(self.code, code)
 
     def test_a_refused_loop_beside_one_without_a_window_is_a_refusal(self):
@@ -1728,6 +1818,8 @@ mkdir -p "$folder"
             *(([*mode, *option], f"--bias and --faultmodel apply to --mode airloop only, not to {mode[-1]}")
               for mode in (["--mode", "plant"], ["--mode", "vavcal"])
               for option in (["--bias", "Point=1"], ["--faultmodel", "oa_temp_offset=4"])),
+            *((["--mode", mode, "--leave-out-loop", "x"], f"--leave-out-loop applies to --mode plant only, not to {mode}")
+              for mode in ("airloop", "vavcal")),
         ]:
             with self.subTest(arguments):
                 code, printed = self.end(*arguments)
@@ -1738,6 +1830,31 @@ mkdir -p "$folder"
             code, printed = self.end()
             self.assertEqual(code, 2, printed)
             self.assertIn(f"holds no {name}", printed)
+
+    def test_a_hostile_name_of_a_loop_to_leave_out_is_an_error_in_one_line(self):
+        program = ("import sys; from pathlib import Path; from tools.simharness import harness; "
+                   "harness.OCE = Path(harness.__file__); harness.cli()")
+        for case, names, reason in [
+            ("empty", [""], b"one is empty"),
+            ("blanks", [" \t\n"], b"one is empty"),
+            ("empty beside a name", ["x", ""], b"one is empty"),
+            ("very long", ["x" * 130_000], b"no PlantLoop with this name"),
+            ("control characters", ["a\nb\r\x1b[2J\x07\x7f\u202e"], b"no PlantLoop with this name"),
+            ("not UTF-8", [b"\xff\xfe"], b"no PlantLoop with this name"),
+            ("an option", ["--reuse"], b"no PlantLoop with this name"),
+            ("the same name twice", ["HeatSys1", "x", "HeatSys1"], b"names 'HeatSys1' twice"),
+            ("the same long name twice", ["x" * 100_000] * 2, b"twice"),
+            ("many names", [f"{i}" for i in range(20_000)], b"no PlantLoop with this name"),
+        ]:
+            with self.subTest(case):
+                options = [b"--leave-out-loop=" + (name if isinstance(name, bytes) else name.encode()) for name in names]
+                ended = subprocess.run(
+                    ["bash", "-c", 'ulimit -v 4000000; exec timeout 120 "$@"', "bash", sys.executable, "-c", program,
+                     "run", "--mode", "plant", "--building", str(self.building), "--out", str(self.folder / "out"), *options],
+                    cwd=harness.REPO, capture_output=True)
+                self.assertEqual((ended.returncode, ended.stdout), (2, b""), ended.stderr[-600:])
+                self.assertRegex(ended.stderr, rb"^simharness: --leave-out-loop [ -~]{1,300}\n$")
+                self.assertIn(reason, ended.stderr)
 
     def test_a_fault_of_the_harness_is_an_error_and_not_a_find(self):
         for error, reason in [
@@ -1782,7 +1899,7 @@ mkdir -p "$folder"
         script = (harness.REPO / "tools/simharness/quoted_run.sh").read_text()
         simulate = re.search(r"^simulate\(\).*?^}$", script, re.M | re.S)[0]
         python = self.folder / "python3"
-        python.write_text('#!/bin/sh\nexit "$ENDS_WITH"\n')
+        python.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit "$ENDS_WITH"\n')
         python.chmod(0o755)
         for code, accepted in ((0, True), (1, True), (2, False), (3, False), (127, False)):
             with self.subTest(code):
@@ -1792,6 +1909,9 @@ mkdir -p "$folder"
                          "energyplus": "x", "building": "y"})
                 self.assertEqual(ended.returncode == 0, accepted)
                 self.assertEqual(f"ended with exit code {code}" in ended.stderr, not accepted)
+        # The one loop of the office that is left out, as one argument.
+        self.assertIn("\n--leave-out-loop\nSingle Water Plant Loop\n", (self.folder / "july.log").read_text())
+        self.assertEqual(script.count("--leave-out-loop"), 1)
 
 
 class ChilledWaterLoopMembershipTests(unittest.TestCase):

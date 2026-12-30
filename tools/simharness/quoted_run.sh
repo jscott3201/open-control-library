@@ -37,11 +37,13 @@ cp "$weather" "$building/"
 
 # One RunPeriod in plant mode at 60 s. The harness ends with 1 when a rule has an alarm. That is
 # expected for July, where CHW-0009 finds real cycling of a chiller (see its card). Any other code
-# fails this script: 2 is an error, and 3 says that a loop was refused, so a part of the rules was not
-# replayed (README.md, "Exit codes").
+# fails this script: 2 is an error, and 3 says that a loop was refused or not read, so a part of the
+# rules was not replayed (README.md, "Exit codes"). The office has one loop that is left out on purpose:
+# the condenser water of the heat pumps of its data centers, with a boiler that is called a dummy.
 simulate() { # <name> <first day> <last day>
   local code=0
   ENERGYPLUS_PATH=$energyplus python3 tools/simharness/harness.py run --mode plant --step-s 60 \
+    --leave-out-loop "Single Water Plant Loop" \
     --building "$building" --begin "$2" --end "$3" --out "$out/$1" > "$out/$1.log" 2>&1 || code=$?
   case $code in
     0 | 1) ;;
