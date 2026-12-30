@@ -1,6 +1,7 @@
 # The frames of the nine rules that sample a value and do not count events. SCHEMA.md, "Shared text",
 # says how this file fills the cards. A card names the texts that it holds: `clock` and `zero` are
-# those of counting-rules.yaml.
+# those of counting-rules.yaml. `zero_start` of that file does not hold here: these rules judge a start
+# at exactly 0 like any other.
 #
 # Five rules hold a value from one sample instant to the next and compare each reading with it. They
 # need both kinds of frames, so they hold `clock`. The other four frame on the sample instants only and

@@ -1,6 +1,6 @@
 ---
 section: Changed
 ---
-- The 17 cards that state their sample instants now say when a common zero of time matters: only for
-  hosts that are compared with each other or with a replay. Zeros a whole number of sample periods
-  apart, for every rule compared, are enough (#534).
+- The 17 cards with sample instants say when a common zero of time matters: only for hosts compared
+  with each other or with a replay. Zeros whole sample periods apart are enough, unless, on the eight
+  rules that count, one puts the first frame at exactly 0: that start is judged earlier (#534).

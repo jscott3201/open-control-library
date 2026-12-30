@@ -8,7 +8,8 @@ one status.
 
 - The five rules that hold a reference take a frame on every sample instant and one for each reading.
 - The four others take frames on the sample instants only.
-- `FramesThatNoCardAsksFor` replays a host of the card against one that also repeats its last reading.
+- `FramesThatNoCardAsksFor` replays a host of the card against one that also repeats its last reading,
+  on these rules and on those that count.
 - The last class replays five ways to set `sample_ok` on AHU-0023 and AHU-0024. Their cards do not
   say yet which one holds (#534).
 
@@ -427,10 +428,10 @@ class InstantsOnly(unittest.TestCase):
 
 
 class FramesThatNoCardAsksFor(unittest.TestCase):
-    """The text of the counting rules names two kinds of frames, one on every sample instant and one
-    for each reading, and does not say that there are no others. Here one host makes these two kinds
-    and another also repeats its last reading on a timer. The second makes frames that the card does
-    not ask for. So a difference here is not one between two hosts of the card."""
+    """The card asks for two kinds of frames, one on every sample instant and one for each reading of
+    any input, and for no other. Here one host makes these two kinds and another also repeats its last
+    reading on a timer. The second breaks the text, so a difference here is not one between two hosts
+    of the card."""
 
     readings = ReferenceRules.readings
     rules = ReferenceRules.rules
@@ -548,9 +549,10 @@ class FramesThatNoCardAsksFor(unittest.TestCase):
                 self.assertEqual(spans(rule.run(repeating(rows, 5, end))), more)
 
     def test_frames_for_the_readings_of_one_input_only(self):
-        """The text says one frame for each reading and not of which input. The setpoint is read 5 s
-        and the load 35 s after each multiple of 600 s, and the setpoint reading at the end of the
-        alarm delay is lost."""
+        """The card asks for a frame for each reading of any input. A host that frames only the
+        readings of the setpoint has no alarm where the card has one. The setpoint is read 5 s and
+        the load 35 s after each multiple of 600 s, and the setpoint reading at the end of the alarm
+        delay is lost."""
         rule, end = RULES["CHW-0002"], 800000
         value, move, (low, high), _ = self.SIGNALS["CHW-0002"]
         setpoint, load = [(0.0, value)], [(0.0, high)]

@@ -167,8 +167,8 @@ class SharedTextTests(unittest.TestCase):
             path.parent.mkdir(parents=True)
             shutil.copy(card_path(registry.REPO, fid), path)
         self.assertEqual(shared_text.findings(self.repo), [])
-        self.edit(self.repo / SOURCE, "for every rule\n          compared, are enough.", "are enough.")
-        self.edit(self.repo / SOURCE, "to: for every rule compared, are enough.", "to: are enough.")
+        self.edit(self.repo / SOURCE, "for every rule\n          compared, are enough\n", "are enough\n")
+        self.edit(self.repo / SOURCE, "to: for every rule compared, are enough\n", "to: are enough\n")
         self.assertEqual(
             shared_text.findings(self.repo),
             [f"{fid}: text 'zero' differs from counting-rules.yaml" for fid in CARDS]
@@ -225,6 +225,14 @@ class SharedTextTests(unittest.TestCase):
         found = shared_text.findings(self.repo)
         self.assertIn("HW-0001: text 'clock' needs 'step' in counting-rules.yaml", found)
         self.assertEqual([line for line in found if not line.startswith("HW-0001: text ")], [])
+
+    def test_only_the_rules_that_count_name_the_start_at_0(self):
+        """Their guard takes a start at any other time for a skip. The others judge both alike."""
+        for fid in CARDS.keys() | SAMPLED.keys():
+            text = " ".join(card_path(registry.REPO, fid).read_text("utf-8").split())
+            with self.subTest(fid):
+                self.assertEqual(text.count("compared, are enough"), 1)
+                self.assertEqual("puts the first frame at exactly 0" in text, fid in CARDS)
 
     def test_every_rule_with_a_sampled_block_says_its_frames(self):
         sampled = {
