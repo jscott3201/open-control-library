@@ -89,12 +89,13 @@ class Site:
                 differ = [m.arrived for m in self.host.that_differ(known) if m.arrived > renewed]
                 plans += [(self.host.renewal_goes_out(t, known), 2, t) for t in differ[:1]]
             for t in due[:1]:
-                plans.append((self.host.renewal_goes_out(t, known) if self.periodic_waits else t, 3, t))
+                goes_out = self.host.renewal_goes_out(t, known) if self.periodic_waits else t
+                plans.append((goes_out, 3, t))
             if not plans:
                 break
             now, kind, planned = min(plans)
             if kind == 2:
-                renewed = now
+                renewed = max(now, planned)
             else:
                 due.pop(0)
             rng = random.Random(f"{seed} {kind} {planned}")  # the same for each way to renew

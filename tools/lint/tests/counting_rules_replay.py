@@ -1771,7 +1771,8 @@ class SoundUnitsThatCountWrong(Replayed):
             rng = random.Random(seed)
             step, off = rng.choice((5, 10, 20, 30, 60)), 600 + 60 * rng.random()
             on = off + rng.uniform(1, 150)
-            messages = [change(off, arrived=off + 1, **self.OFF), change(on, arrived=on + 1, **self.ON)]
+            messages = [change(off, arrived=off + 1, **self.OFF)]
+            messages.append(change(on, arrived=on + 1, **self.ON))
             asks = [t + rng.uniform(-2, 6) for t in (off, on) for _ in range(3)]
             last = 0
             for t in sorted([*range(500, 900, 30), *asks]):
