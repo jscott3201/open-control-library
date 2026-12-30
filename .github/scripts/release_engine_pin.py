@@ -1,20 +1,11 @@
 #!/usr/bin/env python3
 """A release of the library is cut only with `ENGINE_PIN` on the commit of a released engine tag.
 
-Between releases the pin may be any engine commit, so this check applies to a release only. It is
-an unconditional step of release-gate.yml, and decides from the event that started the run:
-
-  pull request into `main`      checked: the release pull request
-  push to `main`                checked: the release commit, before it is tagged
-  manual dispatch on `main`     checked
-  push to `development`         not checked, and the output says so
-  daily run                     not checked, and the output says so
-  manual dispatch elsewhere     not checked, and the output says so
-  anything else                 fails, as does an event name, a ref or a base branch that is
-                                missing, empty or not in the form GitHub gives it
-
-The local release steps (AGENTS.md, "Release") pass `--release`, which checks whatever the event.
-pr-gate.yml and .agents/gate.sh never run this check, only its offline tests.
+Between releases the pin may be any engine commit, so this check applies to a release only. The
+script reads no event: every run checks the pin. release-pin.yml runs it, on exactly a pull request
+into `main` and a push to `main`, and so do the local release steps (AGENTS.md, "Release"), with the
+same command. `--release` says what the check is for and changes nothing. pr-gate.yml,
+release-gate.yml and .agents/gate.sh never run this check, only its offline tests.
 
 A released engine tag is `vMAJOR.MINOR.PATCH`, with no leading zero, in the engine's repository.
 Such a tag may be annotated: it then has an object id of its own, and the check compares the pin
@@ -36,7 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
@@ -61,36 +52,6 @@ class Tag(NamedTuple):
     name: str
     object_id: str
     commit: str
-
-
-def is_release(environment: Mapping[str, str]) -> tuple[bool, str]:
-    """Whether the run is one of a release, and the event in words. Fail on anything unknown."""
-
-    # The event and the base branch need no check of their own: a rule below names each value that
-    # it takes, and any other one, a missing one included, reaches the failure at the end.
-    event = environment.get("GITHUB_EVENT_NAME", "")
-    ref = environment.get("GITHUB_REF", "")
-    base = environment.get("GITHUB_BASE_REF", "")
-    if not re.fullmatch(r"refs/(?:heads|tags|pull)/\S+", ref):
-        raise CheckError(
-            f"cannot tell whether this run is a release: GITHUB_REF is {ref!r}. Outside GitHub"
-            " Actions, pass --release"
-        )
-    if event == "pull_request":
-        if base == "main" and ref.startswith("refs/pull/"):
-            return True, "pull request into main"
-    elif event == "push" and ref == "refs/heads/main":
-        return True, "push to main"
-    elif event == "push" and ref == "refs/heads/development":
-        return False, "push to development"
-    elif event == "schedule" and ref.startswith("refs/heads/"):
-        return False, "daily run"
-    elif event == "workflow_dispatch" and not ref.startswith("refs/pull/"):
-        return ref == "refs/heads/main", f"manual dispatch on {ref}"
-    raise CheckError(
-        f"cannot tell whether this run is a release: no rule for the event {event!r} on {ref!r}"
-        f" with the base branch {base!r}"
-    )
 
 
 def read_pin(path: Path) -> str:
@@ -228,19 +189,12 @@ def check(pin: str, engine: str) -> str:
 
 
 def main(
-    arguments: Sequence[str], environment: Mapping[str, str], pin_file: Path = REPO / "ENGINE_PIN",
-    engine: str = ENGINE_URL,
+    arguments: Sequence[str], pin_file: Path = REPO / "ENGINE_PIN", engine: str = ENGINE_URL
 ) -> int:
     if list(arguments) not in ([], ["--release"]):
         print("usage: python3 .github/scripts/release_engine_pin.py [--release]", file=sys.stderr)
         return 2
     try:
-        release, event = (True, "--release") if arguments else is_release(environment)
-        if not release:
-            print(f"release engine pin: NOT CHECKED: this run is no release ({event}). Between"
-                  " releases ENGINE_PIN may be any engine commit.")
-            return 0
-        print(f"release engine pin: checking a release ({event})", flush=True)
         print(f"release engine pin: {check(read_pin(pin_file), engine)}")
     except CheckError as error:
         print(f"release engine pin: FAIL: {error}", file=sys.stderr)
@@ -249,4 +203,4 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:], os.environ))
+    sys.exit(main(sys.argv[1:]))
