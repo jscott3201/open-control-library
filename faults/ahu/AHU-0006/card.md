@@ -284,6 +284,11 @@ ahead of Step 3 "On-site service" of the
 the damper closed does not move the fraction, measure building pressure: an oversized
 exhaust fan reads the same as a stuck damper from these three points.
 
+The 31 failures in the `validation` record come from a run with `min_oa_fraction` at the shipped 0.15,
+which is not the models' own minimum: they have no minimum fraction, and their ventilation is a flow
+that follows the demand. So the failures measure neither the rule nor a site setting
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
+
 ### Host requirements
 
 Host obligations, not graph-verified behaviour (the stamp covers graph replay

@@ -53,14 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-validation:
-  - kind: simulation_fpr
-    harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July + one January week, one individual HW pump, plant mode at 60 s"
-    scenarios: 2
-    failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and native mass-flow magnitude is converted at 997 kg/m3. Validates healthy yFault only, not signed direction or realistic reverse leakage"
 verified:
   content_id: "oce:canon1:c302824da8a1a01f647bedce99f7cfc2a23ce0798ec69afab4049e1c163b7b26"
   engine_version: "0.14.0"
@@ -146,3 +138,10 @@ site-specific and require pressure, temperature, and active-equipment context.
 - **No Pump Delivery Failure cluster is added.** Running-with-no-flow,
   deadheading, proof mismatch, and stopped-with-flow have incompatible premises
   and no shared trigger whose correction reliably clears all members.
+
+## Notes
+
+The record of two simulated weeks was taken off this card because the rule could not alarm in
+either: the simulated flow is exactly 0 whenever the pump is stopped, so no value of
+`stopped_flow_threshold` could give an alarm
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).

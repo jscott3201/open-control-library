@@ -181,11 +181,11 @@ baseline-fitted, reset-class, and by-construction rules with reasons.
 Historical multi-climate plant outputs made before the cadence/timeline guard
 remain useful exploratory statistics but are no longer card validation claims.
 The validation blocks of 2026-08-20 use a rerun of the Denver OfficeLarge model at a
-real 60 s cadence and one RunPeriod: HW-0003/HW-0005 are clean in
-their actual gated windows. CHW-0004 and HW-0004 were run again on 2026-12-29 as the next
-two sections say. CHW-0004 is clean in July, and January has no window above the floor.
-HW-0004 has no alarm in January, but it could not alarm there; July has no boiler-active
-window.
+real 60 s cadence and one RunPeriod: HW-0003 is clean in
+its actual gated windows. CHW-0004 was run again on 2026-12-29 as the next
+two sections say. It is clean in July, and January has no window above the floor.
+HW-0004, HW-0005 and PMP-0005 have no block, because they could not alarm in these weeks;
+the notes of the cards say why.
 
 ### The load of the chilled water loop
 
@@ -260,8 +260,7 @@ For HW-0004 a count above 0 is no proof either. The pump speed is a stand-in, th
 percent of the highest flow of the run and not of the design flow. In a week with little
 flow it opens the gate where the speed of a real pump would stay below the floor.
 
-`evidence/CHW-0004/simulation-fpr.sh` and `evidence/HW-0004/simulation-fpr.sh` work out
-the results that the two cards quote.
+`evidence/CHW-0004/simulation-fpr.sh` works out the result that the card of CHW-0004 quotes.
 
 ### Rules per machine
 
@@ -293,8 +292,9 @@ own series: `Pump_On_Off_Status` is disclosed as strictly positive pump active p
 and `Active_Power_Sensor` is W/1000. PMP-0004 counts starts at 60 s sample instants and
 takes no cadence override; at the 60 s replay step its run checks healthy FPR for starts that
 survive sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
-nonnegative, so PMP-0005 replay checks `yFault` healthy behavior only—it cannot
-validate signed direction or reverse leakage. PMP-0006 remains excluded until a
+nonnegative, and exactly 0 while the pump is stopped, so PMP-0005 cannot alarm in
+such a replay: a pass says nothing about false alarms, signed direction or reverse
+leakage. PMP-0006 remains excluded until a
 frozen expected-power model can be trained on known-good per-pump data and
 scored on a disjoint period; aggregate power or fitting the evaluation week
 would not be a valid baseline comparison.

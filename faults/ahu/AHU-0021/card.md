@@ -214,6 +214,11 @@ produce the same number, and the second is invisible from the AHU's own points:
 if commanding the damper closed does not move the fraction, measure building
 pressure before replacing the actuator.
 
+The 31 failures in the `validation` record come from a run with `desired_oaf` at the shipped 0.15,
+which is not the models' own minimum: they have no minimum fraction, and their ventilation is a flow
+that follows the demand. So the failures measure neither the rule nor a site setting
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
+
 ### Host requirements
 
 Host obligations, not graph-verified behaviour (the stamp covers graph replay

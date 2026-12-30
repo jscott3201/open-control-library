@@ -156,7 +156,7 @@ words. None of them fails the lint, and no tool deletes a record.
 "Earlier revision" does not say that the verdicts differ. A new input name changes a content id too. A record of AHU-0014
 from v0.3.1 would read "earlier revision" too, and there the verdicts do differ, as section 9 shows.
 
-**Both kinds on one card.** The 36 simulation records of today, on 29 cards, name no content id. They read "revision not
+**Both kinds on one card.** The 33 simulation records of today, on 26 cards, name no content id. They read "revision not
 stated", and their `notes` say what is known. jscott3201/open-control-library#401 repeats the ones whose graph has
 changed. Its new records name the content id, and `SCHEMA.md` gets that field for the two simulation kinds. There the
 new record replaces the old one, because the old one cannot say which graph it measured. From then on a record that
