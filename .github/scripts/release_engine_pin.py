@@ -81,15 +81,15 @@ def git(purpose: str, *arguments: str) -> str:
     return result.stdout
 
 
-def release_tags(engine: str) -> list[Tag]:
-    """The release tags of the engine's repository, in version order, each with its commit."""
+def release_tags(engine: str, whose: str = "the engine's") -> list[Tag]:
+    """The release tags of a repository, in version order, each with its commit."""
     objects: dict[str, str] = {}
     peeled: dict[str, str] = {}
-    listing = git("list the engine's tags", "ls-remote", "--tags", engine)
+    listing = git(f"list {whose} tags", "ls-remote", "--tags", engine)
     for line in listing.splitlines():
         entry = LISTED.fullmatch(line)
         if not entry:
-            raise CheckError(f"cannot read the engine's tag list: {line[:200]!r}")
+            raise CheckError(f"cannot read {whose} tag list: {line[:200]!r}")
         # An annotated tag is listed twice: its own object, then with ^{} what it points to.
         (peeled if entry["peeled"] else objects)[entry["name"]] = entry["id"]
     tags = [
@@ -97,7 +97,7 @@ def release_tags(engine: str) -> list[Tag]:
         for name, object_id in objects.items() if RELEASE_TAG.fullmatch(name)
     ]
     if not tags:
-        raise CheckError("the engine's repository lists no release tag (vMAJOR.MINOR.PATCH)")
+        raise CheckError(f"{whose} repository lists no release tag (vMAJOR.MINOR.PATCH)")
     return sorted(
         tags, key=lambda tag: [int(part) for part in RELEASE_TAG.fullmatch(tag.name).groups()]
     )

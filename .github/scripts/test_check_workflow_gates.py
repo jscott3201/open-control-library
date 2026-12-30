@@ -428,6 +428,10 @@ CASES = [
      run_step(gates.CHECK_RELEASE_PIN), ""),
     ("gate-commands", "the check of a release's engine pin is allowed to fail", RELEASE_PIN,
      gates.CHECK_RELEASE_PIN, gates.CHECK_RELEASE_PIN + " || true"),
+    ("gate-commands", "the pin workflow drops the check of the book's address list", RELEASE_PIN,
+     run_step(gates.CHECK_BOOK_ADDRESSES), ""),
+    ("gate-commands", "the release gate checks the book's address list too", RELEASE,
+     FULL_GATE, run_step(gates.CHECK_BOOK_ADDRESSES) + FULL_GATE),
     ("gate-if", "the check of a release's engine pin is conditional", RELEASE_PIN,
      run_step(gates.CHECK_RELEASE_PIN),
      ("      - if: github.event_name == 'pull_request'\n        run: |\n"
@@ -729,11 +733,12 @@ class PinnedGateCommands(unittest.TestCase):
         self.assertEqual(release_lines - set(gates.CI_ONLY) - set(gates.GATE_COMMANDS),
                          {"bash .agents/gate.sh full"})
 
-    def test_only_the_release_pin_workflow_checks_a_releases_engine_pin(self):
-        """Between releases the pin may be on no tag, so no other gate may run that check."""
-        running = [name for name, pinned in gates.PINNED_GATES.items()
-                   if any(gates.CHECK_RELEASE_PIN in lines for lines in pinned.values())]
-        self.assertEqual(running, [RELEASE_PIN])
+    def test_only_the_release_pin_workflow_makes_the_checks_of_a_release(self):
+        """Between releases the pin may be on no tag and the list one release behind."""
+        for check in (gates.CHECK_RELEASE_PIN, gates.CHECK_BOOK_ADDRESSES):
+            running = [name for name, pinned in gates.PINNED_GATES.items()
+                       if any(check in lines for lines in pinned.values())]
+            self.assertEqual(running, [RELEASE_PIN], check)
 
     def test_every_gate_workflow_reports_a_status_of_its_own(self):
         self.assertEqual(set(gates.STATUSES), set(gates.PINNED_GATES))
