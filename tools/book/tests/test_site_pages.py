@@ -479,6 +479,14 @@ class ConversionTests(SmallSite):
         self.assertEqual(page, '# S\n\n## <a id="clu-01"></a>CLU-01 — A\n\n### A_b\n')
         self.assertEqual(site_pages.names_on(page), ("clu-01--a", "a_b", "clu-01"))
 
+    def test_two_headings_that_changed_places_keep_their_links_when_each_has_its_own_text(self):
+        for first, second, twice in (("Rules", "Rules", ["rules", "rules-1"]), ("Rules for a card", "Rules for a graph", [])):
+            with self.subTest(first=first):
+                names = site_pages.names_on(self.convert(
+                    "index.md", **{"index.md": f"# S\n\n## {first} {{#rules-1}}\n\n## {second} {{#rules}}\n"}))
+                self.assertLessEqual({"rules", "rules-1"}, set(names))
+                self.assertEqual(sorted(name for name in set(names) if names.count(name) > 1), twice)
+
     def test_a_link_to_a_file_of_the_repository_names_it(self):
         self.assertEqual(
             self.links("AHU-0001.oce", "../../../docs/note.md", "../../../docs/note.md#part", "AHU-0001.svg",

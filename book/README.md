@@ -53,8 +53,10 @@ python3 tools/book/addresses.py check
   - The title of a guide has to be the first line of its file. Put the
     `<a id="old-name"></a>` on a line below it, with text after it.
   - Of two headings with the same text, the first one on the page takes `#rules`, also when
-    they change places. Give each its old link with `### Rules {#rules}` and
-    `### Rules {#rules-1}`.
+    they change places. Give each its old link and a text of its own, such as
+    `### Rules for a graph {#rules}` and `### Rules for a card {#rules-1}`. With the
+    text `Rules` for both, the book is right too, but `--site` refuses the page once they
+    have changed places, because the site numbers them itself.
 - **The title of a page** with a new text counts as the same heading, so the sections below
   it need no change. Its own link has to be kept like any other.
 - **Every heading needs a link**, or the check stops: it could not see which headings stand
