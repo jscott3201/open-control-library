@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import math
 import subprocess
 import tempfile
 import unittest
@@ -153,6 +154,203 @@ class ReplayResultTests(unittest.TestCase):
             )
 
 
+class OutputTests(unittest.TestCase):
+    """A column is read by its whole header, and a value only when a plant can have it."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "eplusout.csv"
+
+    def output(self, *rows, end="\n"):
+        self.path.write_text("\n".join(",".join(map(str, row)) for row in rows) + end)
+        return harness.Output(self.path)
+
+    @staticmethod
+    def header(variable, frequency="TimeStep"):
+        return f"Key:{variable} [{harness.VARIABLES[variable][0]}]({frequency})"
+
+    def test_no_column_with_the_same_beginning_is_taken_for_the_one_of_each_time_step(self):
+        for variable, (_, low, high) in harness.VARIABLES.items():
+            right, wrong = (low + high) / 2, high
+            others = [self.header(variable, frequency) for frequency in ("Hourly", "Each Call", "Daily")]
+            others += [self.header(variable).replace("Key:", "Key 2:"), f"{self.header(variable)} more",
+                       self.header(variable).replace("[", "[k")]
+            for place in range(len(others) + 1):
+                names = [*others[:place], self.header(variable), *others[place:]]
+                row = [right if name == self.header(variable) else wrong for name in names]
+                with self.subTest(variable, place=place):
+                    output = self.output(["Date/Time", *names], ["t", *row], ["t", *row])
+                    self.assertEqual(output.values("KEY", variable), [right] * 2)
+            with self.subTest(variable, place=None):
+                output = self.output(["Date/Time", *others], ["t"] + [wrong] * len(others))
+                with self.assertRaisesRegex(ValueError, f"0 columns, not one, for the {variable} "):
+                    output.values("Key", variable)
+
+    def test_a_second_column_with_the_same_header_is_refused(self):
+        for variable, (_, low, _) in harness.VARIABLES.items():
+            for second in (self.header(variable), f"{self.header(variable)} ", self.header(variable).upper()):
+                with self.subTest(variable, second=second):
+                    output = self.output(["t", self.header(variable), second], ["t", low, low])
+                    with self.assertRaisesRegex(ValueError, f"2 columns, not one, for the {variable} .* of 'Key'"):
+                        output.values("Key", variable)
+
+    def test_every_variable_is_refused_outside_its_range_and_where_it_is_no_number(self):
+        for variable, (_, low, high) in harness.VARIABLES.items():
+            header = ["t", self.header(variable)]
+            for value in (low, high):
+                self.assertEqual(self.output(header, ["t", value]).values("Key", variable), [value])
+            for value in (math.nextafter(low, -math.inf), math.nextafter(high, math.inf), "1e9999", "-1e30",
+                          "1e30", "nan", "inf", "-inf", "", "n/a", "x" * 1000):
+                with self.subTest(variable, value=value):
+                    output = self.output(header, ["t", low], ["t", value], ["t", "worse"])
+                    with self.assertRaisesRegex(
+                            ValueError, f"^the {variable} of 'Key' is '.*' in data row 2, not a number from ") as caught:
+                        output.values("Key", variable)
+                    self.assertLess(len(str(caught.exception)), 300)
+
+    def test_a_setpoint_that_the_model_does_not_have_is_refused(self):
+        variable = "System Node Setpoint Temperature"
+        with self.assertRaisesRegex(ValueError, "is '-999.0' in data row 1, not a number from -60 to 150 C"):
+            self.output(["t", self.header(variable)], ["t", -999.0]).values("Key", variable)
+
+    def test_a_column_that_nobody_reads_does_no_harm(self):
+        output = self.output(
+            ["t", self.header("Pump Mass Flow Rate"), self.header("Boiler Part Load Ratio")], ["t", "nan", 0.25])
+        self.assertEqual(output.series("Key", "Boiler Part Load Ratio", 100.0), [25.0])
+
+    def test_a_file_cut_anywhere_in_its_last_row_is_refused(self):
+        rows = [["t", self.header("Boiler Part Load Ratio")], ["t", 0.5], [" 07/12  24:00:00", 0.75]]
+        self.assertEqual(self.output(*rows).values("Key", "Boiler Part Load Ratio"), [0.5, 0.75])
+        whole = self.path.read_text()
+        for cut in range(1, len(" 07/12  24:00:00,0.75\n")):
+            with self.subTest(cut=cut):
+                self.path.write_text(whole[:-cut])
+                with self.assertRaisesRegex(ValueError, "the file ends inside its last row, so a value can be cut"):
+                    harness.Output(self.path)
+        with self.path.open("w", newline="") as f:
+            csv.writer(f).writerows(rows)  # ends its lines as another system does
+        self.assertEqual(harness.Output(self.path).values("Key", "Boiler Part Load Ratio"), [0.5, 0.75])
+
+    def test_a_file_or_a_line_above_its_limit_is_refused_and_one_at_the_limit_is_read(self):
+        rows = [["t", self.header("Boiler Part Load Ratio")], ["t", 0.5]]
+        self.output(*rows)
+        size, line = self.path.stat().st_size, len(",".join(rows[0])) + 1
+        for name, limit, reason in [("MAX_OUTPUT_BYTES", size, f"{size} bytes, above the limit of {size - 1}"),
+                                    ("MAX_LINE_CHARS", line, f"a line is longer than {line - 1} characters")]:
+            with self.subTest(name):
+                with mock.patch.object(harness, name, limit):
+                    harness.Output(self.path)
+                with mock.patch.object(harness, name, limit - 1), self.assertRaisesRegex(ValueError, reason):
+                    harness.Output(self.path)
+
+
+class ModelTests(unittest.TestCase):
+    """A model that lacks a name, or holds something else in its place, is refused in few words."""
+
+    PLANT = {
+        "PlantLoop": {
+            "CoolSys1": {
+                "plant_side_outlet_node_name": "a", "plant_side_inlet_node_name": "b",
+                "demand_side_inlet_node_name": "c", "demand_side_outlet_node_name": "d",
+                "loop_temperature_setpoint_node_name": "a", "plant_side_branch_list_name": "l",
+                "common_pipe_simulation": "CommonPipe"},
+            "HeatSys1": {
+                "plant_side_outlet_node_name": "e", "plant_side_inlet_node_name": "f",
+                "loop_temperature_setpoint_node_name": "e", "plant_side_branch_list_name": "h"}},
+        "CondenserLoop": {"Tower": {
+            "condenser_side_outlet_node_name": "g", "condenser_side_inlet_node_name": "h",
+            "condenser_loop_temperature_setpoint_node_name": "g"}},
+        "BranchList": {"l": {"branches": [{"branch_name": "l"}]}, "h": {"branches": [{"branch_name": "h"}]}},
+        "Branch": {
+            "l": {"components": [{"component_object_type": "Chiller:Electric:EIR", "component_name": "c"}]},
+            "h": {"components": [{"component_object_type": "Boiler:HotWater", "component_name": "b"},
+                                 {"component_object_type": "Pump:VariableSpeed", "component_name": "p"}]}},
+        "Chiller:Electric:EIR": {"c": {}},
+        "CoolingTower:VariableSpeed": {"t": {}},
+    }
+    AIR = {
+        "AirLoopHVAC": {"V": {"supply_side_outlet_node_names": "s", "supply_side_inlet_node_name": "r"}},
+        "Controller:OutdoorAir": {"V oa": {"mixed_air_node_name": "m", "return_air_node_name": "r"}},
+        "Fan:VariableVolume": {"V fan": {}},
+        "Coil:Heating:Fuel": {"V coil": {}},
+    }
+
+    @staticmethod
+    def changed(model, path, value):
+        """The model with another value at the path, or without it where the value is None."""
+        model = json.loads(json.dumps(model))
+        *parents, last = path
+        place = model
+        for step in parents:
+            place = place[step]
+        if value is None:
+            del place[last]
+        else:
+            place[last] = value
+        return model
+
+    def test_each_name_that_the_harness_needs_is_named_when_it_is_missing(self):
+        self.assertEqual(set(harness.plant_nodes(self.PLANT)), {"chw", "hw", "tower"})
+        self.assertEqual(harness.loop_nodes(self.AIR)["V"]["rat_node"], "r")
+        for read, model, kind in [(harness.plant_nodes, self.PLANT, "PlantLoop"),
+                                  (harness.plant_nodes, self.PLANT, "CondenserLoop"),
+                                  (harness.loop_nodes, self.AIR, "AirLoopHVAC"),
+                                  (harness.loop_nodes, self.AIR, "Controller:OutdoorAir")]:
+            for owner, fields in model[kind].items():
+                for field in fields:
+                    if not field.endswith(("node_name", "node_names")) or field == "return_air_node_name":
+                        continue
+                    for value in (None, "", " ", 5, ["a"], {}):
+                        if field == "supply_side_inlet_node_name" and not value:
+                            continue  # the outdoor air controller names that node too
+                        with self.subTest(kind, owner=owner, field=field, value=value):
+                            with self.assertRaisesRegex(ValueError, rf"'{owner}' has no .* in the model$"):
+                                read(self.changed(model, (kind, owner, field), value))
+
+    def test_an_air_loop_without_a_part_that_the_harness_reads_is_refused(self):
+        for kind, reason in [("Controller:OutdoorAir", "mixed air node of an outdoor air controller"),
+                             ("Fan:VariableVolume", "Fan:VariableVolume")]:
+            with self.subTest(kind), self.assertRaisesRegex(ValueError, f"the air loop 'V' has no {reason} in the model"):
+                harness.loop_nodes(self.changed(self.AIR, (kind,), None))
+        # Without a return node of its own, the loop has the one of the controller.
+        no_node = self.changed(self.AIR, ("AirLoopHVAC", "V", "supply_side_inlet_node_name"), None)
+        self.assertEqual(harness.loop_nodes(no_node)["V"]["rat_node"], "r")
+        with self.assertRaisesRegex(ValueError, "'V oa' has no return_air_node_name in the model"):
+            harness.loop_nodes(self.changed(no_node, ("Controller:OutdoorAir", "V oa", "return_air_node_name"), None))
+
+    def test_a_model_of_another_shape_is_refused(self):
+        for path, reason in [
+            *(((kind,), f"the {kind} of the model is not a set of named objects") for kind in self.PLANT),
+            (("PlantLoop", "HeatSys1"), "the PlantLoop of the model is not a set"),
+            (("BranchList", "l", "branches"), "the branches of 'l' is not a list of entries"),
+            (("Branch", "h", "components"), "the components of the branch 'h' is not a list of entries"),
+            (("Branch", "h", "components", 0, "component_name"), "a component of the branch 'h' has no component_name"),
+            (("Branch", "l", "components", 0, "component_object_type"), "has no component_object_type"),
+        ]:
+            for value in ("text", 5, [5]):
+                if path[-1].startswith("component_") and value == "text":
+                    continue
+                with self.subTest(path, value=value), self.assertRaisesRegex(ValueError, reason):
+                    harness.plant_nodes(self.changed(self.PLANT, path, value))
+
+    def test_a_file_that_is_no_model_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "building.epjson"
+            for data, reason in [(b"{", "not readable as JSON"), (b"\xff\xfe\xfa", "not readable as JSON"),
+                                 (b"[" * 200_000, "nested too deeply"), (b"[]", "not an epJSON model")]:
+                with self.subTest(data[:3]):
+                    path.write_bytes(data)
+                    with self.assertRaisesRegex(ValueError, reason):
+                        harness.read_model(path)
+            path.write_text("{}")
+            with mock.patch.object(harness, "MAX_MODEL_BYTES", 2):
+                self.assertEqual(harness.read_model(path), {})
+            with mock.patch.object(harness, "MAX_MODEL_BYTES", 1), self.assertRaisesRegex(
+                    ValueError, "2 bytes, above the limit of 1$"):
+                harness.read_model(path)
+
+
 class PlantTopologyTests(unittest.TestCase):
     def test_hw_fleet_comes_only_from_target_supply_branches(self):
         model = {
@@ -264,7 +462,7 @@ class PlantRun(unittest.TestCase):
             csv.writer(f).writerows(rows)
 
     def extract(self):
-        return harness.extract_plant(self.csv, self.nodes, {})["chw"]
+        return harness.extract_plant(self.csv, self.nodes)["chw"]
 
     def refused(self, reason):
         """The input is refused for this reason, in a message that a terminal can show."""
@@ -363,15 +561,15 @@ class LoopLoadGateTests(PlantRun):
         for values, reason in [
             ((), "no 'Design Capacity .*'CoolSys1'; the loop must be sized"),
             (("1000.0", "2000.0"), "two design loads for 'CoolSys1', '1000.0' and '2000.0'"),
-            (("0.0",), "'0.0', not a normal number of watts above 0"),
-            (("-5.0",), "'-5.0', not a normal number"),
-            (("1e-320",), "'1e-320', not a normal number"),
-            (("nan",), "'nan', not a normal number"),
-            (("inf",), "'inf', not a normal number"),
-            (("Autosize",), "'Autosize', not a normal number"),
-            (("",), "'', not a normal number"),
-            (("2000000.0, 1",), "'2000000.0,1', not a normal number"),
-            (("9" * 10**5,), r"'9{80}\.\.\.', not a normal number"),
+            (("0.0",), "'0.0', not a number from 100 to 1000000000 W"),
+            (("99.99",), "'99.99', not a number from 100"),
+            (("1000000001.0",), "'1000000001.0', not a number from 100"),
+            (("nan",), "'nan', not a number"),
+            (("inf",), "'inf', not a number"),
+            (("Autosize",), "'Autosize', not a number"),
+            (("",), "'', not a number"),
+            (("2000000.0, 1",), "'2000000.0, 1', not a number"),
+            (("9" * 10**5,), r"'9{80}\.\.\.', not a number"),
         ]:
             with self.subTest(values=[v[:12] for v in values]):
                 self.sizing(*values)
@@ -379,6 +577,13 @@ class LoopLoadGateTests(PlantRun):
         self.sizing("2000000.0", loop="CoolSys1_Demand")
         self.refused("no 'Design Capacity")
         self.sizing("2000000.0", "2000000.0")
+        self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
+        # Both limits are accepted.
+        self.output([(0.5, 50.0), (0.0, 0.0)])
+        self.sizing("100.0")
+        self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
+        self.output([(0.5, 0.5e9), (0.0, 0.0)])
+        self.sizing("1e9")
         self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
 
     def test_a_design_load_in_another_unit_is_not_taken_for_watts(self):
@@ -423,17 +628,17 @@ class LoopLoadGateTests(PlantRun):
 
         column = "CHILLER 1:Chiller Evaporator Cooling Rate [W]"
         for case, edit, reason in [
-            ("missing", rename("OTHER"), "0 columns 'CHILLER 1:.*without --reuse"),
-            ("hourly only", rename(f"{column}(Hourly)"), "0 columns 'CHILLER 1:"),
+            ("missing", rename("OTHER"), "0 columns, not one, for the Chiller Evaporator Cooling Rate .W. of 'Chiller 1' .*without --reuse"),
+            ("hourly only", rename(f"{column}(Hourly)"), "0 columns, not one"),
             ("other unit", rename("CHILLER 1:Chiller Evaporator Cooling Rate [kW](TimeStep)"),
-             "0 columns 'CHILLER 1:"),
-            ("twice", twice, "2 columns 'CHILLER 1:"),
-            ("blank", value(""), "data row 7: the cooling rate of 'Chiller 1' is ''"),
-            ("text", value("n/a"), "data row 7: the cooling rate of 'Chiller 1' is 'n/a'"),
-            ("nan", value("nan"), "'nan', not a number"),
-            ("inf", value("inf"), "'inf', not a number"),
-            ("negative", value("-1.0"), "'-1.0', not a number of watts from 0 up"),
-            ("long", value("x" * 10**5), r"is 'x{80}\.\.\.', not a number"),
+             "0 columns, not one"),
+            ("twice", twice, "2 columns, not one, for the .* at each time step$"),
+            ("blank", value(""), "the Chiller Evaporator Cooling Rate of 'Chiller 1' is '' in data row 7, not a number from -1 to 1000000000 W"),
+            ("text", value("n/a"), "the Chiller Evaporator Cooling Rate of 'Chiller 1' is 'n/a' in data row 7"),
+            ("nan", value("nan"), "'nan' in data row 7, not a number"),
+            ("inf", value("inf"), "'inf' in data row 7, not a number"),
+            ("negative", value("-1.001"), "'-1.001' in data row 7, not a number"),
+            ("long", value("x" * 10**5), r"is 'x{80}\.\.\.' in data row 7, not a number"),
         ]:
             with self.subTest(case):
                 self.output([(0.5, 0.5e6), (0.5, 0.5e6)], edit)
@@ -444,7 +649,7 @@ class LoopLoadGateTests(PlantRun):
         # The rounding of a chiller that is off is no cooling, and no reason to refuse.
         self.sizing("1000.0")
         self.output([(0.5, 500.0), (0.0, 0.0)], lambda rows: [
-            row.__setitem__(rate + 4, "-0.9") for row in rows[1:]])
+            row.__setitem__(rate + 4, "-1.0") for row in rows[1:]])
         self.assertEqual(self.extract()["Chiller_Load_Sensor"], [50.0] * self.SAMPLES)
 
     @staticmethod
@@ -469,6 +674,22 @@ class LoopLoadGateTests(PlantRun):
         self.assertEqual(points["Leaving_Chilled_Water_Temperature_Sensor"],
                          [6.7] * 6 + [5.5] + [6.7] * 52 + [4.5] + [6.7] * 60)
 
+    def test_an_hourly_column_before_each_one_leaves_every_replay_as_it_is(self):
+        def replays():
+            return {path.relative_to(self.folder): path.read_bytes()
+                    for path in (self.folder / "out/replay").rglob("*") if path.is_file()}
+
+        def hourly(rows):
+            for number, row in enumerate(rows):
+                row[1:] = [cell for value in row[1:] for cell in (
+                    value.replace("(TimeStep)", "(Hourly)") if not number else "" if number % 12 else 1e30, value)]
+
+        self.run_command()
+        before = replays()
+        self.assertIn(Path("out/replay/CHW-0004/vectors.json"), before)
+        self.run_command(hourly)
+        self.assertEqual(replays(), before)
+
     def test_a_row_that_ends_before_a_column_the_harness_reads_is_refused(self):
         self.sizing("2000000.0")
 
@@ -481,15 +702,13 @@ class LoopLoadGateTests(PlantRun):
 
         # Column 13 is the outlet temperature, 10 the cooling rate of the second chiller and 2 the
         # outdoor temperature.
+        # Of two columns that are missing, the one that is read first is named.
         for length, column in [(12, 13), (9, 10), (0, 2)]:
             for hourly in (False, True):
                 with self.subTest(length=length, hourly=hourly):
                     self.output([(0.5, 0.5e6), (0.5, 0.5e6)], cut(length, hourly))
-                    self.refused(f"^data row 7 has {length} values and ends before column {column}, "
-                                 "which the harness reads; the output is not complete$")
-        header = ["t", "C:Chiller Evaporator Cooling Rate [W](TimeStep)"]
-        with self.assertRaisesRegex(ValueError, "data row 2 has 1 values and ends before column 2"):
-            harness.cooling_rates(header, [["t", "1.0"], ["t"]], "c")
+                    self.refused(f"has no value: data row 7 has {length} values and ends before "
+                                 f"column {column}; the output is not complete$")
 
     def test_a_row_longer_than_the_header_is_refused(self):
         self.sizing("2000000.0")
@@ -501,15 +720,13 @@ class LoopLoadGateTests(PlantRun):
         self.output([(0.5, 0.5e6), (0.5, 0.5e6)], lambda rows: [
             row.__setitem__(slice(1, None), ["A:Zone Air Temperature [C](Hourly)"][:not i])
             for i, row in enumerate(rows)])
-        self.refused("no column 'ENVIRONMENT:Site Outdoor Air Drybulb Temperature'")
+        self.refused("0 columns, not one, for the Site Outdoor Air Drybulb Temperature .C. of 'Environment'")
 
     def test_a_load_far_above_the_design_load_is_refused(self):
         limit = "above the limit of 300% for a plausible loop"
         for case, rates, design, reason in [
             ("a sizing result cut or in another unit", (1e6, 1e6), "2102.26", rf"make 95135\.\d+% .*{limit}"),
             ("just above", (3e6, 3.000002e6), "2000000.0", rf"make 300\.0001\d*% .*{limit}"),
-            ("a ratio that is not finite", (1e6, 1e6), "3e-308", f"make inf% .*{limit}"),
-            ("a sum that is not finite", (1e308, 1e308), "2000000.0", f"make inf% .*{limit}"),
         ]:
             with self.subTest(case):
                 self.output([(0.5, rate) for rate in rates])
@@ -527,7 +744,7 @@ class LoopLoadGateTests(PlantRun):
     def test_a_missing_column_of_another_variable_has_a_message_too(self):
         self.sizing("2000000.0")
         self.output([(0.5, 0.5e6), (0.5, 0.5e6)], lambda rows: rows[0].__setitem__(3, "OTHER"))
-        with self.assertRaisesRegex(ValueError, "no column 'CHILLER 1:Chiller Electricity Rate'"):
+        with self.assertRaisesRegex(ValueError, "0 columns, not one, for the Chiller Electricity Rate .W. of 'Chiller 1'"):
             self.extract()
 
     def test_the_command_prints_the_design_load_and_the_judged_windows(self):
@@ -554,16 +771,16 @@ class LoopLoadGateTests(PlantRun):
 
     def test_the_command_ends_a_refused_input_with_its_reason_and_no_traceback(self):
         for case, edit, reason in [
-            ("short row", lambda rows: rows[7].pop(), "data row 7 has 12 values and ends before"),
+            ("short row", lambda rows: rows[7].pop(), "data row 7 has 12 values and ends before column 13"),
             ("a cell above the limit of the reader",
              lambda rows: rows[7].__setitem__(2, "x" * (csv.field_size_limit() + 1)),
              "eplusout.csv: not readable as CSV: field larger than field limit"),
             ("blank line", lambda rows: rows[7].clear(), "cannot parse EnergyPlus Date/Time ''"),
-            ("no cooling rate", lambda rows: rows[7].__setitem__(5, ""), "is '', not a number"),
+            ("no cooling rate", lambda rows: rows[7].__setitem__(5, ""), "is '' in data row 7, not a number"),
             ("a temperature that is no number", lambda rows: rows[7].__setitem__(-2, "nan"),
-             "data row 7: the temperature at 'In' is 'nan', not a number"),
+             "the System Node Temperature of 'In' is 'nan' in data row 7, not a number from -60 to 150 C"),
             ("a long cell of another variable", lambda rows: rows[7].__setitem__(2, "x" * 10**5),
-             "could not convert string to float: 'xxx"),
+             "the Chiller Part Load Ratio of 'Chiller 1' is 'xxx"),
         ]:
             with self.subTest(case):
                 with self.assertRaises(SystemExit) as ended:
@@ -585,31 +802,55 @@ class LoopLoadGateTests(PlantRun):
 class DesignDeltaTTests(PlantRun):
     """`design_delta_t` of CHW-0004 and HW-0004 is the one that the sizing results give the loop."""
 
-    def design(self, supply, back, loop="COOLSYS1"):
-        self.sizing("2000000.0", temperatures=((loop, supply, back),))
-        return harness.loop_design_delta_t_k(self.csv.with_name("eplusout.eio"), "CoolSys1")
+    def design(self, supply, back, kind="chw"):
+        self.sizing("2000000.0", temperatures=(("COOLSYS1", supply, back),))
+        return harness.loop_design_delta_t_k(self.csv.with_name("eplusout.eio"), "CoolSys1", kind)
 
     def test_supply_minus_return_is_the_value_of_a_cooling_and_of_a_heating_loop(self):
         # As EnergyPlus 25.1.0 writes them for the model that both cards quote.
         self.assertEqual(self.design("6.67000", "-1.66000"), 8.33)
-        self.assertEqual(self.design("82.00000", "71.00000"), 11.0)
+        self.assertEqual(self.design("82.00000", "71.00000", "hw"), 11.0)
 
-    def test_a_value_that_is_no_delta_t_is_refused(self):
-        for case, supply, back, shown in [
+    def test_a_value_that_is_no_plausible_delta_t_is_refused(self):
+        for case, supply, back, reason in [
             ("zero", "6.67", "6.67", "supply temperature is '6.67' and its design return temperature '6.67'"),
+            ("a thousandth of a kelvin", "6.67", "6.669", "'6.669'"),
+            ("just below the least", "6.67", "5.67001", "'5.67001'"),
+            ("just above the most", "6.67", "-43.33001", "'-43.33001'"),
             ("negative", "6.67", "15.0", "'15.0'"),
-            ("text", "Autosize", "-1.66", "'Autosize'"),
             ("blank", "6.67", "", "return temperature ''"),
-            ("nan", "nan", "-1.66", "'nan'"),
-            ("infinite", "inf", "-1.66", "'inf'"),
-            ("more than a number holds", "1e308", "-1e308", "'1e308'"),
-            ("less than the digits of the file", "6.67", "6.669999", "'6.669999'"),
-            ("long", "9" * 10**5, "-1.66", r"'9{80}\.\.\.'"),
+            ("not finite", "6.67", "-inf", "'-inf'"),
+            ("long", "6.67", "9" * 10**5, r"'9{80}\.\.\.'"),
         ]:
             with self.subTest(case), self.assertRaisesRegex(
-                    ValueError, f"design delta-T of 'CoolSys1' is not a number of K above 0: .*{shown}") as caught:
+                    ValueError, f"design delta-T of 'CoolSys1' is not a number from 1 to 50 K: .*{reason}") as caught:
                 self.design(supply, back)
             self.assertLess(len(str(caught.exception)), 600)
+        self.assertEqual(self.design("6.67", "5.67"), 1.0)
+        self.assertEqual(self.design("6.67", "-43.33"), 50.0)
+
+    def test_a_supply_temperature_outside_the_range_of_its_kind_of_loop_is_refused(self):
+        for case, kind, supply, back in [
+            ("the quoted chilled water loop in °F", "chw", "44.006", "29.012"),
+            ("the quoted heating loop in °F", "hw", "179.6", "159.8"),
+            ("chilled water of 0 °C in °F", "chw", "32.0", "17.0"),
+            ("a heating loop of 38 °C in °F", "hw", "100.4", "80.6"),
+            ("just too warm for chilled water", "chw", "25.00001", "15.0"),
+            ("just too cold for chilled water", "chw", "-10.00001", "-20.0"),
+            ("just too hot for hot water", "hw", "100.00001", "80.0"),
+            ("just too cold for hot water", "hw", "19.99999", "10.0"),
+            ("text", "chw", "Autosize", "-1.66"),
+            ("nan", "chw", "nan", "-1.66"),
+            ("infinite", "hw", "inf", "-1.66"),
+            ("long", "chw", "9" * 10**5, "-1.66"),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(
+                    ValueError, "design supply temperature of 'CoolSys1' is '.*', not a number from "
+                    f"{'-10 to 25' if kind == 'chw' else '20 to 100'} °C$") as caught:
+                self.design(supply, back, kind)
+            self.assertLess(len(str(caught.exception)), 600)
+        for kind, supply in [("chw", 25.0), ("chw", -10.0), ("hw", 100.0), ("hw", 20.0)]:
+            self.assertEqual(self.design(supply, supply - 8.0, kind), 8.0)
 
     def test_a_value_that_is_missing_or_not_to_be_trusted_is_refused(self):
         self.design("6.67", "-1.66")
@@ -628,10 +869,10 @@ class DesignDeltaTTests(PlantRun):
         ]:
             with self.subTest(case), self.assertRaisesRegex(ValueError, reason):
                 eio.write_text(text)
-                harness.loop_design_delta_t_k(eio, "CoolSys1")
+                harness.loop_design_delta_t_k(eio, "CoolSys1", "chw")
         eio.unlink()
         with self.assertRaisesRegex(ValueError, "no sizing results at .*design supply temperature of 'CoolSys1'"):
-            harness.loop_design_delta_t_k(eio, "CoolSys1")
+            harness.loop_design_delta_t_k(eio, "CoolSys1", "chw")
 
     def test_a_refused_value_ends_the_command_with_its_reason(self):
         with self.assertRaises(SystemExit) as ended:
@@ -669,7 +910,7 @@ class DesignDeltaTTests(PlantRun):
                 "PUMP:Pump Mass Flow Rate [kg/s](TimeStep)": 9.0}
             with self.csv.open("w", newline="") as f:
                 csv.writer(f).writerows([["Date/Time", *columns], *([["", *columns.values()]] * self.SAMPLES)])
-            return harness.extract_plant(self.csv, nodes, {})["_delta_t_places"]
+            return harness.extract_plant(self.csv, nodes)["_delta_t_places"]
 
         place, = extract(80.0)["HW-0004"]
         self.assertEqual((place.design_delta_t, place.counted, place.suffix), (15.0, True, ""))
@@ -687,7 +928,7 @@ class DesignDeltaTTests(PlantRun):
         graph = json.loads((case / "graph.cxf.jsonld").read_bytes())
         self.assertEqual([node["S231:value"]["@value"] for node in graph["@graph"]
                           if node["@id"].endswith("designDt.k")], ["15.0"])
-        with self.assertRaisesRegex(ValueError, "data row 1: the temperature at 'Hot out' is 'nan'"):
+        with self.assertRaisesRegex(ValueError, "the System Node Temperature of 'Hot out' is 'nan' in data row 1"):
             extract("nan")
 
 
@@ -819,6 +1060,7 @@ class DeltaTPlaceTests(PlantRun):
         def heating(plant):
             plant["PlantLoop"]["HeatSys1"] = {
                 "plant_side_outlet_node_name": "Hot out", "plant_side_inlet_node_name": "Hot in",
+                "loop_temperature_setpoint_node_name": "Hot out",
                 "demand_side_inlet_node_name": "Coil in", "demand_side_outlet_node_name": "Coil out"}
             self.branches(plant, "HeatSys1", "plant", ("Boiler:HotWater", "Boiler"))
             self.branches(plant, "HeatSys1", "demand", ("Coil:Heating:Water", "Coil"))
@@ -861,10 +1103,10 @@ class DeltaTPlaceTests(PlantRun):
     def test_an_output_without_a_usable_temperature_at_the_headers_is_refused(self):
         sizing = (("COOLSYS1", 6.67, -1.66), ("SEC", 6.67, -1.66))
         for edit, reason in [
-            (None, "no column 'SEC OUT:System Node Temperature'"),
-            (self.secondary(8.0, "nan"), "data row 1: the temperature at 'Sec in' is 'nan', not a number"),
-            (self.secondary("", 13.5), "data row 1: the temperature at 'Sec out' is '', not a number"),
-            (self.secondary("x" * 10**5, 13.5), r"'Sec out' is 'x{80}\.\.\.', not a number"),
+            (None, "0 columns, not one, for the System Node Temperature .C. of 'Sec out'"),
+            (self.secondary(8.0, "nan"), "the System Node Temperature of 'Sec in' is 'nan' in data row 1, not a number"),
+            (self.secondary("", 13.5), "the System Node Temperature of 'Sec out' is '' in data row 1, not a number"),
+            (self.secondary("x" * 10**5, 13.5), r"'Sec out' is 'x{80}\.\.\.' in data row 1, not a number"),
         ]:
             with self.subTest(reason), self.assertRaises(SystemExit) as ended:
                 self.run_command(edit, self.second_loop, sizing)
@@ -942,6 +1184,7 @@ class ChilledWaterLoopMembershipTests(unittest.TestCase):
         for loop, equipment in loops.items():
             model["PlantLoop"][loop] = {
                 "plant_side_outlet_node_name": "out", "plant_side_inlet_node_name": "in",
+                "loop_temperature_setpoint_node_name": "out",
                 "plant_side_branch_list_name": f"{loop} list"}
             model["BranchList"][f"{loop} list"] = {"branches": [{"branch_name": f"{loop} branch"}]}
             passive = [("Pump:ConstantSpeed", f"{loop} pump"), ("Pipe:Adiabatic", f"{loop} pipe")]

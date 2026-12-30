@@ -35,6 +35,7 @@ apply to any conclusion drawn from proxied points.
 
 from __future__ import annotations
 import argparse, csv, json, math, os, re, shutil, subprocess, sys
+from array import array
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -65,7 +66,7 @@ def shown(value) -> str:
 
 def configure_period_and_timestep(b: dict, begin, end) -> None:
     """Select one run period and make the declared replay cadence real."""
-    periods = b.get("RunPeriod", {})
+    periods = objects(b, "RunPeriod")
     if periods:
         name, rp = next(iter(periods.items()))
     else:
@@ -74,7 +75,7 @@ def configure_period_and_timestep(b: dict, begin, end) -> None:
     rp["end_month"], rp["end_day_of_month"] = end
     b["RunPeriod"] = {name: rp}
     tph = 3600 // STEP_S
-    timesteps = b.get("Timestep", {})
+    timesteps = objects(b, "Timestep")
     if timesteps:
         name, ts = next(iter(timesteps.items()))
         ts["number_of_timesteps_per_hour"] = tph
@@ -83,18 +84,90 @@ def configure_period_and_timestep(b: dict, begin, end) -> None:
         b["Timestep"] = {"simharness timestep": {"number_of_timesteps_per_hour": tph}}
 
 
-def read_rows(csv_path: Path) -> list[list[str]]:
-    """The header and the data rows of an EnergyPlus output."""
+# Above these sizes a file is no output of a run, or model, that the harness is made for. A year of
+# the quoted office at 60 s is an output of 230 MB, and its lines are shorter than 5 kB.
+MAX_OUTPUT_BYTES = 1 << 30
+MAX_LINE_CHARS = 1 << 24
+MAX_MODEL_BYTES = 1 << 26
+
+
+def check_size(path: Path, limit: int) -> None:
+    size = path.stat().st_size
+    if size > limit:
+        raise ValueError(f"{path}: {size} bytes, above the limit of {limit}")
+
+
+def read_lines(path: Path):
+    """The lines of an EnergyPlus output, one at a time and none without a bound."""
+    check_size(path, MAX_OUTPUT_BYTES)
+    with open(path, errors="replace", newline="") as f:
+        while line := f.readline(MAX_LINE_CHARS + 1):
+            if len(line) > MAX_LINE_CHARS:
+                raise ValueError(f"{path}: a line is longer than {MAX_LINE_CHARS} characters")
+            yield line
+
+
+def read_rows(csv_path: Path):
+    """The header and the data rows of an EnergyPlus output, one at a time.
+
+    EnergyPlus ends each row with a line break. A last row without one can be cut inside its last
+    field, and what is left of a number is a number too, so such a file is refused.
+    """
+    def whole_lines():
+        for line in read_lines(csv_path):
+            if not line.endswith("\n"):
+                raise ValueError(
+                    f"{csv_path}: the file ends inside its last row, so a value can be cut off; "
+                    "run EnergyPlus again")
+            yield line
+
     try:
-        with open(csv_path) as f:
-            return list(csv.reader(f))
+        yield from csv.reader(whole_lines())
     except csv.Error as error:
         raise ValueError(f"{csv_path}: not readable as CSV: {error}") from error
 
 
+def read_model(path: Path) -> dict:
+    """The epJSON model of a building."""
+    check_size(path, MAX_MODEL_BYTES)
+    try:
+        model = json.loads(path.read_bytes())
+    except RecursionError:
+        raise ValueError(f"{path}: nested too deeply for a model") from None
+    except ValueError as error:
+        raise ValueError(f"{path}: not readable as JSON: {error}") from error
+    if not isinstance(model, dict):
+        raise ValueError(f"{path}: not an epJSON model")
+    return model
+
+
+def objects(b: dict, kind: str) -> dict[str, dict]:
+    """The objects of one type in the model, by name."""
+    found = b.get(kind, {})
+    if not isinstance(found, dict) or not all(isinstance(fields, dict) for fields in found.values()):
+        raise ValueError(f"the {kind} of the model is not a set of named objects")
+    return found
+
+
+def name_in(fields: dict, field: str, owner: str) -> str:
+    """The name, such as that of a node, that an object of the model gives in one field."""
+    name = fields.get(field)
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"{owner} has no {field} in the model")
+    return name
+
+
+def list_in(fields: dict, field: str, owner: str) -> list[dict]:
+    """The entries of a list in an object of the model."""
+    entries = fields.get(field, [])
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise ValueError(f"the {field} of {owner} is not a list of entries in the model")
+    return entries
+
+
 def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     """Validate cadence and prove that CSV dates match the requested period."""
-    rows = read_rows(csv_path)
+    rows = list(read_rows(csv_path))
     if len(rows) < 3:
         raise ValueError(f"{csv_path}: not enough rows to establish cadence")
     period_start = datetime(2001, *begin)
@@ -202,40 +275,48 @@ def verify_cases(dirs: list[Path], log_path: Path,
 def loop_nodes(b: dict) -> dict:
     """Per-air-loop node map derived from the epJSON topology."""
     loops = {}
-    for name, loop in b.get("AirLoopHVAC", {}).items():
+    for name, loop in objects(b, "AirLoopHVAC").items():
         loops[name] = {
-            "sat_node": loop["supply_side_outlet_node_names"],
+            "sat_node": name_in(loop, "supply_side_outlet_node_names", f"the air loop {shown(name)}"),
             "rat_node": loop["supply_side_inlet_node_name"]
             if "supply_side_inlet_node_name" in loop
             else loop.get("supply_side_inlet_node_names"),
         }
-    for name, oa in b.get("Controller:OutdoorAir", {}).items():
+    for name, oa in objects(b, "Controller:OutdoorAir").items():
         loop = next((l for l in loops if name.startswith(l)), None)
         if loop:
-            loops[loop]["mat_node"] = oa["mixed_air_node_name"]
+            owner = f"the outdoor air controller {shown(name)}"
+            loops[loop]["mat_node"] = name_in(oa, "mixed_air_node_name", owner)
             if not loops[loop].get("rat_node"):
-                loops[loop]["rat_node"] = oa["return_air_node_name"]
-    for name in b.get("Fan:VariableVolume", {}):
+                loops[loop]["rat_node"] = name_in(oa, "return_air_node_name", owner)
+    for name in objects(b, "Fan:VariableVolume"):
         loop = next((l for l in loops if name.startswith(l)), None)
         if loop:
             loops[loop]["fan"] = name
-    for name in list(b.get("Coil:Cooling:DX:TwoSpeed", {})) + \
-                list(b.get("Coil:Cooling:DX:SingleSpeed", {})):
+    for name in [*objects(b, "Coil:Cooling:DX:TwoSpeed"), *objects(b, "Coil:Cooling:DX:SingleSpeed")]:
         loop = next((l for l in loops if name.startswith(l)), None)
         if loop:
             loops[loop]["clg_coil"] = name
-    for name in b.get("Coil:Heating:Fuel", {}):
+    for name in objects(b, "Coil:Heating:Fuel"):
         loop = next((l for l in loops if name.startswith(l)), None)
         if loop:
             loops[loop]["htg_coil"] = name
+    for name, loop in loops.items():
+        for part, what in AIR_LOOP_PARTS.items():
+            name_in(loop | {what: loop.get(part)}, what, f"the air loop {shown(name)}")
     return loops
+
+
+# What the harness reads of every air loop, and how a refusal names it.
+AIR_LOOP_PARTS = {"rat_node": "return air node", "mat_node": "mixed air node of an outdoor air controller",
+                  "fan": "Fan:VariableVolume"}
 
 
 def patch(b: dict, loops: dict, begin=(7, 6), end=(7, 12)) -> dict:
     """Set the run period and add the Output:Variable requests."""
     b = json.loads(json.dumps(b))  # deep copy
     configure_period_and_timestep(b, begin, end)
-    b.setdefault("Output:Variable", {})
+    b["Output:Variable"] = objects(b, "Output:Variable")
     def req(key, var):
         n = f"simharness {len(b['Output:Variable'])}"
         b["Output:Variable"][n] = {"key_value": key, "variable_name": var,
@@ -272,31 +353,123 @@ def run_energyplus(epjson: Path, epw: Path, outdir: Path) -> Path:
 
 # ------------------------------------------------------------- extract
 
-def col(header: list[str], key: str, var: str) -> int:
-    pat = f"{key.upper()}:{var}"
-    for i, h in enumerate(header):
-        if h.upper().startswith(pat.upper()):
-            return i
-    raise ValueError(f"the EnergyPlus output has no column {shown(pat)}")
+# The variables that the harness reads: the unit that EnergyPlus writes, and the lowest and the
+# highest value that a plant or a building can have. A ratio or a rate can be a rounding below 0.
+# A node without a setpoint has -999, which no temperature is.
+TEMPERATURE = ("C", -60.0, 150.0)
+OUTDOOR_TEMPERATURE = ("C", -90.0, 60.0)
+POWER = ("W", -1.0, 1e8)
+HEAT_RATE = ("W", -1.0, 1e9)
+MASS_FLOW = ("kg/s", -0.001, 1e5)
+FRACTION = ("", -0.001, 1.001)
+LOAD_RATIO = ("", -0.001, 2.0)  # a boiler or a chiller can make more than its rated output
+VARIABLES = {
+    "Site Outdoor Air Drybulb Temperature": OUTDOOR_TEMPERATURE,
+    "Site Outdoor Air Wetbulb Temperature": OUTDOOR_TEMPERATURE,
+    "System Node Temperature": TEMPERATURE,
+    "System Node Setpoint Temperature": TEMPERATURE,
+    "Fan Electricity Rate": POWER,
+    "Cooling Coil Runtime Fraction": FRACTION,
+    "Heating Coil Heating Rate": HEAT_RATE,
+    "Air System Outdoor Air Flow Fraction": FRACTION,
+    "Air System Outdoor Air Economizer Status": FRACTION,
+    "Chiller Part Load Ratio": LOAD_RATIO,
+    "Chiller Electricity Rate": POWER,
+    "Chiller Evaporator Outlet Temperature": TEMPERATURE,
+    "Chiller Evaporator Cooling Rate": HEAT_RATE,
+    "Cooling Tower Fan Electricity Rate": POWER,
+    "Cooling Tower Outlet Temperature": TEMPERATURE,
+    "Cooling Tower Air Flow Rate Ratio": LOAD_RATIO,
+    "Cooling Tower Fan Part Load Ratio": LOAD_RATIO,
+    "Cooling Tower Operating Cells Count": ("", 0.0, 1000.0),
+    "Cooling Tower Mass Flow Rate": MASS_FLOW,
+    "Cooling Tower Heat Transfer Rate": HEAT_RATE,
+    "Boiler Part Load Ratio": LOAD_RATIO,
+    "Pump Electricity Rate": POWER,
+    "Pump Mass Flow Rate": MASS_FLOW,
+    "Zone Mean Air Temperature": TEMPERATURE,
+    "Zone Thermostat Heating Setpoint Temperature": TEMPERATURE,
+    "Zone Thermostat Cooling Setpoint Temperature": TEMPERATURE,
+}
 
 
-def cells(rows: list[list[str]], idx: int) -> list[str]:
-    """One column of the data rows. A row that ends before the column is refused.
+def column_name(key: str, variable: str) -> str:
+    """The whole header of the column with one value per time step, in upper case."""
+    return f"{key}:{variable} [{VARIABLES[variable][0]}](TimeStep)".upper()
 
-    A row can end early and be sound: EnergyPlus leaves the columns at its end off where they
-    have no value, such as those of an hourly variable between the hours. So the bound is each
-    column that the harness reads, and not the length of the header.
+
+def finite(text: str) -> float:
+    """The number that a field of an EnergyPlus file holds; NaN if it holds none, or no finite one."""
+    try:
+        value = float(text)
+    except ValueError:
+        return math.nan
+    return value if math.isfinite(value) else math.nan
+
+
+def value_range(low: float, high: float, unit: str) -> str:
+    return f"not a number from {low:.10g} to {high:.10g}{' ' if unit else ''}{unit}"
+
+
+class Output:
+    """The EnergyPlus output of one run, with one value per time step for each of `VARIABLES`.
+
+    A column is found by its whole header. The same variable at another frequency, such as the
+    hourly one that a model asks for itself, is another column. A column that is not sound is
+    refused where it is read, so one that nobody reads does no harm.
     """
-    for number, row in enumerate(rows, 1):
-        if len(row) <= idx:
+
+    def __init__(self, csv_path: Path):
+        rows = read_rows(csv_path)
+        header = next(rows, [])
+        endings = {column_name("", variable): VARIABLES[variable] for variable in VARIABLES}
+        self.names = [h.strip() for h in header]  # EnergyPlus ends the header with a blank
+        self.columns: dict[str, list[array]] = {}
+        self.problems: dict[str, str] = {}
+        columns = []
+        for i, name in enumerate(map(str.upper, self.names)):
+            ending = next((e for e in endings if name.endswith(e)), None)
+            if ending:
+                values = array("d")
+                self.columns.setdefault(name, []).append(values)
+                columns.append((i, name, values, *endings[ending]))
+        for number, row in enumerate(rows, 1):
+            if len(row) > len(header):
+                raise ValueError(
+                    f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
+            for i, name, values, unit, low, high in columns:
+                if name in self.problems:
+                    continue
+                # A row can end early and be sound: EnergyPlus leaves the columns at its end off
+                # where they have no value, such as those of an hourly variable between the hours.
+                if i >= len(row):
+                    self.problems[name] = (
+                        f"has no value: data row {number} has {len(row)} values and ends before "
+                        f"column {i + 1}; the output is not complete")
+                    continue
+                value = finite(row[i])
+                if not low <= value <= high:
+                    self.problems[name] = (
+                        f"is {shown(row[i])} in data row {number}, {value_range(low, high, unit)}")
+                    continue
+                values.append(value)
+
+    def values(self, key: str, variable: str) -> list[float]:
+        """The values as EnergyPlus wrote them."""
+        name = column_name(key, variable)
+        found = self.columns.get(name, [])
+        if len(found) != 1:
             raise ValueError(
-                f"data row {number} has {len(row)} values and ends before column {idx + 1}, "
-                "which the harness reads; the output is not complete")
-    return [row[idx] for row in rows]
+                f"the EnergyPlus output has {len(found)} columns, not one, for the {variable} "
+                f"[{VARIABLES[variable][0]}] of {shown(key)} at each time step"
+                + ("" if found else "; an output of an older harness can lack it: run it again without --reuse"))
+        if name in self.problems:
+            raise ValueError(f"the {variable} of {shown(key)} {self.problems[name]}")
+        return found[0].tolist()
 
-
-def series(rows, idx, scale=1.0):
-    return [round(float(text) * scale, ROUND) for text in cells(rows, idx)]
+    def series(self, key: str, variable: str, scale: float = 1.0) -> list[float]:
+        """The values as a replay takes them."""
+        return [round(value * scale, ROUND) for value in self.values(key, variable)]
 
 
 def to_steps(vals: list) -> list | float | bool:
@@ -312,27 +485,25 @@ def to_steps(vals: list) -> list | float | bool:
 
 
 def extract(csv_path: Path, loops: dict) -> dict:
-    rows = read_rows(csv_path)
-    header, data = rows[0], rows[1:]
+    output = Output(csv_path)
     out = {}
-    oat_i = col(header, "Environment", "Site Outdoor Air Drybulb Temperature")
     for lp, n in loops.items():
         pts = {
-            "Outside_Air_Temperature_Sensor": series(data, oat_i),
-            "Supply_Air_Temperature_Sensor": series(data, col(header, n["sat_node"], "System Node Temperature")),
-            "Supply_Air_Temperature_Setpoint": series(data, col(header, n["sat_node"], "System Node Setpoint Temperature")),
-            "Return_Air_Temperature_Sensor": series(data, col(header, n["rat_node"], "System Node Temperature")),
-            "Mixed_Air_Temperature_Sensor": series(data, col(header, n["mat_node"], "System Node Temperature")),
-            "Damper_Position_Command__Outside_Damper": series(data, col(header, lp, "Air System Outdoor Air Flow Fraction"), 100.0),
+            "Outside_Air_Temperature_Sensor": output.series("Environment", "Site Outdoor Air Drybulb Temperature"),
+            "Supply_Air_Temperature_Sensor": output.series(n["sat_node"], "System Node Temperature"),
+            "Supply_Air_Temperature_Setpoint": output.series(n["sat_node"], "System Node Setpoint Temperature"),
+            "Return_Air_Temperature_Sensor": output.series(n["rat_node"], "System Node Temperature"),
+            "Mixed_Air_Temperature_Sensor": output.series(n["mat_node"], "System Node Temperature"),
+            "Damper_Position_Command__Outside_Damper": output.series(lp, "Air System Outdoor Air Flow Fraction", 100.0),
         }
-        fan_w = series(data, col(header, n["fan"], "Fan Electricity Rate"))
-        pts["Fan_On_Off_Status__Supply_Fan"] = [w > FAN_ON_W for w in fan_w]
+        pts["Fan_On_Off_Status__Supply_Fan"] = [
+            w > FAN_ON_W for w in output.series(n["fan"], "Fan Electricity Rate")]
         if "clg_coil" in n:
-            pts["Valve_Position_Command__Cooling_Valve"] = series(
-                data, col(header, n["clg_coil"], "Cooling Coil Runtime Fraction"), 100.0)
-        pts["_htg_w"] = series(data, col(header, n["htg_coil"], "Heating Coil Heating Rate")) \
+            pts["Valve_Position_Command__Cooling_Valve"] = output.series(
+                n["clg_coil"], "Cooling Coil Runtime Fraction", 100.0)
+        pts["_htg_w"] = output.series(n["htg_coil"], "Heating Coil Heating Rate") \
             if "htg_coil" in n else [0.0] * len(pts["Outside_Air_Temperature_Sensor"])
-        pts["_econ"] = series(data, col(header, lp, "Air System Outdoor Air Economizer Status"))
+        pts["_econ"] = output.series(lp, "Air System Outdoor Air Economizer Status")
         out[lp] = pts
     return out
 
@@ -554,13 +725,16 @@ WATER_DENSITY_KG_M3 = 997.0
 
 def loop_components(b: dict, pl: dict, side: str) -> list[tuple[str, str]]:
     """The (type, name) of everything on the supply ("plant") or "demand" branches of a PlantLoop."""
-    list_name = pl.get(f"{side}_side_branch_list_name")
-    branch_list = b.get("BranchList", {}).get(list_name, {})
+    list_name = str(pl.get(f"{side}_side_branch_list_name"))
+    branch_list = objects(b, "BranchList").get(list_name, {})
+    branches = objects(b, "Branch")
     components = []
-    for branch_ref in branch_list.get("branches", []):
-        branch = b.get("Branch", {}).get(branch_ref.get("branch_name"), {})
-        for component in branch.get("components", []):
-            components.append((component.get("component_object_type"), component["component_name"]))
+    for branch in dict.fromkeys(
+            str(entry.get("branch_name")) for entry in list_in(branch_list, "branches", shown(list_name))):
+        for component in list_in(branches.get(branch, {}), "components", f"the branch {shown(branch)}"):
+            components.append(tuple(
+                name_in(component, field, f"a component of the branch {shown(branch)}")
+                for field in ("component_object_type", "component_name")))
     return list(dict.fromkeys(components))
 
 
@@ -598,7 +772,7 @@ def check_loop_chillers(b: dict, name: str, pl: dict) -> None:
     branches, by type and name: a second chilled water loop, or a cooling source that the
     harness does not read, makes the sum too high or too low without any other sign.
     """
-    read = {(kind.upper(), chiller.upper()) for kind in CHILLER_TYPES for chiller in b.get(kind, {})}
+    read = {(kind.upper(), chiller.upper()) for kind in CHILLER_TYPES for chiller in objects(b, kind)}
     equipment = loop_equipment(b, pl, "plant")
     if not read or read != equipment:
         raise ValueError(
@@ -650,14 +824,15 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
     served = loop_equipment(b, pl, "demand")
     common_pipe, bridges = decoupling(b, pl)
     if not bridges:
-        return {"name": name, "out_node": pl["demand_side_inlet_node_name"],
-                "in_node": pl["demand_side_outlet_node_name"]} if common_pipe else None
+        owner = f"the loop {shown(name)}"
+        return {"name": name, "out_node": name_in(pl, "demand_side_inlet_node_name", owner),
+                "in_node": name_in(pl, "demand_side_outlet_node_name", owner)} if common_pipe else None
     if common_pipe:
         refuse("the loop has a common pipe and also serves a heat exchanger "
                f"({equipment_names(bridges)})")
     if served != bridges:
         refuse(f"the loop serves other equipment beside a heat exchanger ({equipment_names(served)})")
-    behind = {other: loop for other, loop in b["PlantLoop"].items()
+    behind = {other: loop for other, loop in objects(b, "PlantLoop").items()
               if other != name and bridges & loop_equipment(b, loop, "plant")}
     if len(behind) != 1:
         refuse(f"{len(behind)} loops, not one, have its heat exchangers ({equipment_names(bridges)}) "
@@ -667,25 +842,29 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
     if supply != bridges:
         refuse(f"the supply branches of {shown(other)} hold {equipment_names(supply)}, and not "
                f"exactly its heat exchangers ({equipment_names(bridges)})")
-    return {"name": other, "out_node": loop["plant_side_outlet_node_name"],
-            "in_node": loop["plant_side_inlet_node_name"]}
+    owner = f"the loop {shown(other)}"
+    return {"name": other, "out_node": name_in(loop, "plant_side_outlet_node_name", owner),
+            "in_node": name_in(loop, "plant_side_inlet_node_name", owner)}
 
 
 def plant_nodes(b: dict) -> dict:
     """CHW + HW loop node/equipment map (DOE prototype shapes)."""
     out = {}
-    for name, pl in b.get("PlantLoop", {}).items():
-        fluid = pl.get("fluid_type", "Water")
-        entry = {"name": name,
-                 "out_node": pl["plant_side_outlet_node_name"],
-                 "in_node": pl["plant_side_inlet_node_name"],
-                 "sp_node": pl.get("loop_temperature_setpoint_node_name")}
+    for name, pl in objects(b, "PlantLoop").items():
+        def entry_of(owner=f"the loop {shown(name)}", pl=pl, name=name):
+            return {"name": name,
+                    "out_node": name_in(pl, "plant_side_outlet_node_name", owner),
+                    "in_node": name_in(pl, "plant_side_inlet_node_name", owner),
+                    "sp_node": name_in(pl, "loop_temperature_setpoint_node_name", owner)}
+
         if any(name.startswith(p) for p in ("CoolSys", "CHW")) and "Demand" not in name:
-            entry["chillers"] = [c for kind in CHILLER_TYPES for c in b.get(kind, {})]
+            entry = entry_of()
+            entry["chillers"] = [c for kind in CHILLER_TYPES for c in objects(b, kind)]
             check_loop_chillers(b, name, pl)
             entry["secondary"] = secondary_headers(b, name, pl)
             out["chw"] = entry
         elif any(name.startswith(p) for p in ("HeatSys", "HW")) and "SWH" not in name:
+            entry = entry_of()
             entry["boilers"] = plant_side_component_names(
                 b, pl, {"Boiler:HotWater"})
             entry["pumps"] = plant_side_component_names(
@@ -696,21 +875,21 @@ def plant_nodes(b: dict) -> dict:
                     f"{name}: HW loop topology must identify at least one boiler and pump")
             check_loop_boilers(b, name, pl)
             out["hw"] = entry
-    for name, cl in b.get("CondenserLoop", {}).items():
-        out["tower"] = {"out_node": cl["condenser_side_outlet_node_name"],
-                        "in_node": cl["condenser_side_inlet_node_name"],
-                        "sp_node": cl.get("condenser_loop_temperature_setpoint_node_name"),
-                        "t5_towers": list(b.get("CoolingTower:VariableSpeed", {})),
-                        "towers": list(b.get("CoolingTower:VariableSpeed", {}))
-                                  + list(b.get("CoolingTower:SingleSpeed", {}))
-                                  + list(b.get("CoolingTower:TwoSpeed", {}))}
+    for name, cl in objects(b, "CondenserLoop").items():
+        owner = f"the condenser loop {shown(name)}"
+        out["tower"] = {"out_node": name_in(cl, "condenser_side_outlet_node_name", owner),
+                        "in_node": name_in(cl, "condenser_side_inlet_node_name", owner),
+                        "sp_node": name_in(cl, "condenser_loop_temperature_setpoint_node_name", owner),
+                        "t5_towers": list(objects(b, "CoolingTower:VariableSpeed")),
+                        "towers": [tower for kind in ("VariableSpeed", "SingleSpeed", "TwoSpeed")
+                                   for tower in objects(b, f"CoolingTower:{kind}")]}
     return out
 
 
 def patch_plant(b: dict, pn: dict, begin, end) -> dict:
     b = json.loads(json.dumps(b))
     configure_period_and_timestep(b, begin, end)
-    b.setdefault("Output:Variable", {})
+    b["Output:Variable"] = objects(b, "Output:Variable")
     def req(key, var):
         n = f"simharness {len(b['Output:Variable'])}"
         b["Output:Variable"][n] = {"key_value": key, "variable_name": var,
@@ -734,8 +913,7 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
         req("Environment", "Site Outdoor Air Wetbulb Temperature")
         req(tw["out_node"], "System Node Temperature")
         req(tw["in_node"], "System Node Temperature")
-        if tw.get("sp_node"):
-            req(tw["sp_node"], "System Node Setpoint Temperature")
+        req(tw["sp_node"], "System Node Setpoint Temperature")
         for c in tw["towers"]:
             req(c, "Cooling Tower Fan Electricity Rate")
         for c in tw["t5_towers"]:
@@ -758,15 +936,6 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
     return b
 
 
-def finite(text: str) -> float:
-    """The number that a field of an EnergyPlus file holds; NaN if it holds none, or no finite one."""
-    try:
-        value = float(text)
-    except ValueError:
-        return math.nan
-    return value if math.isfinite(value) else math.nan
-
-
 def sizing_result(eio_path: Path, loop: str, field: str, what: str) -> str:
     """The text of one field of a plant loop in the sizing results of the run, `eplusout.eio`.
 
@@ -777,25 +946,33 @@ def sizing_result(eio_path: Path, loop: str, field: str, what: str) -> str:
         raise ValueError(f"no sizing results at {eio_path}: the {what} of {shown(loop)} is not known")
     wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), field.upper()]
     text = None
-    with open(eio_path, errors="replace") as f:
-        for line in f:
-            fields = [part.strip() for part in line.split(",")]
-            if [part.upper() for part in fields[:4]] != wanted:
-                continue
-            if not line.endswith("\n"):
-                raise ValueError(
-                    f"{eio_path}: the file ends inside the line with the {what} of "
-                    f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
-            value = ",".join(fields[4:])
-            if text is not None and value != text:
-                raise ValueError(
-                    f"{eio_path}: two {what}s for {shown(loop)}, {shown(text)} and {shown(value)}")
-            text = value
+    for line in read_lines(eio_path):
+        *names, value = line.split(",", len(wanted))
+        if [name.strip().upper() for name in names] != wanted:
+            continue
+        if not line.endswith("\n"):
+            raise ValueError(
+                f"{eio_path}: the file ends inside the line with the {what} of "
+                f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
+        value = value.strip()
+        if text is not None and value != text:
+            raise ValueError(
+                f"{eio_path}: two {what}s for {shown(loop)}, {shown(text)} and {shown(value)}")
+        text = value
     if text is None:
         raise ValueError(
             f"{eio_path}: no {field!r} for the plant loop {shown(loop)}; "
             "the loop must be sized by the run that is replayed")
     return text
+
+
+# What a plant can be designed for. The limits of the supply temperature refuse a value in °F that is
+# labelled [C]: chilled water that does not freeze has 32 °F or more, and a heating loop above
+# 37.8 °C has more than 100 °F. The examples of EnergyPlus have chilled water of 0.5 to 15 °C, heating
+# loops of 30 to 82 °C, and differences of 2 to 18 K.
+DESIGN_LOAD_W = (100.0, 1e9)
+DESIGN_SUPPLY_C = {"chw": (-10.0, 25.0), "hw": (20.0, 100.0)}
+DESIGN_DELTA_T_K = (1.0, 50.0)
 
 
 def loop_design_load_w(eio_path: Path, loop: str) -> float:
@@ -806,15 +983,16 @@ def loop_design_load_w(eio_path: Path, loop: str) -> float:
     """
     text = sizing_result(eio_path, loop, "Design Capacity [W]", "design load")
     design = finite(text)
-    if not design >= sys.float_info.min:
+    low, high = DESIGN_LOAD_W
+    if not low <= design <= high:
         raise ValueError(
-            f"{eio_path}: the design load of {shown(loop)} is {shown(text)}, "
-            "not a normal number of watts above 0")
+            f"{eio_path}: the design load of {shown(loop)} is {shown(text)}, {value_range(low, high, 'W')}")
     return design
 
 
-def loop_design_delta_t_k(eio_path: Path, loop: str) -> float:
-    """The design delta-T of a plant loop in K, from the sizing results of the same run.
+def loop_design_delta_t_k(eio_path: Path, loop: str, kind: str) -> float:
+    """The design delta-T of a chilled water ("chw") or heating ("hw") loop in K, from the sizing
+    results of the same run.
 
     EnergyPlus 25.1 writes the "Design Return Temperature [C]" of every loop as the supply
     temperature minus the design difference, also for a cooling loop, where the water in fact
@@ -824,36 +1002,19 @@ def loop_design_delta_t_k(eio_path: Path, loop: str) -> float:
     supply, back = (
         sizing_result(eio_path, loop, f"Design {side} Temperature [C]", f"design {side.lower()} temperature")
         for side in ("Supply", "Return"))
-    design = round(finite(supply) - finite(back), 5)  # the digits that EnergyPlus writes
-    if not 0.0 < design < math.inf:
+    low, high = DESIGN_SUPPLY_C[kind]
+    if not low <= finite(supply) <= high:
         raise ValueError(
-            f"{eio_path}: the design delta-T of {shown(loop)} is not a number of K above 0: "
+            f"{eio_path}: the design supply temperature of {shown(loop)} is {shown(supply)}, "
+            f"{value_range(low, high, '°C')}")
+    design = round(finite(supply) - finite(back), 5)  # the digits that EnergyPlus writes
+    low, high = DESIGN_DELTA_T_K
+    if not low <= design <= high:
+        raise ValueError(
+            f"{eio_path}: the design delta-T of {shown(loop)} is {value_range(low, high, 'K')}: "
             f"its design supply temperature is {shown(supply)} and its design return temperature "
             f"{shown(back)}, which EnergyPlus writes as supply minus delta-T")
     return design
-
-
-# A cooling rate this far below 0 is the rounding of a chiller of megawatts that is off.
-ROUNDING_W = 1.0
-
-
-def cooling_rates(header: list[str], data: list[list[str]], chiller: str) -> list[float]:
-    """The evaporator cooling rate of one chiller in W, one value per time step."""
-    wanted = f"{chiller}:Chiller Evaporator Cooling Rate [W](TimeStep)".upper()
-    columns = [i for i, h in enumerate(header) if h.strip().upper() == wanted]
-    if len(columns) != 1:
-        raise ValueError(
-            f"the EnergyPlus output has {len(columns)} columns {shown(wanted)}, not one; "
-            "an output of an older harness has none: run it again without --reuse")
-    rates = []
-    for number, text in enumerate(cells(data, columns[0]), 1):
-        rate = finite(text)
-        if not rate > -ROUNDING_W:
-            raise ValueError(
-                f"data row {number}: the cooling rate of {shown(chiller)} is "
-                f"{shown(text)}, not a number of watts from 0 up")
-        rates.append(max(rate, 0.0))
-    return rates
 
 
 # A full set of spare chillers and cold condenser water (120% of the design capacity each) make
@@ -864,11 +1025,12 @@ MAX_LOAD_PERCENT = 300.0
 def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float]:
     """The load signal of CHW-0004: the output of the whole loop in percent of its design load.
 
-    `outputs` holds the cooling rates in W of every chiller of the loop, one list per chiller.
+    `outputs` holds the cooling rates in W of every chiller of the loop, one list per chiller. A
+    rate below 0 is the rounding of a chiller of megawatts that is off.
     """
     load = []
     for number, rates in enumerate(zip(*outputs, strict=True), 1):
-        percent = sum(rates) / design_w * 100.0
+        percent = sum(max(rate, 0.0) for rate in rates) / design_w * 100.0
         if not percent <= MAX_LOAD_PERCENT:
             raise ValueError(
                 f"data row {number}: the chillers make {percent}% of the design load of "
@@ -876,22 +1038,6 @@ def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float
                 "loop; a cooling rate or the design load is wrong")
         load.append(round(percent, ROUND))
     return load
-
-
-def node_temperatures(header: list[str], data: list[list[str]], node: str) -> list[float]:
-    """The water temperature at a node in °C. A value that is no finite number is refused.
-
-    A temperature that is not a number would make a delta-T that is never below the alarm line,
-    so the run would look sound.
-    """
-    values = []
-    for number, text in enumerate(cells(data, col(header, node, "System Node Temperature")), 1):
-        value = finite(text)
-        if math.isnan(value):
-            raise ValueError(
-                f"data row {number}: the temperature at {shown(node)} is {shown(text)}, not a number")
-        values.append(round(value, ROUND))
-    return values
 
 
 @dataclass(frozen=True)
@@ -909,38 +1055,34 @@ class DeltaTPlace:
     suffix: str = ""
 
 
-def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
-    rows = read_rows(csv_path)
-    header, data = rows[0], rows[1:]
-    for number, row in enumerate(data, 1):
-        if len(row) > len(header):
-            raise ValueError(
-                f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
-    oat = series(data, col(header, "Environment", "Site Outdoor Air Drybulb Temperature"))
+def extract_plant(csv_path: Path, pn: dict) -> dict:
+    output = Output(csv_path)
+    oat = output.series("Environment", "Site Outdoor Air Drybulb Temperature")
     eio_path = csv_path.with_name("eplusout.eio")
     fams = {}
     places = fams["_delta_t_places"] = {}
     if "chw" in pn:
         c = pn["chw"]
-        plrs = [series(data, col(header, ch, "Chiller Part Load Ratio")) for ch in c["chillers"]]
-        powers = [series(data, col(header, ch, "Chiller Electricity Rate")) for ch in c["chillers"]]
-        leaving = [series(data, col(header, ch, "Chiller Evaporator Outlet Temperature"))
+        plrs = [output.series(ch, "Chiller Part Load Ratio") for ch in c["chillers"]]
+        powers = [output.series(ch, "Chiller Electricity Rate") for ch in c["chillers"]]
+        leaving = [output.series(ch, "Chiller Evaporator Outlet Temperature")
                    for ch in c["chillers"]]
         design_w = loop_design_load_w(eio_path, c["name"])
-        load = loop_load_percent([cooling_rates(header, data, ch) for ch in c["chillers"]], design_w)
+        load = loop_load_percent(
+            [output.values(ch, "Chiller Evaporator Cooling Rate") for ch in c["chillers"]], design_w)
         print(f"{c['name']}: design cooling load {design_w:.0f} W from the sizing results")
-        loop_chwst = node_temperatures(header, data, c["out_node"])
-        loop_sp = series(data, col(header, c["sp_node"], "System Node Setpoint Temperature"))
+        loop_chwst = output.series(c["out_node"], "System Node Temperature")
+        loop_sp = output.series(c["sp_node"], "System Node Setpoint Temperature")
         fams["chw"] = {
             "Outside_Air_Temperature_Sensor": oat,
             "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
-            "Entering_Chilled_Water_Temperature_Sensor": node_temperatures(header, data, c["in_node"]),
+            "Entering_Chilled_Water_Temperature_Sensor": output.series(c["in_node"], "System Node Temperature"),
             "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
             # Not the part-load ratio: that is the output of one chiller against
             # its capacity at the present temperatures (#505).
             "Chiller_Load_Sensor": load,
         }
-        primary_k = loop_design_delta_t_k(eio_path, c["name"])
+        primary_k = loop_design_delta_t_k(eio_path, c["name"], "chw")
         if c["secondary"]:
             headers = c["secondary"]
             places["CHW-0004"] = [
@@ -948,11 +1090,11 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
                     f"secondary headers ({headers['name']})",
                     fams["chw"] | {
                         "Leaving_Chilled_Water_Temperature_Sensor":
-                            node_temperatures(header, data, headers["out_node"]),
+                            output.series(headers["out_node"], "System Node Temperature"),
                         "Entering_Chilled_Water_Temperature_Sensor":
-                            node_temperatures(header, data, headers["in_node"]),
+                            output.series(headers["in_node"], "System Node Temperature"),
                     },
-                    loop_design_delta_t_k(eio_path, headers["name"])),
+                    loop_design_delta_t_k(eio_path, headers["name"], "chw")),
                 DeltaTPlace(f"primary loop ({c['name']}), not counted", fams["chw"], primary_k,
                             counted=False, suffix="__primary_loop"),
             ]
@@ -976,58 +1118,50 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         }
     if "tower" in pn:
         tw = pn["tower"]
-        fan_w = [series(data, col(header, c, "Cooling Tower Fan Electricity Rate")) for c in tw["towers"]]
+        fan_w = [output.series(c, "Cooling Tower Fan Electricity Rate") for c in tw["towers"]]
         fan_by_tower = dict(zip(tw["towers"], fan_w))
-        loop_sp = series(data, col(header, tw["sp_node"], "System Node Setpoint Temperature")) \
-            if tw.get("sp_node") else None
+        loop_sp = output.series(tw["sp_node"], "System Node Setpoint Temperature")
         fams["tower"] = {
             "Outside_Air_Temperature_Sensor": oat,
-            "Outside_Air_Wet_Bulb_Temperature_Sensor": series(data, col(header, "Environment", "Site Outdoor Air Wetbulb Temperature")),
-            "Entering_Condenser_Water_Temperature_Sensor": series(data, col(header, tw["out_node"], "System Node Temperature")),
-            "Leaving_Condenser_Water_Temperature_Sensor": series(data, col(header, tw["in_node"], "System Node Temperature")),
+            "Outside_Air_Wet_Bulb_Temperature_Sensor": output.series("Environment", "Site Outdoor Air Wetbulb Temperature"),
+            "Entering_Condenser_Water_Temperature_Sensor": output.series(tw["out_node"], "System Node Temperature"),
+            "Leaving_Condenser_Water_Temperature_Sensor": output.series(tw["in_node"], "System Node Temperature"),
             "tower_fan_on": [max(v) > 100.0 for v in zip(*fan_w)],
         }
-        if loop_sp is not None:
-            fams["_towers"] = {
-                tower: {
-                    # Native per-object outlet temperature. The common
-                    # condenser-loop outlet setpoint is accepted only when the
-                    # parallel tower objects actually share this target.
-                    "Entering_Condenser_Water_Temperature_Sensor": series(
-                        data, col(header, tower, "Cooling Tower Outlet Temperature")),
-                    "Entering_Condenser_Water_Temperature_Setpoint": loop_sp,
-                    # Strictly positive native fan electricity is the
-                    # per-object run proof; free-convection airflow alone does
-                    # not satisfy this Boolean gate.
-                    "Fan_On_Off_Status__Cooling_Tower_Fan": [v > 0.0 for v in watts],
-                    # Native effective airflow ratio, not mechanical VFD
-                    # feedback. It is preferable to inverting the cubic fan
-                    # power curve near the 30% rule threshold.
-                    "Motor_Speed_Sensor__Cooling_Tower_Fan": series(
-                        data, col(header, tower, "Cooling Tower Air Flow Rate Ratio"), 100.0),
-                    "_fan_plr": series(
-                        data, col(header, tower, "Cooling Tower Fan Part Load Ratio")),
-                    "_cells": series(
-                        data, col(header, tower, "Cooling Tower Operating Cells Count")),
-                    "_mass_flow": series(
-                        data, col(header, tower, "Cooling Tower Mass Flow Rate")),
-                    "_heat_rejection": series(
-                        data, col(header, tower, "Cooling Tower Heat Transfer Rate")),
-                }
-                for tower in tw["t5_towers"]
-                for watts in [fan_by_tower[tower]]
+        fams["_towers"] = {
+            tower: {
+                # Native per-object outlet temperature. The common
+                # condenser-loop outlet setpoint is accepted only when the
+                # parallel tower objects actually share this target.
+                "Entering_Condenser_Water_Temperature_Sensor": output.series(tower, "Cooling Tower Outlet Temperature"),
+                "Entering_Condenser_Water_Temperature_Setpoint": loop_sp,
+                # Strictly positive native fan electricity is the
+                # per-object run proof; free-convection airflow alone does
+                # not satisfy this Boolean gate.
+                "Fan_On_Off_Status__Cooling_Tower_Fan": [v > 0.0 for v in watts],
+                # Native effective airflow ratio, not mechanical VFD
+                # feedback. It is preferable to inverting the cubic fan
+                # power curve near the 30% rule threshold.
+                "Motor_Speed_Sensor__Cooling_Tower_Fan": output.series(tower, "Cooling Tower Air Flow Rate Ratio", 100.0),
+                "_fan_plr": output.series(tower, "Cooling Tower Fan Part Load Ratio"),
+                "_cells": output.series(tower, "Cooling Tower Operating Cells Count"),
+                "_mass_flow": output.series(tower, "Cooling Tower Mass Flow Rate"),
+                "_heat_rejection": output.series(tower, "Cooling Tower Heat Transfer Rate"),
             }
+            for tower in tw["t5_towers"]
+            for watts in [fan_by_tower[tower]]
+        }
     if "hw" in pn:
         h = pn["hw"]
-        plrs = [series(data, col(header, bo, "Boiler Part Load Ratio")) for bo in h["boilers"]]
-        pump_w = [series(data, col(header, p, "Pump Electricity Rate")) for p in h["pumps"]]
-        flows = [series(data, col(header, p, "Pump Mass Flow Rate")) for p in h["pumps"]]
+        plrs = [output.series(bo, "Boiler Part Load Ratio") for bo in h["boilers"]]
+        pump_w = [output.series(p, "Pump Electricity Rate") for p in h["pumps"]]
+        flows = [output.series(p, "Pump Mass Flow Rate") for p in h["pumps"]]
         fmax = max(v for row in flows for v in row) or 1.0
         fams["hw"] = {
             "Outside_Air_Temperature_Sensor": oat,
-            "Leaving_Hot_Water_Temperature_Sensor": node_temperatures(header, data, h["out_node"]),
-            "Entering_Hot_Water_Temperature_Sensor": node_temperatures(header, data, h["in_node"]),
-            "Leaving_Hot_Water_Temperature_Setpoint": series(data, col(header, h["sp_node"], "System Node Setpoint Temperature")),
+            "Leaving_Hot_Water_Temperature_Sensor": output.series(h["out_node"], "System Node Temperature"),
+            "Entering_Hot_Water_Temperature_Sensor": output.series(h["in_node"], "System Node Temperature"),
+            "Leaving_Hot_Water_Temperature_Setpoint": output.series(h["sp_node"], "System Node Setpoint Temperature"),
             # Any positive target-loop PLR is the simulation's disclosed
             # firing-status proxy. Do not discard low-fire operation with an
             # arbitrary PLR cutoff.
@@ -1041,7 +1175,7 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             "Motor_Speed_Sensor__Hot_Water_Pump": [round(max(v) / fmax * 100.0, ROUND) for v in zip(*flows)],
         }
         places["HW-0004"] = [DeltaTPlace(f"loop of the boilers ({h['name']})", fams["hw"],
-                                         loop_design_delta_t_k(eio_path, h["name"]))]
+                                         loop_design_delta_t_k(eio_path, h["name"], "hw"))]
         fams["_pumps"] = {
             p: {
                 # EnergyPlus has no independent proof point in this prototype;
@@ -1240,14 +1374,16 @@ def vavcal(b, bdir, out, epw, begin, end, args):
     the normal-operation statistics NIST/PIER §5.1.5 says k and h must
     come from.
     """
-    terms = b.get("AirTerminal:SingleDuct:VAV:Reheat", {})
-    zones = {}
-    for name, t in terms.items():
-        zones[name] = {"out_node": t["air_outlet_node_name"],
-                       "rht_coil": t.get("reheat_coil_name")}
+    zones = {
+        name: {"out_node": name_in(t, "air_outlet_node_name", f"the air terminal {shown(name)}"),
+               "rht_coil": t.get("reheat_coil_name")}
+        for name, t in objects(b, "AirTerminal:SingleDuct:VAV:Reheat").items()}
+    sat_nodes = {
+        name: name_in(loop, "supply_side_outlet_node_names", f"the air loop {shown(name)}")
+        for name, loop in objects(b, "AirLoopHVAC").items()}
     stats_b = json.loads(json.dumps(b))
     configure_period_and_timestep(stats_b, begin, end)
-    stats_b.setdefault("Output:Variable", {})
+    stats_b["Output:Variable"] = objects(stats_b, "Output:Variable")
     def req(key, var):
         n = f"simharness {len(stats_b['Output:Variable'])}"
         stats_b["Output:Variable"][n] = {"key_value": key, "variable_name": var,
@@ -1259,8 +1395,8 @@ def vavcal(b, bdir, out, epw, begin, end, args):
         req(z["out_node"], "System Node Temperature")
         if z["rht_coil"]:
             req(z["rht_coil"], "Heating Coil Heating Rate")
-    for name, loop in b.get("AirLoopHVAC", {}).items():
-        req(loop["supply_side_outlet_node_names"], "System Node Temperature")
+    for node in sat_nodes.values():
+        req(node, "System Node Temperature")
     pj = out / "patched.epjson"
     pj.write_text(json.dumps(stats_b))
     csv_path = out / "ep" / "eplusout.csv"
@@ -1268,37 +1404,34 @@ def vavcal(b, bdir, out, epw, begin, end, args):
         print(f"vavcal: {len(zones)} terminals; running EnergyPlus…")
         csv_path = run_energyplus(pj, epw, out / "ep")
     validate_csv_timeline(csv_path, begin, end)
-    rows = read_rows(csv_path)
-    header, data = rows[0], rows[1:]
+    output = Output(csv_path)
     import statistics as st
     temperr_stats, dterr_stats = [], []
-    sat_cols = {lp: col(header, b["AirLoopHVAC"][lp]["supply_side_outlet_node_names"],
-                        "System Node Temperature") for lp in b.get("AirLoopHVAC", {})}
+    sats = {lp: output.series(node, "System Node Temperature") for lp, node in sat_nodes.items()}
     for tname, z in zones.items():
         zone_key = None
-        for h in header:
-            up = h.upper()
-            if up.endswith(":Zone Mean Air Temperature [C](TimeStep)".upper()):
+        for h in output.names:
+            if h.upper().endswith(column_name("", "Zone Mean Air Temperature")):
                 zk = h.split(":")[0]
                 if zk.upper() in tname.upper() or tname.upper().startswith(zk.upper()):
                     zone_key = zk
                     break
         if not zone_key:
             continue
-        zt = series(data, col(header, zone_key, "Zone Mean Air Temperature"))
-        hs = series(data, col(header, zone_key, "Zone Thermostat Heating Setpoint Temperature"))
-        cs = series(data, col(header, zone_key, "Zone Thermostat Cooling Setpoint Temperature"))
-        dat = series(data, col(header, z["out_node"], "System Node Temperature"))
-        rht = series(data, col(header, z["rht_coil"], "Heating Coil Heating Rate")) \
+        zt = output.series(zone_key, "Zone Mean Air Temperature")
+        hs = output.series(zone_key, "Zone Thermostat Heating Setpoint Temperature")
+        cs = output.series(zone_key, "Zone Thermostat Cooling Setpoint Temperature")
+        dat = output.series(z["out_node"], "System Node Temperature")
+        rht = output.series(z["rht_coil"], "Heating Coil Heating Rate") \
             if z["rht_coil"] else [0.0] * len(zt)
         lp = None
-        for l in sat_cols:                       # PACU_VAV_bot ↔ "…_bot…"/"…_bottom…"
+        for l in sats:                       # PACU_VAV_bot ↔ "…_bot…"/"…_bottom…"
             tag = l.upper().split("_")[-1]        # BOT / MID / TOP
             if tag and (f"_{tag}" in tname.upper() or f"_{tag.lower()}" in tname.lower()
                         or tag in tname.upper().replace("BOTTOM", "BOT")):
                 lp = l
                 break
-        sat = series(data, sat_cols[lp]) if lp else None
+        sat = sats[lp] if lp else None
         te = [ (t - c) if t > c else (t - h) if t < h else 0.0
                for t, h, c in zip(zt, hs, cs) ]
         occ = [h > 15.0 for h in hs]     # setback heating setpoint marks unoccupied
@@ -1359,7 +1492,7 @@ def main():
     src = bdir / "building.epjson"
     if not src.is_file():
         src = next(bdir.glob("*.epJSON"))
-    b = json.loads(src.read_text())
+    b = read_model(src)
     epw = next(bdir.glob("*.epw"))
     begin = tuple(int(x) for x in args.begin.split("-"))
     end = tuple(int(x) for x in args.end.split("-"))
@@ -1374,7 +1507,7 @@ def main():
             print(f"plant loops: {list(pn)}; running EnergyPlus…")
             csv_path = run_energyplus(pj, epw, out / "ep")
         timeline = validate_csv_timeline(csv_path, begin, end)
-        fams = extract_plant(csv_path, pn, b)
+        fams = extract_plant(csv_path, pn)
         chillers = fams.pop("_chillers", {})
         pumps = fams.pop("_pumps", {})
         towers = fams.pop("_towers", {})
@@ -1607,7 +1740,7 @@ def main():
         kind, delta = args.faultmodel.split("=")
         assert kind == "oa_temp_offset", kind
         patched.setdefault("FaultModel:TemperatureSensorOffset:OutdoorAir", {})
-        for i, oa in enumerate(patched.get("Controller:OutdoorAir", {})):
+        for i, oa in enumerate(objects(patched, "Controller:OutdoorAir")):
             patched["FaultModel:TemperatureSensorOffset:OutdoorAir"][f"simharness OAT fault {i}"] = {
                 "controller_object_type": "Controller:OutdoorAir",
                 "controller_object_name": oa,

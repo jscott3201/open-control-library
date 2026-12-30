@@ -33,6 +33,20 @@ four timesteps/hour (900 s) relabeled as a 300 s replay is valid evidence. Use
 60 s for TOWER-0005's 600 s persistence; 300 s remains the default for legacy
 sweeps.
 
+### What the harness reads
+
+A column of the EnergyPlus output is found by its whole header,
+`<name>:<variable> [<unit>](TimeStep)`, in upper or lower case. A model can ask for
+the same variable at another frequency, and that column is not taken for it. A column
+that is missing or there twice is refused.
+
+Each variable has a range of values that a building or a plant can have (`VARIABLES` in
+`harness.py`), such as -60 to 150 °C for water and air and -1 W to 1 GW for a heat rate, where
+a rounding can be just below 0. A value outside it, or one that is no finite number, is
+refused with its row. So is a file that ends inside its last row, because what is left of a
+number is a number too, a line above 16 million characters, an output above 1 GiB and a
+model above 64 MiB.
+
 Each generated directory holds the emitted subject and one scenario. The harness runs
 `target/gate/oce-tools/bin/oce` built by the gate at `ENGINE_PIN`, records each receipt
 or refusal in `verify.log`, and exits nonzero on any failure or unevaluated run.
@@ -55,11 +69,14 @@ job, so the harness implements it as expect-window construction:
   (fan power > 50 W), with a 3600 s lead margin so delay state accumulated
   while ungated clears — a real host suspends evaluation entirely.
 - **Operating-state gate**: each card's `operating_states` frontmatter is
-  transcribed into an OS set (`OS_MAP`); per-tick OS is derived
-  APAR-style from actuator signatures (burner heating rate, DX runtime
-  fraction with 30-min any-window smoothing over compressor cycling,
-  E+ economizer status), and windows intersect the rule's set with an
-  1800 s lead after each state entry. Vent-only operation (no heating, no
+  parsed into a set of operating states (`parse_operating_states`); a card
+  that it cannot parse ends the run and needs an entry in `OS_OVERRIDE`.
+  Per-tick OS is derived APAR-style from actuator signatures: the burner
+  heating rate, the DX runtime fraction and the E+ economizer status.
+  Heating and DX cooling each count at a tick when they were on for more
+  than half of the samples of the 30 min before it, so that the cycling of a
+  compressor does not change the state. Windows intersect the rule's set with
+  an 1800 s lead after each state entry. Vent-only operation (no heating, no
   cooling, no economizing) maps to no OS and is never evaluated.
 
 Ungated replay is meaningless: the first run without OS gating produced
@@ -87,12 +104,12 @@ are two explained findings, not noise:
    the active mode's target. Per-mode setpoint binding is a deployment
    requirement.
 
-Sweep-methodology lessons baked into the harness: OS smoothing is
-majority-of-window (an any-window smoother stretched compressor blips into
-OS misclassification); heating takes outright precedence in OS derivation;
-and an incomplete hand-maintained OS_MAP produced two spurious FP clusters
-before being caught — the map should eventually be parsed from each card's
-`operating_states` frontmatter (`OS#x` tokens) instead of hand-kept (TODO).
+Sweep-methodology lessons baked into the harness: a state counts when it held
+for most of the smoothing window, because one short compressor run would
+otherwise change the state of half an hour; heating takes outright precedence
+in OS derivation; and the operating states of a rule come from its card,
+because a list kept by hand was incomplete and produced two spurious FP
+clusters.
 
 The B2B baseline also runs its fans 24/7 (no setback) — an after-hours
 fault by construction; excluded from FPR claims, useful as a
@@ -151,11 +168,6 @@ Both campaigns ran AHU-0017 and AHU-0034 before they judged only above
 can only remove alarms, so their healthy-run results stand. Their detections do
 not carry over: the campaigns have to run again on the present graphs.
 
-The OS gating map is now parsed from each card's `operating_states`
-frontmatter (`parse_operating_states`; ranges, comma lists, "all");
-unparseable prose is a hard error requiring an explicit `OS_OVERRIDE`
-entry — never a silent all-states default.
-
 ## Plant mode (DOE prototypes)
 
 `--mode plant` maps CHW/HW plant loops instead of air loops: loop
@@ -199,9 +211,9 @@ chiller by the capacity available at the present temperatures.
 The load is never estimated: where the output of a chiller is not known, the harness
 refuses the run. It ends with the reason when
 
-- the sizing results have no design load above 0 for the loop, have two, or end inside
-  that line;
-- a cooling rate is missing or not a number from 0 up (above -1 W counts as 0);
+- the sizing results have no design load from 100 W to 1 GW for the loop, have two, or end
+  inside that line;
+- a cooling rate is missing or not a number from -1 W up (below 0 W counts as 0);
 - a row of the output is longer than the header, or ends before a column that the harness
   reads. A shorter row alone is no fault: EnergyPlus leaves off the columns at the end
   that have no value, such as those of an hourly variable between the hours;
@@ -222,8 +234,15 @@ Return Temperature [C]` of the `PlantLoop`. EnergyPlus 25.1 writes that return
 temperature as supply minus delta-T for a cooling loop too, so a loop of 8.33 K has 6.67
 and -1.66. The value goes into the scratch copy of the graph, and nothing else in the copy
 changes. The run is refused when one of the two is missing, there with two different
-values, cut off, in another unit or not a number, or when their difference is not above 0.
-The same value twice is accepted.
+values, cut off, in another unit or not a number. The same value twice is accepted.
+
+The run is also refused when
+
+- the design supply temperature is not from -10 to 25 °C for chilled water, or not from 20 to
+  100 °C for a heating loop. This finds a value in °F that is labelled `[C]`: water that does
+  not freeze has 32 °F or more, and a heating loop above 37.8 °C has more than 100 °F. It does
+  not find one for a cooler heating loop, or for brine below -3.9 °C;
+- the design delta-T is not from 1 to 50 K.
 
 The card of CHW-0004 asks for the temperatures where the coils are. The harness finds
 these headers in the model:
