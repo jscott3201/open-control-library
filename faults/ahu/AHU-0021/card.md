@@ -71,7 +71,7 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 47
     failures: 31
-    notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
+    notes: "same events as AHU-0006, from ventilation set per floor area, without demand control (see its note); winter-dominant"
 verified:
   content_id: "oce:canon1:e012ec639d8b03218488a7b31f1cc116db7c5399383fc24aa476a19e12fe34a3"
   engine_version: "0.14.0"
@@ -213,6 +213,14 @@ The rule is deliberately blind to why the fraction is high. A damper stuck at
 produce the same number, and the second is invisible from the AHU's own points:
 if commanding the damper closed does not move the fraction, measure building
 pressure before replacing the actuator.
+
+The 31 failures in the `validation` record come from a run with `desired_oaf` at the shipped 0.15,
+which is not a setting of the models: they state no minimum fraction, only a ventilation flow per
+floor area, and a given flow is a larger share of a smaller supply flow. So the failures measure
+neither the rule nor a site setting. A constant ventilation flow alone, without demand control, can
+make these rules alarm at low supply flow; the run that measures it is planned in
+[#551](https://github.com/jscott3201/open-control-library/issues/551)
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements
 

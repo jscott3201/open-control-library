@@ -120,11 +120,12 @@ auto-eligible AHU rules fully clean.** Recorded on each swept card as a
 are two explained findings, not noise:
 
 1. **AHU-0006/AHU-0021 (31 events each, winter-dominant, all buildings)** —
-   DCV-driven excess outdoor air: `Controller:MechanicalVentilation` holds
-   ventilation flow while VAV turndown shrinks total flow, so OA fraction
-   legitimately exceeds any fixed minimum (~86% observed at −7.8 °C OAT —
-   freeze-stat territory in a real building). Conclusion: OA-fraction
-   rules need a DCV-aware host precondition.
+   the models' own ventilation: it is set per floor area, with no rate per
+   person, so there is no demand control in it. When VAV turndown shrinks the
+   total flow, it becomes a large share, and the OA fraction legitimately
+   exceeds the fixed 0.15 (~86% observed at −7.8 °C OAT — freeze-stat
+   territory in a real building). What the rules do about it is open in
+   [#551](https://github.com/jscott3201/open-control-library/issues/551).
 2. **AHU-0033 (8 events, winter only)** — the fleet publishes one
    constant cooling-oriented SAT setpoint, so heating-season tracking
    error is real per the rule's letter while the setpoint no longer means
@@ -151,7 +152,7 @@ with exit code 2.
 Injects a bias into the replayed inputs of an already-simulated healthy run
 (the faulted-sensor-as-seen-by-FDD case; zero EnergyPlus time). FAILs are
 DETECTIONS; attribution requires differencing against the healthy baseline
-(rules that fail on the healthy run — the DCV pair — are confounded and
+(rules that fail on the healthy run — AHU-0006 and AHU-0021 — are confounded and
 excluded). First campaign, +/-3 degC OAT bias (OfficeMedium-4004, July):
 the envelope family and the direction-appropriate economizer rule catch the
 bias in both directions — +3: AHU-0028 (3/3), 002 (3/3), 068 (3/3,
@@ -223,11 +224,11 @@ baseline-fitted, reset-class, and by-construction rules with reasons.
 Historical multi-climate plant outputs made before the cadence/timeline guard
 remain useful exploratory statistics but are no longer card validation claims.
 The validation blocks of 2026-08-20 use a rerun of the Denver OfficeLarge model at a
-real 60 s cadence and one RunPeriod: HW-0003/HW-0005 are clean in
-their actual gated windows. CHW-0004 and HW-0004 were run again on 2026-12-29 as the next
-two sections say. CHW-0004 is clean in July, and January has no window above the floor.
-HW-0004 has no alarm in January, but it could not alarm there; July has no boiler-active
-window.
+real 60 s cadence and one RunPeriod: HW-0003 is clean in
+its actual gated windows. CHW-0004 was run again on 2026-12-29 as the next
+two sections say. It is clean in July, and January has no window above the floor.
+HW-0004, HW-0005 and PMP-0005 have no block, because they could not alarm in these weeks;
+the notes of the cards say why.
 
 ### Which rules a refused loop leaves out
 
@@ -371,8 +372,7 @@ For HW-0004 a count above 0 is no proof either. The pump speed is a stand-in, th
 percent of the highest flow of the run and not of the design flow. In a week with little
 flow it opens the gate where the speed of a real pump would stay below the floor.
 
-`evidence/CHW-0004/simulation-fpr.sh` and `evidence/HW-0004/simulation-fpr.sh` work out
-the results that the two cards quote.
+`evidence/CHW-0004/simulation-fpr.sh` works out the result that the card of CHW-0004 quotes.
 
 ### When a boiler fires
 
@@ -415,8 +415,9 @@ own series: `Pump_On_Off_Status` is disclosed as strictly positive pump active p
 and `Active_Power_Sensor` is W/1000. PMP-0004 counts starts at 60 s sample instants and
 takes no cadence override; at the 60 s replay step its run checks healthy FPR for starts that
 survive sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
-nonnegative, so PMP-0005 replay checks `yFault` healthy behavior only—it cannot
-validate signed direction or reverse leakage. PMP-0006 remains excluded until a
+nonnegative, and exactly 0 while the pump is stopped, so PMP-0005 cannot alarm in
+such a replay: a pass says nothing about false alarms, signed direction or reverse
+leakage. PMP-0006 remains excluded until a
 frozen expected-power model can be trained on known-good per-pump data and
 scored on a disjoint period; aggregate power or fitting the evaluation week
 would not be a valid baseline comparison.
@@ -446,13 +447,10 @@ Two findings:
 1. **AHU-0006 and AHU-0021 fire together during hot afternoons** (e.g.
    day 2 ~11:20, implied OA fraction (mat−rat)/(oat−rat) ≈ 66% at
    OAT 30.6 °C, economizer locked out). Root cause is real, not an
-   artifact: `Controller:MechanicalVentilation` holds ventilation *flow*
-   while VAV turndown shrinks total flow, so OA *fraction* balloons.
-   Field-relevant conclusion: **OA-fraction rules need a DCV-aware host
-   precondition** (suspend evaluation while ventilation demand overrides
-   the minimum-OA state) — a documented noise source in the FDD
-   literature, reproduced here with ground truth. Candidate card edit
-   pending the owner's decision on recording validation results.
+   artifact: the model sets its ventilation *flow* per floor area, without
+   demand control, and VAV turndown shrinks the total flow, so the OA
+   *fraction* balloons. What the rules do about it is open in
+   [#551](https://github.com/jscott3201/open-control-library/issues/551).
 2. **The B2B baseline runs its fans 24/7** (no night setback): the fleet
    carries an after-hours fault by construction. Useful as a
    known-positive for schedule rules; excluded from FPR claims.

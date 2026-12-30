@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Shared by the scripts that work out a simulation result a card quotes
-# (evidence/CHW-0004/simulation-fpr.sh and evidence/HW-0004/simulation-fpr.sh). Source it with the
+# (evidence/CHW-0004/simulation-fpr.sh). Source it with the
 # arguments of the script; it is not run on its own.
 #
 # Inputs, both as shipped with EnergyPlus 25.1.0 and checked by digest below. The weather is

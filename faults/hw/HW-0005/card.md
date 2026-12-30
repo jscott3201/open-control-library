@@ -57,14 +57,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-validation:
-  - kind: simulation_fpr
-    harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July + one January week, plant mode at 60 s"
-    scenarios: 2
-    failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
   content_id: "oce:canon1:0090e1488bf71e2cdc9923f8afbad325696ec2785073b4ecdb7a00759c0c2d60"
   engine_version: "0.14.0"
@@ -265,3 +257,9 @@ Then find the DP sensor — diagnosis 5 survives every remote fix, because no
 reset schedule written against a sensor at the pump discharge can give back a
 distribution loss no coil ever sees. Re-check the loop's delta-T after the
 setpoint comes down; this fault and HW-0004 travel together.
+
+The record of two simulated weeks was taken off this card because the rule could not alarm in
+either: in July the pump never ran, and in January its speed was above 45% in only 12 minutes, none
+of them above 15.6 °C outdoors. The model gives no speed: the flow in percent of the highest flow of
+the week stood in for it
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
