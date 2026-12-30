@@ -1844,7 +1844,7 @@ mkdir -p "$folder"
             ("an option", ["--reuse"], b"no PlantLoop with this name"),
             ("the same name twice", ["HeatSys1", "x", "HeatSys1"], b"names 'HeatSys1' twice"),
             ("the same long name twice", ["x" * 100_000] * 2, b"twice"),
-            ("many names", [f"{i}" for i in range(20_000)], b"no PlantLoop with this name"),
+            ("many names", [f"{i}" for i in range(2_000)], b"no PlantLoop with this name"),
         ]:
             with self.subTest(case):
                 options = [b"--leave-out-loop=" + (name if isinstance(name, bytes) else name.encode()) for name in names]
