@@ -22,6 +22,937 @@ Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
 See the [fragment format](changelog.d/README.md) or run
 `python3 scripts/changelog.py preview` to read the pending changes.
 
+## [0.5.0] - 2026-12-30
+
+### Release highlights
+
+This release is for engine 0.14.0, like 0.4.1, and changes the logic of no rule. The work lies with the
+host: the cards now say more exactly which frames (rounds of readings) it makes, and when it may show
+a verdict. From 0.4.0 or older, read the
+[0.4.1 highlights](https://github.com/jscott3201/open-control-library/releases/tag/v0.4.1) and
+[host duties](https://github.com/jscott3201/open-control-library/blob/v0.5.0/docs/releases/v0.4.1-host-duties.md)
+too.
+
+**No content id moved.** All 143 bundles keep the id that they had in 0.4.1
+([registry.json](https://github.com/jscott3201/open-control-library/blob/v0.5.0/registry.json)), so
+there is no table of ids, and a comparison of ids does not show the new duties. `ENGINE_PIN` is now
+the commit of the released engine tag `v0.14.0`. The engine's crates are the same as at the old pin.
+
+**What a host does differently from 0.4.1**
+
+The migration notes have the exact steps, and the card decides. "The eight rules that count" are
+HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009 and PMP-0004.
+
+- **Frames, 17 rules:** make a frame on every whole multiple of the rule's sample period, with the
+  last reading of every input. The eight rules that count, CHW-0002, CHW-0003, HW-0006, HW-0008 and
+  SYS-0009 also get one for each reading, and no other. SYS-0010, VAV-0007, VAV-0008 and VAV-0009
+  get none in between. A common zero of time matters only for hosts that are compared with each other
+  or with a replay (jscott3201/open-control-library#513, jscott3201/open-control-library#534).
+- **Start, every rule with more than one input:** the verdict is NO_EVAL ("not judged") until every
+  input has a reading made since the start, unless the card names a value to give until then. On
+  CHW-0002, CHW-0003, HW-0006 and HW-0008 these readings come from a plant that runs and has settled
+  (jscott3201/open-control-library#534).
+- **Stop of the plant, 4 rules (CHW-0002, CHW-0003, HW-0006, HW-0008):** until the plant has settled
+  again, make frames on the sample instants only, with the last settled values. Then read every input
+  again. The verdict is NO_EVAL until all were read (jscott3201/open-control-library#534).
+- **Gaps between readings, the eight rules that count:** enter the shortest time on and off, or in one
+  state. A quiet result is NO_EVAL until then, and after a longer gap for the time that the card gives.
+  An alarm is too after a gap above the alarm delay on HW-0001, RTU-0001 and TOWER-0003. CHW-0009 and
+  PMP-0004 give no verdict at all with readings more than 60 s apart, so poll every 30 s, for example.
+  HP-0002 gives none after a gap of more than 300 s, or of more than its shortest time between two
+  defrosts, and no quiet result after one of more than its shortest defrost
+  (jscott3201/open-control-library#367, jscott3201/open-control-library#495,
+  jscott3201/open-control-library#500).
+- **Delivery delay, the same eight:** enter the longest time from a reading to its arrival. Every frame
+  goes out that much later, plus the set time on the four rules with cleaning, and carries the time of
+  its reading or sample instant. A reading that arrives more than the delivery delay after
+  its own time is not used and counts as missing. For a value sent on a change the delay is not 0 just
+  because the host stamps on arrival: it has to cover how much later than the time of an answer the
+  notification of the same change can come and, where answers have no time, the round trip of a read
+  (jscott3201/open-control-library#509,
+  jscott3201/open-control-library#513, jscott3201/open-control-library#533).
+- **Values sent only on a change, the same eight:** read the value again at least as often as the gap
+  limit that the verdict needs. The delay of an answer without a time runs from the question. An answer
+  that shows a change before its notification comes is no lost change if that one follows within the
+  delivery delay and neither a notification nor a newer read with the old value lies between the two
+  (the card has one exception for the read). After an answer that differs, let that delay pass before
+  you renew the subscription (jscott3201/open-control-library#509, jscott3201/open-control-library#533,
+  jscott3201/open-control-library#541).
+- **Cleaning, 4 rules:** on HP-0002 and TOWER-0003 take only a short drop out of the status flag,
+  never a short on; on TOWER-0003 clean nothing until the site enters a set time. Show the card's notice
+  while the count before the cleaning is above the limit and the count after it is not, but not where an
+  alarm would be NO_EVAL. On AHU-0004 and FCU-0001 take a mode out only when the mode before returns
+  within the set time. On all four show how many you took out (jscott3201/open-control-library#500,
+  jscott3201/open-control-library#509, jscott3201/open-control-library#513).
+- **Site values and gates, 13 rules:** the table below (jscott3201/open-control-library#243,
+  jscott3201/open-control-library#367, jscott3201/open-control-library#523,
+  jscott3201/open-control-library#529, jscott3201/open-control-library#539).
+- **`confidence`, 25 cards:** 22 go from HIGH to MEDIUM, because a healthy unit or another fault can
+  give the alarm. AHU-0009, AHU-0011 and AHU-0027 go from LOW to MEDIUM
+  (jscott3201/open-control-library#367, jscott3201/open-control-library#493,
+  jscott3201/open-control-library#514, jscott3201/open-control-library#523,
+  jscott3201/open-control-library#539).
+- **`estimation_method`, 17 cards:** no point of these rules measures the waste. 16 say
+  `PROXY_ESTIMATION` now, and HX-0002 says `QUALITATIVE_ONLY`. `emissions.method` changes with them,
+  and on ERV-0002 (jscott3201/open-control-library#504, jscott3201/open-control-library#515).
+- **Simulation records, 3 cards:** HW-0004, HW-0005 and PMP-0005 no longer quote a run with 0
+  failures, because the rule could not alarm in it (jscott3201/open-control-library#555).
+
+| Rule | Enter or check for each unit |
+|---|---|
+| CHW-0002 | The load is the cooling output, or the signal that the reset follows. Otherwise NO_EVAL. A part load from the controller that you have not checked is not the cooling output |
+| CHW-0004 | Load of the whole loop; its lowest flow as a share of design flow (1 if it is constant, also between pump stages, or not known), which sets `min_load_for_eval`. With motor current, or a part load from the controller that you have not checked, NO_EVAL until you have entered how far it reads too high (the highest value over the condenser water temperatures at which the chiller runs), and while more than one chiller runs. With one chiller's load, NO_EVAL while another runs |
+| CHW-0005, CHW-0006 | `chiller_load` is this machine's own load, not the plant's or another machine's |
+| CHW-0007 | Lowest output of the machine; `minimum_load` lies above it, and never below 20%. Until it is known, `yFault` is NO_EVAL while `yTooCold` is true. With motor current, or a part load from the controller that you have not checked, the whole rule is NO_EVAL until `minimum_load` lies above the highest value of that signal at the lowest output, over all condenser water temperatures at which the machine runs |
+| HW-0004 | NO_EVAL unless the flow falls with the load by design and the pumps slow down with it, and until `min_pump_speed_for_eval` is set to the highest pump speed at the minimum flow plus the error of the speed feedback (2 points if not known), never below 35 |
+| TOWER-0001 | The lowest wet-bulb at which the clean tower, with the fan at `fan_capacity_threshold`, design water flow and its highest load, stays below `approach_high_band` by at least the error of the measured approach. Take it from the tower's performance data or a measurement, not from the design point. NO_EVAL until it is entered, and while the wet-bulb is below it. `yWetBulbOk` does not cover this |
+| TOWER-0006 | `minimum_basin_temp` lies below the temperature at which the basin heater switches on, by more than the water still cools after that plus the difference between the monitored sensor and the heater's thermostat |
+| VFD-0002, VFD-0003, VFD-0004 | Report NO_EVAL yourself while the drive is in an approved bypass, and start fresh afterwards |
+| VFD-0003 | `max_speed`, where the output of the loop is limited to 97% or less for good, or by a maximum set only in the drive, no more than 5 points below that output |
+| FCU-0005 | Remove it from units that take ducted outdoor air upstream of the coils |
+| FCU-0007 | Leave out a commissioning test where it is logged. Do not report NO_EVAL only because there is no log |
+
+**Tools**
+
+- **Simulation harness:** exit code 1 now means only an alarm, 2 an error, and 3 that a part was not
+  replayed. `--leave-out-loop NAME` accepts a loop that the harness does not read. Scripts that read
+  the exit code need a change, see the migration notes (jscott3201/open-control-library#531).
+- **Book:** the gate fails when a build loses an address of the last release that is not listed as
+  removed (jscott3201/open-control-library#562). `python3 tools/book/generate.py --site` writes the pages for
+  the common documentation site (jscott3201/open-control-library#563).
+- **Release checks:** a release pull request reports `Release OK` for the full gate and
+  `Release pin OK` for the engine pin, which must be a released engine tag
+  (jscott3201/open-control-library#526, jscott3201/open-control-library#558).
+
+The designs for Guideline 36 zone requests and trim and respond, first planned for this release, are now planned for 0.6.0.
+
+### Known limits
+
+The known limits of 0.4.1 still stand
+([list](https://github.com/jscott3201/open-control-library/releases/tag/v0.4.1)). Of those below, the
+one on the share of outdoor air is measured in 0.6.0, and the one on an alarm over a stop has no
+release yet. The others are planned for 0.5.1.
+
+- **SYS-0010:** a sound ramp of just above half the set limit per minute (5 K with the shipped 10 K)
+  can alarm where readings come every 60 s and one is lost, or where they jitter around the sample
+  instants. Readings every 30 s or less did not show it (jscott3201/open-control-library#548).
+- **CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, SYS-0010, VAV-0007, VAV-0008, VAV-0009:** the
+  cards do not say yet what a host does with a reading that arrives after the frame of its sample
+  instant went out. A live host and a replay can then differ (jscott3201/open-control-library#549).
+- **AHU-0023, AHU-0024:** samples can be lost where two readings fall into one slot of 300 s, and a
+  day can then stay without a verdict (jscott3201/open-control-library#552).
+- **Closed gates:** there is no general rule yet for what a host does with a rule while a gate is
+  closed. Each card decides, and where a card says nothing, nothing else does
+  (jscott3201/open-control-library#459).
+- **AHU-0006, AHU-0021** check the share of outdoor air. A healthy variable-airflow unit that brings
+  in a constant amount of outdoor air, without demand control, can alarm when its supply airflow is
+  low. The run that measures it is planned (jscott3201/open-control-library#551).
+- **AHU-0019, AHU-0035:** boxes without a reheat coil count as boxes that do not reheat. Where half of
+  the boxes or more have none, AHU-0019 cannot alarm. On AHU-0035 reheat holds an alarm back less often
+  with each such box, and not at all where more than three quarters have none. The fix is planned for
+  0.5.1 (jscott3201/open-control-library#483).
+- **CHW-0002, HW-0006, HW-0008:** an alarm that stands can go out over a stop of the plant, and one that
+  has not shown yet can fail to show, when the other input (load, pump speed or outdoor temperature)
+  has stayed within its tolerance of the reference for a window, the time in the stop included. If the
+  fault lasts, the alarm comes back, or shows, about one alarm delay after that input has moved away
+  from the reference by its tolerance or more. Until then an alarm shown before the stop stays "not
+  judged since" (jscott3201/open-control-library#534).
+
+### Migration notes
+
+- **CHW-0002:** Check what `chiller_load` is. If it is motor current, or a part load that you have
+  not checked, feed the cooling output. If you cannot, report NO_EVAL, unless the reset follows
+  that signal (#367).
+
+- **CHW-0004:** Enter f, the lowest flow of the loop as a share of its design flow (1 if it is
+  constant or not known). Set `min_load_for_eval` to f × (50% + 0.5 K / `design_delta_t`), with at
+  least 60% in the brackets and at least 40% as the result. Feed `chiller_load` with the cooling
+  output of the whole loop, not of the lead chiller. If you have only one chiller's load, or only
+  motor current, follow the card's Host requirements (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **CHW-0004:** With only motor current, or a part load that you have not checked, enter how far
+  it reads above the output at a load of f × (50% + margin): the highest value over the condenser
+  water temperatures in use. `min_load_for_eval` is that load plus this excess, at least 40%. No
+  verdict until then, nor while more than one chiller runs. Why: at the shipped 40% a healthy loop
+  alarms if the signal reads 1 point too high at f = 0.67, or 5 at 0.6 (5.6 K design, 0.5 K sensor
+  error) (#367).
+
+- **CHW-0007:** Enter the lowest output of the machine from the maker's data. If it is above 20%,
+  set `minimum_load` above it. Until you know it, `yFault` is NO_EVAL while `yTooCold` is true,
+  and a chiller that really runs too cold is not reported. With motor current, or a part load that
+  you have not checked, the whole rule is NO_EVAL until `minimum_load` lies above the highest
+  value of that signal at the lowest output over all condenser water temperatures in use, and at
+  least at 20% (#367).
+
+- **VFD-0002, VFD-0003, VFD-0004:** Report NO_EVAL yourself while the drive is in an approved
+  bypass, as for VFD-0001, and start the rule fresh when the drive is back in remote automatic
+  control. VFD-0005 does not suppress them there. Without this, a drive in bypass whose enable
+  stays on alarms on VFD-0002 after 15 min if its speed reads 0%, and on VFD-0003 if it reads
+  100%, when the loop is off its setpoint (#367).
+
+- **HW-0001:** Enter each burner's shortest time on and off. If two readings that the rule really
+  used lie further apart than the shorter one, a quiet result is NO_EVAL until 4800 s after the
+  last such gap; without the times it always is. After a pause longer than the alarm delay (900 s
+  as shipped) an alarm is NO_EVAL too, for the same time (#367).
+
+- **HW-0004:** State from the design whether the flow of the loop falls with the load and its
+  pumps slow down with it. If not, or not known, report NO_EVAL. If so, set
+  `min_pump_speed_for_eval` to the highest pump speed at the minimum flow, read with the most
+  boilers that run then, plus the error of the speed feedback (2 points if not known), and never
+  below 35%. Until that speed is known, report NO_EVAL (#367).
+
+- **TOWER-0001:** Enter the lowest wet-bulb temperature at which the clean tower, with the fan at
+  `fan_capacity_threshold`, design water flow and its highest load, stays below
+  `approach_high_band` by at least the error of the measured approach. Take it from the tower's
+  performance data or a measurement, not from the design point. Report NO_EVAL until then, and while
+  `oa_wetbulb` is below that value (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **VFD-0003:** Where the highest output of the loop is limited to 97% or less for good, set
+  `max_speed` to that limit. Do the same for a maximum that is set only in the drive if it lies no
+  more than 5 points below that output (`speed_error_threshold` of VFD-0001), so at 95 to 97% for
+  a loop that goes to 100%. Without it no drive rule reports these cases. Do not enter a maximum
+  further below: VFD-0001 reports it (#367).
+
+- **HP-0002, AHU-0004, FCU-0001, RTU-0001, TOWER-0003, CHW-0009, PMP-0004:** Enter each unit's
+  shortest time on and off, or in one state. A quiet result is NO_EVAL until then, and for 61 to 125
+  min (see the card) after two readings further apart than that. An alarm is too after a gap above
+  the alarm delay (RTU-0001, TOWER-0003) or above 60 s (CHW-0009, PMP-0004: no verdict at all). HP-0002
+  has a limit of its own, for a quiet result too: see its next entry (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- **HP-0002:** Read every 60 s, and enter the shortest defrost and the shortest time between two. After
+  two readings further apart than the smaller of 300 s and the time between, show NO_EVAL for 5700 s,
+  for an alarm and a quiet result. A quiet result also needs both times entered and, in those 5700 s, no
+  gap longer than the shortest defrost (#500). ([e52ba7a](https://github.com/jscott3201/open-control-library/commit/e52ba7a8dd491b913c6a9149f765d191d5610365))
+
+- **AHU-0004, FCU-0001:** Clean the mode by the rule on the card, not by a debounce, and show the count.
+  Deliver each reading late by the set time (30 s) plus the delivery delay, in a frame with the
+  reading's own time; frames for the clock condition follow that time line. A dropout is sure to go only
+  if its length plus twice the longest gap between readings is at most the set time. Nothing goes where
+  every gap is over half of it (15 s): an alarm can be flicker. In between, it depends (#500). ([e52ba7a](https://github.com/jscott3201/open-control-library/commit/e52ba7a8dd491b913c6a9149f765d191d5610365))
+
+- **AHU-0016, AHU-0018, FCU-0004, FCU-0005, HX-0002, PMP-0001, PMP-0002, RTU-0004, RTU-0005,
+  SYS-0001, SYS-0002, SYS-0003, SYS-0004, SYS-0007, SYS-0008, VAV-0003, VAV-0006:** Read
+  `estimation_method` and `emissions.method` again. Show the energy and emissions figures of these
+  rules as estimates, and give none for HX-0002. Verdicts and bindings stay the same (#504). ([3d8d7c7](https://github.com/jscott3201/open-control-library/commit/3d8d7c7e23d905a7b84d8661fe112849b4e17f38))
+
+- **HP-0002, HW-0001, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:** If the status
+  comes by change of value, report every change and read it again at least as often as the card's limit
+  on gaps: the one for an alarm, or for a quiet result if you use that. If a re-read differs, the time
+  since the last confirmed reading is a gap, unless the notification of that change follows within the
+  delivery delay and explains it (the card says when, #533). A re-read without an answer confirms
+  nothing. If a change can be swallowed, count each notification and re-read as one polled reading (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **HP-0002, TOWER-0003, AHU-0004, FCU-0001:** Enter the longest delivery delay (0 if you stamp on
+  receipt, except for values sent on a change, #533). Send each frame the set time plus this delay after the time it carries. Do not use a
+  reading that takes longer than this delay to arrive; count and show such readings. Of two readings
+  with one time, use the one that arrived later; of a read and a notification, take the read first, so
+  the notification stands. Apply host gates and other inputs by the time a frame carries (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **HP-0002, TOWER-0003, AHU-0004, FCU-0001:** On a change-of-value point, subscribe first, then read:
+  that read is the first reading. After a notification that comes too late, read again at once. After
+  such a notification, or a re-read without an answer, count the gap from the last confirmed reading.
+  Count and show the notifications that repeat the held value. Count the readings replaced by a later
+  one with the same time (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **HP-0002:** Clean the flag by the card's rule, with a set time of 30 s to start with, shorter than
+  the shortest time between two defrosts. Where cleaning matters, read at most 10 s apart or on a
+  change. **TOWER-0003:** Clean nothing (set time 0) unless the site states that no stop, a trip
+  included, lets the fan start again within the set time; where it does, clean by the card's rule
+  (drops only). **Both:** Count the dropouts taken out, one per span; show the number and the notice
+  (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **HP-0002, TOWER-0003:** Hide the cleaning notice while `yWindowValid` is false, while a host gate
+  is closed, and after a gap between readings that makes an alarm NO_EVAL. Elsewhere show it while its
+  count condition holds, also while only a quiet result is NO_EVAL (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:** A host that sent
+  a frame only for each reading must add one on every sample instant, with the last reading at or
+  before it. A host that framed only on a timer replaces those frames: one on every sample instant and
+  one for each reading. A frame made only for the instant is not a new reading: do not count it in the
+  test for gaps. A verdict near the limit can differ from before (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **HW-0001, RTU-0001, CHW-0009, PMP-0004:** Enter the longest delivery delay (0 if you stamp on
+  receipt, except for values sent on a change, #533) and send each frame that much later than the time it carries. Do not use a reading that
+  arrives later than that. On a change-of-value point, subscribe first, then read (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **HW-0001, RTU-0001, CHW-0009, PMP-0004:** After a notification that comes too late, read again at
+  once. After such a notification, or a re-read without an answer, count the gap from the last
+  confirmed reading. Of two readings with one time, use the one that arrived later; of a read and a
+  notification, take the read first, so the notification stands. Count and show the late readings, the
+  replaced ones and the notifications that repeat the held value (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **The eight rules that count:** Drop a notification earlier than the first answered read; count one
+  with the same or a later time after it. A re-read answered more than the delivery delay after the
+  time the answer carries counts as unanswered. A read that shows what a notification of its time
+  reports is no lost change (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **The eight rules that count:** If the answer of a read has no time and a notification arrived after
+  you asked, the notification stands. If your stamp for the answer is not earlier than such
+  notifications, give the answer the time of the first one with the same value, or else of the first
+  of all. Take the answer first, so the notification stands (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **HW-0002:** Read `confidence` again; it is MEDIUM now. On a condensing boiler, compare the return
+  water temperature with that of the baseline period before you act on the alarm. The verdict and the
+  bindings stay the same (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- **SYS-0003:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, check that the
+  space is empty and that the sensor sees a person who sits still. The verdict and the bindings stay
+  the same (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- **ERV-0002:** Read `emissions.method` again; it is `QUALITATIVE_EMISSIONS` now. Show no emissions
+  figure for this rule. The verdict and the bindings stay the same (#515). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- **AHU-0009:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, compare the
+  outdoor sensor of the rule with a reference reading: one that reads high gives it on a healthy
+  unit. The verdict and the bindings stay the same (#523).
+
+- **AHU-0011:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, compare the
+  outdoor sensor of the rule with a reference reading: one that reads low gives it on a healthy
+  unit. The verdict and the bindings stay the same (#523).
+
+- **AHU-0018:** Read `confidence` again; it is MEDIUM now. Where the proof is airflow or pressure,
+  check that wind or stack pressure does not hold it on while the fan stands. The verdict and the
+  bindings stay the same (#523).
+
+- **AHU-0019:** Read `confidence` again; it is MEDIUM now. Before you raise the supply setpoint, ask
+  whether it is low on purpose to dry the air. The verdict and the bindings stay the same (#523).
+
+- **AHU-0027:** Read `confidence` again; it is MEDIUM now. Before you release the override, ask
+  whether it is meant to last longer than 25 h. The verdict and the bindings stay the same (#523).
+
+- **AHU-0041:** Read `confidence` again; it is MEDIUM now. Where the proof is a differential
+  pressure switch, check that wind or stack pressure does not hold it on. The verdict and the
+  bindings stay the same (#523).
+
+- **CHW-0001:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, compare the
+  chilled water supply sensor with a reference: 0.3 K high gives it on a healthy machine. The
+  verdict and the bindings stay the same (#523).
+
+- **FCU-0005:** Remove the rule from fan coil units that take ducted outdoor air upstream of the
+  coils. Other units need no change; the graph and the bindings stay the same (#523).
+
+- **FCU-0009:** Read `confidence` again; it is MEDIUM now. Where the proof is airflow, speed or
+  rotation, check that ducted ventilation air does not hold it on while the fan stands. The verdict
+  and the bindings stay the same (#523).
+
+- **FPB-0008:** Read `confidence` again; it is MEDIUM now. Where the proof is airflow or rotation,
+  check that primary air does not hold it on while the fan stands. The verdict and the bindings stay
+  the same (#523).
+
+- **PMP-0003:** Read `confidence` again; it is MEDIUM now. Where the proof is a
+  differential-pressure switch, check on an unexpected run that another pump and a check valve that
+  does not close do not hold it on. The verdict and the bindings stay the same (#523).
+
+- **RTU-0004:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, compare the
+  outdoor sensor of the rule with the one of the unit. The verdict and the bindings stay the same
+  (#523).
+
+- **RTU-0005:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, compare the
+  mixed air sensor with a reference reading. The verdict and the bindings stay the same (#523).
+
+- **RTU-0010:** Read `confidence` again; it is MEDIUM now. Where the proof is airflow, speed or
+  rotation, check on an unexpected run that wind or stack pressure does not hold it on while the fan
+  stands. The verdict and the bindings stay the same (#523).
+
+- **SYS-0004:** Read `confidence` again; it is MEDIUM now. Where the proof is airflow or pressure,
+  check that wind or stack pressure does not hold it on while the fan stands. The verdict and the
+  bindings stay the same (#523).
+
+- **SYS-0007:** Read `confidence` again; it is MEDIUM now. Where many zones alarm at once, check the
+  outdoor sensor first: one that reads high gives the alarm. The verdict and the bindings stay the
+  same (#523).
+
+- **SYS-0008:** Read `confidence` again; it is MEDIUM now. Before you act on the alarm, ask whether
+  a flush, a purge or a run-on of the exhaust fan is planned at that time. The verdict and the
+  bindings stay the same (#523).
+
+- **TOWER-0008:** Read `confidence` again; it is MEDIUM now. Where the proof is rotation or airflow,
+  check that wind does not hold it on while the fan stands. The verdict and the bindings stay the
+  same (#523).
+
+- **VAV-0006:** Read `confidence` again; it is MEDIUM now. On a box without damper position
+  feedback, check that the blade is not stuck open. The verdict and the bindings stay the same
+  (#523).
+
+- **Simulation harness:** A script that reads the exit code must take 3 as "a part of the rules was not
+  replayed", and 1 only as an alarm: a refused input is 3 now, and a missing `ENERGYPLUS_PATH` or an
+  EnergyPlus without a CSV is 2. Where 0 or 1 was accepted, keep that and fail on 2 and 3. If a plant
+  has a loop that the harness does not read and that is accepted, name it with `--leave-out-loop` (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  Keep the time that the device gives an answer, also when it is before your question, and do not
+  replace it by your stamp. A notification explains such an answer when it is later than that time,
+  also when it arrived before you asked (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  When a re-read differs from the held value, wait the delivery delay after the time of the answer. If a
+  later notification reports the same value by then, count the old value as read up to the answer and
+  use both readings. For an answer without a time, it must have arrived after you asked. If none does,
+  a change was lost (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  If a newer re-read shows the old value again before the notification, do not let that notification
+  explain the answer. Newer means that its own time is later than that of the answer, or that you asked
+  it after the answer arrived. The exception is a notification of the old value that follows, no later
+  than the delivery delay after that re-read. Decide when that delay is over (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  Let a notification explain an answer only if none that reports the value held before the answer lies
+  between the two, also one that arrived too late to be used. A real stop can still go as a dropout,
+  and an alarm be missed, where its notification is lost and another one with the same value comes
+  within the delivery delay after the answer. Keep that delay as short as the site allows (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  If the status comes on a change, the delivery delay must cover how much later than the time of an
+  answer its notification can come. Where answers have no time, it must also cover the round trip of
+  a read. Measure the delay of such an answer from your question, not from your stamp: with 0 each
+  one is late and the verdict stays NO_EVAL. A host that only polls changes nothing. Alarms come
+  later by this delay (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **All rules with more than one input:** At a start, give 0, false or another stand-in only where the
+  card says it (AHU-0023, AHU-0024, SYS-0008). Else make the first frame when every input has a
+  reading made since the start, with NO_EVAL until then. On CHW-0002, CHW-0003, HW-0006 and HW-0008
+  these first readings come from a settled plant. A 0 for the load gave CHW-0002 a false alarm for six
+  days (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **CHW-0002, CHW-0003, HW-0006, HW-0008:** In a stop and until the plant has settled, make a frame on
+  the sample instants only, with the last settled values, and never use a reading of that time. Then
+  read every input again, also one sent only on a change. The first frame for a reading comes when all
+  were read, with the last reading of each; until then the verdict is NO_EVAL and a new stop goes on
+  with the one before. The cards say when an alarm shows late, fails to show or goes out (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **SYS-0010, VAV-0007, VAV-0008, VAV-0009:** Frame on the whole multiples of the sample period (60,
+  60, 300 and 60 s as shipped) and nowhere else, with the last reading of every input at or before
+  each. A host that framed each reading drops those in between; one whose timer is off the multiples
+  moves it. With one set of frames for all rules, give these four only the frames on their instants
+  (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **The eight rules that count, CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009:** Drop frames that
+  only repeat the last reading. Keep one on each sample instant and one for each reading of any input
+  of the rule, but none for a reading in a stop where the card says so. With one set of frames for all
+  rules, give each rule only its own: the instants of another only repeat a reading. For closer
+  frames, read again. Do not add two frame intervals to the waits (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009:** A host that sent a frame only for each reading
+  adds one on every whole multiple of the window (604800, 259200, 259200, 604800 and 7200 s as
+  shipped) with the last reading at or before it. A host that framed only on a timer replaces those
+  frames: one on every sample instant and one for each reading. In a stop the first four have only the
+  instants, with the last settled values; SYS-0009 has `equip_active` (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **AHU-0016:** Read `confidence` again; it is MEDIUM now. Before you order a repair, ask whether a
+  commissioning test was running. The verdict and the bindings stay the same (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- **FCU-0007:** Read `confidence` again; it is MEDIUM now. Do not report NO_EVAL only because no log
+  of commissioning tests exists; leave out the tests that are logged. Before you order a repair, ask
+  whether a test was running. The bindings stay the same (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- **VAV-0001:** Read `confidence` again; it is MEDIUM now. Before you lower the minimum, check a
+  required air-change rate or room pressure, the lowest airflow the box can measure, the heating load
+  and the make-up air. Do not change the minimum of a room with a required air-change rate or
+  pressure relation without the person responsible for it. The verdict and the bindings stay the
+  same (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  Nothing changes until the site confirms how far device times can differ. A notification that can
+  report a change, also for a renewal, has the time of the change. The time of an answer has to be the
+  time at which the device read the value. If it can be earlier, or if a time is cut or rounded, that is
+  added to the difference. A notification later by more explains nothing. Your own stamp is never
+  such a time (#541). ([4190b33](https://github.com/jscott3201/open-control-library/commit/4190b335af585881eedc892964b3d8c0187fb0c5))
+
+- **HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:**
+  If your host renews a change-of-value subscription, do not do it at once when a re-read differs from
+  the held value. Wait until the delivery delay after the arrival of that answer is over. The device
+  answers a renewal with a notification of its value, which could explain the answer and hide a
+  lost change (#541). ([4190b33](https://github.com/jscott3201/open-control-library/commit/4190b335af585881eedc892964b3d8c0187fb0c5))
+
+### Added
+
+- `python3 tools/update_digests.py --write` brings every digest up to date after an edit and lists
+  each old and new value; `--check` only reports. It stops when a content id moves that
+  `--allow-content-id-change` does not name, and never freezes a moved binding answer again (#470). ([46a167d](https://github.com/jscott3201/open-control-library/commit/46a167d0349c0061fa3744551873612e6f7cb1ec))
+
+- The gate fails when a content id moves or is removed and no new `**Breaking (identity):**` entry
+  names it. One entry can cover an engine pin, but a count with a link no longer does.
+  `python3 tools/lint/content_id_moves.py` also lists every move since the last release (#480). ([3725db8](https://github.com/jscott3201/open-control-library/commit/3725db8f3b31194e6af527871756320e06e69c57))
+
+- The registry lint checks each reference from a card to a step of a playbook. A reference quotes the
+  title of the step and the first words of the item (`SCHEMA.md`, C-16). The text of
+  [64 cards](https://github.com/jscott3201/open-control-library/pull/507) changed to this form (#489). ([3fc11e7](https://github.com/jscott3201/open-control-library/commit/3fc11e793d421d73f2be47a7d37a9ab5fc6681cc))
+
+- The eight counting rules hold one text on slow readings, each with its own figures. It is written
+  once, in `tools/shared-text/`, and the registry lint refuses a card that differs
+  (`SCHEMA.md`, C-15) (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- The registry lint also checks step references inside the playbooks and in `vectors.json`, and a section
+  cited by its title. It refuses an item number that stands twice in a step or is left out (`SCHEMA.md`, C-16) (#511). ([e5a523b](https://github.com/jscott3201/open-control-library/commit/e5a523be8b6481fe300464df4459c55ec3733f2e))
+
+- The gate replays two hosts of the eight rules that count on the pinned `oce`: with the frames of the
+  card and the same zero of time they agree on every run, and without the frames on the sample
+  instants they do not (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- The fault lint checks `confidence` and `estimation_method` against the lists in `SCHEMA.md`. It
+  refuses an `emissions.method` that is not one name in capitals, and `DIRECT_EMISSIONS` on a card
+  without `DIRECT_MEASUREMENT` (#515). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- A release fails when its `ENGINE_PIN` is not the commit of a released engine tag, and the check
+  names the nearest tags. Between releases the pin may be any engine commit. Releases up to 0.4.1
+  predate the rule: each pinned a commit with no tag (#526). ([6967288](https://github.com/jscott3201/open-control-library/commit/6967288ded7a8b0d637a13edb3cd9b328ee69c70))
+
+- `--leave-out-loop NAME` of the simulation harness accepts one `PlantLoop` whose chillers or boilers
+  the harness does not read. The report says so, and the loop no longer ends the run with 3 (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The gate replays two hosts of the nine other sampled rules on the pinned `oce`, with hosts that
+  break the text, stops of the plant, and a start with one input unread. It also replays five ways to
+  set `sample_ok` on AHU-0023 and AHU-0024, whose cards stay as they are (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- A card can name its shared texts, from any file of `tools/shared-text`, in the list `texts`. The
+  lint refuses a wrong list, a name that is unknown or given twice, and a text name in two files
+  (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- `tools/book/published-addresses.json` lists every page, heading link and file of the
+  v0.4.1 book. The gate fails when a build has lost one that `removed-addresses.json` does
+  not name, and a release needs the list of the release before it (#562). ([f8d0216](https://github.com/jscott3201/open-control-library/commit/f8d02162dd2a53bf798295be1c44b68e919bd474))
+
+- `python3 tools/book/generate.py --site` writes the documentation as plain Markdown pages for the
+  common documentation site. The book stays the same. Its generator now refuses linked or unreadable
+  sources, stops after 60 seconds, and refuses a second run at the same time (#563). ([c237ad8](https://github.com/jscott3201/open-control-library/commit/c237ad8598e3217faf0e96697727b6f2b385eb0b))
+
+### Changed
+
+- CHW-0005, CHW-0006, TOWER-0001 and TOWER-0006 say how they differ from the alarms of ASHRAE
+  Guideline 36-2018 addendum x. A quiet result of one says nothing about the other (#243). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- PMP-0005 says how it differs from the flow alarms of ASHRAE Guideline 36-2018 addenda x and y,
+  which read the meter of the whole loop while all its pumps are off. A quiet result of one says
+  nothing about the other (#243).
+
+- **Rule behaviour:** `minimum_basin_temp` of TOWER-0006 must lie below the temperature at which
+  the basin heater switches on, by more than the water still cools after that plus the difference
+  between its thermostat and the monitored sensor, or a healthy basin can alarm. Check the value that your site has entered (#243). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Rule behaviour:** With motor current as `chiller_load`, or a part load that is not checked,
+  CHW-0002 is NO_EVAL unless the reset follows that signal. A healthy reset alarmed when the
+  condenser water changed. CHW-0005 and CHW-0006 may use it as it is, and say why (#367).
+
+- **Rule behaviour:** CHW-0004 needs the lowest flow of the loop, as a share of its design flow.
+  With constant flow a healthy plant alarmed between 40% and 50% load, so `min_load_for_eval` is
+  at least 60% there, and also where the flow is not known (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Rule behaviour:** `chiller_load` of CHW-0004 is the load of the whole loop, no longer that of
+  the lead chiller. One of two equal chillers at 50% is a loop at 25%, where a healthy plant can
+  alarm. With only one chiller's load, the verdict is NO_EVAL while another runs (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Rule behaviour:** CHW-0004 with only motor current is NO_EVAL at every flow until the site has
+  entered how far it reads too high, and while more than one chiller runs. A controller's part
+  load counts as current until it is checked. A healthy loop alarmed when the current read high
+  (#367).
+
+- **Rule behaviour:** `minimum_load` of CHW-0007 must lie above what `chiller_load` shows at the
+  machine's lowest output, where a healthy chiller alarmed. While that output is not known, an
+  alarm with `yTooCold` is NO_EVAL, `yFault` included; with motor current the whole rule is
+  (#367).
+
+- **Rule behaviour:** VFD-0005 suppresses VFD-0002, VFD-0003 and VFD-0004 only while it is active.
+  In an approved bypass it is NO_EVAL, so the host reports NO_EVAL for them itself, as for
+  VFD-0001. After a suppression and after every other gate they start fresh (#367).
+
+- **Rule behaviour:** HW-0001 needs readings no further apart than the burner's shortest time on
+  or off, which the site enters. Slow readings miss starts. A quiet result is NO_EVAL without
+  these times and for 80 min after a longer gap; an alarm too after a pause longer than the alarm
+  delay (#367).
+
+- **Rule behaviour:** HW-0004 judges only a loop whose flow falls with the load by design, and
+  only above the pump speed at its minimum flow. A healthy loop with constant flow alarmed below
+  half load. It is NO_EVAL with a constant-speed pump, and where the site does not know its flow
+  (#367).
+
+- **Rule behaviour:** TOWER-0001 is NO_EVAL while the wet-bulb is below the lowest value that the
+  site has entered, and until a value is entered. A clean tower at full fan alarmed in cool
+  weather. A degraded tower is now found later in the year (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Rule behaviour:** `max_speed` of VFD-0003 is the highest output of the loop, or a maximum in
+  the drive that VFD-0001 is too coarse to see (up to 5 points below that output). One further
+  below is VFD-0001's. At 97% or less the rule finds nothing until `max_speed` is set (#367).
+
+- The gate refuses a bundle whose receipt does not show a complete, passed run of every scenario in
+  Reference and in Checked execution (V-5), and names the run that is missing or failed. A new step
+  shows that `oce verify` fails a graph that only Checked refuses. No content id changes (#469). ([c5318eb](https://github.com/jscott3201/open-control-library/commit/c5318eb172354e9cfdfc523eaeaaa3a1553381d4))
+
+- The checks V-5, W-9 and W-17 read a vector receipt through one reader. Each now refuses a receipt
+  that lacks a member the reader requires. The members of the two execution modes stay with V-5
+  alone. No committed receipt, content id or rule changes (#491). ([96c9e34](https://github.com/jscott3201/open-control-library/commit/96c9e3486b6560bc005ceee42c5290d5aa5de050))
+
+- **Rule behaviour:** AHU-0004 and FCU-0001 need readings no further apart than the shortest time
+  in one state, which the site enters. Without it, or after a longer gap, a quiet result is NO_EVAL.
+  An alarm stays valid while the alarm delay is as long as the window (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- **Rule behaviour:** CHW-0009 and PMP-0004 have no alarm delay, so with readings further apart than
+  60 s the verdict is NO_EVAL altogether. A quiet result also needs readings no further apart than
+  the shortest times on and off, which the site enters: the smaller of the two holds (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- **Rule behaviour:** Readings that miss the time between two defrosts make them look like one long
+  defrost, and HP-0002 alarmed on a sound unit. An alarm is now NO_EVAL after readings further apart
+  than that time, which the site enters, or 300 s, whichever is smaller (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- **Rule behaviour:** HP-0002, RTU-0001 and TOWER-0003 need readings no further apart than the
+  shortest time on or off, which the site enters, and on HP-0002 no further apart than 300 s either.
+  Without that time, or after a longer gap, a quiet result is NO_EVAL. On RTU-0001 and TOWER-0003 an alarm is too after a pause longer than the alarm delay
+  (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- **Rule behaviour:** Slow readings could make HP-0002 alarm on a sound unit. An alarm now counts only
+  while no two readings are further apart than the smaller of 300 s and the shortest time between two
+  defrosts (300 s until entered). After a longer gap the rule is NO_EVAL for 5700 s (#500). ([e52ba7a](https://github.com/jscott3201/open-control-library/commit/e52ba7a8dd491b913c6a9149f765d191d5610365))
+
+- **Rule behaviour:** On AHU-0004 and FCU-0001 the host takes a mode out only when the mode before
+  returns within a set time, counted between readings (30 s to start with). It shows how many it took
+  out. AHU-0004 did not ask for cleaning before (#500). ([e52ba7a](https://github.com/jscott3201/open-control-library/commit/e52ba7a8dd491b913c6a9149f765d191d5610365))
+
+- `SCHEMA.md` defines `DIRECT_MEASUREMENT`: one of the rule's own points measures the wasted power or
+  heat. Only HX-0003 has it now (#504). ([3d8d7c7](https://github.com/jscott3201/open-control-library/commit/3d8d7c7e23d905a7b84d8661fe112849b4e17f38))
+
+- Every tool that reads a receipt decodes it in one place, and gives a reason when it refuses one.
+  Very deep nesting ended V-5 and the simulation harness in a traceback before. No committed receipt
+  is newly refused (#506). ([1463d6c](https://github.com/jscott3201/open-control-library/commit/1463d6cf4891538e851eee09a0ce939dbd500882))
+
+- V-5 and the simulation harness refuse what they accepted before: a receipt over 64 MiB or past 128
+  levels, a repeated key, `NaN`, `Infinity` and half of a surrogate pair. V-5 also refuses UTF-16,
+  UTF-32 and a byte order mark, which it accepted (#506). ([1463d6c](https://github.com/jscott3201/open-control-library/commit/1463d6cf4891538e851eee09a0ce939dbd500882))
+
+- The witness lint refuses a file that nests past 128 levels or holds half of a surrogate pair, such
+  as `"\ud800"`. It accepted both in a clock witness before (#506). ([1463d6c](https://github.com/jscott3201/open-control-library/commit/1463d6cf4891538e851eee09a0ce939dbd500882))
+
+- **Rule behaviour:** On the eight rules that count, a value sent only on a change counts as read until
+  the next notification, while the host confirms it by re-reads no further apart than the limit on
+  gaps that the verdict needs. A re-read that differs marks a gap, unless the notification of that
+  change follows within the delivery delay and explains it, as the card says (#509, #533). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **Rule behaviour:** On HP-0002 and TOWER-0003 the host shows a notice while the changes in the hour
+  that the rule counts are above the limit before the cleaning and not after it. The notice does not
+  change the verdict (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **Rule behaviour:** HP-0002, TOWER-0003, AHU-0004, FCU-0001 run the set time plus the longest
+  delivery delay behind. A reading that takes longer than this delay is not used. Of two with one time
+  the later to arrive stands. Take a read before a notification, so the notification stands (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **Rule behaviour:** HP-0002, TOWER-0003, AHU-0004, FCU-0001: for a value on a change the host
+  subscribes, then reads, and is NO_EVAL until the answer. After a late notification or a re-read
+  without an answer, the held value counts as read only to the last confirmed reading (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- **Rule behaviour:** On HP-0002 and TOWER-0003 the host takes out only a drop of the flag (on, off,
+  on) within a set time, never a short on. The time starts at 30 s on HP-0002 and at 0 on TOWER-0003,
+  where nothing is cleaned until the site enters one. HP-0002 names two more false alarms (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+
+- In `hot-water-plant-faults`, Steps 2 to 4 number their items in one run each. In `missing-reset`, the
+  first list of Step 1, for AHU-0031, stands below a bullet and keeps its numbers. No instruction changed (#511). ([e5a523b](https://github.com/jscott3201/open-control-library/commit/e5a523be8b6481fe300464df4459c55ec3733f2e))
+
+- A playbook that sends the reader to a step quotes the title of the step and the first words of the item,
+  as the cards do. No reference was wrong (#511). ([e5a523b](https://github.com/jscott3201/open-control-library/commit/e5a523be8b6481fe300464df4459c55ec3733f2e))
+
+- **Rule behaviour:** On HP-0002 and TOWER-0003 the cleaning notice shows wherever an alarm of the rule
+  would count, and is hidden where an alarm would be NO_EVAL (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **Rule behaviour:** On HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009 and
+  PMP-0004 the host makes a frame on every sample instant and one for each reading. Two hosts with the
+  same readings and the same zero of time then reach the same verdict. Planned end: 0.8.0 (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **Rule behaviour:** The rules for late readings, for two readings with one time and for values sent
+  only on a change now hold for HW-0001, RTU-0001, CHW-0009 and PMP-0004 too. The frame for a time
+  goes out the longest delivery delay after it (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- **Rule behaviour:** On the eight rules that count, a read and a notification with the same time count
+  in that order, whichever arrived first. A read answered after the delivery delay is a re-read
+  without an answer. A frame that has gone out stays (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
+
+- `SCHEMA.md` says what `confidence` rates: how sure a sustained alarm is, with every gate met. It does
+  not speak about the energy figure. The schema gives each value of `confidence` and
+  `estimation_method` a line of meaning (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- In `SCHEMA.md`, `DIRECT_MEASUREMENT` covers a heat rate that the host calculates from measured flows
+  and measured temperatures. One that uses a rated, assumed or estimated flow does not count (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- HW-0002 has MEDIUM confidence instead of HIGH. A sound condensing boiler can give the alarm, because
+  its efficiency also follows the return water temperature, which the rule does not read (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- SYS-0003 has MEDIUM confidence instead of HIGH. An occupancy sensor that drops a person who sits still
+  gives the alarm after hours (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- 15 cards have MEDIUM confidence instead of HIGH, because a healthy unit or another fault can give
+  the alarm: AHU-0018, 0019, 0041, CHW-0001, FCU-0009, FPB-0008, PMP-0003, RTU-0004, 0005, 0010,
+  SYS-0004, 0007, 0008, TOWER-0008 and VAV-0006 (#523).
+
+- AHU-0009, AHU-0011 and AHU-0027 have MEDIUM confidence instead of LOW: the alarm is more than a hint,
+  but a healthy unit can give it (#523).
+
+- `SCHEMA.md`: `HIGH` now also means that no other fault gives the alarm. A sensor error of ordinary
+  size that can give it on a healthy unit is a reason for `MEDIUM`; an outright failure, two errors
+  at once or a wrongly entered site value is none (#523).
+
+- **Rule behaviour:** FCU-0005 is not bound to a unit that takes ducted outdoor air upstream of the
+  coils. Its return sensor does not read the air that enters the coil there. The graph and its
+  content ID stay the same (#523).
+
+- **Rule behaviour:** CHW-0004 needs a `min_load_for_eval` of at least 60% where
+  constant-speed pumps start in stages and the flow is constant between the stages. A healthy loop
+  can alarm below that while more pumps run than the load needs (#529). ([3313738](https://github.com/jscott3201/open-control-library/commit/331373811f2120eae34208c36ed0d06507ad5196))
+
+- The simulation harness refuses a heating loop with a common pipe or a heat exchanger on its demand
+  side. HW-0004 asks for the secondary headers there, and the harness reads only the loop of the
+  boilers (#529). ([3313738](https://github.com/jscott3201/open-control-library/commit/331373811f2120eae34208c36ed0d06507ad5196))
+
+- The simulation harness refuses `--bias` and `--faultmodel` outside `--mode airloop`, with exit code 2.
+  It ignored them there without a word (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness ends with 2 for an error, 1 for an alarm and 3 when it refused a loop or did
+  not read one with a chiller or a boiler, in that order. No `ENERGYPLUS_PATH`, and an EnergyPlus that
+  fails or leaves no CSV, are now 2 (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness counts a boiler as firing from a part-load ratio of 0.0005 on, a named floor
+  in place of a rounding. No result changes. The README says that the quoted HW-0004 week has 419
+  minutes of lower fire that it reads as off (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness names the periods of an EnergyPlus output that holds more than one, such as
+  design days beside the run period. It still refuses such an output (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness refuses a loop and not the whole run: it still replays each rule that reads
+  only accepted loops. It ends with a report of the rules that it did not replay at a loop that it
+  refused or does not read, with the reasons and their number (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- **Rule behaviour:** On the eight rules that count, an answer that shows a change before its
+  notification comes is no lost change, if that notification comes within the delivery delay after the
+  answer. A sound unit could alarm on TOWER-0003 and HP-0002 (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- On the eight rules that count, the cards name what stays open: an answer that overtakes two changes
+  (AHU-0004 and FCU-0001), a notification from before the question that arrives after it, and a lost
+  notification with another one of the same value soon after, which can hide a real stop (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- **Rule behaviour:** On the eight rules that count, for a value sent on a change, the delivery delay of
+  an answer without a time of its own runs from the question. Such an answer goes before the first
+  notification that reports its value (#533). ([66da24e](https://github.com/jscott3201/open-control-library/commit/66da24ebc1811c838f888d28ebad12b0bff5039c))
+
+- The 17 cards with sample instants say when a common zero of time matters: only for hosts compared
+  with each other or with a replay. Zeros whole sample periods apart are enough, unless, on the eight
+  rules that count, one puts the first frame at exactly 0: that start is judged earlier (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **Rule behaviour:** On HP-0002, CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, VAV-0007, VAV-0008
+  and VAV-0009 the first frame comes when every input has a reading made since the start, with NO_EVAL
+  until then. `SCHEMA.md` says so for every rule whose card names no other way (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **Rule behaviour:** On CHW-0002, CHW-0003, HW-0006 and HW-0008 the host makes a frame on the sample
+  instants only from a stop until every input was read again, with the last settled values. It never
+  uses a reading of the stop: one could raise a false alarm or hide a fault for good (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **Rule behaviour:** On SYS-0010, VAV-0007, VAV-0008 and VAV-0009 the host makes one frame on every
+  whole multiple of the sample period, with the last reading of every input, and none in between. The
+  cards said only that the tick equals the period. A reading in between can raise an alarm (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **Rule behaviour:** On the eight rules that count and on CHW-0002, CHW-0003, HW-0006, HW-0008 and
+  SYS-0009 the host makes no frame that only repeats the last reading. Such a frame can end a delay
+  between two readings and raise an alarm, or hide one for a day (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- **Rule behaviour:** On CHW-0002, CHW-0003, HW-0006, HW-0008 and SYS-0009 the host makes a frame on
+  every sample instant and, outside a stop, one for each reading. Without the first, the reference is
+  a later reading, and an alarm can come or stay away for a whole window (#534). ([b53f0e1](https://github.com/jscott3201/open-control-library/commit/b53f0e1828778cdae353006bdff31a49bc8384c7))
+
+- VAV-0001, AHU-0016 and FCU-0007 have MEDIUM confidence instead of HIGH, because a healthy unit can
+  give the alarm: a minimum airflow that is rightly above the ventilation figure, or a commissioning
+  test that nobody logged (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- **Rule behaviour:** FCU-0007 leaves out a commissioning test only where it is logged, as AHU-0016
+  does. A missing log does not block the rule. The graph and its content ID stay the same (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- **Rule behaviour:** On the eight rules that count, a host waits before it renews a subscription after a
+  re-read that differs. A notification with a later device time explains nothing where the site has
+  confirmed the clocks. One lost message could hide a real stop or a change of mode (#541). ([4190b33](https://github.com/jscott3201/open-control-library/commit/4190b335af585881eedc892964b3d8c0187fb0c5))
+
+- On the eight rules that count, the cards name where a lost change can stay hidden, and how long a real
+  stop or state must be to be surely counted where the host stamps what arrives: longer than the
+  delivery delay plus, on the four rules with a cleaning, the set time (#541). ([4190b33](https://github.com/jscott3201/open-control-library/commit/4190b335af585881eedc892964b3d8c0187fb0c5))
+
+- **Engine pin:** Advance `ENGINE_PIN` to `3bb265e6`, the commit of the released engine tag `v0.14.0`.
+  The engine's crates are the same as at the old pin `e0f3815f`. No content id, graph, vector, receipt
+  or binding answer moves (#553). ([e2d3e83](https://github.com/jscott3201/open-control-library/commit/e2d3e833addcd44687243718d9f327c88fc57e25))
+
+- A release pull request into `main` reports `Release OK` for the full gate and `Release pin OK` for
+  the engine pin check, now in a workflow of its own, `release-pin.yml`. `CI OK` is the status of
+  pull requests into `development` only (#558). ([b13e994](https://github.com/jscott3201/open-control-library/commit/b13e99439b020e66075629d66c5483ae9938ca45))
+
+- **HP-0002, TOWER-0003, AHU-0004, FCU-0001:** The cards no longer say without exception that a state
+  longer than the set time stays. The limits that they name on lost, stamped and cut times apply (#572). ([89854e5](https://github.com/jscott3201/open-control-library/commit/89854e587dfd72f14f28bf0a677f80f4631273e5))
+
+- **AHU-0004, FCU-0001:** The cards now say that with a set time above 0 the count of changes can also be
+  high, not only low, where an answer to a read overtakes two changes of the mode and more changes follow
+  within the set time. A sound unit can then alarm (#572). ([89854e5](https://github.com/jscott3201/open-control-library/commit/89854e587dfd72f14f28bf0a677f80f4631273e5))
+
+- On the eight rules that count, the cards say that each answer that differs starts the wait before a
+  renewal again, so it can go out later than one delivery delay after it was planned, and that a host
+  renews no more often than the subscription needs (#572). ([89854e5](https://github.com/jscott3201/open-control-library/commit/89854e587dfd72f14f28bf0a677f80f4631273e5))
+
+- On the eight rules that count, the cards name times that no confirmed difference covers: notifications
+  that run behind or are cut or rounded down, and answers with a later or cut time. A sound unit can then
+  alarm, and a real change can stay hidden. A periodic renewal can also cross an answer (#572). ([89854e5](https://github.com/jscott3201/open-control-library/commit/89854e587dfd72f14f28bf0a677f80f4631273e5))
+
+### Fixed
+
+- **Rule behaviour:** CHW-0005 and CHW-0006 say, as the host duties of 0.4.1 do, that the verdict
+  is NO_EVAL until the site has entered `clean_approach`. Low water flow is now the last cause: the
+  temperature change of the water shows it first (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Dictionary:** The note of `Chiller_Load_Sensor` says what motor current is: not the output,
+  high at low load, and changing with the condenser water. Each card decides whether it may stand
+  in. For the hot water pump speed, a card can require the feedback. No name, unit or class
+  changes (#367).
+
+- CHW-0003 no longer estimates a saving from the cube of the pressure, nor a yearly CO₂e range
+  that rests on it. It asks for the pump power measured before and after, as HW-0006 does, and its
+  confidence is MEDIUM, not HIGH (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- CHW-0004 and HW-0004 no longer name an oversized system as a cause. It mostly runs at a low
+  load, where neither rule judges. A wrong `design_delta_t` is a cause instead (#367).
+
+- **Dictionary:** The note of `Max_Chilled_Water_Coil_Valve_Position` agrees with CHW-0003 on
+  which valve signal to use. No name, unit or class changes (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- VFD-0002 on a loop that is short names faults of the control: loop off or in manual, clamped
+  output, reversed action, other points. An obstruction and an undersized machine belong to
+  VFD-0003, a current limit to VFD-0001. VFD-0001 also names a maximum that is set too low in the
+  drive (#367).
+
+- HW-0003 says which outdoor sensor does what: the rule's sensor in the sun makes a false alarm,
+  and one that reads low hides the fault. The plant's own sensor reading low is the only cause of
+  this alarm among the sensors (#367).
+
+- The playbooks for cooling towers, low delta-T, chillers and missing resets follow the corrected
+  cards. A low refrigerant charge is now checked at a high evaporator approach. Air that only holds
+  back the flow is no longer a cause of low delta-T; air inside a coil still is (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- PMP-0006 names drag, losses and more flow first. A worn impeller or a blocked strainer lowers
+  the power at a given speed, so neither shows with a model that reads the speed. The card has a
+  table of what each kind of model can show, and the pump playbook follows it (#367).
+
+- HW-0005, HW-0006, VFD-0002 and the pump playbook no longer size a saving from the cube of speed
+  across a changed setpoint or minimum. They ask for measured power before and after. PMP-0001 to
+  PMP-0003 use the cube only without a meter, and call it an estimate (#367).
+
+- TOWER-0002 no longer names a bypass, worn fill or an idle cell as causes: they raise the
+  approach and do not lower the range of the loop. TOWER-0001 and TOWER-0003 no longer name a
+  setpoint that the tower cannot reach (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- **Rule behaviour:** The CHW-0003 card now says what the host duties of 0.4.1 say: if the host
+  cannot see the valve signal that the reset or its requests read, or does not know which one it
+  is, the verdict is NO_EVAL (#463). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+
+- Scenario descriptions of CHW-0004, CHW-0005, CHW-0006, HW-0004, PMP-0002, TOWER-0001, TOWER-0002
+  and VFD-0002 no longer name causes that their cards rule out or do not have. No input, window or
+  expectation changes (#487). ([6dd9033](https://github.com/jscott3201/open-control-library/commit/6dd903332789745c4b96932503b1dab7c7a8bbd5))
+
+- CHW-0001, CHW-0005 and CHW-0006 gave `chiller-efficiency` as the reference's own text, or quoted
+  figures and a formula that it no longer holds. CHW-0002 and CHW-0003 called the programming steps of
+  `missing-reset` its worked examples (#489). ([3fc11e7](https://github.com/jscott3201/open-control-library/commit/3fc11e793d421d73f2be47a7d37a9ab5fc6681cc))
+
+- PMP-0002 said that `vfd-pump-faults` lists the pump family as future work, PMP-0003 that it does not
+  name the rule, and VFD-0002 that it marks the rule as an addition. The playbook names all three
+  (#489). ([3fc11e7](https://github.com/jscott3201/open-control-library/commit/3fc11e793d421d73f2be47a7d37a9ab5fc6681cc))
+
+- AHU-0004, AHU-0029, PMP-0001, PMP-0002 and PMP-0003 sent the reader to a wrong step of their
+  playbook. CHW-0006 gave the step numbers of the original playbook as those of the library's (#489). ([3fc11e7](https://github.com/jscott3201/open-control-library/commit/3fc11e793d421d73f2be47a7d37a9ab5fc6681cc))
+
+- AHU-0035 no longer sizes a saving from the cube of an airflow. It asks for measured fan power
+  before and after the setpoint is lowered, and states no yearly CO₂e range (#493). ([6dd9033](https://github.com/jscott3201/open-control-library/commit/6dd903332789745c4b96932503b1dab7c7a8bbd5))
+
+- CHW-0002 has MEDIUM confidence instead of HIGH. It also says that its savings estimate usually reads
+  high: it takes the chiller's design power and leaves out the extra pump power with warmer water (#493). ([6dd9033](https://github.com/jscott3201/open-control-library/commit/6dd903332789745c4b96932503b1dab7c7a8bbd5))
+
+- AHU-0018, AHU-0041, SYS-0004, SYS-0008 and `exhaust-fan-schedule-misalignment` ask for metered
+  fan power; the cube of speed is an estimate along a fixed system curve. `proof-of-operation` drops
+  the cube for measured power. VAV-0002 no longer cubes a pressure (#493). ([6dd9033](https://github.com/jscott3201/open-control-library/commit/6dd903332789745c4b96932503b1dab7c7a8bbd5))
+
+- **Dictionary:** The notes of the eight statuses that a rule counts say that slow readings can miss
+  a start or a change, and point to the card. No name, unit or class changes (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+
+- AHU-0002 and AHU-0003 said that one combined band gives fewer false alarms than Guideline 36. At the
+  default of 2.0 °C it is narrower than the guideline's allowances together (4 °C, or 6 °C with a global
+  outdoor air sensor), so it gives more (#500). ([e52ba7a](https://github.com/jscott3201/open-control-library/commit/e52ba7a8dd491b913c6a9149f765d191d5610365))
+
+- HX-0002 says `QUALITATIVE_ONLY` and `QUALITATIVE_EMISSIONS`, because its flows and command cannot
+  size the loss (#504). ([3d8d7c7](https://github.com/jscott3201/open-control-library/commit/3d8d7c7e23d905a7b84d8661fe112849b4e17f38))
+
+- AHU-0016, AHU-0018, FCU-0004, FCU-0005, PMP-0001, PMP-0002, RTU-0004, RTU-0005, SYS-0001,
+  SYS-0002, SYS-0003, SYS-0004, SYS-0007, SYS-0008, VAV-0003 and VAV-0006 say `PROXY_ESTIMATION`
+  and `PROXY_EMISSIONS`. None of their points measures power or heat (#504). ([3d8d7c7](https://github.com/jscott3201/open-control-library/commit/3d8d7c7e23d905a7b84d8661fe112849b4e17f38))
+
+- PMP-0003 and AHU-0011 no longer say that PMP-0001, PMP-0002 and AHU-0017 measure the waste directly
+  (#504). ([3d8d7c7](https://github.com/jscott3201/open-control-library/commit/3d8d7c7e23d905a7b84d8661fe112849b4e17f38))
+
+- CHW-0004 quotes a simulation run that is gated on the load of the whole loop: no alarm in 11
+  windows with 2,315 minutes. The card names the model, the weather file and the script (#505). ([6dd9033](https://github.com/jscott3201/open-control-library/commit/6dd903332789745c4b96932503b1dab7c7a8bbd5))
+
+- The simulation harness gates CHW-0004 on the cooling output of the loop in percent of its design
+  load, not on the highest part-load ratio. It refuses a chilled water loop that is cooled by
+  other equipment beside the chillers that it reads, and says why (#505). ([7b6126e](https://github.com/jscott3201/open-control-library/commit/7b6126ee86da271d061d48c65732798078187c4b))
+
+- V-5 and W-9 refuse a receipt whose count is `false` or `0.0`, which they took as 0. A count is an
+  integer from 0 to 2^64 - 1 (#506). ([1463d6c](https://github.com/jscott3201/open-control-library/commit/1463d6cf4891538e851eee09a0ce939dbd500882))
+
+- 39 fault cards give the reason for their `confidence` from the alarm. That alone changes the
+  value only on HW-0002 and SYS-0003; CHW-0002 and CHW-0003 have entries of their own. The
+  [old and new text of each card](https://github.com/jscott3201/open-control-library/pull/521) is
+  listed (#514). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- ERV-0002 says `QUALITATIVE_EMISSIONS` instead of `DIRECT_EMISSIONS`. Its rule can meter neither the
+  damaged core nor the energy lost while it is out of service (#515). ([3b1ed7a](https://github.com/jscott3201/open-control-library/commit/3b1ed7a3797a0d4a32bf8487ec1e3e568636a178))
+
+- 16 fault cards give the reason for their `confidence` from the alarm, and keep the value:
+  AHU-0002, 0003, 0008, 0010, 0028, ERV-0004, FCU-0004, 0005, HP-0001, PMP-0002, RTU-0003,
+  VAV-0007 to 0010 and VFD-0002 (#523).
+
+- ERV-0002 says when an outdoor sensor that reads too warm gives the alarm: only where the frost
+  sequence has a sensor of its own. Where both share one sensor, the rule stays silent (#523).
+
+- CHW-0004 quotes a simulation run at the secondary headers with the loop's own design delta-T of
+  8.33 K: no alarm, and at most 9 minutes below the line (#529). ([3313738](https://github.com/jscott3201/open-control-library/commit/331373811f2120eae34208c36ed0d06507ad5196))
+
+- The simulation harness replays CHW-0004 and HW-0004 with the design delta-T from the sizing
+  results of the model, not with the shipped value. It reads CHW-0004 at the secondary headers, checks
+  that the rule judges there, and prints whether each rule could alarm in the run at all (#529). ([3313738](https://github.com/jscott3201/open-control-library/commit/331373811f2120eae34208c36ed0d06507ad5196))
+
+- The simulation harness reads each chiller with the loop whose branches hold it, so it replays a
+  plant with two chilled water loops. A refusal names only the equipment that is no chiller it reads
+  (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness finds each EnergyPlus column by its whole header, and refuses a duplicate, a
+  value outside a plausible range, a file cut in its last row and a design temperature in °F that is
+  labelled `[C]`. No quoted result changes (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness works out the equipment of each plant loop once, so a model with hundreds of
+  loops takes less than a second and no longer up to a minute. It refuses more than 100,000 branches
+  and components (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness refuses a plant model that lacks a node name, or holds something else in its
+  place, with a short message in place of a traceback (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- The simulation harness names each `PlantLoop` with a chiller or a boiler that it does not read. It
+  reads chillers of the types `Chiller:Electric:ReformulatedEIR` and `Chiller:Electric:EIR`, and
+  heating loops with a name from `HeatSys` or `HW` (#531). ([a47103d](https://github.com/jscott3201/open-control-library/commit/a47103d9fe16c2ddb3186024c566f82c2caa37c8))
+
+- Before the minimum is lowered, `vav-min-flow-reheat` checks air changes and room pressure, the
+  lowest measurable airflow, the heating load and the make-up air, not ventilation alone. VAV-0006
+  quotes it so. `simultaneous-hc` no longer calls a mode transition NO_EVAL for FCU-0007 (#539). ([81c989c](https://github.com/jscott3201/open-control-library/commit/81c989c2d2f77083f8ab545cb7eb58ae63f6d756))
+
+- VAV-0001 and `vav-min-flow-reheat` no longer give 20% of design airflow as Guideline 36's minimum;
+  energy codes have it as an upper limit. `zone-heating-warm-weather` names what to check before a
+  minimum is lowered (#542). ([b10add2](https://github.com/jscott3201/open-control-library/commit/b10add2a8d17d7b8ee3f48c9e680a819733b7867))
+
+- `vav-min-flow-reheat` no longer says that a dual-maximum box has very low airflow during heating:
+  the airflow starts at the minimum and rises to the heating maximum with more demand (#545). ([b10add2](https://github.com/jscott3201/open-control-library/commit/b10add2a8d17d7b8ee3f48c9e680a819733b7867))
+
+- **HW-0004, HW-0005, PMP-0005:** the cards no longer quote a simulation run with 0 failures, because
+  the rule could not alarm in it. AHU-0006 and AHU-0021 say where the 31 failures on each come
+  from (#555). ([b2dd045](https://github.com/jscott3201/open-control-library/commit/b2dd045ae51a5d170c2125aa10c700a8c304bccd))
+
+- The book shows the whole text of 28 table rows on 15 fault pages again. A `|` in a value, as in
+  `|sat − mat|`, ended the row there, so RTU-0003 said "Maximum" and not what the threshold means.
+  The cards were right. A row that does not fit its header now fails the build (#576). ([85aad86](https://github.com/jscott3201/open-control-library/commit/85aad86f6aebb0ff276d49f23e45417be67c24d0))
+
 ## [0.4.1] - 2026-12-26
 
 ### Release highlights
@@ -2161,7 +3092,8 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/jscott3201/open-control-library/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jscott3201/open-control-library/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jscott3201/open-control-library/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...v0.3.1

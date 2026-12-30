@@ -1,6 +1,0 @@
----
-section: Fixed
----
-- AHU-0016, AHU-0018, FCU-0004, FCU-0005, PMP-0001, PMP-0002, RTU-0004, RTU-0005, SYS-0001,
-  SYS-0002, SYS-0003, SYS-0004, SYS-0007, SYS-0008, VAV-0003 and VAV-0006 say `PROXY_ESTIMATION`
-  and `PROXY_EMISSIONS`. None of their points measures power or heat (#504).
