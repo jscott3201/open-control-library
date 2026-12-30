@@ -313,7 +313,8 @@ the trigger and re-check delta-T after the DP setpoint comes down.
 
 The record of a simulated week was taken off this card because the rule could not alarm in it: the
 pump speed was above the 35% in only 6 of the 3,897 minutes judged, and an alarm needs 60
-without a break
+without a break. The model gives no speed. The flow in percent of the highest flow of the week stood
+in for it, and in percent of the design flow it was above the 35% in no minute
 ([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements

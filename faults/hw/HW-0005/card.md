@@ -260,5 +260,6 @@ setpoint comes down; this fault and HW-0004 travel together.
 
 The record of two simulated weeks was taken off this card because the rule could not alarm in
 either: in July the pump never ran, and in January its speed was above 45% in only 12 minutes, none
-of them above 15.6 °C outdoors
+of them above 15.6 °C outdoors. The model gives no speed: the flow in percent of the highest flow of
+the week stood in for it
 ([#555](https://github.com/jscott3201/open-control-library/issues/555)).

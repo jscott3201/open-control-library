@@ -142,6 +142,6 @@ site-specific and require pressure, temperature, and active-equipment context.
 ## Notes
 
 The record of two simulated weeks was taken off this card because the rule could not alarm in
-either: the simulated flow is exactly 0 whenever the pump is stopped, so no value of
-`stopped_flow_threshold` could give an alarm
+either: the simulated flow is exactly 0 whenever the pump is stopped, so no
+`stopped_flow_threshold` of 0 or more could give an alarm
 ([#555](https://github.com/jscott3201/open-control-library/issues/555)).

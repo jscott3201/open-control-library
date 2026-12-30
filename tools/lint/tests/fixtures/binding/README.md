@@ -690,7 +690,7 @@ all 165 answer bodies and the provided controls (the baseline answer digest is s
 
 For #555, which takes the simulation records off HW-0004, HW-0005 and PMP-0005 and says on AHU-0006
 and AHU-0021 where the recorded failures come from, the script reproduced every committed lock on
-base `89854e58`. On the branch the `base` requests of these five rules moved, on `c` alone. Their 5
+base `c237ad85`. On the branch the `base` requests of these five rules moved, on `c` alone. Their 5
 envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
@@ -806,8 +806,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `4ac0163e3b3458b13635a0bfdadb1f8f13d6585695433419596ad0e9c22f77da` |
-| 165 private answer envelopes | `9e3915d7a7102d680be213a678ef73e033307ea62937c090be9900cbb6a555e9` |
+| 165 complete requests, as frozen | `67d1d9ce114a35d9f9e18d2565caa9399976faff535fff8704651db3b7dd21d4` |
+| 165 private answer envelopes | `b630d2b9fbc506fb65f17ede9b30b6c9ab8bbf8d2f9c37dffede8068e1b1fcb5` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
