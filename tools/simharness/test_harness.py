@@ -2,10 +2,11 @@ import csv
 import io
 import json
 import math
+import re
 import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -345,34 +346,49 @@ class ModelTests(unittest.TestCase):
             place[last] = value
         return model
 
+    def refusals(self, model):
+        """The reasons that the loops of the model give, by loop and part."""
+        if "AirLoopHVAC" in model:
+            return {(name, "loop"): loop["refused"] for name, loop in harness.loop_nodes(model).items()
+                    if "refused" in loop}
+        return {(loop.name, part): reason for loop in harness.plant_nodes(model)
+                for part, reason in loop.refused.items()}
+
     def test_each_name_that_the_harness_needs_is_named_when_it_is_missing(self):
-        self.assertEqual(set(harness.plant_nodes(self.PLANT)), {"chw", "hw", "tower"})
-        self.assertEqual(harness.loop_nodes(self.AIR)["V"]["rat_node"], "r")
-        for read, model, kind in [(harness.plant_nodes, self.PLANT, "PlantLoop"),
-                                  (harness.plant_nodes, self.PLANT, "CondenserLoop"),
-                                  (harness.loop_nodes, self.AIR, "AirLoopHVAC"),
-                                  (harness.loop_nodes, self.AIR, "Controller:OutdoorAir")]:
+        for model in (self.PLANT, self.AIR):
+            self.assertEqual(self.refusals(model), {})
+        for kind, field, part, what in [
+            *(("PlantLoop", field, "loop", field) for field in (
+                "plant_side_outlet_node_name", "plant_side_inlet_node_name", "loop_temperature_setpoint_node_name")),
+            *(("PlantLoop", field, "coils", field) for field in (
+                "demand_side_inlet_node_name", "demand_side_outlet_node_name")),
+            *(("CondenserLoop", field, "loop", field) for field in self.PLANT["CondenserLoop"]["Tower"]),
+            ("AirLoopHVAC", "supply_side_outlet_node_names", "loop", "supply air node"),
+            ("Controller:OutdoorAir", "mixed_air_node_name", "loop", "outdoor air controller with a mixed air node"),
+        ]:
+            model = self.AIR if kind in self.AIR else self.PLANT
             for owner, fields in model[kind].items():
-                for field in fields:
-                    if not field.endswith(("node_name", "node_names")) or field == "return_air_node_name":
-                        continue
-                    for value in (None, "", " ", 5, ["a"], {}):
-                        if field == "supply_side_inlet_node_name" and not value:
-                            continue  # the outdoor air controller names that node too
-                        with self.subTest(kind, owner=owner, field=field, value=value):
-                            with self.assertRaisesRegex(ValueError, rf"'{owner}' has no .* in the model$"):
-                                read(self.changed(model, (kind, owner, field), value))
+                if field not in fields:
+                    continue
+                for value in (None, "", " ", 5, ["a"], {}):
+                    with self.subTest(kind, owner=owner, field=field, value=value):
+                        found = self.refusals(self.changed(model, (kind, owner, field), value))
+                        (loop, refused), = found
+                        self.assertEqual((loop, refused), (owner.split()[0], part))
+                        self.assertRegex(found[loop, refused], rf"loop '{loop}' has no {what} in the model$")
 
     def test_an_air_loop_without_a_part_that_the_harness_reads_is_refused(self):
-        for kind, reason in [("Controller:OutdoorAir", "mixed air node of an outdoor air controller"),
+        for kind, reason in [("Controller:OutdoorAir", "outdoor air controller with a mixed air node"),
                              ("Fan:VariableVolume", "Fan:VariableVolume")]:
-            with self.subTest(kind), self.assertRaisesRegex(ValueError, f"the air loop 'V' has no {reason} in the model"):
-                harness.loop_nodes(self.changed(self.AIR, (kind,), None))
+            with self.subTest(kind):
+                self.assertEqual(self.refusals(self.changed(self.AIR, (kind,), None)),
+                                 {("V", "loop"): f"the air loop 'V' has no {reason} in the model"})
         # Without a return node of its own, the loop has the one of the controller.
         no_node = self.changed(self.AIR, ("AirLoopHVAC", "V", "supply_side_inlet_node_name"), None)
         self.assertEqual(harness.loop_nodes(no_node)["V"]["rat_node"], "r")
-        with self.assertRaisesRegex(ValueError, "'V oa' has no return_air_node_name in the model"):
-            harness.loop_nodes(self.changed(no_node, ("Controller:OutdoorAir", "V oa", "return_air_node_name"), None))
+        self.assertEqual(
+            self.refusals(self.changed(no_node, ("Controller:OutdoorAir", "V oa", "return_air_node_name"), None)),
+            {("V", "loop"): "the air loop 'V' has no return air node in the model"})
 
     def test_a_model_of_another_shape_is_refused(self):
         for path, reason in [
@@ -442,9 +458,9 @@ class PlantTopologyTests(unittest.TestCase):
             "Boiler:HotWater": {"Heat Boiler": {}, "Dummy Boiler": {}},
             "Pump:VariableSpeed": {"Heat Pump": {}},
         }
-        nodes = harness.plant_nodes(model)
-        self.assertEqual(nodes["hw"]["boilers"], ["Heat Boiler"])
-        self.assertEqual(nodes["hw"]["pumps"], ["Heat Pump"])
+        loop, = harness.plant_nodes(model)
+        self.assertEqual((loop.kind, loop.machines, loop.pumps), ("hw", ["Heat Boiler"], ["Heat Pump"]))
+        self.assertEqual(loop.refused, {})
 
     def test_tracking_gate_requires_boiler_pump_and_stable_setpoint(self):
         old_step = harness.STEP_S
@@ -482,8 +498,11 @@ class PlantRun(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         self.csv = self.folder / "eplusout.csv"
-        self.nodes = {"chw": {"name": "CoolSys1", "out_node": "Out", "in_node": "In",
-                              "sp_node": "Out", "chillers": list(self.CHILLERS), "secondary": None}}
+
+    def loop(self, **fields):
+        """The chilled water loop of the plant, before its output is read."""
+        return harness.Loop("chw", "CoolSys1", ("loop", "coils"),
+                            {"out_node": "Out", "in_node": "In", "sp_node": "Out"}, list(self.CHILLERS), **fields)
 
     def sizing(self, *values, loop="COOLSYS1", temperatures=(("COOLSYS1", 6.67, -1.66),)):
         """The design loads `values` of `loop`, and the design supply and return temperatures."""
@@ -516,8 +535,17 @@ class PlantRun(unittest.TestCase):
         with self.csv.open("w", newline="") as f:
             csv.writer(f).writerows(rows)
 
+    @staticmethod
+    def accepted(loop):
+        """The loop, or the reason why a part of it is refused."""
+        if loop.refused:
+            raise ValueError("; ".join(loop.refused.values()))
+        return loop
+
     def extract(self):
-        return harness.extract_plant(self.csv, self.nodes)["chw"]
+        loop = self.loop()
+        harness.extract_plant(self.csv, [loop])
+        return self.accepted(loop).points
 
     def refused(self, reason):
         """The input is refused for this reason, in a message that a terminal can show."""
@@ -526,9 +554,10 @@ class PlantRun(unittest.TestCase):
         self.assertLess(len(str(caught.exception)), 600)
 
     def run_command(self, edit=None, model=None, temperatures=(("COOLSYS1", 6.67, -1.66),)):
-        """`cli` over one day at 300 s whose EnergyPlus output is there already; returns stdout.
+        """`cli` over one day at 300 s whose EnergyPlus output is there already; returns what it prints.
 
-        `model` changes the plant model, and `temperatures` holds its design temperatures.
+        `model` changes the plant model, and `temperatures` holds its design temperatures. The exit
+        code is in `self.code`.
         """
         building = self.folder
         nodes = {"plant_side_outlet_node_name": "Out", "plant_side_inlet_node_name": "In",
@@ -561,9 +590,24 @@ class PlantRun(unittest.TestCase):
         # The verifier is not part of this test: the lint job has none.
         with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
               mock.patch.object(harness, "verify_cases", return_value=({}, 0)) as self.verified,
-              redirect_stdout(printed)):
-            harness.cli()
+              redirect_stdout(printed), redirect_stderr(printed)):
+            try:
+                harness.cli()
+                self.code = 0
+            except SystemExit as ended:
+                self.code = ended.code
+        if isinstance(self.code, str):
+            self.code = printed.write(f"{self.code}\n") and 1
         return printed.getvalue()
+
+    def refused_run(self, reason, *args, **kwargs):
+        """The command ends as refused, and says why in one line that a terminal can show."""
+        printed = self.run_command(*args, **kwargs)
+        self.assertEqual(self.code, 1, printed)
+        self.assertNotIn("Traceback", printed)
+        self.assertRegex(printed, reason)
+        self.assertLess(max(map(len, printed.splitlines())), 1200)
+        return printed
 
 
 class LoopLoadGateTests(PlantRun):
@@ -838,15 +882,10 @@ class LoopLoadGateTests(PlantRun):
              "the Chiller Part Load Ratio of 'Chiller 1' is 'xxx"),
         ]:
             with self.subTest(case):
-                with self.assertRaises(SystemExit) as ended:
-                    self.run_command(edit)
-                message = ended.exception.code
-                self.assertRegex(message, "^simharness: ")
-                self.assertIn(reason, message)
-                self.assertLess(len(message), 1100)
+                self.refused_run(re.escape(reason), edit)
 
     def test_the_cooling_rate_of_every_chiller_is_requested(self):
-        model = harness.patch_plant({}, self.nodes, (7, 6), (7, 12))
+        model = harness.patch_plant({}, [self.loop()], (7, 6), (7, 12))
         requested = {
             (r["key_value"], r["reporting_frequency"]) for r in model["Output:Variable"].values()
             if r["variable_name"] == "Chiller Evaporator Cooling Rate"
@@ -930,9 +969,8 @@ class DesignDeltaTTests(PlantRun):
             harness.loop_design_delta_t_k(eio, "CoolSys1", "chw")
 
     def test_a_refused_value_ends_the_command_with_its_reason(self):
-        with self.assertRaises(SystemExit) as ended:
-            self.run_command(temperatures=(("COOLSYS1", 6.67, 6.67),))
-        self.assertRegex(ended.exception.code, "^simharness: .*design delta-T of 'CoolSys1' is not a number")
+        self.refused_run("at the loop 'CoolSys1': refused, .*design delta-T of 'CoolSys1' is not a number",
+                         temperatures=(("COOLSYS1", 6.67, 6.67),))
 
     def test_the_cards_take_the_value_in_the_unit_of_the_sizing_results(self):
         for rule in harness.DELTA_T_RULES:
@@ -950,8 +988,6 @@ class DesignDeltaTTests(PlantRun):
         self.assertEqual(shipped, replayed_graph)
 
     def test_hw_0004_takes_the_value_of_its_own_loop(self):
-        nodes = {"hw": {"name": "HeatSys1", "out_node": "Hot out", "in_node": "Hot in",
-                        "sp_node": "Hot out", "boilers": ["Boiler"], "pumps": ["Pump"]}}
         self.sizing(temperatures=(("COOLSYS1", 6.67, -1.66), ("HEATSYS1", 80.0, 65.0)))
 
         def extract(supply_c, ratio=0.5):
@@ -965,21 +1001,25 @@ class DesignDeltaTTests(PlantRun):
                 "PUMP:Pump Mass Flow Rate [kg/s](TimeStep)": 9.0}
             with self.csv.open("w", newline="") as f:
                 csv.writer(f).writerows([["Date/Time", *columns], *([["", *columns.values()]] * self.SAMPLES)])
-            return harness.extract_plant(self.csv, nodes)["_delta_t_places"]
+            loop = harness.Loop("hw", "HeatSys1", ("loop", "pumps"),
+                                {"out_node": "Hot out", "in_node": "Hot in", "sp_node": "Hot out"},
+                                ["Boiler"], ["Pump"])
+            harness.extract_plant(self.csv, [loop])
+            return self.accepted(loop).places
 
         # The floor of the ratio, which is what a rounding to three decimals gave before.
         for ratio, firing in [(0.0005, True), (math.nextafter(0.0005, 0.0), False), (0.0, False), (1.2, True)]:
             with self.subTest(ratio=ratio):
-                place, = extract(80.0, repr(ratio))["HW-0004"]
+                place, = extract(80.0, repr(ratio))
                 self.assertEqual(place.points["Run_Status"], [firing] * self.SAMPLES)
                 self.assertEqual(round(ratio, 3) > 0.0, firing)
 
-        place, = extract(80.0)["HW-0004"]
+        place, = extract(80.0)
         self.assertEqual((place.design_delta_t, place.counted, place.suffix), (15.0, True, ""))
         rule = harness.REPO / "faults/hw/HW-0004"
         with redirect_stdout(io.StringIO()) as printed:
             (case,), not_counted = harness.emit_delta_t_cases(
-                "HW-0004", rule, [place], self.folder / "replay", "b")
+                "HW-0004", rule, [place], self.folder / "replay", "b", harness.NotReplayed())
         self.assertIn("design delta-T 15 K, alarm below 7.5 K; 1 window(s), 90 evaluated tick(s), "
                       "90 with the gate of the rule open, 60 where it could alarm; lowest delta-T 15.00 K",
                       printed.getvalue())
@@ -1112,11 +1152,13 @@ class DeltaTPlaceTests(PlantRun):
             (one_of_two_bridges, "supply branches of 'Sec' hold .*and not exactly its heat exchangers"),
             (both_shapes, "has a common pipe and also serves a heat exchanger"),
         ]:
-            with self.subTest(model.__name__), self.assertRaises(SystemExit) as ended:
-                self.run_command(self.secondary(8.0, 13.5), model)
-            self.assertRegex(ended.exception.code,
-                             f"^simharness: the secondary headers of .*'CoolSys1'.* are not known: .*{reason}")
-            self.assertLess(len(ended.exception.code), 600)
+            with self.subTest(model.__name__):
+                printed = self.refused_run(
+                    "not replayed: CHW-0004 at the loop 'CoolSys1': refused, the secondary headers of "
+                    f".*'CoolSys1'.* are not known: .*{reason}", self.secondary(8.0, 13.5), model)
+                # The other rules do not read the secondary loop.
+                self.assertIn("1 refused", printed.splitlines()[-1])
+                self.assertEqual({d.name[:8] for d in self.verified.call_args.args[0]}, {"CHW-0007", "CHW-0009"})
 
     def test_a_decoupled_heating_plant_is_refused(self):
         def heating(plant):
@@ -1146,12 +1188,15 @@ class DeltaTPlaceTests(PlantRun):
                 heating(plant)
                 shape(plant)
 
-            with self.subTest(shape.__name__), self.assertRaises(SystemExit) as ended:
-                self.run_command(None, model)
-            self.assertRegex(
-                ended.exception.code,
-                f"^simharness: the loop of the boilers 'HeatSys1' {reason}, so coils can be on a secondary loop")
-            self.assertLess(len(ended.exception.code), 600)
+            with self.subTest(shape.__name__):
+                plant = {"PlantLoop": {}, "BranchList": {}, "Branch": {}}
+                model(plant)
+                loop, = harness.plant_nodes(plant)
+                self.assertRegex(
+                    loop.refused["loop"],
+                    f"^the loop of the boilers 'HeatSys1' {reason}, so coils can be on a secondary loop")
+                self.assertLess(len(loop.refused["loop"]), 600)
+                self.assertTrue(loop.accepts("pumps"))
 
         # The same plant with its coils on the loop of the boilers is read there.
         for none in ({}, {"common_pipe_simulation": "None"}, {"common_pipe_simulation": ""}):
@@ -1159,8 +1204,9 @@ class DeltaTPlaceTests(PlantRun):
             heating(plant)
             plant["PlantLoop"]["HeatSys1"] |= none
             with self.subTest(none):
-                hw = harness.plant_nodes(plant)["hw"]
-                self.assertEqual((hw["out_node"], hw["in_node"]), ("Hot out", "Hot in"))
+                loop, = harness.plant_nodes(plant)
+                self.assertEqual((loop.nodes["out_node"], loop.nodes["in_node"]), ("Hot out", "Hot in"))
+                self.assertEqual(loop.refused, {})
 
     def test_an_output_without_a_usable_temperature_at_the_headers_is_refused(self):
         sizing = (("COOLSYS1", 6.67, -1.66), ("SEC", 6.67, -1.66))
@@ -1170,13 +1216,13 @@ class DeltaTPlaceTests(PlantRun):
             (self.secondary("", 13.5), "the System Node Temperature of 'Sec out' is '' in data row 1, not a number"),
             (self.secondary("x" * 10**5, 13.5), r"'Sec out' is 'x{80}\.\.\.' in data row 1, not a number"),
         ]:
-            with self.subTest(reason), self.assertRaises(SystemExit) as ended:
-                self.run_command(edit, self.second_loop, sizing)
-            self.assertRegex(ended.exception.code, f"^simharness: .*{reason}")
+            with self.subTest(reason):
+                self.refused_run(f"not replayed: CHW-0004 at the loop 'CoolSys1': refused, .*{reason}",
+                                 edit, self.second_loop, sizing)
 
     def test_the_temperatures_at_the_headers_are_requested(self):
-        self.nodes["chw"]["secondary"] = {"name": "Sec", "out_node": "Sec out", "in_node": "Sec in"}
-        model = harness.patch_plant({}, self.nodes, (7, 6), (7, 12))
+        secondary = {"name": "Sec", "out_node": "Sec out", "in_node": "Sec in"}
+        model = harness.patch_plant({}, [self.loop(secondary=secondary)], (7, 6), (7, 12))
         requested = {r["key_value"] for r in model["Output:Variable"].values()
                      if r["variable_name"] == "System Node Temperature"}
         self.assertEqual(requested, {"Out", "In", "Sec out", "Sec in"})
@@ -1235,6 +1281,215 @@ class DeltaTPlaceTests(PlantRun):
         self.assertIn(" 0 where it could alarm", summary(delta_t, load, [(3600, 90 * 60)]))
 
 
+class RefusedByLoopTests(unittest.TestCase):
+    """A rule is replayed when every loop that it reads is accepted, and listed with a reason when not."""
+
+    PLANT = ModelTests.PLANT | {
+        "PlantLoop": {
+            "CoolSys1": {
+                "plant_side_outlet_node_name": "cool out", "plant_side_inlet_node_name": "cool in",
+                "loop_temperature_setpoint_node_name": "cool out", "plant_side_branch_list_name": "l"},
+            "HeatSys1": ModelTests.PLANT["PlantLoop"]["HeatSys1"]}}
+    AIR = {
+        "AirLoopHVAC": {f"VAV {i}": {
+            "supply_side_outlet_node_names": f"s{i}", "supply_side_inlet_node_name": f"r{i}"} for i in (1, 2)},
+        "Controller:OutdoorAir": {f"VAV {i} oa": {"mixed_air_node_name": f"m{i}"} for i in (1, 2)},
+        "Fan:VariableVolume": {"VAV 1 fan": {}, "VAV 2 fan": {}},
+        "Coil:Cooling:DX:TwoSpeed": {"VAV 1 coil": {}, "VAV 2 coil": {}},
+    }
+    # What each variable holds all day, where a test gives a column no other value.
+    VALUES = {
+        "Site Outdoor Air Drybulb Temperature": 5.0, "Site Outdoor Air Wetbulb Temperature": 3.0,
+        "System Node Temperature": 10.0, "System Node Setpoint Temperature": 10.0,
+        "Chiller Electricity Rate": 1e5, "Chiller Evaporator Cooling Rate": 5e5,
+        "Fan Electricity Rate": 1e4, "Cooling Tower Fan Electricity Rate": 1e4,
+        "Cooling Tower Heat Transfer Rate": 1e5, "Cooling Tower Operating Cells Count": 1.0,
+        "Cooling Tower Fan Part Load Ratio": 1.0, "Pump Mass Flow Rate": 9.0,
+    }
+    CHILLED = {"CHW-0004", "CHW-0007__c", "CHW-0009__c"}
+    HEATING = {"HW-0003", "HW-0004", "HW-0005", "HW-0010"}
+    PUMPS = {"PMP-0004__p", "PMP-0005__p"}
+    TOWER = {"TOWER-0005__t"}
+
+    def setUp(self):
+        self.addCleanup(setattr, harness, "STEP_S", harness.STEP_S)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def run_day(self, model, mode="plant", columns={}, sizing="", results={}):
+        """`cli` over one day; EnergyPlus and the verifier are stand-ins.
+
+        `columns` gives (name, variable) another value than `VALUES`, `sizing` adds to the sizing
+        results, and `results` gives a replay another receipt than "pass". Returns the replays.
+        """
+        (self.folder / "building.epjson").write_text(json.dumps(model))
+        (self.folder / "weather.epw").touch()
+        self.ran = []
+
+        def energyplus(epjson, _epw, folder):
+            self.ran.append(epjson)
+            wanted = json.loads(epjson.read_bytes())["Output:Variable"].values()
+            names, row = ["Date/Time"], [""]
+            for request in wanted:
+                key, variable = request["key_value"], request["variable_name"]
+                names.append(f"{key}:{variable} [{harness.VARIABLES[variable][0]}](TimeStep)")
+                row.append(columns.get((key, variable), self.VALUES.get(variable, 0.5)))
+            folder.mkdir(exist_ok=True)
+            with (folder / "eplusout.csv").open("w", newline="") as f:
+                csv.writer(f).writerows([names, *(
+                    [f" 07/06  {i // 12:02}:{i % 12 * 5:02}:00", *row[1:]] for i in range(1, 289))])
+            head = " Component Sizing Information, PlantLoop"
+            (folder / "eplusout.eio").write_text("".join(
+                f"{head}, {loop}, Design Capacity [W], 1e6\n{head}, {loop}, Design Supply Temperature [C], {supply}\n"
+                f"{head}, {loop}, Design Return Temperature [C], {supply - 8.0}\n"
+                for loop, supply in (("COOLSYS1", 7.0), ("PROCESS", 12.0), ("HEATSYS1", 80.0))
+                if f"{loop}," not in sizing) + sizing)
+            return folder / "eplusout.csv"
+
+        def verifier(args, *, cwd, **_):
+            name = results.get(cwd.name, "pass")
+            return subprocess.CompletedProcess(args, int(name != "pass"), json.dumps(replayed(name)).encode(), b"")
+
+        argv = ["harness", "run", "--building", str(self.folder), "--out", str(self.folder / "out"),
+                "--mode", mode, "--begin", "7-6", "--end", "7-6"]
+        printed = io.StringIO()
+        states = {"AHU-0037": harness.ALL_OS}  # the harness cannot parse those of this card
+        with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
+              mock.patch.object(harness, "run_energyplus", energyplus),
+              mock.patch.object(harness.subprocess, "run", verifier),
+              mock.patch.object(harness, "OS_OVERRIDE", states),
+              redirect_stdout(printed), redirect_stderr(printed)):
+            try:
+                harness.cli()
+                self.code = 0
+            except SystemExit as ended:
+                self.code = ended.code
+        self.printed = printed.getvalue()
+        self.assertNotIn("Traceback", self.printed)
+        replay = self.folder / "out/replay"
+        return {d.name for d in replay.iterdir()} if replay.is_dir() else set()
+
+    def not_replayed(self, kind="refused, "):
+        """The rules of the report by place, and the last line of it."""
+        lines = self.printed.splitlines()
+        found = {}
+        for line in lines:
+            m = re.match(rf"not replayed: ([A-Z0-9, -]+) at (.*?): {kind}", line)
+            if m:
+                found[m[2]] = set(m[1].split(", "))
+        return found, lines[-1]
+
+    @staticmethod
+    def rules(cases):
+        return {case.split("__")[0] for case in cases}
+
+    def test_a_sound_plant_is_replayed_whole(self):
+        self.assertEqual(self.run_day(self.PLANT), self.CHILLED | self.HEATING | self.PUMPS | self.TOWER)
+        self.assertEqual(self.code, 0)
+        found, last = self.not_replayed()
+        self.assertEqual(found, {})
+        self.assertRegex(last, r"^(\d+) rule\(s\) not replayed, or not at every loop and machine: \1 excluded$")
+
+    def test_a_refused_loop_leaves_the_rules_of_the_others(self):
+        change = ModelTests.changed
+        cool, heat, tower = "the loop 'CoolSys1'", "the loop 'HeatSys1'", "the loop 'Tower'"
+        head = " Component Sizing Information, PlantLoop, COOLSYS1, Design"
+        for case, arguments, refused in [
+            ("chilled water loop without a node", (change(
+                self.PLANT, ("PlantLoop", "CoolSys1", "plant_side_inlet_node_name"), None),), {cool: self.CHILLED}),
+            ("heating loop without a node", (change(
+                self.PLANT, ("PlantLoop", "HeatSys1", "plant_side_inlet_node_name"), None),), {heat: self.HEATING}),
+            ("condenser loop without a node", (change(
+                self.PLANT, ("CondenserLoop", "Tower", "condenser_side_inlet_node_name"), None),), {tower: self.TOWER}),
+            ("heating loop with a common pipe", (change(
+                self.PLANT, ("PlantLoop", "HeatSys1", "common_pipe_simulation"), "CommonPipe"),), {heat: self.HEATING}),
+            ("other equipment beside the chiller", (change(
+                self.PLANT, ("Branch", "l", "components"), [
+                    *self.PLANT["Branch"]["l"]["components"],
+                    {"component_object_type": "DistrictCooling:Water", "component_name": "d"}]),), {cool: self.CHILLED}),
+            ("a temperature of a chiller", (self.PLANT, "plant", {("c", "Chiller Evaporator Outlet Temperature"): "nan"}),
+             {cool: self.CHILLED}),
+            ("a temperature of the heating loop", (self.PLANT, "plant", {("e", "System Node Temperature"): 1e9}),
+             {heat: self.HEATING}),
+            ("the ratio of a boiler", (self.PLANT, "plant", {("b", "Boiler Part Load Ratio"): -5}), {heat: self.HEATING}),
+            ("the power of a pump", (self.PLANT, "plant", {("p", "Pump Electricity Rate"): "inf"}), {heat: self.PUMPS}),
+            ("the flow of a pump", (self.PLANT, "plant", {("p", "Pump Mass Flow Rate"): "nan"}),
+             {heat: self.PUMPS | self.HEATING}),
+            ("a ratio of a tower", (self.PLANT, "plant", {("t", "Cooling Tower Air Flow Rate Ratio"): 80.0}),
+             {tower: self.TOWER}),
+            ("the wet bulb", (self.PLANT, "plant", {("Environment", "Site Outdoor Air Wetbulb Temperature"): ""}),
+             {tower: self.TOWER}),
+            ("the outdoor temperature", (self.PLANT, "plant", {("Environment", "Site Outdoor Air Drybulb Temperature"): ""}),
+             {cool: self.CHILLED, heat: self.HEATING, tower: self.TOWER}),
+            ("a design temperature in °F", (self.PLANT, "plant", {}, (
+                f"{head} Capacity [W], 1e6\n{head} Supply Temperature [C], 44.6\n{head} Return Temperature [C], 30.2\n")),
+             {cool: self.CHILLED}),
+        ]:
+            with self.subTest(case):
+                cases = self.run_day(*arguments)
+                everything = self.CHILLED | self.HEATING | self.PUMPS | self.TOWER
+                self.assertEqual(cases, everything - set().union(*refused.values()))
+                self.assertEqual(self.code, 1)
+                found, last = self.not_replayed()
+                self.assertEqual(found, {place: self.rules(cases) for place, cases in refused.items()})
+                self.assertRegex(last, rf": {sum(map(len, found.values()))} refused, \d+ excluded$")
+
+    def test_each_of_two_chilled_water_loops_is_replayed_with_its_own_chiller(self):
+        model = json.loads(json.dumps(self.PLANT))
+        model["PlantLoop"]["Process"] = {
+            "plant_side_outlet_node_name": "process out", "plant_side_inlet_node_name": "process in",
+            "loop_temperature_setpoint_node_name": "process out", "plant_side_branch_list_name": "second"}
+        model["BranchList"]["second"] = {"branches": [{"branch_name": "second"}]}
+        model["Branch"]["second"] = {"components": [
+            {"component_object_type": "Chiller:Electric:EIR", "component_name": "Process chiller"}]}
+        model["Chiller:Electric:EIR"]["Process chiller"] = {}
+        second = {"CHW-0004__process", "CHW-0007__process_chiller", "CHW-0009__process_chiller"}
+        rates = {("c", "Chiller Evaporator Cooling Rate"): 5e5, ("Process chiller", "Chiller Evaporator Cooling Rate"): 7e5}
+        cases = self.run_day(model, columns=rates)
+        self.assertEqual((cases, self.code), (
+            {"CHW-0004__coolsys1", "CHW-0007__c", "CHW-0009__c"} | second | self.HEATING | self.PUMPS | self.TOWER, 0))
+        for name, load, design in [("coolsys1", 50.0, "8.0"), ("process", 70.0, "8.0")]:
+            case = json.loads((self.folder / f"out/replay/CHW-0004__{name}/vectors.json").read_bytes())
+            self.assertEqual(case["scenarios"][0]["inputs"]["Chiller_Load_Sensor"], load)
+        # One of the two refused leaves the other.
+        cases = self.run_day(model, columns={("Process chiller", "Chiller Part Load Ratio"): "nan"})
+        self.assertEqual((cases & second, self.code), (set(), 1))
+        self.assertLessEqual({"CHW-0004__coolsys1", "CHW-0007__c"}, cases)
+        self.assertEqual(self.not_replayed()[0], {"the loop 'Process'": self.rules(second)})
+
+    def test_a_refused_air_loop_leaves_the_others(self):
+        sound = self.run_day(self.AIR, "airloop")
+        self.assertEqual(self.code, 0, self.printed)
+        self.assertEqual({case.split("__")[1] for case in sound}, {"VAV_1", "VAV_2"})
+        first = {case for case in sound if case.endswith("VAV_1")}
+        for case, model, columns in [
+            ("no fan", ModelTests.changed(self.AIR, ("Fan:VariableVolume", "VAV 2 fan"), None), {}),
+            ("a temperature", self.AIR, {("r2", "System Node Temperature"): 1e9}),
+            ("no setpoint", self.AIR, {("s2", "System Node Setpoint Temperature"): -999.0}),
+        ]:
+            with self.subTest(case):
+                self.assertEqual(self.run_day(model, "airloop", columns), first)
+                self.assertEqual(self.code, 1)
+                self.assertEqual(list(self.not_replayed()[0]), ["the air loop 'VAV 2'"])
+                self.assertLessEqual(self.rules(first), self.not_replayed()[0]["the air loop 'VAV 2'"])
+
+    def test_energyplus_does_not_run_for_a_model_with_nothing_to_replay(self):
+        plant = ModelTests.changed(self.PLANT, ("PlantLoop", "HeatSys1"), None)
+        del plant["CondenserLoop"], plant["PlantLoop"]["CoolSys1"]["plant_side_inlet_node_name"]
+        air = ModelTests.changed(self.AIR, ("Fan:VariableVolume",), None)
+        for model, mode in [(plant, "plant"), (air, "airloop"), ({}, "plant"), ({}, "airloop")]:
+            with self.subTest(mode, model=sorted(model)[:1]):
+                self.assertEqual((self.run_day(model, mode), self.ran), (set(), []))
+                self.assertNotEqual(self.code, 0)
+
+    def test_two_names_that_give_one_folder_and_a_name_with_a_path_are_kept_apart(self):
+        model = json.loads(json.dumps(self.AIR).replace("VAV 1", "../../a b").replace("VAV 2", "../../a_b"))
+        cases = self.run_day(model, "airloop")
+        self.assertEqual({case.split("__")[1] for case in cases}, {".._.._a_b", ".._.._a_b_2"})
+        self.assertEqual({path.name for path in self.folder.iterdir()}, {"building.epjson", "weather.epw", "out"})
+
+
 class ChilledWaterLoopMembershipTests(unittest.TestCase):
     """The sum of the chillers is the load of the loop only if they are its whole supply side."""
 
@@ -1258,12 +1513,11 @@ class ChilledWaterLoopMembershipTests(unittest.TestCase):
         return model | others
 
     def test_a_loop_that_holds_every_chiller_is_accepted(self):
-        nodes = harness.plant_nodes(self.model({
+        loop, = harness.plant_nodes(self.model({
             "CoolSys1_Supply": [(self.CHILLER, "a"), ("Chiller:Electric:EIR", "b")],
             "CoolSys1_Demand": [("HeatExchanger:FluidToFluid", "bridge")],
         }))
-        self.assertEqual(nodes["chw"]["name"], "CoolSys1_Supply")
-        self.assertEqual(nodes["chw"]["chillers"], ["a", "b"])
+        self.assertEqual((loop.name, loop.machines, loop.refused, loop.suffix), ("CoolSys1_Supply", ["a", "b"], {}, ""))
 
     def test_headered_pumps_and_the_case_of_a_name_or_type_do_not_matter(self):
         model = self.model({"CoolSys1": [(self.CHILLER, "Chiller A"),
@@ -1272,41 +1526,113 @@ class ChilledWaterLoopMembershipTests(unittest.TestCase):
         component = model["Branch"]["CoolSys1 branch"]["components"][2]
         component["component_name"] = "CHILLER A"
         component["component_object_type"] = self.CHILLER.upper()
-        self.assertEqual(harness.plant_nodes(model)["chw"]["chillers"], ["Chiller A"])
+        loop, = harness.plant_nodes(model)
+        self.assertEqual((loop.machines, loop.refused), (["Chiller A"], {}))
 
-    def test_a_model_whose_chillers_do_not_add_up_to_the_loop_is_refused(self):
-        for case, loops, others in [
+    def test_each_chiller_is_read_with_the_loop_that_holds_it(self):
+        for case, loops, others, expected in [
             ("two chilled water loops",
-             {"CoolSys1": [(self.CHILLER, "a")], "CoolSys2": [(self.CHILLER, "b")]}, {}),
-            ("a secondary loop that is taken for the chilled water loop",
-             {"CoolSys1": [(self.CHILLER, "a")],
-              "CoolSys1 Secondary": [("HeatExchanger:FluidToFluid", "bridge")]}, {}),
+             {"CoolSys1": [(self.CHILLER, "a"), (self.CHILLER, "b")], "CoolSys2": [(self.CHILLER, "c")]}, {},
+             [("CoolSys1", ["a", "b"], "__coolsys1"), ("CoolSys2", ["c"], "__coolsys2")]),
             ("a chiller on a loop with another name",
-             {"CoolSys1": [(self.CHILLER, "a")], "Process": [(self.CHILLER, "b")]}, {}),
-            ("a cooling source that the harness does not read",
-             {"CoolSys1": [(self.CHILLER, "a"), ("DistrictCooling:Water", "purchased")]}, {}),
-            ("a cooling source with the name of a chiller, beside it",
-             {"CoolSys1": [(self.CHILLER, "a"), ("DistrictCooling:Water", "a")]}, {}),
-            ("a cooling source with the name of a chiller, in its place",
-             {"CoolSys1": [("DistrictCooling:Water", "a")]}, {self.CHILLER: {"a": {}}}),
-            ("a heat exchanger beside the chiller",
-             {"CoolSys1": [(self.CHILLER, "a"), ("HeatExchanger:FluidToFluid", "bridge")]}, {}),
-            ("no cooling equipment at all", {"CoolSys1": []}, {}),
-            ("only chillers of a type that the harness does not read",
-             {"CoolSys1": [("Chiller:Electric:ASHRAE205", "a")]}, {}),
+             {"Process": [(self.CHILLER, "b")], "CoolSys1": [(self.CHILLER, "a")]}, {},
+             [("Process", ["b"], "__process"), ("CoolSys1", ["a"], "__coolsys1")]),
             ("a chiller on no branch",
-             {"CoolSys1": [(self.CHILLER, "a")]}, {"Chiller:Electric:EIR": {"spare": {}}}),
+             {"CoolSys1": [(self.CHILLER, "a")]}, {"Chiller:Electric:EIR": {"spare": {}}},
+             [("CoolSys1", ["a"], "")]),
+            ("a loop with other equipment and another name",
+             {"CoolSys1": [(self.CHILLER, "a")], "Process": [("DistrictCooling:Water", "p")]}, {},
+             [("CoolSys1", ["a"], "")]),
         ]:
-            with self.subTest(case), self.assertRaisesRegex(
-                    ValueError, "the sum of their outputs is not the cooling output of the loop"):
-                harness.plant_nodes(self.model(loops, **others))
+            with self.subTest(case):
+                found = harness.plant_nodes(self.model(loops, **others))
+                self.assertEqual([(loop.name, loop.machines, loop.suffix) for loop in found], expected)
+                self.assertEqual([loop.refused for loop in found], [{}] * len(found))
+
+    def test_the_secondary_loop_of_a_chiller_loop_is_no_loop_of_its_own(self):
+        model = self.model({"CoolSys1": [(self.CHILLER, "a")],
+                            "CoolSys1 Secondary": [("HeatExchanger:FluidToFluid", "bridge")]})
+        # Without the heat exchanger on the demand side of the first loop, nothing says whose it is.
+        self.assertEqual([loop.accepts("loop") for loop in harness.plant_nodes(model)], [True, False])
+        model["PlantLoop"]["CoolSys1"]["demand_side_branch_list_name"] = "CoolSys1 Secondary list"
+        model["Branch"]["CoolSys1 Secondary branch"]["components"] = [
+            {"component_object_type": "HeatExchanger:FluidToFluid", "component_name": "bridge"}]
+        loop, = harness.plant_nodes(model)
+        self.assertEqual((loop.name, loop.secondary["name"], loop.refused), ("CoolSys1", "CoolSys1 Secondary", {}))
+
+    def test_a_loop_whose_chillers_do_not_add_up_to_its_load_is_refused(self):
+        other = "has other equipment beside its chillers on its supply branches .*is not the cooling output of the loop"
+        none = "has no chiller that the harness reads on its supply branches, which hold"
+        for case, loops, others, reason in [
+            ("a cooling source that the harness does not read",
+             {"CoolSys1": [(self.CHILLER, "a"), ("DistrictCooling:Water", "purchased")]}, {}, other),
+            ("a cooling source with the name of a chiller, beside it",
+             {"CoolSys1": [(self.CHILLER, "a"), ("DistrictCooling:Water", "a")]}, {}, other),
+            ("a cooling source with the name of a chiller, in its place",
+             {"CoolSys1": [("DistrictCooling:Water", "a")]}, {self.CHILLER: {"a": {}}}, f"{none} 'DISTRICT"),
+            ("a heat exchanger beside the chiller",
+             {"CoolSys1": [(self.CHILLER, "a"), ("HeatExchanger:FluidToFluid", "bridge")]}, {}, other),
+            ("no cooling equipment at all", {"CoolSys1": []}, {}, f"{none} none$"),
+            ("only chillers of a type that the harness does not read",
+             {"CoolSys1": [("Chiller:Electric:ASHRAE205", "a")]}, {}, f"{none} 'CHILLER:ELECTRIC:ASHRAE205 A'$"),
+            ("a chiller that is no object of the model",
+             {"CoolSys1": [(self.CHILLER, "a"), ("Chiller:Electric:EIR", "b")]}, {"Chiller:Electric:EIR": {}}, other),
+            ("one name for two chillers",
+             {"CoolSys1": [(self.CHILLER, "a"), ("Chiller:Electric:EIR", "A")]}, {}, "has two chillers with one name"),
+        ]:
+            with self.subTest(case):
+                loop, = harness.plant_nodes(self.model(loops, **others))
+                self.assertRegex(loop.refused["loop"], f"^the loop 'CoolSys1' {reason}")
+
+    def test_the_refusal_names_only_the_equipment_that_is_no_chiller(self):
+        chillers = [(self.CHILLER, f"chiller {i}") for i in range(50)]
+        loop, = harness.plant_nodes(self.model(
+            {"CoolSys1": [*chillers, ("DistrictCooling:Water", "purchased"), ("ThermalStorage:Ice", "tank")]}))
+        self.assertIn("('DISTRICTCOOLING:WATER PURCHASED', 'THERMALSTORAGE:ICE TANK')", loop.refused["loop"])
+        self.assertNotIn("CHILLER 1", loop.refused["loop"])
 
     def test_the_refusal_stays_short_for_a_model_with_long_and_many_names(self):
-        chillers = [(self.CHILLER, f"{i}" * 1000) for i in range(50)]
-        with self.assertRaisesRegex(ValueError, "is not the cooling output") as caught:
-            harness.plant_nodes(self.model(
-                {"CoolSys1" * 1000: [*chillers, ("DistrictCooling:Water", "purchased")]}))
-        self.assertLess(len(str(caught.exception)), 700)
+        for number, more in [(4, None), (5, "1 more"), (50, "46 more")]:
+            loop, = harness.plant_nodes(self.model({
+                "CoolSys1" * 1000: [(self.CHILLER, "a"), *(
+                    ("DistrictCooling:Water", f"{i}" * 1000) for i in range(number))]}))
+            with self.subTest(number):
+                self.assertEqual(loop.refused["loop"].count("'DISTRICTCOOLING:WATER "), 4)
+                self.assertEqual("more" in loop.refused["loop"], more is not None)
+                self.assertIn(more or "", loop.refused["loop"])
+                self.assertLess(len(loop.refused["loop"]), 800)
+
+    def test_a_model_without_a_loop_that_the_harness_reads_or_with_too_many_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "^the model has no loop that the harness reads: "):
+            harness.plant_nodes(self.model({"Process": [("DistrictCooling:Water", "p")]}))
+        with self.assertRaisesRegex(ValueError, "^the model has no AirLoopHVAC"):
+            harness.loop_nodes({})
+        for read, kind in [(harness.plant_nodes, "PlantLoop"), (harness.loop_nodes, "AirLoopHVAC")]:
+            with mock.patch.object(harness, "MAX_LOOPS", 2):
+                model = {kind: {f"HeatSys{i}": {} for i in range(2)}}
+                self.assertEqual(len(read(model)), 2)
+                model[kind]["one more"] = {}
+                with self.subTest(kind), self.assertRaisesRegex(
+                        ValueError, f"^the model has 3 objects {kind}, above the limit of 2$"):
+                    read(model)
+
+
+class NotReplayedTests(unittest.TestCase):
+    def test_the_report_has_a_line_for_each_reason_and_counts_each_rule_once(self):
+        report = harness.NotReplayed()
+        self.assertEqual(report.report(), "0 rule(s) not replayed, or not at every loop and machine")
+        report.add(harness.EXCLUDED, "B-1", "why")
+        report.add(harness.NO_WINDOW, "A-1", "no window", "the loop 'x'")
+        report.add(harness.REFUSED, "A-1", "a bad value", "the loop 'y'")
+        report.add(harness.REFUSED, "A-2", "a bad value", "the loop 'y'")
+        report.add(harness.REFUSED, "A-2", "a bad value", "the loop 'y'")
+        report.add(harness.REFUSED, "A-2", "another", "the loop 'z'")
+        self.assertEqual(report.report().splitlines(), [
+            "not replayed: A-1, A-2 at the loop 'y': refused, a bad value",
+            "not replayed: A-2 at the loop 'z': refused, another",
+            "not replayed: A-1 at the loop 'x': no window",
+            "not replayed: B-1: why",
+            "3 rule(s) not replayed, or not at every loop and machine: 2 refused, 1 without a window to judge, 1 excluded"])
 
 
 class UngatedWindowTests(unittest.TestCase):

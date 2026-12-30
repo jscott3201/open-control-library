@@ -204,6 +204,33 @@ two sections say. CHW-0004 is clean in July, and January has no window above the
 HW-0004 has no alarm in January, but it could not alarm there; July has no boiler-active
 window.
 
+### Which rules a refused loop leaves out
+
+The harness accepts or refuses each loop of the plant on its own. A rule is replayed when
+every loop that it reads is accepted.
+
+| What is refused | The rules that are not replayed |
+| --- | --- |
+| a chilled water loop: its nodes, chillers and sizing results | every chilled water rule |
+| the loop of its coils: the secondary headers of a decoupled plant | CHW-0004 |
+| a heating loop: its nodes, boilers, pump flows and sizing results | every hot water rule |
+| the pumps of a heating loop | PMP-0004 and PMP-0005 |
+| the condenser loop, with its towers | TOWER-0005 |
+
+A chiller belongs to the loop whose supply branches hold it. A loop is a chilled water loop when
+it holds a chiller, or when its name begins with `CoolSys` or `CHW`; a heating loop is known by a name
+that begins with `HeatSys` or `HW`. Where the plant has two loops of a kind, each is replayed, and
+the name of the loop is at the end of the name of its replay, such as `CHW-0004__coolsys1`. The
+harness reads one condenser loop.
+
+An air loop is accepted or refused in the same way, for every rule.
+
+The run ends with a report. It has a line for the rules that were not replayed at a place, with
+the reason, and its last line gives the number of rules. A reason that begins with `refused` is an
+input that the harness could not judge. The others are a rule that had no window to judge, and a
+rule that the harness leaves out by design (`PLANT_EXCLUDE`). What concerns the whole run, such
+as an output for another period, refuses the whole run.
+
 ### The load of the chilled water loop
 
 CHW-0004 is gated on, and replays, the summed `Chiller Evaporator Cooling Rate` of
@@ -214,21 +241,19 @@ same run. It is not the installed capacity, which can be larger or smaller.
 chiller by the capacity available at the present temperatures.
 
 The load is never estimated: where the output of a chiller is not known, the harness
-refuses the run. It ends with the reason when
+refuses the loop. It does so when
 
 - the sizing results have no design load from 100 W to 1 GW for the loop, have two, or end
   inside that line;
 - a cooling rate is missing or not a number from -1 W up (below 0 W counts as 0);
-- a row of the output is longer than the header, or ends before a column that the harness
-  reads. A shorter row alone is no fault: EnergyPlus leaves off the columns at the end
+- a row of the output ends before a column that the harness reads. A shorter row alone is no fault: EnergyPlus leaves off the columns at the end
   that have no value, such as those of an hourly variable between the hours;
 - the load is above 300% of the design load, which only a wrong rate or a wrong design
   load gives: a full set of spare chillers at 120% of their capacity makes 240%;
-- the chillers it reads are not, by type and name, exactly the equipment on the supply
-  branches of the loop. So it refuses a model with two chilled water loops, or with
-  another cooling source on the loop.
+- the supply branches of the loop hold other equipment beside chillers of the two types that
+  the harness reads, such as purchased cooling. The message names that equipment.
 
-Each of these ends the run for every plant rule, not only for CHW-0004.
+A row that is longer than the header refuses the whole output.
 
 ### The design delta-T, and where a delta-T rule is read
 
@@ -238,10 +263,10 @@ the same run: in `eplusout.eio`, the `Design Supply Temperature [C]` minus the `
 Return Temperature [C]` of the `PlantLoop`. EnergyPlus 25.1 writes that return
 temperature as supply minus delta-T for a cooling loop too, so a loop of 8.33 K has 6.67
 and -1.66. The value goes into the scratch copy of the graph, and nothing else in the copy
-changes. The run is refused when one of the two is missing, there with two different
+changes. The loop is refused when one of the two is missing, there with two different
 values, cut off, in another unit or not a number. The same value twice is accepted.
 
-The run is also refused when
+The loop is also refused when
 
 - the design supply temperature is not from -10 to 25 °C for chilled water, or not from 20 to
   100 °C for a heating loop. This finds a value in °F that is labelled `[C]`: water that does
@@ -257,7 +282,8 @@ these headers in the model:
 - where the loop has a common pipe, its demand side nodes;
 - where the loop of the chillers serves the coils itself, its supply side nodes.
 
-A decoupled plant of another shape is refused, for example one with coils on both loops.
+In a decoupled plant of another shape, for example one with coils on both loops, the loop of
+the coils is not known. Then CHW-0004 is refused, and the other chilled water rules are not.
 On a decoupled plant the primary loop is replayed too, as `CHW-0004__primary_loop`. It
 shows what a wrong binding does with the floor left at 40%, where a primary loop with
 constant-speed pumps that start in stages needs 60%. An alarm there is printed with
@@ -265,8 +291,7 @@ constant-speed pumps that start in stages needs 60%. An alarm there is printed w
 
 HW-0004 is read at the loop of the boilers. Its card asks for the secondary headers of a
 decoupled plant too, but the harness does not read those of a heating plant. So a heating
-loop with a common pipe, or with a heat exchanger on its demand side, is refused, for
-every plant rule.
+loop with a common pipe, or with a heat exchanger on its demand side, is refused.
 
 Inside its windows CHW-0004 must also have `yLoadOk` true. This catches a rule whose own
 gate is closed where the windows say that it judges: a higher floor in its graph, or an
