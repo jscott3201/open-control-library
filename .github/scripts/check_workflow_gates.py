@@ -123,8 +123,10 @@ TOOLCHAIN_CHANNEL = 'channel="$(bash .github/scripts/pinned-sources.sh toolchain
 INSTALL_TOOLCHAIN = 'rustup toolchain install "$channel" --profile minimal --no-self-update'
 EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
-# The one check that only release-pin.yml runs: between releases the pin may be on no tag.
+# release-pin.yml alone runs this check: between releases the pin may be on no tag.
 CHECK_RELEASE_PIN = "python3 .github/scripts/release_engine_pin.py --release"
+# For a release only too: right after one, the list is still of the release before it.
+CHECK_BOOK_ADDRESSES = "python3 .github/scripts/release_book_addresses.py"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
 INSTALL_OCE = (
     '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
@@ -216,7 +218,7 @@ RELEASE_GATE = {
     ),
     CI_OK_JOB: (CI_OK_COMMAND,),
 }
-RELEASE_PIN = {"pin": (CHECK_RELEASE_PIN,), CI_OK_JOB: (CI_OK_COMMAND,)}
+RELEASE_PIN = {"pin": (CHECK_RELEASE_PIN, CHECK_BOOK_ADDRESSES), CI_OK_JOB: (CI_OK_COMMAND,)}
 PINNED_GATES = {
     "pr-gate.yml": PR_GATE,
     "release-gate.yml": RELEASE_GATE,

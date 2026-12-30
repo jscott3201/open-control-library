@@ -6,7 +6,8 @@
 `record` takes the files of a release from Git, builds its book in a temporary folder with the
 release's own generator and the pinned mdBook, and writes the list, published-addresses.json. It
 also searches the tracked texts of that release, and of each other checkout at the commit it is at,
-for links into the book. `check` compares the list with a built book, by default book/book.
+for links into the book. `check` compares the list with a built book, by default book/book. An
+address that goes on purpose stands in removed-addresses.json, which a person writes.
 
 Neither uses a network or the clock, so the same commits give the same list.
 """
@@ -23,10 +24,12 @@ import tempfile
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import unquote, urljoin, urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
 LIST = REPO / "tools/book/published-addresses.json"
+REMOVED = REPO / "tools/book/removed-addresses.json"
 MDBOOK = REPO / "target/mdbook-bin/mdbook"
 BASE = "https://jscott3201.github.io/open-control-library/"
 START, PRINT, CONTENTS = "index.html", "print.html", "toc.html"
@@ -35,6 +38,11 @@ START, PRINT, CONTENTS = "index.html", "print.html", "toc.html"
 MAX_FILES = 5_000
 MAX_PAGE_BYTES = 50_000_000
 
+RELEASE = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+# A repository is named by its GitHub address only. The folder of a local clone can name a person.
+GITHUB = re.compile(r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
+                    r"([\w-][\w.-]*/[\w.-]+?)(?:\.git)?/?", re.ASCII)
+REFRESH = re.compile(r"\s*\d+\s*;\s*url\s*=\s*['\"]?([^'\"]+)", re.IGNORECASE)
 HEADING = re.compile(r"h[1-6]")
 LINK_INTO_BOOK = re.compile(re.escape(BASE.rstrip("/")) + r"(?![\w.-])/?([^\s\"'`<>()\[\]\\|]*)")
 # Code and tests that repeat an address do not give it to a reader.
@@ -45,26 +53,68 @@ class AddressError(Exception):
     """A message for the person who runs the command."""
 
 
+class Heading(NamedTuple):
+    level: int
+    text: str
+    id: str | None
+
+
 class Page(HTMLParser):
     """The names on one page that a link can use, and what the page links to or shows."""
 
     def __init__(self, text: str):
         super().__init__()
-        self.headings, self.other, self.links = [], [], []
+        self.headings: dict[str, list] = {}     # the name of a heading: its level and its text
+        self.other, self.links = [], []
+        self.outline: list[Heading] = []        # every heading, in the order of the page
+        self.leads: dict[str, int | None] = {}  # a name: the heading in the outline it leads to
+        self.open, self.waiting = None, []
         self.feed(text)
         self.close()
+        self.settle()
+
+    def settle(self):
+        """The names since the last text stand in the section above them, not at a new heading."""
+        for name in self.waiting:
+            self.leads[name] = len(self.outline) - 1 if self.outline else None
+        self.waiting = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        names = self.headings if HEADING.fullmatch(tag) else self.other
+        names = [attrs.get("id"), attrs.get("name") if tag == "a" else None]
         # A name that is empty leads nowhere, and a second one with the same name is never reached.
-        candidates = [(names, attrs.get("id"))]
-        if tag == "a":
-            candidates.append((self.other, attrs.get("name")))
-        for found, name in candidates:
-            if name and name not in self.headings and name not in self.other:
-                found.append(name)
+        names = [name for name in dict.fromkeys(names) if name and name not in self.leads]
+        if HEADING.fullmatch(tag):
+            self.open = [int(tag[1]), "", attrs.get("id")]
+            for name in [*self.waiting, *names]:
+                self.leads[name] = len(self.outline)
+            self.waiting = []
+            for name in names:
+                self.headings[name] = [int(tag[1]), ""]
+        else:
+            for name in names:
+                self.other.append(name)
+                self.leads[name] = len(self.outline)
+                if self.open is None:
+                    self.waiting.append(name)
         self.links += [attrs[key] for key in ("href", "src") if attrs.get(key) is not None]
+        if tag == "meta" and (attrs.get("http-equiv") or "").lower() == "refresh":
+            if found := REFRESH.match(attrs.get("content") or ""):
+                self.links.append(found[1])
+
+    def handle_data(self, data):
+        if self.open is not None:
+            self.open[1] += data
+        elif data.strip():
+            self.settle()
+
+    def handle_endtag(self, tag):
+        if HEADING.fullmatch(tag) and self.open is not None:
+            level, text, name = self.open
+            text, self.open = " ".join(text.split()), None
+            if self.leads.get(name) == len(self.outline) and name in self.headings:
+                self.headings[name] = [level, text]
+            self.outline.append(Heading(level, text, name))
 
 
 def target(page: str, link: str):
@@ -83,6 +133,12 @@ def target(page: str, link: str):
         return None
     path = path[len(base.path):]
     return (path + START if path == "" or path.endswith("/") else path), unquote(url.fragment)
+
+
+def targets(page: str, content: Page) -> list[str]:
+    """The addresses in the book that a page which only forwards leads to, each once."""
+    found = [target(page, link) for link in content.links]
+    return list(dict.fromkeys(path + (f"#{name}" if name else "") for path, name in filter(None, found)))
 
 
 def read_book(book: Path):
@@ -128,6 +184,11 @@ def print_places(pages: dict) -> dict:
     return {name: f"{page}#{heading}" for name, (page, heading) in zip(printed, own)}
 
 
+def only_forwards(name: str, framed: bool) -> bool:
+    """mdBook gives every page of the book its frame, except the list of contents in it."""
+    return not framed and name != CONTENTS
+
+
 def describe(book: Path, source: Path) -> dict:
     """The addresses of a built book. `source` is the folder that it was built from."""
     pages, files = read_book(book)
@@ -142,7 +203,9 @@ def describe(book: Path, source: Path) -> dict:
             "headings": print_places(pages) if name == PRINT else page.headings,
             "other": [other for other in page.other if not framed or other not in frame],
         }
-    # The rest is mdBook's own: styles, scripts, fonts and icons with a checksum in their names.
+        if only_forwards(name, framed):
+            recorded[name]["to"] = targets(name, page)
+    # The rest is no page's: styles, scripts, fonts, icons and the licences of fonts and scripts.
     ours = [name for name in files if (source / name).is_file()]
     return {
         "frame": frame,
@@ -171,10 +234,12 @@ def git(root: Path, *args: str, empty_is=()) -> bytes:
 def given_by(root: Path, ref: str):
     """The repository of a checkout and the links into the book that its tracked texts have."""
     commit = git(root, "rev-parse", "--verify", f"{ref}^{{commit}}").decode().strip()
-    origin = git(root, "remote", "get-url", "origin").decode().strip()
-    name = re.search(r"[/:]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", origin)
+    # The line in the configuration, which `git remote get-url` could rewrite.
+    origin = git(root, "config", "--get", "remote.origin.url", empty_is=(1,)).decode().strip()
+    name = GITHUB.fullmatch(origin)
     if not name:
-        raise AddressError("the origin of a checkout names no repository")
+        raise AddressError(f"the origin of {root} is not a repository on GitHub, so it has no name "
+                           "for the list: git remote set-url origin https://github.com/OWNER/NAME.git")
     found = git(root, "grep", "-l", "-z", "-I", "-F", BASE.rstrip("/"), commit, "--", ".",
                 *NOT_A_TEXT, empty_is=(1,))
     texts = {}
@@ -193,10 +258,24 @@ def run(command: list[str], where: Path):
     return done.stdout
 
 
-def record(release: str, checkouts: list[Path], mdbook: Path) -> dict:
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", release):
+def all_given(givers, before) -> dict:
+    """The texts of each repository, once, with every repository that the list had before."""
+    given = {}
+    for repository, giver in givers:
+        if repository in given:
+            raise AddressError(f"two checkouts are of {repository}")
+        given[repository] = giver
+    if lacking := [repository for repository in before if repository not in given]:
+        raise AddressError(f"the list has the texts of {', '.join(lacking)}. Give a checkout of each "
+                           "with --texts")
+    return given
+
+
+def record(release: str, checkouts: list[Path], mdbook: Path, before=()) -> dict:
+    if not RELEASE.fullmatch(release):
         raise AddressError(f"{release} is not a release tag, vMAJOR.MINOR.PATCH")
     commit = git(REPO, "rev-parse", "--verify", f"refs/tags/{release}^{{commit}}").decode().strip()
+    given = all_given([given_by(REPO, commit), *(given_by(path, "HEAD") for path in checkouts)], before)
     if not mdbook.is_file():
         raise AddressError("mdBook is missing: bash tools/book/install-mdbook.sh")
     with tempfile.TemporaryDirectory(prefix="ocl-book-") as folder:
@@ -210,7 +289,6 @@ def record(release: str, checkouts: list[Path], mdbook: Path) -> dict:
         run([sys.executable, "tools/book/generate.py"], tree)
         run([str(mdbook), "build", "book"], tree)
         addresses = describe(tree / "book/book", tree / "book/src")
-    given = dict([given_by(REPO, commit), *(given_by(path, "HEAD") for path in checkouts)])
     return {"release": release, "commit": commit, "base": BASE, "given": given, **addresses}
 
 
@@ -254,42 +332,218 @@ def place_of(recorded: dict, address: str):
     return None
 
 
-def missing(recorded: dict, book: Path) -> list[str]:
-    """Every recorded address that a built book no longer has, one message for each."""
-    pages, files = read_book(book)
-    names = {name: {*page.headings, *page.other} for name, page in pages.items()}
+class Loss(NamedTuple):
+    """What a build no longer has. An entry for the address, or for its page, accounts for it."""
+    address: str
+    message: str
+
+
+def same_text(text: str) -> str:
+    """Two headings of this text get one name, which mdBook then numbers."""
+    return "".join(filter(str.isalnum, text.lower()))
+
+
+def above(headings, index: int) -> int | None:
+    """The heading that a heading stands below. Each heading starts with its level."""
+    return next((i for i in range(index - 1, -1, -1) if headings[i][0] < headings[index][0]), None)
+
+
+def led_elsewhere(path: str, entry: dict, page: Page, instead: dict) -> list[Loss]:
+    """Heading links that exist and lead to another heading than before.
+
+    mdBook numbers the headings of one text in their order, so a new one, or one less, hands their
+    names on. Such a name has to lead to a heading of its text below the same heading as before,
+    unless someone put the name there by hand. Two of them below one heading cannot be told apart, so
+    there their number has to stay too.
+    `instead` has the name that a reader of a removed one on this page is sent to.
+    """
+    ids, headings = list(entry["headings"]), list(entry["headings"].values())
+    texts = [same_text(text) for _, text in headings]
+    old, new = Counter(texts), Counter(same_text(heading.text) for heading in page.outline)
+    parents = [above(headings, index) for index in range(len(ids))]
     lost = []
-    for path, entry in recorded["pages"].items():
-        if path not in names:
-            lost.append(f"page {path} is gone")
+
+    def place(index):
+        if index is None:
+            return None
+        return page.leads.get(instead.get(ids[index], ids[index]))
+
+    for index, name in enumerate(ids):
+        text, now = texts[index], page.leads.get(name)
+        if name not in page.leads or max(old[text], new[text]) < 2:
             continue
-        others = [*entry["other"], *(recorded["frame"] if entry["frame"] else [])]
-        lost += [f"name {path}#{name} is gone" for name in others if name not in names[path]]
+        parent = parents[index]
+        if parent is not None and place(parent) is None:
+            continue    # The heading above is gone, and that is a message of its own.
+        if now is None or page.outline[now].id != name:
+            continue    # Someone put this name there by hand.
+        twins = [i for i in range(len(ids)) if texts[i] == text and parents[i] == parent]
+        found = [page.leads.get(ids[i]) for i in twins]
+        beside = {i for i, heading in enumerate(page.outline) if same_text(heading.text) == text
+                  and above(page.outline, i) == place(parent)}
+        moved = (above(page.outline, now) != place(parent) or same_text(page.outline[now].text) != text
+                 or len(set(found)) < len(twins) or None in found or not beside <= set(found))
+        if moved:
+            over = above(page.outline, now)
+            where = repr(page.outline[now].text)
+            where += "" if over is None else f" below {page.outline[over].text!r}"
+            was = "" if parent is None else f" below {headings[parent][1]!r}"
+            lost.append(Loss(f"{path}#{name}", f"heading link {path}#{name} led to "
+                             f"{headings[index][1]!r}{was}, and leads to {where} now"
+                             + (", which may be another one" if where == f"{headings[index][1]!r}{was}"
+                                else "")))
+    return lost
+
+
+def losses(recorded: dict, pages: dict, files: list[str], instead=None) -> list[Loss]:
+    """Every recorded address that a build no longer has, or that leads elsewhere in it."""
+    lost = []
+    frame = set(recorded["frame"])
+    present = {*pages, *files}
+    framed = {path: bool(frame) and bool(frame & set(page.leads)) for path, page in pages.items()}
+    for path, entry in recorded["pages"].items():
+        if path not in pages:
+            lost.append(Loss(path, f"page {path} is gone"))
+            continue
+        leads = pages[path].leads
+        if entry["frame"]:
+            away = [name for name in recorded["frame"] if name not in leads]
+            if not framed[path]:
+                lost.append(Loss(path, f"page {path} only forwards now, without mdBook's frame"))
+            elif away:
+                lost.append(Loss(path, f"{len(away)} of the {len(frame)} names of mdBook's frame are gone "
+                                       f"from {path}: {', '.join(away[:3])}{', …' if away[3:] else ''}"))
+        elif "to" in entry and not set(entry["to"]) & set(now := targets(path, pages[path])):
+            lost.append(Loss(path, f"page {path} led to {', '.join(entry['to'])}, and leads to "
+                                   f"{', '.join(now) or 'nothing'} now"))
+        lost += [Loss(f"{path}#{name}", f"name {path}#{name} is gone")
+                 for name in entry["other"] if name not in leads]
         if path != PRINT:
-            lost += [f"heading link {path}#{name} is gone"
-                     for name in entry["headings"] if name not in names[path]]
+            lost += [Loss(f"{path}#{name}", f"heading link {path}#{name} is gone")
+                     for name in entry["headings"] if name not in leads]
+            lost += led_elsewhere(path, entry, pages[path], (instead or {}).get(path, {}))
             continue
         for name, place in entry["headings"].items():
             page, _, own = place.partition("#")
             # A name with a count moves with every heading before it. Its text has to have a place.
-            if name == own and name not in names[path]:
-                lost.append(f"heading link {path}#{name} is gone")
-            if own not in names.get(page, ()):
-                lost.append(f"heading link {path}#{name} is gone, because {place} is")
-    present = set(files)
+            if name == own and name not in leads:
+                lost.append(Loss(place, f"heading link {path}#{name} is gone"))
+            elif page not in pages or own not in pages[page].leads:
+                lost.append(Loss(place, f"heading link {path}#{name} is gone, because {place} is"))
     for kind in ("linked", "not_linked"):
-        lost += [f"file {name} is gone" for name in recorded["files"][kind] if name not in present]
+        lost += [Loss(name, f"file {name} is gone") for name in recorded["files"][kind]
+                 if name not in present]
     for repository, giver in recorded["given"].items():
         for text, addresses in giver["texts"].items():
             for address in addresses:
+                says = f"{repository}: {text} gives {address!r}"
                 place = place_of(recorded, address)
                 if place is None:
-                    lost.append(f"{repository}: {text} gives {address!r}, which the list does not have")
-                elif not (place[0] in names or place[0] in present):
-                    lost.append(f"{repository}: {text} gives {address!r}, which is gone")
-                elif place[1] and place[1] not in names.get(place[0], ()):
-                    lost.append(f"{repository}: {text} gives {address!r}, a heading that is gone")
+                    lost.append(Loss("", f"{says}, which the list does not have"))
+                elif place[0] not in present:
+                    lost.append(Loss(place[0], f"{says}, which is gone"))
+                elif place[1] and (place[0] not in pages or place[1] not in pages[place[0]].leads):
+                    lost.append(Loss("#".join(place), f"{says}, a heading that is gone"))
+    # A page that forwards to nothing is a fault of the build, and no entry accounts for it.
+    for path, page in pages.items():
+        if only_forwards(path, framed[path]):
+            leads_to = targets(path, page)
+            lost += [Loss("", f"page {path} leads to {to}, which this build does not have")
+                     for to in leads_to if not is_there(to, pages, present)]
+            if not leads_to:
+                lost.append(Loss("", f"page {path} is not a page of mdBook and leads nowhere"))
     return lost
+
+
+def is_there(address: str, pages: dict, present: set) -> bool:
+    path, _, name = address.partition("#")
+    return path in present and (not name or path in pages and name in pages[path].leads)
+
+
+def in_list(recorded: dict, address: str) -> bool:
+    path, _, name = address.partition("#")
+    if name:
+        entry = recorded["pages"].get(path)
+        return entry is not None and path != PRINT and name in (*entry["headings"], *entry["other"])
+    return path in recorded["pages"] or any(path in names for names in recorded["files"].values())
+
+
+def read_removed(path: Path) -> list[dict]:
+    """The addresses that went on purpose, each group with the place its readers are sent to."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise AddressError(f"cannot read {path.name}: {error}") from error
+    if not isinstance(value, dict) or list(value) != ["removed"] or not isinstance(value["removed"], list):
+        raise AddressError(f'{path.name} has to be {{"removed": [ … ]}}')
+    seen = set()
+    for number, entry in enumerate(value["removed"], 1):
+        where = f"{path.name}, entry {number}"
+        if not isinstance(entry, dict) or set(entry) != {"last_in", "gone", "readers_go_to"}:
+            raise AddressError(f"{where}: it has exactly last_in, gone and readers_go_to")
+        gone = entry["gone"]
+        if not (isinstance(gone, list) and gone and all(isinstance(one, str) and one for one in gone)):
+            raise AddressError(f"{where}: gone is a list of addresses in the book")
+        if not isinstance(entry["last_in"], str) or not RELEASE.fullmatch(entry["last_in"]):
+            raise AddressError(f"{where}: last_in is the last release that had them, vMAJOR.MINOR.PATCH")
+        if not isinstance(entry["readers_go_to"], str) or not entry["readers_go_to"]:
+            raise AddressError(f"{where}: readers_go_to is one address in the book")
+        for one in gone:
+            if one in seen:
+                raise AddressError(f"{where}: {one} stands twice")
+            seen.add(one)
+    return value["removed"]
+
+
+def version(release: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in RELEASE.fullmatch(release).groups())
+
+
+def missing(recorded: dict, book: Path, removed=()) -> list[Loss]:
+    """What a built book has lost without an entry that accounts for it."""
+    pages, files = read_book(book)
+    present = {*pages, *files}
+    instead, accounted = {}, set()
+    for entry in removed:
+        to = entry["readers_go_to"]
+        if not is_there(to, pages, present):
+            raise AddressError(f"{REMOVED.name} sends readers to {to}, which this build does not have")
+        if version(entry["last_in"]) > version(recorded["release"]):
+            raise AddressError(f"{REMOVED.name} has {entry['last_in']}, and the list is of "
+                               f"{recorded['release']}")
+        for address in entry["gone"]:
+            if entry["last_in"] != recorded["release"]:
+                # Kept for the readers of an older release. A page may still be there and forward.
+                known = recorded["pages"].get(address)
+                if in_list(recorded, address) and (known is None or known["frame"]):
+                    raise AddressError(f"{REMOVED.name}: {address} is in the book of "
+                                       f"{recorded['release']} again")
+                continue
+            if not in_list(recorded, address):
+                raise AddressError(f"{REMOVED.name}: {address} is not in the list of {recorded['release']}"
+                                   + (". Name the heading on its own page" if address.startswith(PRINT)
+                                      else ""))
+            accounted.add(address)
+            path, _, name = address.partition("#")
+            to_path, _, to_name = to.partition("#")
+            if name and to_name and path == to_path:
+                instead.setdefault(path, {})[name] = to_name
+    lost = losses(recorded, pages, files, instead)
+    frame = set(recorded["frame"])
+    for address in sorted(accounted):
+        if address in pages and frame & set(pages[address].leads):
+            raise AddressError(f"{REMOVED.name}: {address} is still a page of the book. Name the "
+                               "headings that are gone")
+        if not any(loss.address == address for loss in lost):
+            raise AddressError(f"{REMOVED.name}: {address} is not gone from this build")
+    return [loss for loss in lost
+            if loss.address not in accounted and loss.address.partition("#")[0] not in accounted]
+
+
+def to_record(lost: list[Loss]) -> list[str]:
+    """The fewest addresses that account for all of these."""
+    found = {loss.address for loss in lost} - {""}
+    return sorted(one for one in found if "#" not in one or one.partition("#")[0] not in found)
 
 
 def counts(recorded: dict) -> dict[str, int]:
@@ -327,12 +581,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "record":
-            recorded = record(args.release, args.texts, args.mdbook.resolve())
+            before = json.loads(LIST.read_text(encoding="utf-8"))["given"] if LIST.is_file() else ()
+            recorded = record(args.release, args.texts, args.mdbook.resolve(), before)
             args.output.write_text(as_text(recorded), encoding="utf-8")
             lost = []
         else:
             recorded = json.loads(LIST.read_text(encoding="utf-8"))
-            lost = missing(recorded, args.book)
+            lost = missing(recorded, args.book, read_removed(REMOVED))
     except AddressError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
@@ -341,10 +596,15 @@ def main(argv=None) -> int:
               f"{Counter({text: len(found) for text, found in giver['texts'].items()}).total()}")
     print("\n".join(f"{number:>6}  {kind}" for kind, number in counts(recorded).items()))
     if lost:
-        print(f"FAIL: {len(lost)} addresses of the book of {recorded['release']} are gone:")
-        print("\n".join(f"  {message}" for message in lost))
-        print("Keep each one: give a page or a file its old name, and put "
+        print(f"FAIL: {len(lost)} losses against the book of {recorded['release']}:")
+        print("\n".join(f"  {loss.message}" for loss in lost))
+        print("Keep each address: give a page or a file its old name, and put "
               '<a id="old-name"></a> before a heading that has a new one.')
+        if gone := to_record(lost):
+            entry = {"last_in": recorded["release"], "gone": gone, "readers_go_to": ""}
+            print(f"When they go on purpose, as with a retired rule, add this to {REMOVED.name} and say "
+                  "where their readers are sent\n(book/README.md, \"When an address goes on purpose\"):")
+            print(json.dumps(entry, indent=2, ensure_ascii=False))
         return 1
     print(f"OK: every address of the book of {recorded['release']} "
           f"({'recorded' if args.command == 'record' else 'is in this build'})")

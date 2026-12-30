@@ -288,6 +288,9 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
   · a release's engine pin. A release needs ENGINE_PIN on the commit of a
     released engine tag. release-pin.yml checks that; this run did not:
     python3 .github/scripts/release_engine_pin.py --release
+  · the list of the book's addresses against the last release, which
+    release-pin.yml checks for a release too:
+    python3 .github/scripts/release_book_addresses.py
   · content ids against the newest development. This run compared them with
     origin/development as this clone last fetched it; CI fetches it first.
   · publication of the book to GitHub Pages (book-pages.yml, on main).

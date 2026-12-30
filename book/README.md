@@ -27,11 +27,15 @@ the same installer, so a local preview is built by the binary CI uses.
 
 `tools/book/published-addresses.json` lists what a reader can link to in the book of
 the last release: every page, every heading link and other name on it, and every file
-of ours, whether a page links to it or not. It also names the addresses that texts
-outside the book give, by repository and file. The styles, scripts, fonts and icons of
-mdBook are not in it, because their names have a checksum that changes with mdBook.
+of ours, whether a page links to it or not. A page that only forwards has the places it
+leads to. The list also names the addresses that texts outside the book give, by
+repository and file. It leaves out what no page is about: the styles, scripts, fonts and
+icons of mdBook, most of them with a checksum in the name, the licence texts of its
+fonts, and the library's own `custom.css`.
 
-The gate compares the list with the built book, and fails when one of them is gone:
+The gate compares the list with the built book. It fails when an address is gone, when a
+page forwards to something that is not there, and when a heading link leads to another
+heading than before:
 
 ```sh
 python3 tools/book/addresses.py check
@@ -40,19 +44,66 @@ python3 tools/book/addresses.py check
 - **A page or a file** keeps its name.
 - **A heading with a new text** keeps its old link when `<a id="old-name"></a>` stands
   before it.
+- **Two headings with one text** on a page get a number from mdBook, in their order: a
+  new `### Rules` before two others takes `#rules` and moves both. Such a link has to
+  lead to its text below the same heading as before. Give the new heading another text.
 - **On `print.html`** mdBook numbers a name that it had before, so `#test-vectors-47`
   moves to another rule with each new heading. The list says which heading of which
   page such a name led to, and the check looks for that one.
 
-Record the list again after each release, from its tag. The command needs no network. It
-builds the book of the tag with the generator of that release, and `--texts` names a
-checkout of another project whose texts may link into the book:
+### When an address goes on purpose
+
+A retired rule leaves a page that forwards, and loses its headings and its two files. Do
+not edit the list for that. Say in `tools/book/removed-addresses.json` what went and where
+its readers are sent; the check then accepts it, and the forwarding of the old addresses
+can use it:
+
+```json
+{
+  "removed": [
+    {
+      "last_in": "v0.4.1",
+      "gone": ["faults/vfd/VFD-0005.html", "faults/vfd/VFD-0005.oce", "faults/vfd/VFD-0005.svg"],
+      "readers_go_to": "faults/vfd/VFD-0005.html"
+    }
+  ]
+}
+```
+
+- **`last_in`** is the release of the list, the last one that had the addresses.
+- **`gone`** has pages, files, and headings as `page.html#heading`. A page stands for its
+  headings too, and only a page that is gone or only forwards now can stand there. What
+  `print.html` loses with them needs no entry.
+- **`readers_go_to`** is one address that is in the book: the page that forwards, the
+  successor, or another heading.
+
+The failing check prints the entry to add, with an empty `readers_go_to`. It refuses an
+entry for an address that is not gone. Entries stay after the next release, for the
+readers of the older one.
+
+### After a release
+
+Record the list again after each release, from its tag. The release after it cannot merge
+before that: `release-pin.yml` compares the list with the last release tag. The command
+needs no network. It builds the book of the tag with the generator of that release, and
+`--texts` names a checkout of another project whose texts may link into the book. Each
+checkout needs its GitHub address as `origin`, and every project that the list has already
+has to be given again:
 
 ```sh
 bash tools/book/install-mdbook.sh
 python3 tools/book/addresses.py record vX.Y.Z \
   --texts ../open-control-engine --texts ../open-control-docs
 ```
+
+### For the step that forwards the old addresses
+
+- The names of mdBook's frame, such as `#mdbook-sidebar`, are its controls. Do not ask
+  the new site for them.
+- GitHub Pages also answers `faults/ahu/AHU-0001`, `registry` and `faults/ahu/`, without
+  `.html`. The list has only the full names, so the new site needs a test of these forms.
+- `record` finds an address in a text only when it is written out in full.
+- The homepage field of the repository on GitHub leads to the book, and no text shows it.
 
 ## CI and publishing posture
 
