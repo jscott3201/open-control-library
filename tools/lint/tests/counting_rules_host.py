@@ -22,14 +22,15 @@ class Message:
     change: bool = False
     asked: float | None = None  # when the host asked, where the device gave the answer no time
     question: float | None = None  # when the host asked, for an answer with a time of its own
+    device: bool = False  # for a notification: its time is that of a device clock, no host's stamp
 
 
 def read(time, value, arrived=None, asked=None, question=None) -> Message:
     return Message(time, value, time if arrived is None else arrived, False, asked, question)
 
 
-def change(time, value, arrived=None) -> Message:
-    return Message(time, value, time if arrived is None else arrived, True)
+def change(time, value, arrived=None, device=False) -> Message:
+    return Message(time, value, time if arrived is None else arrived, True, device=device)
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ class Host:
     drops: bool = True  # the cleaning takes out only on, off, on
     wrong: str = ""
     polled: bool = False  # the host only polls the value, and the device sends it no notification
+    apart: float | None = None  # how far the device clocks can differ, where the site confirmed it
     late: int = field(default=0, init=False)
     replaced: int = field(default=0, init=False)
     order: list = field(default_factory=list, init=False)  # what it takes, one after the other
@@ -55,6 +57,16 @@ class Host:
         """From when the delivery delay runs: from the question for an answer without a time. For a
         value that the host only polls, its stamp is the time of the reading."""
         return m.time if m.asked is None or self.polled else m.asked
+
+    def renews_at(self, answer: Message) -> float:
+        """The first full second in which the host may renew the subscription after `answer`, which
+        differs from the value that it held."""
+        if self.wrong == "renews at once":
+            return answer.arrived
+        if self.wrong == "renews as the delay ends":
+            return answer.arrived + self.delay
+        begin = answer.time if self.wrong == "waits from the time of the answer" else answer.arrived
+        return begin + self.delay + 1
 
     def in_time(self, m: Message) -> bool:
         kept = self.wrong in ("as merged", "a slow answer is never late")
@@ -104,11 +116,25 @@ class Host:
         """The place in `told` of the first notification that can explain the read `m`: it reports
         the same value, at the same time or later. For an answer without a time, a later one must
         have arrived after the host asked. In both cases it arrives no later than the delivery delay
-        after the answer. One that came too late to be used explains nothing."""
+        after the answer. One that came too late to be used explains nothing, and neither does one
+        that reports a later change."""
         for i, c in enumerate(told):
-            if c.value == m.value and self.in_time(c) and (c.time == time or self.in_reach(m, c)):
+            if c.value != m.value or not self.in_time(c) or self.later_change(m, c):
+                continue
+            if c.time == time or self.in_reach(m, c):
                 return i
         return None
+
+    def later_change(self, m: Message, c: Message) -> bool:
+        """Whether the times show that `c` reports a change after the read `m`. They can only where
+        the site has confirmed what they are, and neither is the host's own stamp."""
+        if self.apart is None and self.wrong != "not confirmed":
+            return False
+        stamped = m.asked is not None or not c.device
+        if stamped and self.wrong != "a stamp is a time":
+            return False
+        apart = 0 if self.wrong in ("clocks never differ", "not confirmed") else self.apart
+        return c.time > m.time + apart
 
     def shown_again(self, m, time, before, told, at, seen) -> list[float]:
         """When the host knows of each newer re-read that shows `before` and lies between the read
