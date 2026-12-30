@@ -275,32 +275,34 @@ sys.exit(code)
 
 class RunTests(unittest.TestCase):
     def test_a_run_reads_the_repository_writes_its_folder_and_repeats_itself(self):
-        outputs = []
+        tracked = set(subprocess.run(["git", "ls-files", "-z"], cwd=PRODUCT_ROOT, capture_output=True,
+                                     text=True, check=True).stdout.split("\0"))
+        python = {Path(place).resolve() for place in (sys.prefix, sys.base_prefix, *sys.path) if place}
         with tempfile.TemporaryDirectory() as folder:
+            runs = []
             for number, setting in enumerate(({"PYTHONHASHSEED": "1", "TZ": "Asia/Tokyo", "LC_ALL": "C"},
                                               {"PYTHONHASHSEED": "2", "TZ": "America/Denver"})):
                 out = Path(folder).resolve() / str(number) / "site"
                 out.parent.mkdir()
-                done = subprocess.run(
-                    [sys.executable, "-B", "-c", WATCHED, str(out)], cwd=PRODUCT_ROOT, capture_output=True,
-                    text=True, check=False, timeout=site_pages.MAX_SECONDS,
-                    env={"PATH": os.environ["PATH"], "PYTHONPATH": str(PRODUCT_ROOT), **setting})
-                self.assertEqual(done.returncode, 0, done.stderr[-2000:] + done.stdout[-2000:])
-                report = json.loads(done.stdout.splitlines()[-1])
+                runs.append((out, subprocess.Popen(
+                    [sys.executable, "-B", "-c", WATCHED, str(out)], cwd=PRODUCT_ROOT, text=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    env={"PATH": os.environ["PATH"], "PYTHONPATH": str(PRODUCT_ROOT), **setting})))
+                self.addCleanup(runs[-1][1].kill)
+            for out, run in runs:
+                said, wrong = run.communicate(timeout=site_pages.MAX_SECONDS)
+                self.assertEqual(run.returncode, 0, wrong[-2000:] + said[-2000:])
+                report = json.loads(said.splitlines()[-1])
                 self.assertEqual([path for path in report["changed"] if not Path(path).is_relative_to(out)], [])
-                tracked = set(subprocess.run(["git", "ls-files", "-z"], cwd=PRODUCT_ROOT, capture_output=True,
-                                             text=True, check=True).stdout.split("\0"))
                 read = [Path(path) for path in report["read"]]
                 ours = [path.relative_to(PRODUCT_ROOT).as_posix() for path in read
                         if path.is_relative_to(PRODUCT_ROOT) and "gate-venv" not in path.parts]
                 self.assertIn("SCHEMA.md", ours)
                 self.assertEqual([path for path in ours if path not in tracked and not path.endswith((".py", ".pyc"))], [])
-                python = tuple({Path(place).resolve() for place in (sys.prefix, sys.base_prefix, *sys.path) if place})
                 self.assertEqual([str(path) for path in read if not path.is_relative_to(PRODUCT_ROOT)
                                   and not path.is_relative_to(out)
                                   and not any(path.is_relative_to(place) for place in python)], [])
-                outputs.append(tree(out))
-        self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(tree(runs[0][0]), tree(runs[1][0]))
 
 
 class SmallSite(unittest.TestCase):
@@ -430,6 +432,7 @@ class RuleTests(unittest.TestCase):
         for text in ("[a](other.md) [b](other.md#two-words-1) [c](#here) [d](x.svg) [e](other.md#own)\n\n## Here",
                      "[a](https://example.org/a_(b)?c=d#e) and <https://example.org/>",
                      "[a]({{file: SCHEMA.md}}) [b]({{file: SCHEMA.md}}#part)", "H<sub>2</sub>O and <kbd>S</kbd><br>",
+                     '<svg role="img" aria-label="A: b" viewBox="0 0 9 9"><g transform="scale(2)"><path d="M0 0"/></g></svg>',
                      "`<x>` and `a\n<b>` and a < b, 5 <6, `{{` no", "oce:canon1, brick:Chiller / brick:Loop, 12:30",
                      "```json\n{}\n```\n\n```\n<script>\n```\n\n~~~txt\n![x](y)\n~~~", "- [x] done\n- [ ] open",
                      "| a | b |\n|---|:-:|\n| `x|y` | 1 |", "text\n\n---\n\nmore", "<!-- a comment -->"):
@@ -441,7 +444,9 @@ class RuleTests(unittest.TestCase):
         for message, texts in {
             "needs a letter or a digit": ["## ", "## ?!", "## —"],
             "is not allowed": ["<script>x</script>", "<div>x</div>", "<img src='x'>", "a <name> b", "<details></details>"],
-            "cannot have the attribute": ['<a href="other.md" onclick="x">a</a>', '<kbd class="x">a</kbd>'],
+            "cannot have the attribute": ['<svg onload="x"></svg>', '<svg><path fill="url(https://example.org)"/></svg>',
+                                          '<svg><g class="wire"></g></svg>', '<svg xmlns="http://example.org/"></svg>',
+                                          '<a href="other.md" onclick="x">a</a>', '<kbd class="x">a</kbd>'],
             "is not closed": ["<kbd>a", '<a id="x"/>'],
             "ends nothing": ["a</kbd>"],
             "only letters, digits and -": ['<a id="a_b"></a>', '<a id=""></a>'],

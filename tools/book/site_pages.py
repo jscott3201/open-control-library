@@ -53,6 +53,7 @@ SVG_ATTRIBUTES = set("""cx cy d fill fill-opacity font-family font-size font-sty
     marker-end marker-mid marker-start markerHeight markerUnits markerWidth opacity orient points
     preserveAspectRatio r refX refY rx ry stroke stroke-dasharray stroke-linecap stroke-linejoin
     stroke-opacity stroke-width text-anchor viewBox width x x1 x2 y y1 y2""".split())
+SVG_NAMES = {name.lower() for name in SVG_ATTRIBUTES}
 PAINT = re.compile(r"[\w\s.,#%+-]*|url\(#[\w-]+\)", re.ASCII)
 TRANSFORM = re.compile(r"(?:(?:matrix|rotate|scale|skewX|skewY|translate)\([\d\s.,e+-]*\)[\s,]*)*")
 # The site allows more HTML. A page of the library needs only these beside its drawings.
@@ -530,11 +531,19 @@ class Tags(HTMLParser):
                     self.mistakes.append((line, f'a name has only letters, digits and -, not "{value}"'))
             elif tag == "a" and name == "href":
                 self.links.append((line, value or ""))
-            elif not drawn:
-                # site_drawing() has checked those of a drawing.
+            elif not drawn or not self.in_drawing(tag, name, value or ""):
                 self.mistakes.append((line, f"<{tag}> cannot have the attribute {name}"))
         if tag not in HTML_VOID:
             self.open.append((tag, line))
+
+    @staticmethod
+    def in_drawing(tag: str, name: str, value: str) -> bool:
+        """Can an element of a drawing have this? The parser gives each name in small letters."""
+        if tag == "svg" and name in ("role", "aria-label", "xmlns"):
+            return value == {"role": "img", "xmlns": SVG}.get(name, value)
+        if name == "transform":
+            return TRANSFORM.fullmatch(value) is not None
+        return name in SVG_NAMES and PAINT.fullmatch(value) is not None
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
