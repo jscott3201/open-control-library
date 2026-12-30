@@ -218,13 +218,16 @@ wait. It says so and ends with exit code 1, because its caller would find the ou
 again by the other run.
 
 The command uses no network and no other program, and no clock but for its time limit. It
-gives the same bytes for the same commit, and these bounds hold for each run. The first five
-hold for the mdBook output too:
+gives the same bytes for the same commit, and these bounds hold for each run. All but the
+last hold for the mdBook output too:
 
 - It reads files of the repository only. A source that is a symbolic link, or stands behind
   one, is refused, and so are a Markdown file over 200,000 bytes, any other source over
-  1,000,000, a file that is not UTF-8 or not JSON, and front matter with an anchor, an alias
-  or a tag.
+  1,000,000, a `.md`, `.json` or `.svg` file that is not UTF-8, broken JSON, and front matter
+  with an anchor, an alias or a tag.
+- It leaves out what a program puts beside the sources: each name that begins with a dot, such
+  as `.DS_Store` or the lock `.#card.md` of an editor, and `__pycache__/`. Only a name that ends
+  in `.points.json` is a source all the same.
 - It stops after 60 seconds and names the file or page that it was at. Today it takes 3. As a last
   resort, for a step that does not hear the alarm, the process ends without such a message:
   Python prints where it was.
@@ -232,13 +235,15 @@ hold for the mdBook output too:
   with two renames. So a stop while it writes leaves the old output. A process that is killed
   between the two leaves no `book/site/`: the old output is then `book/site.old/`, whole, and
   the next run first puts it back. If a folder cannot be removed or renamed, a line says which
-  one is left.
+  one is left. The names `book/site.new/`, `book/site.old/`, `book/src.new/` and `book/src.old/`
+  belong to the command: it removes what stands there, or puts it back, without a word.
 - It says each mistake in a line of its own that begins with `FAIL:`. What a source could use
   to change that line or to write another one, such as a line break, is shown as `\u{a}`.
 - A page of the book's source has at most 1 MB and all of them 30 MB, counted while they are
   made.
-- It writes at most 1,000 files with 10 MB, and only after every check has passed. Today it is
-  358 files with 5 MB. A page shows at most 100 of its mistakes and says how many more it has.
+- It writes at most 1,000 files with 10 MB, and only after every check has passed. The pages
+  alone are counted before the first one is read. Today it is 358 files with 5 MB. A page shows
+  at most 100 of its mistakes and says how many more it has.
 
 ### Addresses
 

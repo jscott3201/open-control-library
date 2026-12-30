@@ -118,6 +118,10 @@ SOURCES = ("README.md", "SCHEMA.md", "Handoff.md", "registry.json", "retired-ids
            "tools/book/fault-aliases.json")
 
 
+# Of these a run reads the text. It only copies any other file, or leaves it alone.
+READ_AS_TEXT = (".md", ".json", ".svg")
+
+
 class SiteError(Exception):
     """What is wrong, one mistake in each argument. A mistake can repeat words of a source, so it is
     printed by `one_line` only."""
@@ -207,11 +211,18 @@ def half_character(value) -> bool:
     return False
 
 
+def no_source(name: str) -> bool:
+    """Is this a file or folder that a program left beside the sources, such as `.DS_Store`, an
+    editor's lock `.#card.md` or `__pycache__`? It is not checked, so no step can read or copy it.
+    The common reader of the point dictionaries takes each `*.points.json`, so that is a source."""
+    return name == "__pycache__" or name.startswith(".") and not name.endswith(".points.json")
+
+
 def check_source(path: Path) -> str | None:
     """Can this file be read as text, and as JSON if its name says so?"""
     try:
         text = path.read_text(encoding="utf-8")
-        if path.suffix in (".json", ".jsonld"):
+        if path.suffix == ".json":
             value = json.loads(text)
             if re.search(r"\\u[dD][89a-fA-F]", text) and half_character(value):
                 return "has half of a character, such as \\ud800"
@@ -228,7 +239,7 @@ def check_source(path: Path) -> str | None:
 
 def check_sources(repo: Path):
     """Refuse a source that is a symbolic link, stands behind one, is no file, is too large or cannot
-    be read. Every later step can then read it."""
+    be read. Every later step can then read it, but nothing that is `no_source`."""
     mistakes = []
 
     def look(path: str, link: bool, folder: bool, size: int):
@@ -237,7 +248,7 @@ def check_sources(repo: Path):
             mistakes.append(f"{path} is a symbolic link. The pages are made from files of the repository only")
         elif folder:
             with os.scandir(repo / path) as found:
-                for one in sorted(found, key=lambda one: one.name):
+                for one in sorted((one for one in found if not no_source(one.name)), key=lambda one: one.name):
                     known = not one.is_symlink()
                     look(f"{path}/{one.name}", not known, known and one.is_dir(),
                          one.stat().st_size if known else 0)
@@ -245,7 +256,7 @@ def check_sources(repo: Path):
             mistakes.append(f"{path} is no file and no folder")
         elif size > most:
             mistakes.append(f"{path} has {size} bytes. At most {most} are possible")
-        else:
+        elif path.endswith(READ_AS_TEXT):
             Now.at = path
             if mistake := check_source(repo / path):
                 mistakes.append(f"{path} {mistake}")
@@ -466,7 +477,7 @@ class Site:
             elif page.startswith("guides/"):
                 self.sources[page] = f"book/{page}"
         self.page_of = {source: page for page, source in self.sources.items() if page in self.pages}
-        too_large = []
+        too_large, together = [], 0
         for page, text in self.pages.items():
             if source := self.sources.get(page):
                 vectors = f"{posixpath.dirname(source)}/vectors.json"
@@ -474,6 +485,9 @@ class Site:
                     text = self.pages[page] = f"{text[:start]}\n[vectors.json]({{{{file: {vectors}}}}})\n"
             if (size := len(text.encode())) > MAX_PAGE_BYTES:
                 too_large.append(f"{page}: {too_many_bytes(size)}")
+            together += size
+        if together > MAX_BYTES:
+            too_large.append(f"the pages have {together} bytes together. At most {MAX_BYTES} are possible")
         if too_large:       # Before any page is read, which takes many times its size.
             raise SiteError(*too_large)
         self.headings = {}
@@ -994,7 +1008,8 @@ def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Pa
     `make` checks and makes everything in memory, and gives what saves it into a folder and what to
     say. That folder stands beside `out`, so a stop while it is written leaves the old output as it
     was. Two renames then put it in place. If the process is killed between them, the old output is
-    still there, whole, as `.old`, and the next run puts it back before it does anything else.
+    still there, whole, as `.old`, and the next run puts it back before it does anything else. No
+    folder is removed under that name, because a part of it could then come back: it is `.new` first.
     """
     new, old = out.with_name(f"{out.name}.new"), out.with_name(f"{out.name}.old")
 
@@ -1015,9 +1030,12 @@ def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Pa
             raise SiteError(f"{name(out.parent)} became another folder while this ran")
         try:
             if folder.exists():
-                shutil.rmtree(folder)
+                if folder != new:
+                    folder.rename(new)
+                shutil.rmtree(new)
         except OSError as error:
-            raise SiteError(f"{name(folder)} cannot be removed: {error.strerror or error}") from error
+            raise SiteError(f"{name(folder if folder.exists() else new)} cannot be removed: "
+                            f"{error.strerror or error}") from error
 
     def left_over(folder: Path) -> list[str]:
         """Remove what is no longer needed. That it stays is worth a line and changes no result."""
@@ -1035,11 +1053,10 @@ def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Pa
         with time_limit(MAX_SECONDS):
             save, said = make()
             remove(new)
+            remove(old)     # The output is in its place here, if there is one, so this is an older one.
             new.mkdir()
             save(new)
-        # The time limit cannot end a run from here on. An output of a run before is removed only
-        # now, when the new one is saved.
-        remove(old)
+        # The time limit cannot end a run from here on.
         if out.exists():
             out.rename(old)
         new.rename(out)

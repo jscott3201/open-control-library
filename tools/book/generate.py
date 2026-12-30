@@ -59,7 +59,7 @@ class Book:
 
     def copy_folder(self, path: str, source: Path):
         for file in sorted(source.rglob("*")):
-            if file.is_file():
+            if file.is_file() and not any(map(site_pages.no_source, file.relative_to(source).parts)):
                 to = f"{path}/{file.relative_to(source).as_posix()}"
                 if file.suffix == ".svg" and path == "assets":
                     self.write(to, sized_svg(file))
@@ -180,6 +180,11 @@ def sized_svg(src: Path) -> str:
                     + f' width="{w}" height="{h}">'
                     + text[m.end():])
     return text
+
+
+def sources_in(folder: Path, pattern: str = "*") -> list[Path]:
+    """What stands in a folder of the sources, in order, without what `check_sources` leaves out."""
+    return sorted(path for path in folder.glob(pattern) if not site_pages.no_source(path.name))
 
 
 def fault_link(fid: str, from_depth: int, known: set) -> str:
@@ -349,7 +354,7 @@ def build_family(family_dir: Path, known: set, point_corpus, book: Book):
     dest = f"faults/{family}"
 
     entries = []
-    for fdir in sorted(family_dir.iterdir()):
+    for fdir in sources_in(family_dir):
         if not (fdir / "card.md").is_file():
             continue
         fid = fdir.name
@@ -463,7 +468,7 @@ def build_clusters(known: set, book: Book):
 
 def build_playbooks(known: set, book: Book):
     names = []
-    for pfile in sorted((REPO / "playbooks").glob("*.md")):
+    for pfile in sources_in(REPO / "playbooks", "*.md"):
         lines = text_of(pfile).splitlines()
         number, entries = applies_to(pfile, lines)
         links = []
@@ -591,7 +596,7 @@ def build_guides(registry, playbooks, source: Path, book: Book):
             targets[f"{row['path']}/card.md"] = f"{row['path']}.md"
         else:
             targets[f"{row['path']}/card.md"] = f"routines/{row['id']}/index.md"
-    for dictionary in (REPO / "points").glob("*.points.json"):
+    for dictionary in sources_in(REPO / "points", "*.points.json"):
         targets[f"points/{dictionary.name}"] = (
             f"points/{dictionary.name.removesuffix('.points.json')}.md"
         )
@@ -629,9 +634,9 @@ def make_book() -> tuple[Book, str]:
     # faults outside this set stay plain text.
     known = {
         fdir.name
-        for fam in sorted((REPO / "faults").iterdir())
+        for fam in sources_in(REPO / "faults")
         if fam.is_dir()
-        for fdir in fam.iterdir()
+        for fdir in sources_in(fam)
         if (fdir / "card.md").is_file()
     }
 
@@ -663,7 +668,7 @@ def make_book() -> tuple[Book, str]:
     book.copy("schema.md", REPO / "SCHEMA.md")
 
     families = {}
-    for fam in sorted((REPO / "faults").iterdir()):
+    for fam in sources_in(REPO / "faults"):
         if fam.is_dir():
             entries = build_family(fam, known, point_corpus, book)
             if entries:

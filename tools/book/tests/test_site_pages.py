@@ -681,6 +681,15 @@ class LargeInputTests(SmallSite):
         self.assertEqual(error.exception.args, ("b.md: the page has 300000 bytes. At most 200000 are possible",
                                                 "index.md: the page has 200001 bytes. At most 200000 are possible"))
 
+    def test_pages_that_are_too_large_together_are_refused_before_any_is_read(self):
+        pages = {f"p{i:02}.md": "a" * 200_000 for i in range(50)}
+        with mock.patch.object(site_pages, "read", side_effect=AssertionError("read")), \
+                self.assertRaises(site_pages.SiteError) as error:
+            self.convert("index.md", **pages)
+        size = 10_000_000 + sum(len(text) for text in ("# Start\n", "# AHU\n", "# X\n"))
+        self.assertEqual(error.exception.args, (
+            f"the pages have {size} bytes together. At most 10000000 are possible",))
+
     def test_a_drawing_that_a_page_has_many_times_has_a_bound(self):
         self.write(self.repo, "faults/ahu/AHU-0001/diagram.svg",
                    f'<svg xmlns="http://www.w3.org/2000/svg"><text>{"a" * 99_000}</text></svg>')
@@ -851,6 +860,54 @@ class ReplaceTests(unittest.TestCase):
                         self.replace(save)
                     self.assert_old()
 
+    def killed(self, name, change):
+        """A run in a process of its own that is killed as soon as `name` of `change` was called for it."""
+        process = os.fork()
+        if not process:
+            try:
+                change()
+                self.replace(self.put)
+            finally:
+                os._exit(0)
+        self.assertEqual(os.waitpid(process, 0)[1], signal.SIGKILL, name)
+
+    def test_a_second_kill_before_the_new_output_is_in_place_leaves_the_old_one_too(self):
+        def change():
+            rename = Path.rename
+
+            def kill(path, to):
+                if (path.name, Path(to).name) == ("site.new", "site"):
+                    os.kill(os.getpid(), signal.SIGKILL)
+                return rename(path, to)
+            Path.rename = kill
+
+        for time_ in ("first", "second"):
+            self.killed(time_, change)
+            self.assertFalse(self.out.exists())
+            self.assertEqual(tree(self.repo / "site.old"), {"a/b.md": b"new", "old.md": b"old"})
+
+    def test_a_folder_that_was_partly_removed_does_not_come_back(self):
+        def change():
+            def kill(path, *_, **__):
+                (Path(path) / "a/b.md").unlink()
+                os.kill(os.getpid(), signal.SIGKILL)
+            shutil.rmtree = kill
+
+        def wrong(_):
+            raise site_pages.SiteError("wrong")
+
+        for name, make in (("after a new output", lambda: None),
+                           ("of a run before", lambda: self.put(self.repo / "site.old"))):
+            with self.subTest(name=name):
+                make()
+                self.killed(name, change)
+                self.assertFalse((self.repo / "site.old").exists())
+                shutil.rmtree(self.out)     # By a person.
+                with self.assertRaisesRegex(site_pages.SiteError, "^wrong$"):
+                    self.replace(wrong)
+                self.assertEqual(list(self.repo.iterdir()), [])
+                self.put(self.out)
+
     def test_what_cannot_be_removed_comes_after_the_result(self):
         remove = shutil.rmtree
 
@@ -869,13 +926,14 @@ class ReplaceTests(unittest.TestCase):
             self.replace(wrong)
         self.assertEqual(error.exception.args, ("first", "second"))
         self.assertEqual(error.exception.__notes__, ["site.new cannot be removed: Permission denied"])
-        with stuck("site.old"):
-            self.assertEqual(self.replace(self.put), ["said", "site.old cannot be removed: Permission denied"])
+        remove(self.repo / "site.new")
+        with stuck("site.new"):
+            self.assertEqual(self.replace(self.put), ["said", "site.new cannot be removed: Permission denied"])
             self.assertEqual(tree(self.out), {"a/b.md": b"new"})
-            # The next one cannot make room for the old output, so it changes nothing.
-            with self.assertRaisesRegex(site_pages.SiteError, "^site.old cannot be removed: Permission denied$"):
+            # The next one cannot make room for its own, so it changes nothing.
+            with self.assertRaisesRegex(site_pages.SiteError, "^site.new cannot be removed: Permission denied$"):
                 self.replace(self.put)
-        self.assertEqual(sorted(path.name for path in self.repo.iterdir()), ["site", "site.old"])
+        self.assertEqual(sorted(path.name for path in self.repo.iterdir()), ["site", "site.new"])
         self.assertEqual(self.replace(self.put), ["said"])
         self.assertEqual([path.name for path in self.repo.iterdir()], ["site"])
 
@@ -1103,6 +1161,81 @@ class ChangedRepositoryTests(unittest.TestCase):
                     made.unlink(missing_ok=True)
             if there:
                 kept.rename(self.repo / path)
+
+    def test_what_a_program_leaves_beside_the_sources_changes_no_output(self):
+        """A picture is a source, because a page can show it, and is copied as it is."""
+        def outputs():
+            # The copy has no file that only a link of a page names.
+            with mock.patch.object(site_pages, "in_repository", return_value=True):
+                for options in ((), ("--site",)):
+                    self.assertEqual(self.run_command(*options), (0, ""))
+            made = tree(self.repo / "book/src"), tree(self.repo / "book/site")
+            for name in ("src", "site"):
+                shutil.rmtree(self.repo / "book" / name)
+            return made
+
+        def link(at):
+            at.symlink_to("me@computer.1:1")
+
+        def secret(at):
+            at.symlink_to(self.outside / "secret.md")
+
+        def data(at):
+            at.write_bytes(b"\x89PNG\xff\x00")
+
+        def folder(at):
+            at.mkdir()
+            for name in ("card.md", "graph.oce", "generate.pyc"):
+                data(at / name)
+
+        clean = outputs()
+        folders = ("assets", "faults", "faults/ahu", "faults/ahu/AHU-0016", "playbooks", "book/guides")
+        for name, files in (
+                ("the Finder", [(data, f"{path}/.DS_Store") for path in folders]),
+                ("an editor", [(make, f"{path}/{name}") for path in folders
+                               for make, name in ((link, ".#card.md"), (secret, ".hidden.md"))]),
+                ("Python", [*((folder, f"{path}/__pycache__") for path in folders), (data, "faults/ahu/tool.pyc")]),
+                ("a picture", [(data, "assets/picture.png")])):
+            with self.subTest(name=name):
+                try:
+                    for make, path in files:
+                        make(self.repo / path)
+                    book, site = outputs()
+                finally:
+                    for _, path in files:
+                        at = self.repo / path
+                        shutil.rmtree(at) if at.is_dir() else at.unlink(missing_ok=True)
+                self.assertEqual(book.pop("assets/picture.png", None), b"\x89PNG\xff\x00" if name == "a picture" else None)
+                self.assertTrue((book, site) == clean, sorted(set(book) ^ set(clean[0])))
+
+    def test_a_hidden_dictionary_that_is_a_link_is_refused(self):
+        """The common reader of the dictionaries would follow it."""
+        with self.changed("points/.x.points.json", lambda at, _: at.symlink_to(self.outside / "secret.md")):
+            for options in ((), ("--site",)):
+                code, said = self.run_command(*options)
+                self.assertEqual((code, said.split(". ")[0]), (1, "FAIL: points/.x.points.json is a symbolic link"))
+
+    def test_the_command_names_the_folder_that_stays_after_its_mistake(self):
+        card = "faults/ahu/AHU-0016/card.md"
+        remove = shutil.rmtree
+
+        def refuse(path, *more, **options):
+            if Path(path).name.endswith(".new"):
+                raise OSError(errno.EACCES, "Permission denied", str(path))
+            return remove(path, *more, **options)
+
+        for name, change, mistake in (
+                ("a known mistake", self.changed(card, lambda at, _: at.write_text("# A\n")), f"{card}: no YAML frontmatter"),
+                ("another one", self.changed_card(params="x"), f"{card}: AttributeError")):
+            with change:
+                for options, folder in (((), "book/src.new"), (("--site",), "book/site.new")):
+                    with self.subTest(name=name, options=options):
+                        (self.repo / folder).mkdir()
+                        with mock.patch.object(shutil, "rmtree", refuse):
+                            code, said = self.run_command(*options)
+                        self.assertEqual((code, said.count("\n")), (1, 2), said)
+                        self.assertTrue(said.startswith(f"FAIL: {mistake}"), said)
+                        self.assertTrue(said.endswith(f"\nFAIL: {folder} cannot be removed: Permission denied\n"), said)
 
     def test_a_source_that_is_a_link_is_refused_by_both_outputs(self):
         for path in ("SCHEMA.md", "README.md", "faults/ahu/AHU-0016/card.md", "faults/ahu/AHU-0016/graph.oce",
