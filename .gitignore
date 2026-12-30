@@ -5,6 +5,8 @@ __pycache__/
 # generated mdBook content (tools/book/generate.py + mdbook build)
 book/src/
 book/book/
+# generated pages and list for the common site (tools/book/generate.py --site)
+book/site/
 
 # local-only research scratch (never committed)
 _research/

@@ -9,6 +9,8 @@ time (`book/src/` and `book/book/` are gitignored).
 Edit worked examples in `book/guides/`. Use repository-relative links from
 each page; `build_guides` maps them to the generated chapters. Register new
 guides there in reading order. Each opening heading supplies its sidebar title.
+A new guide or other single page also needs one sentence in `DESCRIPTIONS` of
+`tools/book/site_pages.py`, for the common site.
 
 ## Local preview
 
@@ -40,6 +42,68 @@ Pages is configured to build from a workflow (Settings → Pages → Source:
 "GitHub Actions"). The site lands at
 `https://jscott3201.github.io/open-control-library/` (matching `site-url` in
 `book.toml`).
+
+## Pages for the common site
+
+The documentation of the engine, the library and the ontology is moving into one site,
+[open-control-docs](https://github.com/jscott3201/open-control-docs). Its build runs
+
+```sh
+python3 tools/book/generate.py --site       # needs PyYAML
+```
+
+at a pinned commit and takes `book/site/` (gitignored): plain Markdown pages and their
+list, `site.json`, in the form that the site calls
+[what a project hands over](https://github.com/jscott3201/open-control-docs/blob/main/docs/how-the-site-is-built.md#what-a-project-hands-over).
+The content is that of the book, page by page, and a test compares the two. Only this page
+is on the site and not in the book.
+
+The command uses no network, no clock and no other program. It reads tracked files of the
+repository, writes only `book/site/`, and gives the same bytes for the same commit. One run
+takes at most 60 seconds and writes at most 1,000 files with 10 MB; today it is about 3
+seconds and 5 MB.
+
+### Addresses
+
+A page keeps its address in the book, in small letters and as a folder. The addresses do
+not change: the pages that forward the old ones rely on them.
+
+| Page | In the book | In the section |
+|---|---|---|
+| Introduction | `index.html` | `/` |
+| A rule | `faults/ahu/AHU-0001.html` | `/faults/ahu/ahu-0001/` |
+| A family of rules | `faults/ahu/index.html` | `/faults/ahu/` |
+| A routine | `routines/G36-05-03-ZONE-STATE/index.html` | `/routines/g36-05-03-zone-state/` |
+| Its source interpretation | `routines/G36-05-03-ZONE-STATE/source.html` | `/routines/g36-05-03-zone-state/source/` |
+| A playbook | `playbooks/simultaneous-hc.html` | `/playbooks/simultaneous-hc/` |
+| A point dictionary | `points/ahu.html` | `/points/ahu/` |
+| Every other page | `registry.html` | `/registry/` |
+| This page | not there | `/documentation/` |
+
+- **A drawing** keeps its path and its capitals: `/faults/ahu/AHU-0001.svg`.
+- **Other files** are on GitHub at the pinned commit. The site takes no `.oce` and no
+  `.jsonld`.
+- **An old ID or a retired one** has no page. The Fault Code Map names its successor.
+- **A heading** has the name that the site makes of its text. It differs from the name in
+  the book for points, `#supply_air_flow_sensor` instead of `#Supply_Air_Flow_Sensor`. A
+  title has none. A cluster keeps `#clu-01`.
+
+### Which rules of the site are checked
+
+The command refuses a page or a list that breaks one of these, and names the page and line:
+
+- the list: its fields, addresses, paths and texts, and that every page is on it once;
+- the title, the headings and their names, the size of a page, the cells of its tables;
+- links, their headings, and the files that a page names;
+- HTML, images, drawings, directives, code languages and characters that cannot be seen.
+
+Only the build of the site reads the Markdown as its reader will get it. So only there is
+checked: how deep elements stand in each other, how many a page has, HTML that a browser
+would move or repair, and the finished page with the parts that the site adds.
+
+The site takes 50,000 bytes for a page. The schema and a few rules are larger, up to
+160,000 bytes. The command names them and allows 200,000; the site has to allow that
+before it can build the section.
 
 ## Open-source readiness checklist
 

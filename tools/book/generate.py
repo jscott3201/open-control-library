@@ -1,12 +1,16 @@
-"""Generate the mdBook source tree from the repository's canonical files.
+"""Generate the documentation from the repository's canonical files.
 
 Single source of truth stays in faults/, routines/, playbooks/, clusters/, points/ and
 SCHEMA.md — this script derives book/src/ from them at build time and is run
 by CI before `mdbook build`. Nothing under book/src/ is ever edited by hand.
 
-Usage: python3 tools/book/generate.py   (from the repo root or anywhere)
+With --site it writes the same content for the common documentation site instead, into
+book/site/: plain Markdown pages and one list of them (tools/book/site_pages.py).
+
+Usage: python3 tools/book/generate.py [--site]   (from the repo root or anywhere)
 """
 
+import argparse
 import json
 import re
 import shutil
@@ -19,11 +23,13 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from tools.book import site_pages
 from tools.lint.catalog import ROW, applies_to
 from tools.lint.registry import read_retired
 from tools.point_resolution import load_point_corpus, read_json_object
 
 SRC = REPO / "book" / "src"
+SITE = REPO / "book" / "site"
 
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
@@ -192,9 +198,9 @@ def render_fault_page(
     return "\n".join(out) + "\n"
 
 
-def build_family(family_dir: Path, known: set, point_corpus):
+def build_family(family_dir: Path, known: set, point_corpus, source: Path):
     family = family_dir.name
-    dest = SRC / "faults" / family
+    dest = source / "faults" / family
     dest.mkdir(parents=True, exist_ok=True)
 
     entries = []
@@ -227,8 +233,7 @@ def build_family(family_dir: Path, known: set, point_corpus):
     return entries
 
 
-def build_points(point_corpus, dest=None):
-    dest = SRC / "points" if dest is None else Path(dest)
+def build_points(point_corpus, dest: Path):
     dest.mkdir(parents=True, exist_ok=True)
     pages = []
     for dictionary_path in point_corpus.paths:
@@ -288,7 +293,7 @@ def build_points(point_corpus, dest=None):
     return pages
 
 
-def build_clusters(known: set):
+def build_clusters(known: set, source: Path):
     d = json.loads((REPO / "clusters" / "clusters.json").read_text(encoding="utf-8"))
     clusters = d.get("clusters", d if isinstance(d, list) else [])
     out = ["# Fault Clusters\n"]
@@ -315,11 +320,10 @@ def build_clusters(known: set):
             out.append(f"| **Energy impact** | {c['energy_impact']} |")
         if c.get("description"):
             out.append(f"\n{c['description']}")
-    (SRC / "clusters.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (source / "clusters.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def build_playbooks(known: set):
-    dest = SRC / "playbooks"
+def build_playbooks(known: set, dest: Path):
     dest.mkdir(parents=True, exist_ok=True)
     names = []
     for pfile in sorted((REPO / "playbooks").glob("*.md")):
@@ -343,11 +347,10 @@ def build_playbooks(known: set):
     return names
 
 
-def build_routines(destination=None):
+def build_routines(destination: Path):
     """Use the existing card/book idiom without treating references as deployments."""
     from tools.lint.routine_bundle import boundary
     from tools.routines.reference import ARTIFACTS, catalog_rows, read_json, safe_path
-    destination = destination or SRC / "routines"
     destination.mkdir(parents=True, exist_ok=True)
     rows = catalog_rows(REPO)
     index = ["# Control routines\n",
@@ -476,11 +479,12 @@ def build_guides(registry, playbooks, source: Path, destination: Path):
     return chapters
 
 
-def main():
+def write_book(source: Path) -> str:
+    """Write the source tree of the book and say what is in it."""
     point_corpus = load_point_corpus(REPO).require_valid()
-    if SRC.exists():
-        shutil.rmtree(SRC)
-    SRC.mkdir(parents=True)
+    if source.exists():
+        shutil.rmtree(source)
+    source.mkdir(parents=True)
 
     # Every fault directory that exists in this build gets a page; links to
     # faults outside this set stay plain text.
@@ -494,8 +498,8 @@ def main():
 
     # Introduction and schema, links rewritten for the book layout.
     if (REPO / "assets").is_dir():
-        shutil.copytree(REPO / "assets", SRC / "assets")
-        for asset_svg in (SRC / "assets").rglob("*.svg"):
+        shutil.copytree(REPO / "assets", source / "assets")
+        for asset_svg in (source / "assets").rglob("*.svg"):
             copy_svg(asset_svg, asset_svg)
     intro = (REPO / "README.md").read_text(encoding="utf-8")
     intro = intro.replace("](book/guides/", "](guides/")
@@ -511,8 +515,8 @@ def main():
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
     handoff = handoff.replace("](routines/README.md)", "](routines/index.md)")
     handoff = handoff.replace("](routines/g36/PASS1-REVIEW.md)", "](routine-review.md)")
-    (SRC / "handoff.md").write_text(handoff, encoding="utf-8")
-    shutil.copyfile(REPO / "routines/g36/PASS1-REVIEW.md", SRC / "routine-review.md")
+    (source / "handoff.md").write_text(handoff, encoding="utf-8")
+    shutil.copyfile(REPO / "routines/g36/PASS1-REVIEW.md", source / "routine-review.md")
     # Contributor and license files live in the repository, not the book.
     for path in ("AGENTS.md", "book/README.md", "LICENSE-APACHE", "LICENSE-MIT"):
         intro = intro.replace(
@@ -523,13 +527,13 @@ def main():
         "\n---\n\n*This book is generated from the repository by "
         "`tools/book/generate.py`; the files above are the source of truth.*\n"
     )
-    (SRC / "index.md").write_text(intro, encoding="utf-8")
-    shutil.copy(REPO / "SCHEMA.md", SRC / "schema.md")
+    (source / "index.md").write_text(intro, encoding="utf-8")
+    shutil.copy(REPO / "SCHEMA.md", source / "schema.md")
 
     families = {}
     for fam in sorted((REPO / "faults").iterdir()):
         if fam.is_dir():
-            entries = build_family(fam, known, point_corpus)
+            entries = build_family(fam, known, point_corpus, source)
             if entries:
                 families[fam.name] = entries
 
@@ -555,7 +559,7 @@ def main():
             raise ValueError(f"invalid fault redirect: {old} -> {new}")
         legacy.setdefault(new, []).append(old)
         fam = new.split("-")[0].lower()
-        stub_dir = SRC / "faults" / fam
+        stub_dir = source / "faults" / fam
         if stub_dir.is_dir():
             (stub_dir / f"{old}.html").write_text(
                 redirect_html.format(old=old, new=new), encoding="utf-8"
@@ -572,19 +576,19 @@ def main():
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
             f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
-    reg += build_retired(read_retired(REPO), SRC)
-    (SRC / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
+    reg += build_retired(read_retired(REPO), source)
+    (source / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
 
-    build_clusters(known)
-    playbooks = build_playbooks(known)
-    point_pages = build_points(point_corpus)
+    build_clusters(known, source)
+    playbooks = build_playbooks(known, source / "playbooks")
+    point_pages = build_points(point_corpus, source / "points")
 
-    routine_pages = build_routines()
+    routine_pages = build_routines(source / "routines")
     summary = [
         "# Summary\n",
         "[Introduction](index.md)\n",
         "# Worked examples\n",
-        *build_guides(registry, playbooks, REPO / "book/guides", SRC / "guides"),
+        *build_guides(registry, playbooks, REPO / "book/guides", source / "guides"),
         "\n# Control Routines\n",
         "- [Reference catalog](routines/index.md)",
     ]
@@ -607,12 +611,27 @@ def main():
         summary.append(f"  - [{title}](playbooks/{stem}.md)")
     for fam in point_pages:
         summary.append(f"- [Point Dictionary: {fam.upper()}](points/{fam}.md)")
-    (SRC / "SUMMARY.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+    (source / "SUMMARY.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
     n_pages = sum(len(e) for e in families.values())
-    print(f"generated book/src: {n_pages} fault pages, {len(playbooks)} playbooks, "
-          f"{len(point_pages)} point dictionaries, {len(routine_pages)} reference routines")
+    return (f"{n_pages} fault pages, {len(playbooks)} playbooks, "
+            f"{len(point_pages)} point dictionaries, {len(routine_pages)} reference routines")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Generate the documentation from the repository.")
+    parser.add_argument("--site", action="store_true",
+                        help="write the pages and the list for the common documentation site")
+    if not parser.parse_args(argv).site:
+        print(f"generated book/src: {write_book(SRC)}")
+        return 0
+    try:
+        print(site_pages.write_site(REPO, SITE, write_book))
+    except site_pages.SiteError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
