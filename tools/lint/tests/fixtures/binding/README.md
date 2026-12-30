@@ -677,7 +677,7 @@ bodies and the provided controls (the baseline answer digest is still `91f12e39`
 
 For #534, which says on CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, SYS-0010, VAV-0007, VAV-0008
 and VAV-0009 which frames a host makes, and on these and the eight rules that count when a common
-zero of time matters, `python3 tools/update_digests.py` compared the branch with base `6967288d`. The
+zero of time matters, `python3 tools/update_digests.py` compared the branch with base `e2d3e833`. The
 `base` requests of these 17 rules moved, on `c` alone. Their 17 envelopes and the registry digest
 moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
 provided controls (the baseline answer digest is still `91f12e39`).
