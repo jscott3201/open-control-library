@@ -4,6 +4,7 @@ change, in order. The host reads the value at a regular interval and near the ch
 its subscription. The device answers a renewal with a notification of the value that it has then.
 """
 
+import math
 import random
 from bisect import bisect_right
 from dataclasses import dataclass, field
@@ -15,9 +16,12 @@ from tools.lint.tests.counting_rules_host import Host, Message, change, read
 class Site:
     host: Host
     stamps: bool = True  # the host stamps what arrives; else answers and notifications have a time
+    answered: str = "read"  # the time of an answer: when the device "read" the value, when it had
+    # "taken up" the question, or when it read it, "cut" to whole seconds
     ahead: int = 0  # how far the clock of the notifications is ahead of that of the answers
     notices_late: int = 0  # up to so long after a change comes the time of its notification
     one_for_both: bool = False  # a renewal's notification stands for the one change not sent yet
+    overtakes: bool = True  # a renewal's notification comes before changes that wait to be sent
     renews: bool = False  # after an answer that differs from the held value
     every: int = 0  # the interval of the periodic renewals, 0 for none
     periodic_waits: bool = True  # one that falls due while the host waits after an answer, too
@@ -34,7 +38,8 @@ class Site:
         sent, last = [], -1  # (the change, its value, when it is sent, the time that it carries)
         for time, new in edges[1:]:
             last = max(last + 1, time + rng.randint(0, delay // 2))
-            sent.append((time, new, last, rng.randint(time, min(last, time + self.notices_late))))
+            noticed = time + rng.randint(0, int(min(last - time, self.notices_late)))
+            sent.append((time, new, last, noticed))
         asks = {0, *range(rng.randint(5, 25), end, 30)}
         asks |= {t + rng.randint(-1, 4) for t in starts[1:] for _ in range(2) if rng.random() < 0.7}
         answers = []
@@ -44,7 +49,8 @@ class Site:
             if self.stamps:
                 answers.append(read(arrived, value(taken), asked=asked))
             else:
-                answers.append(read(taken, value(taken), arrived, question=asked))
+                times = {"read": taken, "taken up": asked, "cut": math.floor(taken)}
+                answers.append(read(times[self.answered], value(taken), arrived, question=asked))
         out = answers + self.renewals(value, sent, answers, end, rng.random())
         for place, (_, new, arrived, noticed) in enumerate(sent):
             if place != self.lost and arrived not in self.reported:
@@ -80,7 +86,10 @@ class Site:
                     self.reported |= unsent
                 # It overtakes nothing that the device sends later.
                 later = [e[2] for e in sent if e[0] > at] + [end + self.host.delay]
-                arrived = min(at + rng.randint(0, self.host.delay // 4), *later)
+                arrived = at + rng.randint(0, self.host.delay // 4)
+                if not self.overtakes:
+                    arrived = max(arrived, *unsent, 0)
+                arrived = min(arrived, *later)
                 out.append((arrived, at, self.notification(at, value(at), arrived)))
                 events.append((arrived, 0, value(at), None))
             elif kind == 1:
