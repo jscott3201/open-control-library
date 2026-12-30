@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.book import generate
+from tools.book import generate, site_pages
 from tools.point_resolution import load_point_corpus
 
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
@@ -23,6 +23,18 @@ class FaultAliasTests(unittest.TestCase):
                 generate.read_fault_aliases(root)
 
 
+class DrawingSizeTests(unittest.TestCase):
+    def test_a_drawing_gets_its_size_and_open_tags_take_no_time(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "diagram.svg"
+            path.write_text('<svg viewBox="0 0 9 8" role="img"><g/></svg>', encoding="utf-8")
+            self.assertEqual(generate.sized_svg(path), '<svg viewBox="0 0 9 8" role="img" width="9" height="8"><g/></svg>')
+            path.write_text("<svg " * 60_000, encoding="utf-8")     # Many seconds, if each looks for its end in all of the text.
+            start = time.process_time()
+            generate.sized_svg(path)
+            self.assertLess(time.process_time() - start, 1)
+
+
 class TableTests(unittest.TestCase):
     """A `|` ended its cell, and the rest of the row was cut without a word."""
 
@@ -36,6 +48,7 @@ class TableTests(unittest.TestCase):
             (r"a \\| b", r"a \\\| b"),
             ("|", r"\|"),
             ("||", r"\|\|"),
+            ("one\rtwo", "one two"),
             ("one\ntwo |x|\r\n  three\n", r"one two \|x\| three"),
             ("first\n\n| second |", r"first \| second \|"),
             ("  as it is ", "  as it is "),
@@ -43,22 +56,31 @@ class TableTests(unittest.TestCase):
         ):
             with self.subTest(value=value):
                 self.assertEqual(generate.table_cell(value), cell)
-                self.assertEqual(generate.table("| Name | Text |", [("x", value)])[-1], f"| x | {cell} |")
+                self.assertEqual(generate.table("| Name | Text |", [("x", value)], "a.md")[-1], f"| x | {cell} |")
 
-    def test_a_row_that_does_not_fit_its_header_is_refused(self):
-        self.assertEqual(generate.table("| | |", [("a", "b")]), ["| | |", "|---|---|", "| a | b |"])
+    def test_a_row_that_does_not_fit_its_header_is_refused_with_its_page(self):
+        self.assertEqual(generate.table("| | |", [("a", "b")], "a.md"), ["| | |", "|---|---|", "| a | b |"])
         for row in (("a", "b", "c"), ("a",)):
             with self.subTest(row=row), self.assertRaisesRegex(
-                    ValueError, rf"a table row has {len(row)} cells, and its header has 2: \| a \|"):
-                generate.table("| Name | Text |", [row])
-        # The row is counted as it is written, so a value that is not escaped is found here.
-        with mock.patch.object(generate, "table_cell", str), self.assertRaisesRegex(ValueError, "has 4 cells"):
-            generate.table("| Name | Text |", [("x", "Maximum |sat − mat| tolerated")])
+                    site_pages.SiteError, rf"\Aa.md: a table row has {len(row)} cells, and its header has 2: \| a \|"):
+                generate.table("| Name | Text |", [row], "a.md")
+
+    def test_a_row_is_judged_as_it_is_written(self):
+        """A value that is not escaped is found here, whatever wrote the cell."""
+        for value, message in (("Maximum |sat − mat| tolerated", "has 4 cells"), (r"a \\| b", "has 3 cells"),
+                               ("Maximum\n|sat| tolerated", "has 4 cells"), ("one\ntwo", "has a line break"),
+                               ("one\rtwo", "has a line break")):
+            with self.subTest(value=value), mock.patch.object(generate, "table_cell", str), \
+                    self.assertRaisesRegex(site_pages.SiteError, f"a.md: a table row {message}"):
+                generate.table("| Name | Text |", [("x", value)], "a.md")
+        # Between two of its own bars, a row of a line break has the right number of cells.
+        with mock.patch.object(generate, "table_cell", str), self.assertRaisesRegex(site_pages.SiteError, "has a line break"):
+            generate.table("| A | B | C | D |", [("x", "Maximum\n|sat| tolerated")], "a.md")
 
     def test_a_long_value_takes_no_time(self):
         start = time.process_time()
         for one in ("|", "\\", "\n", " ", "\\|", " \n"):
-            generate.table("| Name | Text |", [("x", one * 200_000)])
+            generate.table("| Name | Text |", [("x", one * 200_000)], "a.md")
         self.assertLess(time.process_time() - start, 10)
 
     def test_every_table_of_a_fault_page_shows_its_whole_text(self):
@@ -76,11 +98,9 @@ class TableTests(unittest.TestCase):
 class RetiredIdTests(unittest.TestCase):
     def test_a_retired_id_keeps_a_page_that_links_its_successors(self):
         entry = {"id": "AHU-0002", "retired_in": "0.4.0", "successors": ["AHU-0001", "AHU-0003"]}
-        with tempfile.TemporaryDirectory() as td:
-            source = Path(td)
-            (source / "faults/ahu").mkdir(parents=True)
-            table = generate.build_retired([entry], source)
-            page = (source / "faults/ahu/AHU-0002.html").read_text()
+        book = generate.Book()
+        table = generate.build_retired([entry], book)
+        page = book.files["faults/ahu/AHU-0002.html"]
         self.assertIn('<a href="../ahu/AHU-0001.html">AHU-0001</a>', page)
         self.assertIn('<a href="../ahu/AHU-0003.html">AHU-0003</a>', page)
         self.assertEqual(
@@ -93,7 +113,7 @@ class GuideBookGenerationTests(unittest.TestCase):
     def render(self, bindings):
         with tempfile.TemporaryDirectory() as td:
             source = Path(td)
-            destination = source / "output"
+            book = generate.Book()
             (source / "bindings.md").write_text(bindings)
             (source / "replay.md").write_text("# Replay\n")
             (source / "routines.md").write_text("# Routines\n")
@@ -108,9 +128,9 @@ class GuideBookGenerationTests(unittest.TestCase):
                 ]
             }
             chapters = generate.build_guides(
-                registry, [("simultaneous-hc", "Overlap")], source, destination
+                registry, [("simultaneous-hc", "Overlap")], source, book
             )
-            return chapters, (destination / "bindings.md").read_text()
+            return chapters, book.files["guides/bindings.md"]
 
     def test_guide_links_resolve_to_chapters_and_keep_fragments(self):
         chapters, page = self.render(
@@ -198,18 +218,13 @@ class PointBookGenerationTests(unittest.TestCase):
         self.assertIn("- `both`: at least 0.1 and at most 0.9. B.\n- `top`: at most 2 s. T.\n\n", page)
 
     def test_point_pages_render_import_links_without_duplicate_anchors(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            destination = Path(temporary_directory) / "points"
-            pages = generate.build_points(self.corpus, destination)
-            self.assertEqual(len(pages), 15)
-            ahu = (destination / "ahu.md").read_text(encoding="utf-8")
-            self.assertIn("**Computation:** `oco:MaximumValue`", ahu)
-            self.assertIn("**Input classes:** `brick:Damper_Position_Sensor`", ahu)
-            tower = (destination / "tower.md").read_text(encoding="utf-8")
-            self.assertIn("Entering and leaving refer to the chiller condenser", tower)
-            vav = (destination / "vav.md").read_text(encoding="utf-8")
-            system = (destination / "sys.md").read_text(encoding="utf-8")
-            zone = (destination / "zone.md").read_text(encoding="utf-8")
+        book = generate.Book()
+        pages = generate.build_points(self.corpus, book)
+        self.assertEqual(len(pages), 15)
+        ahu, tower, vav, system, zone = (book.files[f"points/{name}.md"] for name in ("ahu", "tower", "vav", "sys", "zone"))
+        self.assertIn("**Computation:** `oco:MaximumValue`", ahu)
+        self.assertIn("**Input classes:** `brick:Damper_Position_Sensor`", ahu)
+        self.assertIn("Entering and leaving refer to the chiller condenser", tower)
 
         self.assertIn("## Imported points", vav)
         self.assertIn(
@@ -230,8 +245,9 @@ class PointBookGenerationTests(unittest.TestCase):
 class RoutineBookGenerationTests(unittest.TestCase):
     def test_reference_cards_and_downloads_preserve_boundaries(self):
         with tempfile.TemporaryDirectory() as td:
-            destination = Path(td) / "routines"
-            pages = generate.build_routines(destination)
+            book, destination = generate.Book(), Path(td) / "routines"
+            pages = generate.build_routines(book)
+            book.save(Path(td))
             self.assertEqual(len(pages), 2)
             index = (destination / "index.md").read_text()
             self.assertIn("not qualified deployments", index)
