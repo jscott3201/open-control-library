@@ -130,6 +130,8 @@ class TimelineTests(unittest.TestCase):
             ("a row is missing", 60, lambda rows: rows.pop(5), "cadence mismatch at data row 6: delta=7200s"),
             ("the first row of the second day is missing", 60, lambda rows: rows.pop(24),
              "cadence mismatch at data row 25: delta=7200s"),
+            ("most of a day is missing", 60, lambda rows: rows.__delitem__(slice(5, 30)),
+             "cadence mismatch at data row 6: delta=93600s"),
             ("a row is there twice", 60, lambda rows: rows.insert(5, rows[5]), "date reset at data row 7: delta=0s"),
             ("another step", 30, None, "cadence mismatch at data row 2: delta=1800s, expected 3600s"),
         ]:
@@ -1617,6 +1619,7 @@ mkdir -p "$folder"
             (["--bias", "Point"], "'Point' is no name with a number"),
             (["--bias", "=1"], "'=1' is no name with a number"),
             (["--bias", "Point=nan"], "'Point=nan' is no name with a number"),
+            (["--bias", "Point=inf"], "'Point=inf' is no name with a number"),
             (["--faultmodel", "fan=1"], "takes only the kind oa_temp_offset"),
         ]:
             with self.subTest(arguments):
