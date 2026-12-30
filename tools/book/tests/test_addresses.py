@@ -761,6 +761,11 @@ class RepeatedHeadingTests(unittest.TestCase):
         self.assertEqual(self.moved(new.replace('<h2 id="graph">Graph</h2>', ""), self.UNIQUE), both)
         self.assertEqual(self.moved(new.replace('<h2 id="graph">Graph</h2>', ""), self.UNIQUE, graph="last"), both)
 
+    def test_a_section_that_passes_to_another_one_of_the_same_words_is_found(self):
+        old = '<h1 id="t">T</h1><h2 id="part">Part</h2><h2 id="part-1">Part</h2><h3 id="why">Why</h3>'
+        new = '<h1 id="t">T</h1><h2 id="part">Part</h2><h3 id="why">Why</h3>'
+        self.assertEqual([message.split()[2] for message in self.moved(new, old)], ["p.html#part", "p.html#why"])
+
     def test_the_title_of_a_page_can_change_without_a_word_about_its_sections(self):
         self.assertEqual(self.moved(self.UNIQUE.replace('<h1 id="t">T</h1>', '<h1 id="u">U</h1>'), self.UNIQUE), [])
         # Two headings of the first level are two sections, and the first of them is no title.
