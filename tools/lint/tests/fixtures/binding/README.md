@@ -690,7 +690,7 @@ all 165 answer bodies and the provided controls (the baseline answer digest is s
 
 For #555, which takes the simulation records off HW-0004, HW-0005 and PMP-0005 and says on AHU-0006
 and AHU-0021 where the recorded failures come from, the script reproduced every committed lock on
-base `c237ad85`. On the branch the `base` requests of these five rules moved, on `c` alone. Their 5
+base `a47103d9`. On the branch the `base` requests of these five rules moved, on `c` alone. Their 5
 envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
