@@ -47,8 +47,8 @@ that is missing or there twice is refused.
 
 Each variable has a range of values that a building or a plant can have (`VARIABLES` in
 `harness.py`), such as -60 to 150 °C for water and air and -1 W to 1 GW for a heat rate, where
-a rounding can be just below 0. A value outside it, or one that is no finite number, is
-refused with its row. So is a file that ends inside its last row, because what is left of a
+a rounding can be just below 0. A value outside it, or one that is no finite number in plain
+digits, is refused with its row. So is a file that ends inside its last row, because what is left of a
 number is a number too, a line above 16 million characters, an output above 1 GiB and a
 model above 64 MiB.
 
@@ -63,15 +63,21 @@ the exit code.
 
 | Code | Meaning |
 | --- | --- |
-| 2 | An error: a wrong argument, a missing file, no `ENERGYPLUS_PATH`, an EnergyPlus that fails or leaves no CSV, a replay that the engine refuses or that has no data, no window to judge at all, or a fault of the harness itself. |
-| 1 | A replayed rule has an alarm: a false positive, or a detection with `--bias` or `--faultmodel`. |
-| 3 | The harness refused a loop, or the whole model or output, and no rule that it did replay has an alarm. The last lines name the rules that were not replayed, or the last line gives the reason for the whole. |
-| 0 | The harness refused nothing, and no rule that it replayed has an alarm. |
+| 2 | An error: a wrong argument, a missing file, no `ENERGYPLUS_PATH`, an EnergyPlus that fails or leaves no CSV, a replay that the engine refuses or that has no data, no window to judge and nothing refused, or a fault of the harness itself, such as a missing Python module. |
+| 1 | A replayed rule has an alarm that counts: a false positive, or in air loop mode a detection with `--bias` or `--faultmodel`. |
+| 3 | The harness refused a loop, or the whole model or output, and no rule that it did replay has an alarm that counts. The last lines name the rules that were not replayed, or the last line gives the reason for the whole. |
+| 0 | The harness refused nothing, and no rule that it replayed has an alarm that counts. |
+
+An alarm that does not count is one of CHW-0004 at the primary loop of a decoupled plant, which
+is replayed to show a wrong binding ([below](#the-design-delta-t-and-where-a-delta-t-rule-is-read)).
+It is printed with `(not counted)`.
 
 So a run that refused something never ends with 0, and 1 does not say that all was replayed:
-read the report at the end. Rules that the harness leaves out by design, and rules whose
-operating state does not occur in the period, are in that report too. They change no exit code
-as long as another rule was replayed.
+read the report at the end. Three more kinds of rules are in that report and do not change the
+exit code as long as another rule was replayed: rules that the harness leaves out by design, rules
+whose operating state does not occur in the period, and the rules of a loop with a chiller or a
+boiler that the harness does not read ([plant mode](#which-rules-a-refused-loop-leaves-out)). So 0
+does not say that every rule was replayed at every loop.
 
 ## Point mapping (packaged VAV)
 
@@ -139,6 +145,9 @@ known-positive. Reset-family rules are likewise excluded (constant-setpoint
 baselines read "reset absent" by construction).
 
 ## TPR: sensor-bias campaigns (`--bias point=delta`, `--reuse`)
+
+Both this option and `--faultmodel` apply to `--mode airloop` only; another mode refuses them
+with exit code 2.
 
 Injects a bias into the replayed inputs of an already-simulated healthy run
 (the faulted-sensor-as-seen-by-FDD case; zero EnergyPlus time). FAILs are
@@ -235,17 +244,31 @@ every loop that it reads is accepted.
 | the condenser loop, with its towers | TOWER-0005 |
 
 A chiller belongs to the loop whose supply branches hold it. A loop is a chilled water loop when
-it holds a chiller, or when its name begins with `CoolSys` or `CHW`; a heating loop is known by a name
-that begins with `HeatSys` or `HW`. Where the plant has two loops of a kind, each is replayed, and
-the name of the loop is at the end of the name of its replay, such as `CHW-0004__coolsys1`. The
-harness reads one condenser loop.
+it holds a chiller of one of the two types that the harness reads,
+`Chiller:Electric:ReformulatedEIR` and `Chiller:Electric:EIR`, or when its name begins with
+`CoolSys` or `CHW`. A heating loop is known only by a name that begins with `HeatSys` or `HW` and
+does not hold `SWH`. Where the plant has two loops of a kind, each is replayed, and
+the name of the loop is at the end of the name of its replay, such as `CHW-0004__coolsys1`.
 
-An air loop is accepted or refused in the same way, for every rule.
+A loop that holds a chiller of another type, or a boiler under another name, is not read. The
+report names each such `PlantLoop` with its chillers or boilers, and the rules that were therefore
+not replayed there: the chilled water rules for a chiller, and the hot water and pump rules for a
+boiler. A loop whose heating or cooling comes from other equipment only, such as purchased heat or a heat
+pump, is not named, unless its name makes it one of the loops above.
+
+The harness reads one condenser loop, the last one of the model, and assigns every tower of the
+model to it. In a plant with two condenser loops, a tower of the other one is therefore compared
+with a setpoint that is not its own, and the report does not say so.
+
+An air loop is accepted or refused in the same way, for every rule. Its fan, coils and outdoor air
+controller are found by the name that begins with the name of the loop, and where two loops fit,
+such as `VAV 1` and `VAV 10`, by the longer one.
 
 The run ends with a report. It has a line for the rules that were not replayed at a place, with
 the reason, and its last line gives the number of rules. A reason that begins with `refused` is an
-input that the harness could not judge. The others are a rule that had no window to judge, and a
-rule that the harness leaves out by design (`PLANT_EXCLUDE`). What concerns the whole run, such
+input that the harness could not judge, and one that begins with `not read` is a loop as above.
+The others are a rule that had no window to judge, and a rule that the harness leaves out by
+design (`PLANT_EXCLUDE`). What concerns the whole run, such
 as an output for another period, refuses the whole run.
 
 ### The load of the chilled water loop
@@ -346,6 +369,10 @@ electricity; PLR × 100 is the per-machine load proxy. CHW-0007 compares the
 individual outlet with the prototype's common supply setpoint only because its
 parallel constant-flow chillers share that EnergyPlus plant target, and its FPR
 windows begin 1800 s after the same machine is both running and above 20% load.
+The harness replays CHW-0007 for every chiller that it reads, also where that argument was
+not made: on a loop whose chillers have targets of their own, stand in series or vary their
+flow. An alarm there is unproven, and neither a false positive of the rule nor a fault of
+the plant. The `Heat Recovery Chiller` of the hospital prototype of EnergyPlus gives such an alarm.
 CHW-0009 counts starts at 60 s sample instants and takes no cadence override; it needs a
 frame at every sample instant, so only a 60 s run evaluates it (a slower `--step-s` reads
 NO_EVAL throughout), and that run can still miss cycles completed inside 120 seconds.

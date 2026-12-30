@@ -4,6 +4,7 @@ import json
 import math
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -267,6 +268,19 @@ class OutputTests(unittest.TestCase):
                         output.values("Key", variable)
                     self.assertLess(len(str(caught.exception)), 300)
 
+    def test_only_a_plain_number_is_read_as_one(self):
+        for text, value in [("5", 5.0), (" 5. ", 5.0), ("-.5", -0.5), ("+1.5E+003", 1500.0), ("2e-1\r\n", 0.2), ("0" * 99, 0.0)]:
+            with self.subTest(text):
+                self.assertEqual(harness.finite(text), value)
+        for text in ("2_3.5", "\u0661\u0662", "\uff15", "\u20035", "0x10", "1e", "e5", ".", "+-5", "5 5", "1,5", "5\0", "", " ",
+                     "nan", "Infinity", "1e999", "1" * 100_000 + "x"):
+            with self.subTest(text[:20]):
+                self.assertTrue(math.isnan(harness.finite(text)))
+        variable = "Chiller Electricity Rate"
+        for text in ("2_3.5", "\u0661\u0662"):
+            with self.subTest(text), self.assertRaisesRegex(ValueError, "in data row 1, not a number from -1 to"):
+                self.output(["t", self.header(variable)], ["t", text]).values("Key", variable)
+
     def test_a_setpoint_that_the_model_does_not_have_is_refused(self):
         variable = "System Node Setpoint Temperature"
         with self.assertRaisesRegex(ValueError, "is '-999.0' in data row 1, not a number from -60 to 150 C"):
@@ -394,8 +408,8 @@ class ModelTests(unittest.TestCase):
 
     def test_a_model_of_another_shape_is_refused(self):
         for path, reason in [
-            *(((kind,), f"the {kind} of the model is not a set of named objects") for kind in self.PLANT),
-            (("PlantLoop", "HeatSys1"), "the PlantLoop of the model is not a set"),
+            *(((kind,), f"the '{kind}' of the model is not a set of named objects") for kind in self.PLANT),
+            (("PlantLoop", "HeatSys1"), "the 'PlantLoop' of the model is not a set"),
             (("BranchList", "l", "branches"), "the branches of 'l' is not a list of entries"),
             (("Branch", "h", "components"), "the components of the branch 'h' is not a list of entries"),
             (("Branch", "h", "components", 0, "component_name"), "a component of the branch 'h' has no component_name"),
@@ -405,13 +419,14 @@ class ModelTests(unittest.TestCase):
                 if path[-1].startswith("component_") and value == "text":
                     continue
                 with self.subTest(path, value=value), self.assertRaisesRegex(ValueError, reason):
-                    harness.plant_nodes(self.changed(self.PLANT, path, value))
+                    harness.plant_nodes(harness.check_model(self.changed(self.PLANT, path, value)))
 
     def test_a_file_that_is_no_model_is_refused(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "building.epjson"
             for data, reason in [(b"{", "not readable as JSON"), (b"\xff\xfe\xfa", "not readable as JSON"),
-                                 (b"[" * 200_000, "nested too deeply"), (b"[]", "not an epJSON model")]:
+                                 (b"[" * 200_000, "nested too deeply"), (b"[]", "not an epJSON model"),
+                                 (b'{"Branch": {"b": 5}}', "the 'Branch' of the model is not a set of named objects")]:
                 with self.subTest(data[:3]):
                     path.write_bytes(data)
                     with self.assertRaisesRegex(ValueError, reason):
@@ -1512,6 +1527,94 @@ class RefusedByLoopTests(unittest.TestCase):
         self.assertEqual(self.run_day(plant, columns=dict.fromkeys([*cool, pumps], "nan")), set())
         self.assertEqual(self.code, 3)
 
+    @classmethod
+    def beside(cls, name, *equipment, model=None):
+        """The model with another loop that has this equipment on its supply branches."""
+        model = json.loads(json.dumps(model or cls.PLANT))
+        model["PlantLoop"][name] = {"plant_side_branch_list_name": name}
+        model["BranchList"][name] = {"branches": [{"branch_name": name}]}
+        model["Branch"][name] = {"components": [
+            {"component_object_type": kind, "component_name": item} for kind, item in equipment]}
+        return model
+
+    @staticmethod
+    def renamed(model, loop, name):
+        model = json.loads(json.dumps(model))
+        model["PlantLoop"][name] = model["PlantLoop"].pop(loop)
+        return model
+
+    # What a run ends with that leaves a loop with a chiller or a boiler unread, and has no alarm.
+    UNREAD_CODE = 0
+
+    def test_a_loop_with_a_chiller_or_a_boiler_that_is_not_read_is_named_with_its_rules(self):
+        chilled, heating, pumps = (self.rules(cases) for cases in (self.CHILLED, self.HEATING, self.PUMPS))
+        # The rules that are left out by design are listed once, with their own reason.
+        everything = self.CHILLED | self.HEATING | self.PUMPS | self.TOWER
+        types = r"no.* of the type Chiller:Electric:ReformulatedEIR or Chiller:Electric:EIR that"
+        electric = json.loads(json.dumps(self.PLANT).replace("Chiller:Electric:EIR", "Chiller:Electric"))
+        for case, model, cases, unread, reason in [
+            ("a heating loop with another name", self.renamed(self.PLANT, "HeatSys1", "Boiler Loop"),
+             self.CHILLED | self.TOWER, {"Boiler Loop": heating | pumps}, "holds 'BOILER:HOTWATER B', and a heating loop is read only"),
+            ("a heating loop for service water", self.renamed(self.PLANT, "HeatSys1", "HeatSys1 SWH"),
+             self.CHILLED | self.TOWER, {"HeatSys1 SWH": heating | pumps}, "without SWH"),
+            ("a chiller of another type", self.renamed(electric, "CoolSys1", "Chilled Water Loop"),
+             self.HEATING | self.PUMPS | self.TOWER, {"Chilled Water Loop": chilled}, f"holds 'CHILLER:ELECTRIC C', and {types}"),
+            ("a second heating loop", self.beside("Single Water Plant Loop", ("Boiler:HotWater", "Dummy Boiler")),
+             everything, {"Single Water Plant Loop": heating | pumps}, "holds 'BOILER:HOTWATER DUMMY BOILER'"),
+            ("a second chiller loop", self.beside("Process", ("Chiller:Absorption", "x")),
+             everything, {"Process": chilled}, types),
+            ("both on one loop", self.beside("Hot and cold", ("Boiler:Steam", "s"), ("ChillerHeater:Absorption:DirectFired", "x")),
+             everything, {"Hot and cold": chilled | heating | pumps}, "CHILLERHEATER:ABSORPTION:DIRECTFIRED X"),
+            ("other sources", self.beside("Other", ("DistrictHeating:Water", "x"), ("WaterHeater:Mixed", "y")), everything, {}, "rule\\(s\\) not replayed"),
+        ]:
+            with self.subTest(case):
+                self.assertEqual(self.run_day(model), cases)
+                last = self.printed.splitlines()[-1]
+                merged = {}
+                for line in self.printed.splitlines():
+                    m = re.match(r"not replayed: ([A-Z0-9, -]+) at the loop '(.*?)': not read, it ", line)
+                    if m:
+                        merged.setdefault(m[2], set()).update(m[1].split(", "))
+                self.assertEqual(merged, unread)
+                self.assertEqual(self.not_replayed()[0], {})
+                self.assertRegex(self.printed, reason)
+                self.assertEqual(self.code, self.UNREAD_CODE if unread else 0)
+                number = len(set().union(*unread.values()))
+                self.assertRegex(last, rf": {number} at a loop that is not read, \d+ excluded$" if unread else r": \d+ excluded$")
+
+    def test_a_boiler_on_a_loop_that_is_read_for_its_chiller_is_named(self):
+        model = json.loads(json.dumps(self.PLANT))
+        model["Branch"]["l"]["components"].append({"component_object_type": "Boiler:HotWater", "component_name": "second"})
+        self.assertEqual(self.run_day(model), self.HEATING | self.PUMPS | self.TOWER)
+        self.assertEqual(self.code, harness.EXIT_REFUSED)  # CoolSys1 has other equipment beside its chiller
+        self.assertRegex(self.printed, "at the loop 'CoolSys1': not read, it holds 'BOILER:HOTWATER SECOND', and .* no chiller")
+
+    def test_an_alarm_and_an_error_come_before_a_loop_that_is_not_read(self):
+        model = self.renamed(self.PLANT, "HeatSys1", "Boiler Loop")
+        for result, code in [("fail", 1), ("malformed", 2)]:
+            with self.subTest(result):
+                self.run_day(model, results={"CHW-0004": result})
+                self.assertEqual(self.code, code)
+
+    def test_a_refused_loop_beside_one_without_a_window_is_a_refusal(self):
+        # The tower never runs and the chilled water loop is refused, so no case is left.
+        model = ModelTests.changed(self.PLANT, ("PlantLoop", "HeatSys1"), None)
+        columns = {("t", "Cooling Tower Fan Electricity Rate"): 0.0, ("c", "Chiller Part Load Ratio"): "nan"}
+        self.assertEqual(self.run_day(model, columns=columns), set())
+        self.assertEqual(self.code, harness.EXIT_REFUSED)
+        self.assertIn("No evaluable windows", self.printed)
+
+    def test_the_equipment_of_an_air_loop_goes_to_the_longest_name_that_it_begins_with(self):
+        model = json.loads(json.dumps(self.AIR).replace("VAV 2", "VAV 10"))
+        for names in (["VAV 1", "VAV 10"], ["VAV 10", "VAV 1"]):
+            with self.subTest(names):
+                model["AirLoopHVAC"] = {name: model["AirLoopHVAC"][name] for name in names}
+                loops = harness.loop_nodes(model)
+                self.assertEqual({name: (loop["fan"], loop["clg_coil"], loop["mat_node"]) for name, loop in loops.items()}, {
+                    "VAV 1": ("VAV 1 fan", "VAV 1 coil", "m1"), "VAV 10": ("VAV 10 fan", "VAV 10 coil", "m2")})
+        del model["Fan:VariableVolume"]["VAV 1 fan"]
+        self.assertIn("no Fan:VariableVolume", harness.loop_nodes(model)["VAV 1"]["refused"])
+
     def test_a_run_without_a_window_to_judge_is_an_error(self):
         # The condenser loop alone, whose tower never runs: no loop is refused, and no case is left.
         model = ModelTests.changed(self.PLANT, ("PlantLoop",), {})
@@ -1620,7 +1723,11 @@ mkdir -p "$folder"
             (["--bias", "=1"], "'=1' is no name with a number"),
             (["--bias", "Point=nan"], "'Point=nan' is no name with a number"),
             (["--bias", "Point=inf"], "'Point=inf' is no name with a number"),
-            (["--faultmodel", "fan=1"], "takes only the kind oa_temp_offset"),
+            (["--bias", "Point=2_3"], "'Point=2_3' is no name with a number"),
+            (["--mode", "airloop", "--faultmodel", "fan=1"], "takes only the kind oa_temp_offset"),
+            *(([*mode, *option], f"--bias and --faultmodel apply to --mode airloop only, not to {mode[-1]}")
+              for mode in (["--mode", "plant"], ["--mode", "vavcal"])
+              for option in (["--bias", "Point=1"], ["--faultmodel", "oa_temp_offset=4"])),
         ]:
             with self.subTest(arguments):
                 code, printed = self.end(*arguments)
@@ -1646,6 +1753,23 @@ mkdir -p "$folder"
                 self.assertEqual(code, 2, printed)
                 self.assertRegex(printed, re.compile(reason, re.M))
                 self.assertEqual(len(printed.splitlines()), 1)
+
+    def test_a_fault_of_an_import_is_an_error_too(self):
+        for text, reason in [
+            ("raise ModuleNotFoundError(\"No module named 'yaml'\")", r"ModuleNotFoundError at yaml\.py:1: No module named 'yaml'"),
+            ("def", "SyntaxError at "),
+        ]:
+            (self.folder / "yaml.py").write_text(text)
+            command = [sys.executable, "tools/simharness/harness.py", "run", "--building", str(self.building)]
+            with self.subTest(reason):
+                ended = subprocess.run(command, cwd=harness.REPO, capture_output=True, text=True,
+                                       env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(self.folder)})
+                self.assertEqual((ended.returncode, ended.stdout), (2, ""), ended.stderr)
+                self.assertRegex(ended.stderr, f"^simharness: cannot start: {reason}.*\n$")
+        # A program that imports the harness gets the error itself.
+        ended = subprocess.run([sys.executable, "-c", "import tools.simharness.harness"], cwd=harness.REPO,
+                               capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(self.folder)})
+        self.assertIn("SyntaxError", ended.stderr.splitlines()[-1])
 
     def test_the_states_of_a_card_that_are_not_understood_are_an_error(self):
         card = self.folder / "card.md"
@@ -1780,6 +1904,90 @@ class ChilledWaterLoopMembershipTests(unittest.TestCase):
                 self.assertEqual("more" in loop.refused["loop"], more is not None)
                 self.assertIn(more or "", loop.refused["loop"])
                 self.assertLess(len(loop.refused["loop"]), 800)
+
+    def test_every_type_of_chiller_and_boiler_of_energyplus_is_known(self):
+        chillers = ["Chiller:Absorption", "Chiller:Absorption:Indirect", "Chiller:CombustionTurbine", "Chiller:ConstantCOP",
+                    "Chiller:Electric", "Chiller:Electric:ASHRAE205", "Chiller:EngineDriven", "ChillerHeater:Absorption:DirectFired",
+                    "ChillerHeater:Absorption:DoubleEffect", "CentralHeatPumpSystem"]
+        others = ["DistrictCooling", "DistrictHeating:Steam", "WaterHeater:Mixed", "HeatExchanger:FluidToFluid", "CoolingTower:TwoSpeed"]
+        for kinds, expected in ((chillers, "chw"), (["Boiler:HotWater", "Boiler:Steam"], "hw"), (others, None)):
+            for kind in kinds:
+                with self.subTest(kind):
+                    loops = harness.PlantLoops(self.model({"L": [(kind, "x")], "CoolSys1": [(self.CHILLER, "a")]}))
+                    plant = harness.plant_nodes({}, loops)
+                    self.assertEqual([loop.name for loop in plant], ["CoolSys1"])
+                    self.assertEqual(harness.unread_loops(loops, plant), {(expected, "L"): {(kind.upper(), "X")}} if expected else {})
+
+    def test_a_model_with_only_unread_loops_is_refused_and_they_are_named(self):
+        loops = {"Chilled Water Loop": [("Chiller:Electric", "Main")], "Hot Water Loop": [("Boiler:HotWater", "b")]}
+        reason = ("no PlantLoop with a chiller of the type Chiller:Electric:ReformulatedEIR or Chiller:Electric:EIR, .*"
+                  "; 'Chilled Water Loop' holds 'CHILLER:ELECTRIC MAIN'; 'Hot Water Loop' holds 'BOILER:HOTWATER B'$")
+        with self.assertRaisesRegex(ValueError, reason):
+            harness.plant_nodes(self.model(loops))
+        with self.assertRaisesRegex(ValueError, "; and 46 more$") as caught:
+            harness.plant_nodes(self.model({f"{i}" * 1000: [("Boiler:HotWater", "b" * 1000)] * 9 for i in range(50)}))
+        self.assertLess(len(str(caught.exception)), 1000)
+
+    def decoupled(self, number):
+        """A model of `number` chiller loops, each with a heat exchanger that serves a loop of its own."""
+        loops = {}
+        for i in range(number):
+            loops[f"L{i}"] = [(self.CHILLER, f"c{i}")]
+            loops[f"L{i} Secondary"] = [("HeatExchanger:FluidToFluid", f"h{i}")]
+        model = self.model(loops)
+        for i in range(number):
+            model["PlantLoop"][f"L{i}"]["demand_side_branch_list_name"] = f"L{i} demand"
+            model["BranchList"][f"L{i} demand"] = {"branches": [{"branch_name": f"L{i} demand"}]}
+            model["Branch"][f"L{i} demand"] = {"components": [
+                {"component_object_type": "HeatExchanger:FluidToFluid", "component_name": f"h{i}"}]}
+        return model
+
+    def test_each_branch_is_read_once_however_many_loops_there_are(self):
+        for number in (5, 50):
+            model = harness.check_model(self.decoupled(number))
+            whole = []
+
+            class Counted(dict):
+                """Counts each time that all entries are gone through."""
+                def __iter__(self):
+                    whole.append("iter")
+                    return super().__iter__()
+
+                def values(self):
+                    whole.append("values")
+                    return super().values()
+
+                def items(self):
+                    whole.append("items")
+                    return super().items()
+
+            model["Branch"], model["BranchList"] = Counted(model["Branch"]), Counted(model["BranchList"])
+            with self.subTest(number), mock.patch.object(harness, "list_in", wraps=harness.list_in) as read:
+                loops = harness.PlantLoops(model)
+                plant = harness.plant_nodes(model, loops)
+                harness.unread_loops(loops, plant)
+                self.assertEqual([loop.secondary["name"] for loop in plant], [f"L{i} Secondary" for i in range(number)])
+                self.assertEqual(read.call_count, 2 * 3 * number)  # the list and the branch of each of three sides
+                self.assertEqual(loops.visited, number * ((1 + 3) + (1 + 3) + (1 + 1)))  # a pump and a pipe on two
+                self.assertEqual(whole, [])
+
+    def test_branches_and_components_above_the_limit_are_refused_and_at_the_limit_are_read(self):
+        model = self.decoupled(4)
+        loops = harness.PlantLoops(model)
+        harness.plant_nodes(model, loops)
+        with mock.patch.object(harness, "MAX_COMPONENTS", loops.visited):
+            self.assertEqual([loop.refused for loop in harness.plant_nodes(model)], [{}] * 4)
+        with mock.patch.object(harness, "MAX_COMPONENTS", loops.visited - 1), self.assertRaisesRegex(
+                ValueError, "^the loops of the model have more than 39 branches and components$"):
+            harness.plant_nodes(model)
+        # One long branch list for every loop is not read for every loop.
+        for fields in model["PlantLoop"].values():
+            fields["plant_side_branch_list_name"] = "long"
+        model["BranchList"]["long"] = {"branches": [{"branch_name": "none"}] * 30}
+        with mock.patch.object(harness, "MAX_COMPONENTS", 70), mock.patch.object(
+                harness, "list_in", wraps=harness.list_in) as read, self.assertRaisesRegex(ValueError, "more than 70"):
+            harness.plant_nodes(model)
+        self.assertLessEqual(read.call_count, 6)
 
     def test_a_model_without_a_loop_that_the_harness_reads_or_with_too_many_is_refused(self):
         with self.assertRaisesRegex(ValueError, "^the model has no loop that the harness reads: "):

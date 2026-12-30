@@ -45,9 +45,28 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.lint.fault_bundle import read_card
-from tools.lint.parameter_limits import parameter_paths, write_copy
-from tools.lint.vector_receipt import VectorReceipt, decode_receipt, read_vector_receipt
+# How a run ends (README.md, "Exit codes"). An error comes before an alarm, and an alarm before a
+# refusal, because a run can have all three. So a run that refused something never ends with 0. A rule
+# that is left out by design, or that has no window in the period, does not change the code: a run
+# with such rules can end with 0, and its report names them.
+EXIT_FAILED, EXIT_ERROR, EXIT_REFUSED = 1, 2, 3
+
+
+def fault(error: Exception) -> str:
+    """One line for a fault of the harness itself. Python would end with 1, which is an alarm."""
+    frame = traceback.extract_tb(error.__traceback__)[-1]
+    return " ".join(f"{type(error).__name__} at {Path(frame.filename).name}:{frame.lineno}: {error}".split())[:1000]
+
+
+try:
+    from tools.lint.fault_bundle import read_card
+    from tools.lint.parameter_limits import parameter_paths, write_copy
+    from tools.lint.vector_receipt import VectorReceipt, decode_receipt, read_vector_receipt
+except Exception as error:  # such as a Python without the modules that the gate installs
+    if __name__ != "__main__":
+        raise
+    print(f"simharness: cannot start: {fault(error)}", file=sys.stderr)
+    sys.exit(EXIT_ERROR)
 
 MAPPED_POINTS = {"Supply_Air_Temperature_Sensor", "Supply_Air_Temperature_Setpoint", "Return_Air_Temperature_Sensor", "Mixed_Air_Temperature_Sensor", "Outside_Air_Temperature_Sensor", "Fan_On_Off_Status__Supply_Fan",
                  "Valve_Position_Command__Cooling_Valve", "Damper_Position_Command__Outside_Damper"}
@@ -55,11 +74,6 @@ STEP_S = 300           # configured by --step-s and written into the epJSON
 FAN_ON_W = 50.0
 ROUND = 3
 OCE = REPO / "target/gate/oce-tools/bin/oce"
-
-
-# How a run ends. An error comes before a found failure, and that before a refusal, because a run
-# can have all three. A run that replayed only a part of the rules never ends with 0.
-EXIT_FAILED, EXIT_ERROR, EXIT_REFUSED = 1, 2, 3
 
 
 class Refused(ValueError):
@@ -83,7 +97,10 @@ def short(error) -> str:
 
 
 # Why a rule is not replayed. Only the first is an input that the harness could not judge.
-REFUSED, NO_WINDOW, EXCLUDED = "refused", "without a window to judge", "excluded"
+REFUSED, UNREAD, NO_WINDOW, EXCLUDED = (
+    "refused", "at a loop that is not read", "without a window to judge", "excluded")
+# What in the report ends a run with 3 where no replay has an error or an alarm.
+ENDS_WITH_3 = (REFUSED,)
 
 
 class NotReplayed:
@@ -102,7 +119,7 @@ class NotReplayed:
 
     def report(self) -> str:
         """One line for each place and reason, and the number of rules in the last line."""
-        kinds = (REFUSED, NO_WINDOW, EXCLUDED)
+        kinds = (REFUSED, UNREAD, NO_WINDOW, EXCLUDED)
         lines = [f"not replayed: {', '.join(rules)}{f' at {place}' if place else ''}: "
                  f"{'refused, ' if kind == REFUSED else ''}{reason}"
                  for kind, place, reason in sorted(self.rules, key=lambda key: kinds.index(key[0]))
@@ -190,15 +207,20 @@ def read_model(path: Path) -> dict:
         raise Refused(f"{path}: not readable as JSON: {error}") from error
     if not isinstance(model, dict):
         raise Refused(f"{path}: not an epJSON model")
+    return check_model(model)
+
+
+def check_model(model: dict) -> dict:
+    """The model, after a check that it holds sets of named objects. It is made once, on loading."""
+    for kind, found in model.items():
+        if not isinstance(found, dict) or not all(isinstance(fields, dict) for fields in found.values()):
+            raise Refused(f"the {shown(kind)} of the model is not a set of named objects")
     return model
 
 
 def objects(b: dict, kind: str) -> dict[str, dict]:
-    """The objects of one type in the model, by name."""
-    found = b.get(kind, {})
-    if not isinstance(found, dict) or not all(isinstance(fields, dict) for fields in found.values()):
-        raise Refused(f"the {kind} of the model is not a set of named objects")
-    return found
+    """The objects of one type in the model, by name. `check_model` has checked them."""
+    return b.get(kind, {})
 
 
 MAX_LOOPS = 500
@@ -398,7 +420,7 @@ AIR_LOOP_PARTS = {"sat_node": "supply air node", "rat_node": "return air node",
 
 def run_exit_code(outcomes: dict[str, str], verified: int, skipped: NotReplayed) -> int:
     """The exit code of a run whose replays gave `outcomes` and the code `verified`."""
-    if skipped.of_kind(REFUSED) and (not outcomes or not verified):
+    if any(skipped.of_kind(kind) for kind in ENDS_WITH_3) and (not outcomes or not verified):
         return EXIT_REFUSED
     return verified
 
@@ -419,21 +441,21 @@ def loop_nodes(b: dict) -> dict:
     if not loops:
         raise Refused("the model has no AirLoopHVAC, so there is no air loop to read")
     for name, oa in objects(b, "Controller:OutdoorAir").items():
-        loop = next((l for l in loops if name.startswith(l)), None)
+        loop = max((l for l in loops if name.startswith(l)), key=len, default=None)  # "VAV 1" and "VAV 10"
         if loop:
             loops[loop]["mat_node"] = oa.get("mixed_air_node_name")
             if not loops[loop].get("rat_node"):
                 loops[loop]["rat_node"] = oa.get("return_air_node_name")
     for name in objects(b, "Fan:VariableVolume"):
-        loop = next((l for l in loops if name.startswith(l)), None)
+        loop = max((l for l in loops if name.startswith(l)), key=len, default=None)  # "VAV 1" and "VAV 10"
         if loop:
             loops[loop]["fan"] = name
     for name in [*objects(b, "Coil:Cooling:DX:TwoSpeed"), *objects(b, "Coil:Cooling:DX:SingleSpeed")]:
-        loop = next((l for l in loops if name.startswith(l)), None)
+        loop = max((l for l in loops if name.startswith(l)), key=len, default=None)  # "VAV 1" and "VAV 10"
         if loop:
             loops[loop]["clg_coil"] = name
     for name in objects(b, "Coil:Heating:Fuel"):
-        loop = next((l for l in loops if name.startswith(l)), None)
+        loop = max((l for l in loops if name.startswith(l)), key=len, default=None)  # "VAV 1" and "VAV 10"
         if loop:
             loops[loop]["htg_coil"] = name
     for name, loop in loops.items():
@@ -536,12 +558,13 @@ def column_name(key: str, variable: str) -> str:
     return f"{key}:{variable} [{VARIABLES[variable][0]}](TimeStep)".upper()
 
 
+# A number as EnergyPlus writes it. `float` also takes digits of other scripts and "2_3.5" for 23.5.
+NUMBER = re.compile(r"[ \t]*[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?[ \t\r\n]*")
+
+
 def finite(text: str) -> float:
     """The number that a field of an EnergyPlus file holds; NaN if it holds none, or no finite one."""
-    try:
-        value = float(text)
-    except ValueError:
-        return math.nan
+    value = float(text) if NUMBER.fullmatch(text) else math.nan
     return value if math.isfinite(value) else math.nan
 
 
@@ -894,41 +917,93 @@ MIN_FIRING_RATIO = 0.0005
 WATER_DENSITY_KG_M3 = 997.0
 
 
-def loop_components(b: dict, pl: dict, side: str) -> list[tuple[str, str]]:
-    """The (type, name) of everything on the supply ("plant") or "demand" branches of a PlantLoop."""
-    list_name = str(pl.get(f"{side}_side_branch_list_name"))
-    branch_list = objects(b, "BranchList").get(list_name, {})
-    branches = objects(b, "Branch")
-    components = []
-    for branch in dict.fromkeys(
-            str(entry.get("branch_name")) for entry in list_in(branch_list, "branches", shown(list_name))):
-        for component in list_in(branches.get(branch, {}), "components", f"the branch {shown(branch)}"):
-            components.append(tuple(
-                name_in(component, field, f"a component of the branch {shown(branch)}")
-                for field in ("component_object_type", "component_name")))
-    return list(dict.fromkeys(components))
-
-
-def plant_side_component_names(b: dict, pl: dict, object_types: set[str]) -> list[str]:
-    """Return exact supply-side equipment membership from PlantLoop topology."""
-    return list(dict.fromkeys(
-        name for kind, name in loop_components(b, pl, "plant") if kind in object_types))
-
-
 # The chillers whose output the harness reads, and the object types that make no cooling.
 CHILLER_TYPES = ("Chiller:Electric:ReformulatedEIR", "Chiller:Electric:EIR")
 PASSIVE_TYPES = ("PIPE:", "PUMP:", "HEADEREDPUMPS:")
+READ_CHILLERS = " or ".join(CHILLER_TYPES)
+# Why a loop that holds a chiller or a boiler is not read for the rules of that kind.
+UNREAD_REASONS = {
+    "chw": f"none of them is a chiller of the type {READ_CHILLERS} that the model describes",
+    "hw": "a heating loop is read only where it has a name that begins with HeatSys or HW, without SWH, and no chiller",
+}
 # The object that joins the primary and the secondary loop of a decoupled plant.
 BRIDGE_TYPE = "HEATEXCHANGER:FLUIDTOFLUID"
 
 
-def loop_equipment(b: dict, pl: dict, side: str) -> set[tuple[str, str]]:
-    """The (type, name) of the equipment on one side of a loop, without pumps and pipes.
+# The object types that make a loop one for the chilled water rules or one for the hot water rules, by
+# the start of the type. The harness reads only some of them; the others are named in the report.
+SOURCE_TYPES = {"chw": ("CHILLER:", "CHILLERHEATER:", "CENTRALHEATPUMPSYSTEM"), "hw": ("BOILER:",)}
+MAX_COMPONENTS = 100_000
 
-    EnergyPlus does not tell upper from lower case in names, so both are in upper case.
-    """
-    return {(str(kind).upper(), str(name).upper()) for kind, name in loop_components(b, pl, side)
-            if not str(kind).upper().startswith(PASSIVE_TYPES)}
+
+class PlantLoops:
+    """What the branches of each PlantLoop of the model hold, worked out once for each side of a loop."""
+
+    def __init__(self, b: dict):
+        self.fields = loop_objects(b, "PlantLoop")
+        self.branch_lists, self.branches = objects(b, "BranchList"), objects(b, "Branch")
+        self.visited = 0
+        self.found: dict[tuple[str, str], tuple[list, set]] = {}
+        self.known_chillers: dict[tuple[str, str], list[tuple[int, str, str]]] = {}
+        for kind in CHILLER_TYPES:
+            for chiller in objects(b, kind):
+                self.known_chillers.setdefault((kind.upper(), chiller.upper()), []).append(
+                    (len(self.known_chillers), kind, chiller))
+        self.holders: dict[tuple[str, str], list[str]] = {}  # the loops that have it on the supply side
+        for name in self.fields:
+            for item in self.equipment(name, "plant"):
+                self.holders.setdefault(item, []).append(name)
+
+    def visit(self, number: int) -> None:
+        """Count entries of branches before they are read: a model can name one branch list for each loop."""
+        self.visited += number
+        if self.visited > MAX_COMPONENTS:
+            raise Refused(f"the loops of the model have more than {MAX_COMPONENTS} branches and components")
+
+    def side(self, name: str, side: str) -> tuple[list[tuple[str, str]], set[tuple[str, str]]]:
+        if (name, side) not in self.found:
+            self.visit(0)
+            list_name = str(self.fields[name].get(f"{side}_side_branch_list_name"))
+            entries = list_in(self.branch_lists.get(list_name, {}), "branches", shown(list_name))
+            self.visit(len(entries))
+            components = {}
+            for branch in dict.fromkeys(str(entry.get("branch_name")) for entry in entries):
+                owner = f"the branch {shown(branch)}"
+                held = list_in(self.branches.get(branch, {}), "components", owner)
+                self.visit(len(held))
+                for component in held:
+                    components[tuple(name_in(component, field, f"a component of {owner}")
+                                     for field in ("component_object_type", "component_name"))] = None
+            self.found[name, side] = list(components), {
+                (kind.upper(), item.upper()) for kind, item in components
+                if not kind.upper().startswith(PASSIVE_TYPES)}
+        return self.found[name, side]
+
+    def components(self, name: str, side: str) -> list[tuple[str, str]]:
+        """The (type, name) of everything on the supply ("plant") or "demand" branches of a loop."""
+        return self.side(name, side)[0]
+
+    def equipment(self, name: str, side: str) -> set[tuple[str, str]]:
+        """The (type, name) of the equipment on one side of a loop, without pumps and pipes.
+
+        EnergyPlus does not tell upper from lower case in names, so both are in upper case.
+        """
+        return self.side(name, side)[1]
+
+    def supply_names(self, name: str, object_types: set[str]) -> list[str]:
+        """The names of the components of these types on the supply side of a loop."""
+        return list(dict.fromkeys(
+            item for kind, item in self.components(name, "plant") if kind in object_types))
+
+    def chillers(self, name: str) -> list[tuple[str, str]]:
+        """The (type, name) of the chillers that the harness reads on the supply side of a loop."""
+        return [(kind, chiller) for _, kind, chiller in sorted(
+            chiller for item in self.equipment(name, "plant") for chiller in self.known_chillers.get(item, []))]
+
+    def decoupling(self, name: str) -> tuple[bool, set[tuple[str, str]]]:
+        """What sets a loop apart from its coils: a common pipe, and heat exchangers it serves."""
+        return (str(self.fields[name].get("common_pipe_simulation") or "None").upper() != "NONE",
+                {item for item in self.equipment(name, "demand") if item[0] == BRIDGE_TYPE})
 
 
 MAX_NAMED = 4
@@ -939,12 +1014,6 @@ def equipment_names(items) -> str:
     named = [shown(f"{kind} {item}") for kind, item in sorted(items)[:MAX_NAMED]]
     more = [f"{len(items) - MAX_NAMED} more"] if len(items) > MAX_NAMED else []
     return ", ".join(named + more) or "none"
-
-
-def loop_chillers(b: dict, equipment: set[tuple[str, str]]) -> list[tuple[str, str]]:
-    """The (type, name) of the chillers of the model that are in the equipment of a loop."""
-    return [(kind, chiller) for kind in CHILLER_TYPES for chiller in objects(b, kind)
-            if (kind.upper(), chiller.upper()) in equipment]
 
 
 def check_loop_chillers(name: str, chillers: list[tuple[str, str]], equipment: set[tuple[str, str]]) -> None:
@@ -968,19 +1037,13 @@ def check_loop_chillers(name: str, chillers: list[tuple[str, str]], equipment: s
         raise Refused(f"{owner} has two chillers with one name, so their outputs cannot be told apart")
 
 
-def decoupling(b: dict, pl: dict) -> tuple[bool, set[tuple[str, str]]]:
-    """What sets the loop `pl` apart from its coils: a common pipe, and heat exchangers it serves."""
-    return (str(pl.get("common_pipe_simulation") or "None").upper() != "NONE",
-            {item for item in loop_equipment(b, pl, "demand") if item[0] == BRIDGE_TYPE})
-
-
-def check_loop_boilers(b: dict, name: str, pl: dict) -> None:
+def check_loop_boilers(loops: PlantLoops, name: str) -> None:
     """Refuse a heating plant that can have coils on another loop than its boilers.
 
     The card of HW-0004 asks for the secondary headers of such a plant. The harness reads the rule
     at the loop of the boilers only, and there a healthy delta-T can hide a low one at the coils.
     """
-    common_pipe, bridges = decoupling(b, pl)
+    common_pipe, bridges = loops.decoupling(name)
     if common_pipe or bridges:
         reason = "has a common pipe" if common_pipe else f"serves a heat exchanger ({equipment_names(bridges)})"
         raise Refused(
@@ -989,11 +1052,11 @@ def check_loop_boilers(b: dict, name: str, pl: dict) -> None:
             "those of a heating plant")
 
 
-def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
+def secondary_headers(loops: PlantLoops, name: str) -> dict | None:
     """The headers that serve the coils of a decoupled plant; None where the loop of the chillers does.
 
-    The card of CHW-0004 asks for the temperatures where the coils are. The loop `pl` holds the
-    chillers. EnergyPlus has two shapes of a decoupled plant:
+    The card of CHW-0004 asks for the temperatures where the coils are. The loop `name` holds
+    the chillers. EnergyPlus has two shapes of a decoupled plant:
 
     - a common pipe inside the loop: its demand side is the secondary loop;
     - a second loop behind heat exchangers: they are all that the primary loop serves, and the
@@ -1007,8 +1070,8 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
             f"the secondary headers of the chilled water loop {shown(name)}, where CHW-0004 is "
             f"read, are not known: {reason}")
 
-    served = loop_equipment(b, pl, "demand")
-    common_pipe, bridges = decoupling(b, pl)
+    pl, served = loops.fields[name], loops.equipment(name, "demand")
+    common_pipe, bridges = loops.decoupling(name)
     if not bridges:
         owner = f"the loop {shown(name)}"
         return {"name": name, "out_node": name_in(pl, "demand_side_inlet_node_name", owner),
@@ -1018,13 +1081,12 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
                f"({equipment_names(bridges)})")
     if served != bridges:
         refuse(f"the loop serves other equipment beside a heat exchanger ({equipment_names(served)})")
-    behind = {other: loop for other, loop in objects(b, "PlantLoop").items()
-              if other != name and bridges & loop_equipment(b, loop, "plant")}
+    behind = {other for item in bridges for other in loops.holders.get(item, []) if other != name}
     if len(behind) != 1:
         refuse(f"{len(behind)} loops, not one, have its heat exchangers ({equipment_names(bridges)}) "
                "on their supply branches")
-    (other, loop), = behind.items()
-    supply = loop_equipment(b, loop, "plant")
+    other, = behind
+    loop, supply = loops.fields[other], loops.equipment(other, "plant")
     if supply != bridges:
         refuse(f"the supply branches of {shown(other)} hold {equipment_names(supply)}, and not "
                f"exactly its heat exchangers ({equipment_names(bridges)})")
@@ -1082,7 +1144,7 @@ def safe_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:80]
 
 
-def plant_nodes(b: dict) -> list[Loop]:
+def plant_nodes(b: dict, loops: PlantLoops | None = None) -> list[Loop]:
     """The chilled water, condenser and heating loops of the model, with their nodes and equipment.
 
     A chilled water loop is one whose supply branches hold a chiller, or one with such a name. A
@@ -1095,11 +1157,11 @@ def plant_nodes(b: dict) -> list[Loop]:
                 "sp_node": name_in(fields, setpoint, owner)}
 
     found = []
-    plant_loops = loop_objects(b, "PlantLoop")
-    supply = {name: loop_equipment(b, pl, "plant") for name, pl in plant_loops.items()}
-    chillers = {name: loop_chillers(b, equipment) for name, equipment in supply.items()}
-    bridges = set().union(*(decoupling(b, pl)[1] for name, pl in plant_loops.items() if chillers[name]))
-    for name, pl in plant_loops.items():
+    loops = loops or PlantLoops(b)
+    supply = {name: loops.equipment(name, "plant") for name in loops.fields}
+    chillers = {name: loops.chillers(name) for name in loops.fields}
+    bridges = set().union(*(loops.decoupling(name)[1] for name in loops.fields if chillers[name]))
+    for name, pl in loops.fields.items():
         owner = f"the loop {shown(name)}"
         if chillers[name] or (
                 name.startswith(("CoolSys", "CHW")) and "Demand" not in name
@@ -1109,11 +1171,11 @@ def plant_nodes(b: dict) -> list[Loop]:
                 loop.nodes = nodes(pl, "plant", "loop_temperature_setpoint_node_name", owner)
                 check_loop_chillers(name, chillers[name], supply[name])
             with loop.refusing("coils"):
-                loop.secondary = secondary_headers(b, name, pl)
+                loop.secondary = secondary_headers(loops, name)
         elif name.startswith(("HeatSys", "HW")) and "SWH" not in name:
             loop = Loop("hw", name, ("loop", "pumps"),
-                        machines=plant_side_component_names(b, pl, {"Boiler:HotWater"}),
-                        pumps=plant_side_component_names(b, pl, {
+                        machines=loops.supply_names(name, {"Boiler:HotWater"}),
+                        pumps=loops.supply_names(name, {
                             "Pump:VariableSpeed", "Pump:ConstantSpeed",
                             "HeaderedPumps:VariableSpeed", "HeaderedPumps:ConstantSpeed"}))
             with loop.refusing("loop"):
@@ -1122,7 +1184,7 @@ def plant_nodes(b: dict) -> list[Loop]:
                     raise Refused(
                         f"{owner} must have a boiler and a pump on its supply branches, and has "
                         f"{len(loop.machines)} and {len(loop.pumps)}")
-                check_loop_boilers(b, name, pl)
+                check_loop_boilers(loops, name)
             with loop.refusing("pumps"):
                 if not loop.pumps:
                     raise Refused(f"{owner} has no pump on its supply branches")
@@ -1140,14 +1202,25 @@ def plant_nodes(b: dict) -> list[Loop]:
                                f"the condenser loop {shown(name)}")
         found.append(loop)
     if not found:
+        unread = [f"{shown(name)} holds {equipment_names(held)}" for (_, name), held in unread_loops(loops, []).items()]
         raise Refused(
-            "the model has no loop that the harness reads: no PlantLoop with a chiller, none with a name that "
-            "begins with CoolSys, CHW, HeatSys or HW, and no CondenserLoop")
+            f"the model has no loop that the harness reads: no PlantLoop with a chiller of the type {READ_CHILLERS}, "
+            "none with a name that begins with CoolSys, CHW, HeatSys or HW, and no CondenserLoop"
+            + (f"; {'; '.join(unread[:MAX_NAMED])}" if unread else "")
+            + (f"; and {len(unread) - MAX_NAMED} more" if len(unread) > MAX_NAMED else ""))
     found.sort(key=lambda loop: ("chw", "tower", "hw").index(loop.kind))
     for loop in found:
         if sum(other.kind == loop.kind for other in found) > 1:
             loop.suffix = f"__{safe_name(loop.name)}"
     return found
+
+
+def unread_loops(loops: PlantLoops, plant: list[Loop]) -> dict[tuple[str, str], set[tuple[str, str]]]:
+    """The chillers and boilers of each PlantLoop that `plant` does not read for them, by (kind, name)."""
+    read = {(loop.kind, loop.name) for loop in plant}
+    held = {(kind, name): {item for item in loops.equipment(name, "plant") if item[0].startswith(types)}
+            for name in loops.fields for kind, types in SOURCE_TYPES.items() if (kind, name) not in read}
+    return {key: items for key, items in held.items() if items}
 
 
 def patch_plant(b: dict, plant: list[Loop], begin, end) -> dict:
@@ -1770,7 +1843,8 @@ def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool
 
     Returns the exit code of the run.
     """
-    plant = plant_nodes(b)
+    loops = PlantLoops(b)
+    plant = plant_nodes(b, loops)
     csv_path = out / "ep" / "eplusout.csv"
     timeline = None
     if any(loop.accepts(part) for loop in plant for part in loop.parts if part != "coils"):
@@ -1799,13 +1873,19 @@ def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool
         if rid in {"CHW-0007", "CHW-0009"}
     }
     of_kind = {kind: [loop for loop in plant if loop.kind == kind] for kind in ("chw", "hw", "tower")}
-    rules = {}
-    for fam in ("chw", "hw"):
-        if of_kind[fam]:
-            rules |= without_excluded(eligible_rules(families=(fam, "sys"), mapped=PLANT_MAPPED), skipped)
-    rules = {rid: rule for rid, rule in rules.items() if rid not in chiller_rules}
-    pump_rules = without_excluded(eligible_rules(families=("pmp",), mapped=PMP_MAPPED), skipped) \
-        if of_kind["hw"] else {}
+    unread = unread_loops(loops, plant)
+    of_family = {
+        fam: without_excluded(eligible_rules(families=(fam, "sys"), mapped=PLANT_MAPPED), skipped)
+        if of_kind[fam] or any(kind == fam for kind, _ in unread) else {} for fam in ("chw", "hw")}
+    all_pump_rules = without_excluded(eligible_rules(families=("pmp",), mapped=PMP_MAPPED), skipped) \
+        if of_family["hw"] else {}
+    for (kind, name), held in unread.items():
+        for rid in {**of_family[kind], **(chiller_rules if kind == "chw" else all_pump_rules)}:
+            skipped.add(UNREAD, rid, f"not read, it holds {equipment_names(held)}, and {UNREAD_REASONS[kind]}",
+                        f"the loop {shown(name)}")
+    rules = {rid: rule for fam in ("chw", "hw") if of_kind[fam] for rid, rule in of_family[fam].items()
+             if rid not in chiller_rules}
+    pump_rules = all_pump_rules if of_kind["hw"] else {}
     tower_rules = {
         rid: rule for rid, rule in
         eligible_rules(families=("tower",), mapped=TOWER_MAPPED).items()
@@ -2034,6 +2114,8 @@ def main() -> int:
         ap.error("missing pinned oce; fetch the pinned sources and run the gate first")
     if args.step_s < 60 or 3600 % args.step_s:
         ap.error("--step-s must be at least 60 and divide 3600 exactly")
+    if args.mode != "airloop" and (args.bias or args.faultmodel):
+        ap.error(f"--bias and --faultmodel apply to --mode airloop only, not to {args.mode}")
     if args.faultmodel and args.faultmodel[0] != "oa_temp_offset":
         ap.error("--faultmodel takes only the kind oa_temp_offset")
     STEP_S = args.step_s
@@ -2115,10 +2197,8 @@ def cli() -> None:
         code, reason = EXIT_REFUSED, f"refused, {short(error)}"
     except (HarnessError, OSError) as error:
         code, reason = EXIT_ERROR, short(error)
-    except Exception as error:  # a fault of the harness; Python would end with 1, which is a find
-        frame = traceback.extract_tb(error.__traceback__)[-1]
-        code = EXIT_ERROR
-        reason = short(f"{type(error).__name__} at {Path(frame.filename).name}:{frame.lineno}: {error}")
+    except Exception as error:
+        code, reason = EXIT_ERROR, fault(error)
     else:
         sys.exit(code)
     print(f"simharness: {reason}", file=sys.stderr)
