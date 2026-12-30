@@ -68,6 +68,26 @@ class Host:
         begin = answer.time if self.wrong == "waits from the time of the answer" else answer.arrived
         return begin + self.delay + 1
 
+    @staticmethod
+    def that_differ(messages: list[Message]) -> list[Message]:
+        """The answers that differ from the value that the host held when they arrived."""
+        held, found = None, []
+        for m in sorted(messages, key=lambda m: (m.arrived, not m.change)):
+            if not m.change and held is not None and m.value != held:
+                found.append(m)
+            held = m.value
+        return found
+
+    def renewal_goes_out(self, planned: float, messages: list[Message]) -> float:
+        """When a renewal that is planned for `planned` goes out. Each answer that differs from the
+        held value starts the wait again, until the renewal has gone out."""
+        out = planned
+        for answer in self.that_differ(messages):
+            if answer.arrived > out:
+                break
+            out = max(planned, self.renews_at(answer))
+        return out
+
     def in_time(self, m: Message) -> bool:
         kept = self.wrong in ("as merged", "a slow answer is never late")
         return m.arrived <= (m.time if kept else self.since(m)) + self.delay

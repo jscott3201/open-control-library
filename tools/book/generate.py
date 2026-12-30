@@ -29,7 +29,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.book import site_pages
-from tools.lint.catalog import ROW, applies_to
+from tools.lint.catalog import applies_to
 from tools.lint.registry import read_retired
 from tools.point_resolution import load_point_corpus, read_json_object
 
@@ -195,6 +195,43 @@ def yaml_list(v):
     return v if isinstance(v, list) else ([] if v is None else [v])
 
 
+# What ends a cell: a `|` with no backslash before it, or an even number of them.
+BAR = re.compile(r"(?<!\\)((?:\\\\)*)\|")
+
+
+def table_cell(value) -> str:
+    """A value as the text of one table cell, which a `|` or the end of its line would cut.
+
+    mdBook and the parser of the documentation site both show `\\|` as `|`, in code too. A value that
+    has it already stays as it is. After two backslashes the two read a `|` differently, so a `|`
+    with an even number before it gets one more.
+    """
+    lines = re.split(r"[\r\n]+", str(value))
+    text = lines[0] if len(lines) == 1 else " ".join(filter(None, map(str.strip, lines)))
+    return BAR.sub(r"\1\\|", text)
+
+
+def cells_in(line: str) -> int:
+    """How many cells a reader finds in a row that starts and ends with `|`."""
+    return len(BAR.findall(line)) - 1
+
+
+def table_row(values, columns: int, page: str) -> str:
+    """One row. A reader would never see a cell beyond the header, so such a row is refused."""
+    line = "| " + " | ".join(map(table_cell, values)) + " |"
+    if (found := cells_in(line)) != columns:
+        raise site_pages.SiteError(f"{page}: a table row has {found} cells, and its header has {columns}: {line[:200]}")
+    if re.search(r"[\r\n]", line):
+        raise site_pages.SiteError(f"{page}: a table row has a line break: {line[:200]}")
+    return line
+
+
+def table(header: str, rows, page: str) -> list[str]:
+    """The lines of a table. Every table that this script makes is written here."""
+    columns = cells_in(header)
+    return [header, "|" + "---|" * columns, *(table_row(row, columns, page) for row in rows)]
+
+
 def stamp_text(stamp: dict) -> str:
     score = stamp["mutants"]
     return (
@@ -229,9 +266,7 @@ def render_fault_page(
         ("Source", "; ".join(yaml_list(fm.get("source")))),
         ("Operating states", fm.get("operating_states", "")),
     ]
-    out.append("| | |\n|---|---|")
-    for k, v in rows:
-        out.append(f"| **{k}** | {v} |")
+    out += table("| | |", ((f"**{k}**", v) for k, v in rows), path)
     out.append("")
 
     if fm.get("preconditions"):
@@ -262,14 +297,12 @@ def render_fault_page(
     params = fm.get("params") or {}
     if params:
         out.append("**Parameters:**\n")
-        out.append("| Name | Default | Unit | CXF path | Description |\n|---|---|---|---|---|")
+        rows = []
         for name, spec in params.items():
             cxf = spec.get("cxf")
             cxf = ", ".join(f"`{c}`" for c in (cxf if isinstance(cxf, list) else [cxf]))
-            out.append(
-                f"| `{name}` | {spec.get('default')} | {spec.get('unit', '')} "
-                f"| {cxf} | {spec.get('description', '')} |"
-            )
+            rows.append((f"`{name}`", spec.get("default"), spec.get("unit", ""), cxf, spec.get("description", "")))
+        out += table("| Name | Default | Unit | CXF path | Description |", rows, path)
         out.append("")
         limited = {n: s for n, s in params.items() if "min" in s or "max" in s}
         if limited:
@@ -301,9 +334,8 @@ def render_fault_page(
             f"\n## Test Vectors\n\n{len(scenarios)} scenarios, "
             f"clock step {clock.get('step_s')} s over {clock.get('horizon_s')} s.\n"
         )
-        out.append("| Scenario | Description |\n|---|---|")
-        for s in scenarios:
-            out.append(f"| `{s.get('name')}` | {s.get('description', '')} |")
+        out += table("| Scenario | Description |",
+                     ((f"`{s.get('name')}`", s.get("description", "")) for s in scenarios), path)
         out.append("\n<details><summary>vectors.json</summary>\n")
         out.append("```json")
         out.append("".join(Page(path, json.JSONEncoder(indent=2).iterencode(vec), between=0).lines))
@@ -354,13 +386,10 @@ def build_points(point_corpus, book: Book):
         out = [f"# Point Dictionary: {family.upper()}\n"]
         if d.get("notes"):
             out.append(f"{d['notes']}\n")
-        out.append("| Point | Kind | Unit | Class | Derived | Provisional |\n|---|---|---|---|---|---|")
-        for p in pts:
-            out.append(
-                f"| [`{p['name']}`](#{p['name']}) | {p.get('kind')} | {p.get('unit')} "
-                f"| `{p['class']['ontology']}:{p['class']['name']}` | {'✓' if p.get('derivation') else ''} "
-                f"| {'✓' if p.get('provisional') else ''} |"
-            )
+        out += table("| Point | Kind | Unit | Class | Derived | Provisional |", (
+            (f"[`{p['name']}`](#{p['name']})", p.get("kind"), p.get("unit"),
+             f"`{p['class']['ontology']}:{p['class']['name']}`", "✓" if p.get("derivation") else "",
+             "✓" if p.get("provisional") else "") for p in pts), f"points/{family}.md")
         out.append("")
         for p in pts:
             out.append(f'\n## {p["name"]} {{#{p["name"]}}}\n')
@@ -414,20 +443,19 @@ def build_clusters(known: set, book: Book):
     for c in clusters:
         cid = c["id"]
         out.append(f"\n## {cid} — {c['name']} {{#{cid.lower()}}}\n")
-        out.append("| | |\n|---|---|")
-        out.append(f"| **Trigger** | {fault_link(c.get('trigger', ''), 0, known)} |")
         members = ", ".join(fault_link(m, 0, known) for m in c.get("members", []))
-        out.append(f"| **Members** | {members} |")
+        rows = [("**Trigger**", fault_link(c.get("trigger", ""), 0, known)), ("**Members**", members)]
         if c.get("playbook"):
             pb = c["playbook"]
             if (REPO / "playbooks" / f"{pb}.md").is_file():
-                out.append(f"| **Playbook** | [{pb}](playbooks/{pb}.md) |")
+                rows.append(("**Playbook**", f"[{pb}](playbooks/{pb}.md)"))
             else:
-                out.append(f"| **Playbook** | {pb} *(planned)* |")
+                rows.append(("**Playbook**", f"{pb} *(planned)*"))
         if c.get("prevalence"):
-            out.append(f"| **Prevalence** | {c['prevalence']} |")
+            rows.append(("**Prevalence**", c["prevalence"]))
         if c.get("energy_impact"):
-            out.append(f"| **Energy impact** | {c['energy_impact']} |")
+            rows.append(("**Energy impact**", c["energy_impact"]))
+        out += table("| | |", rows, "clusters.md")
         if c.get("description"):
             out.append(f"\n{c['description']}")
     book.write("clusters.md", "\n".join(out) + "\n")
@@ -445,7 +473,7 @@ def build_playbooks(known: set, book: Book):
             else:
                 link = fault_link(identifier, 1, known)
             links.append(link + label)
-        lines[number - 1] = ROW + " " + ", ".join(links) + " |"
+        lines[number - 1] = table_row(("**Applies to**", ", ".join(links)), 2, f"playbooks/{pfile.name}")
         book.write(f"playbooks/{pfile.name}", "\n".join(lines) + "\n")
         title = lines[0].lstrip("# ")
         names.append((pfile.stem, title))
@@ -468,10 +496,8 @@ def build_routines(book: Book):
              "generated deployment inventory remains empty.\n"),
              ("The 2021 Section 5 planning inventory is unchanged. These 2018 references "
              "do not establish 2021 coverage, a complete terminal controller, field "
-             "commissioning, or permission to write to equipment.\n"),
-             "| Routine | Source | Included behavior | Status |",
-             "|---|---|---|---|"]
-    pages = []
+             "commissioning, or permission to write to equipment.\n")]
+    pages, listed = [], []
     for row in rows:
         directory = safe_path(REPO, row["path"])
         target = f"routines/{row['id']}"
@@ -483,22 +509,24 @@ def build_routines(book: Book):
         out = [f"# {row['id']} — {row['name']}\n",
                ("> **Reference only. No deployment qualification.** Engine replay is "
                "software evidence, not commissioning or safe actuation evidence.\n"),
-               "| | |", "|---|---|",
-               f"| **Status** | {row['status']} |",
-               f"| **Verification** | {stamp_text(fm['verified'])} |",
-               "| **Authoring source** | [graph.oce](graph.oce) |",
-               f"| **Source baseline** | {fm['standard']} |",
-               f"| **Included clauses** | {fm['g36']} |",
-               "| **Execution profile** | Algebraic, scalar, Open Control Engine reference replay |",
-               "| **Deployment inventory** | Not listed |", "",
-               "## Typed boundary\n", "| Port | Direction | Type / unit |",
-               "|---|---|---|"]
+               *table("| | |", [
+                   ("**Status**", row["status"]),
+                   ("**Verification**", stamp_text(fm["verified"])),
+                   ("**Authoring source**", "[graph.oce](graph.oce)"),
+                   ("**Source baseline**", fm["standard"]),
+                   ("**Included clauses**", fm["g36"]),
+                   ("**Execution profile**", "Algebraic, scalar, Open Control Engine reference replay"),
+                   ("**Deployment inventory**", "Not listed"),
+               ], f"{target}/index.md"), "",
+               "## Typed boundary\n"]
+        ports = []
         for direction in ("inputs", "outputs"):
             for name, spec in ref[direction].items():
                 detail = spec["type"] + (f" / {spec['unit']}" if "unit" in spec else "")
                 if "enum" in spec:
                     detail += "; " + ", ".join(f"{code} {member}" for member, code in spec["enum"].items())
-                out.append(f"| `{name}` | {direction[:-1]} | {detail} |")
+                ports.append((f"`{name}`", direction[:-1], detail))
+        out += table("| Port | Direction | Type / unit |", ports, f"{target}/index.md")
         out.append("")
         out.append(re.sub(r"!\[([^\[\]]*)\]\(overview\.svg\)", r"[![\1](overview.svg)](overview.svg)", body))
         # Keep canonical relative links valid by preserving each bundle as a directory.
@@ -512,9 +540,9 @@ def build_routines(book: Book):
             else:
                 book.copy(f"{target}/{artifact}", source)
         book.write(f"{target}/index.md", "\n".join(out) + "\n")
-        index.append(f"| [{row['name']}]({row['id']}/index.md) | {fm['standard']} | "
-                     f"{fm['g36']} | reference |")
+        listed.append((f"[{row['name']}]({row['id']}/index.md)", fm["standard"], fm["g36"], "reference"))
         pages.append((row["id"], row["name"]))
+    index += table("| Routine | Source | Included behavior | Status |", listed, "routines/index.md")
     guide = text_of(REPO / "routines/README.md")
     index.append("## Reference replay\n" + guide.split("## Reference replay\n", 1)[1].replace("../Handoff.md", "../handoff.md"))
     book.write("routines/index.md", "\n".join(index) + "\n")
@@ -532,7 +560,7 @@ def read_fault_aliases(root: Path) -> dict:
 
 def build_retired(entries, book: Book) -> list[str]:
     """Write a page at each retired id's old address and return the table for the code map."""
-    lines = ["\n## Retired ids\n", "| Retired ID | Since release | Replaced by |", "|---|---|---|"]
+    rows = []
     for entry in entries:
         old, since = entry["id"], entry["retired_in"]
         family = old.split("-")[0].lower()
@@ -544,8 +572,8 @@ def build_retired(entries, book: Book) -> list[str]:
             f"<body>{old} is retired since release {since}. It is replaced by {html}.</body></html>\n",
         )
         links = ", ".join(f"[{new}](faults/{page}.md)" for new, page in pages.items())
-        lines.append(f"| {old} | {since} | {links} |")
-    return lines
+        rows.append((old, since, links))
+    return ["\n## Retired ids\n", *table("| Retired ID | Since release | Replaced by |", rows, "registry.md")]
 
 
 RELEASED_REGISTRY = "https://jscott3201.github.io/open-control-library/registry.html"
@@ -669,15 +697,10 @@ def make_book() -> tuple[Book, str]:
     reg = ["# Fault Code Map\n",
            ("One row per rule, from [`registry.json`](https://github.com/"
            "jscott3201/open-control-library/blob/main/registry.json). "
-           "`Legacy ID` is the rule's pre-renumbering code.\n"),
-           "| ID | Name | Family | Method | Status | Legacy ID |",
-           "|---|---|---|---|---|---|"]
-    for r in faults:
-        fam = r["equipment"]
-        reg.append(
-            f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
-            f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
-        )
+           "`Legacy ID` is the rule's pre-renumbering code.\n")]
+    reg += table("| ID | Name | Family | Method | Status | Legacy ID |", (
+        (f"[{r['id']}](faults/{r['equipment']}/{r['id']}.md)", r["name"], r["equipment"].upper(),
+         r["method"], r["status"], ", ".join(legacy.get(r["id"], [])) or "—") for r in faults), "registry.md")
     site_pages.Now.at = "retired-ids.json"
     reg += build_retired(read_retired(REPO), book)
     book.write("registry.md", "\n".join(reg) + "\n")
