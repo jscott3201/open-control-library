@@ -35,13 +35,21 @@ cp "$model" "$building/building.idf"
 cp "$weather" "$building/"
 "$energyplus/ConvertInputFormat" "$building/building.idf"
 
-# One RunPeriod in plant mode at 60 s. Exit code 1 of the harness is a rule with an alarm. It is
-# expected for July, where CHW-0009 finds real cycling of a chiller (see its card). A refused input
-# ends with 1 as well, and then `expect` finds none of its lines.
+# One RunPeriod in plant mode at 60 s. The harness ends with 1 when a rule has an alarm. That is
+# expected for July, where CHW-0009 finds real cycling of a chiller (see its card). Any other code
+# fails this script: 2 is an error, and 3 says that a loop was refused, so a part of the rules was not
+# replayed (README.md, "Exit codes").
 simulate() { # <name> <first day> <last day>
+  local code=0
   ENERGYPLUS_PATH=$energyplus python3 tools/simharness/harness.py run --mode plant --step-s 60 \
-    --building "$building" --begin "$2" --end "$3" --out "$out/$1" > "$out/$1.log" 2>&1 ||
-    [ $? -eq 1 ]
+    --building "$building" --begin "$2" --end "$3" --out "$out/$1" > "$out/$1.log" 2>&1 || code=$?
+  case $code in
+    0 | 1) ;;
+    *)
+      echo "the $1 run of the harness ended with exit code $code ($out/$1.log)" >&2
+      return 1
+      ;;
+  esac
 }
 
 # Fails when one of the lines is not in the log of the run, and then prints what the run says.

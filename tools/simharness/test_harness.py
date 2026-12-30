@@ -593,17 +593,14 @@ class PlantRun(unittest.TestCase):
               redirect_stdout(printed), redirect_stderr(printed)):
             try:
                 harness.cli()
-                self.code = 0
             except SystemExit as ended:
                 self.code = ended.code
-        if isinstance(self.code, str):
-            self.code = printed.write(f"{self.code}\n") and 1
         return printed.getvalue()
 
     def refused_run(self, reason, *args, **kwargs):
         """The command ends as refused, and says why in one line that a terminal can show."""
         printed = self.run_command(*args, **kwargs)
-        self.assertEqual(self.code, 1, printed)
+        self.assertEqual(self.code, harness.EXIT_REFUSED, printed)
         self.assertNotIn("Traceback", printed)
         self.assertRegex(printed, reason)
         self.assertLess(max(map(len, printed.splitlines())), 1200)
@@ -1317,11 +1314,12 @@ class RefusedByLoopTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def run_day(self, model, mode="plant", columns={}, sizing="", results={}):
+    def run_day(self, model, mode="plant", columns={}, sizing="", results={}, arguments=()):
         """`cli` over one day; EnergyPlus and the verifier are stand-ins.
 
         `columns` gives (name, variable) another value than `VALUES`, `sizing` adds to the sizing
-        results, and `results` gives a replay another receipt than "pass". Returns the replays.
+        results, `results` gives a replay another receipt than "pass", and `arguments` are more of the command.
+        Returns the replays.
         """
         (self.folder / "building.epjson").write_text(json.dumps(model))
         (self.folder / "weather.epw").touch()
@@ -1352,7 +1350,7 @@ class RefusedByLoopTests(unittest.TestCase):
             return subprocess.CompletedProcess(args, int(name != "pass"), json.dumps(replayed(name)).encode(), b"")
 
         argv = ["harness", "run", "--building", str(self.folder), "--out", str(self.folder / "out"),
-                "--mode", mode, "--begin", "7-6", "--end", "7-6"]
+                "--mode", mode, "--begin", "7-6", "--end", "7-6", *arguments]
         printed = io.StringIO()
         states = {"AHU-0037": harness.ALL_OS}  # the harness cannot parse those of this card
         with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
@@ -1362,7 +1360,6 @@ class RefusedByLoopTests(unittest.TestCase):
               redirect_stdout(printed), redirect_stderr(printed)):
             try:
                 harness.cli()
-                self.code = 0
             except SystemExit as ended:
                 self.code = ended.code
         self.printed = printed.getvalue()
@@ -1430,7 +1427,7 @@ class RefusedByLoopTests(unittest.TestCase):
                 cases = self.run_day(*arguments)
                 everything = self.CHILLED | self.HEATING | self.PUMPS | self.TOWER
                 self.assertEqual(cases, everything - set().union(*refused.values()))
-                self.assertEqual(self.code, 1)
+                self.assertEqual(self.code, harness.EXIT_REFUSED)
                 found, last = self.not_replayed()
                 self.assertEqual(found, {place: self.rules(cases) for place, cases in refused.items()})
                 self.assertRegex(last, rf": {sum(map(len, found.values()))} refused, \d+ excluded$")
@@ -1454,7 +1451,7 @@ class RefusedByLoopTests(unittest.TestCase):
             self.assertEqual(case["scenarios"][0]["inputs"]["Chiller_Load_Sensor"], load)
         # One of the two refused leaves the other.
         cases = self.run_day(model, columns={("Process chiller", "Chiller Part Load Ratio"): "nan"})
-        self.assertEqual((cases & second, self.code), (set(), 1))
+        self.assertEqual((cases & second, self.code), (set(), harness.EXIT_REFUSED))
         self.assertLessEqual({"CHW-0004__coolsys1", "CHW-0007__c"}, cases)
         self.assertEqual(self.not_replayed()[0], {"the loop 'Process'": self.rules(second)})
 
@@ -1470,7 +1467,7 @@ class RefusedByLoopTests(unittest.TestCase):
         ]:
             with self.subTest(case):
                 self.assertEqual(self.run_day(model, "airloop", columns), first)
-                self.assertEqual(self.code, 1)
+                self.assertEqual(self.code, harness.EXIT_REFUSED)
                 self.assertEqual(list(self.not_replayed()[0]), ["the air loop 'VAV 2'"])
                 self.assertLessEqual(self.rules(first), self.not_replayed()[0]["the air loop 'VAV 2'"])
 
@@ -1481,13 +1478,192 @@ class RefusedByLoopTests(unittest.TestCase):
         for model, mode in [(plant, "plant"), (air, "airloop"), ({}, "plant"), ({}, "airloop")]:
             with self.subTest(mode, model=sorted(model)[:1]):
                 self.assertEqual((self.run_day(model, mode), self.ran), (set(), []))
-                self.assertNotEqual(self.code, 0)
+                self.assertEqual(self.code, harness.EXIT_REFUSED)
+
+    def test_an_error_comes_before_a_find_and_a_find_before_a_refusal(self):
+        heat = ("e", "System Node Temperature")
+        cool = [("c", "Chiller Evaporator Outlet Temperature"), heat]
+        air = ("r2", "System Node Temperature")
+        for model, mode, bad, second, third in [
+                (self.PLANT, "plant", heat, "CHW-0004", "CHW-0009__c"),
+                (self.AIR, "airloop", air, "AHU-0002__VAV_1", "AHU-0003__VAV_1")]:
+            for refused, results, code in [
+                (False, {}, 0),
+                (False, {second: "fail"}, 1),
+                (False, {second: "malformed"}, 2),
+                (False, {second: "malformed", third: "fail"}, 2),
+                (False, {second: "fail", third: "malformed"}, 2),
+                (True, {}, 3),
+                (True, {second: "fail"}, 1),
+                (True, {second: "no_data"}, 2),
+                (True, {second: "malformed", third: "fail"}, 2),
+            ]:
+                with self.subTest(mode, refused=refused, results=results):
+                    cases = self.run_day(model, mode, {bad: "nan"} if refused else {}, results=results)
+                    self.assertLessEqual({second, third}, cases)
+                    self.assertEqual(self.code, code, self.printed)
+                    if mode == "plant":
+                        self.assertEqual("verification failed" in self.printed, bool(results))
+        # All that the run could replay is refused: no case is left, and that is no error.
+        plant = ModelTests.changed(self.PLANT, ("CondenserLoop",), None)
+        pumps = ("p", "Pump Electricity Rate")
+        self.assertEqual(self.run_day(plant, columns=dict.fromkeys([*cool, pumps], "nan")), set())
+        self.assertEqual(self.code, 3)
+
+    def test_a_run_without_a_window_to_judge_is_an_error(self):
+        # The condenser loop alone, whose tower never runs: no loop is refused, and no case is left.
+        model = ModelTests.changed(self.PLANT, ("PlantLoop",), {})
+        self.assertEqual(self.run_day(model, columns={("t", "Cooling Tower Fan Electricity Rate"): 0.0}), set())
+        self.assertEqual(self.code, 2)
+        self.assertIn("No evaluable windows", self.printed)
 
     def test_two_names_that_give_one_folder_and_a_name_with_a_path_are_kept_apart(self):
         model = json.loads(json.dumps(self.AIR).replace("VAV 1", "../../a b").replace("VAV 2", "../../a_b"))
         cases = self.run_day(model, "airloop")
         self.assertEqual({case.split("__")[1] for case in cases}, {".._.._a_b", ".._.._a_b_2"})
         self.assertEqual({path.name for path in self.folder.iterdir()}, {"building.epjson", "weather.epw", "out"})
+
+
+class ExitCodeTests(unittest.TestCase):
+    """What ends a run before a replay: 3 for an input that is refused, 2 for all else."""
+
+    ENERGYPLUS = """#!/bin/sh
+while [ $# -gt 0 ]; do [ "$1" = -d ] && folder=$2; shift; done
+mkdir -p "$folder"
+{body}
+"""
+
+    def setUp(self):
+        self.addCleanup(setattr, harness, "STEP_S", harness.STEP_S)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.building = self.folder / "building"
+        self.building.mkdir()
+        self.model = self.building / "building.epjson"
+        self.model.write_text(json.dumps(ModelTests.PLANT))
+        self.weather = self.building / "weather.epw"
+        self.weather.touch()
+
+    def end(self, *arguments, energyplus=None, mode="plant"):
+        """The exit code of the command and what it prints; EnergyPlus is the shell script `energyplus`."""
+        environment = {"PATH": "/usr/bin:/bin"}
+        if energyplus is not None:
+            program = self.folder / "energyplus"
+            program.write_text(self.ENERGYPLUS.replace("{body}", energyplus))
+            program.chmod(0o755)
+            environment["ENERGYPLUS_PATH"] = str(self.folder)
+        argv = ["harness", "run", "--building", str(self.building), "--out", str(self.folder / "out"),
+                "--mode", mode, "--begin", "7-6", "--end", "7-6", *arguments]
+        printed = io.StringIO()
+        with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
+              mock.patch.dict(harness.os.environ, environment, clear=True),
+              redirect_stdout(printed), redirect_stderr(printed), self.assertRaises(SystemExit) as ended):
+            harness.cli()
+        self.assertNotIn("Traceback", printed.getvalue())
+        return ended.exception.code, printed.getvalue()
+
+    def test_the_codes_are_those_of_the_readme(self):
+        self.assertEqual((harness.EXIT_FAILED, harness.EXIT_ERROR, harness.EXIT_REFUSED), (1, 2, 3))
+        text = (harness.REPO / "tools/simharness/README.md").read_text()
+        section = text.split("### Exit codes\n")[1].split("\n### ")[0]
+        self.assertEqual(re.findall(r"^\| (\d) \|", section, re.M), ["2", "1", "3", "0"])
+
+    def test_no_energyplus_and_an_energyplus_without_a_csv_are_errors(self):
+        code, printed = self.end()
+        self.assertEqual(code, 2, printed)
+        self.assertIn("simharness: set ENERGYPLUS_PATH", printed)
+        old = self.folder / "out/ep/eplusout.csv"
+        for body, reason in [
+            ("echo no licence >&2", "produced no CSV; .*no licence"),
+            ('echo Date/Time > "$folder/eplusout.csv"; exit 1', "ended with exit status 1"),
+            ("printf '\\377' >&2", "produced no CSV"),
+        ]:
+            with self.subTest(reason):
+                old.parent.mkdir(parents=True, exist_ok=True)
+                old.write_text("the output of an earlier run\n")
+                old.with_suffix(".eio").write_text("its sizing results\n")
+                code, printed = self.end(energyplus=body)
+                self.assertEqual(code, 2, printed)
+                self.assertRegex(printed, f"simharness: EnergyPlus {reason}")
+                self.assertFalse(old.with_suffix(".eio").exists())
+        (self.folder / "energyplus").unlink()
+        with mock.patch.object(self, "ENERGYPLUS", "not a program"):
+            code, printed = self.end(energyplus="")
+        self.assertEqual(code, 2, printed)
+
+    def test_an_output_that_is_refused_whole_is_a_refusal(self):
+        for mode, model in (("plant", ModelTests.PLANT), ("airloop", RefusedByLoopTests.AIR)):
+            with self.subTest(mode):
+                self.model.write_text(json.dumps(model))
+                code, printed = self.end(energyplus='echo Date/Time > "$folder/eplusout.csv"', mode=mode)
+                self.assertEqual(code, 3, printed)
+                self.assertRegex(printed, r"simharness: refused, .*not enough rows")
+
+    def test_a_model_that_is_refused_whole_is_a_refusal(self):
+        for text in ("{", "[]", "{}", "\udcff", "[" * 100_000):
+            with self.subTest(text[:3]):
+                self.model.write_text(text, errors="surrogateescape")
+                code, printed = self.end()
+                self.assertEqual(code, 3, printed)
+                self.assertIn("simharness: refused, ", printed)
+
+    def test_a_missing_file_and_a_wrong_argument_are_errors(self):
+        for arguments, reason in [
+            (["--begin", "7"], "'7' is no day as M-D"),
+            (["--begin", "13-1"], "'13-1' is no day as M-D"),
+            (["--end", "2-30"], "'2-30' is no day as M-D"),
+            (["--end", "a-b"], "'a-b' is no day as M-D"),
+            (["--bias", "Point"], "'Point' is no name with a number"),
+            (["--bias", "=1"], "'=1' is no name with a number"),
+            (["--bias", "Point=nan"], "'Point=nan' is no name with a number"),
+            (["--faultmodel", "fan=1"], "takes only the kind oa_temp_offset"),
+        ]:
+            with self.subTest(arguments):
+                code, printed = self.end(*arguments)
+                self.assertEqual(code, 2, printed)
+                self.assertIn(reason, printed)
+        for path, name in ((self.weather, "*.epw"), (self.model, "*.epJSON")):
+            path.unlink()
+            code, printed = self.end()
+            self.assertEqual(code, 2, printed)
+            self.assertIn(f"holds no {name}", printed)
+
+    def test_a_fault_of_the_harness_is_an_error_and_not_a_find(self):
+        for error, reason in [
+            (KeyError("a\nb"), r"^simharness: KeyError at test_harness\.py:\d+: '"),
+            (ValueError("odd"), r"^simharness: ValueError at .*: odd$"),
+            (PermissionError(13, "Permission denied", "x"), r"^simharness: .*Permission denied"),
+        ]:
+            def fault(*_):
+                raise error
+
+            with self.subTest(type(error).__name__), mock.patch.object(harness, "read_model", fault):
+                code, printed = self.end()
+                self.assertEqual(code, 2, printed)
+                self.assertRegex(printed, re.compile(reason, re.M))
+                self.assertEqual(len(printed.splitlines()), 1)
+
+    def test_the_states_of_a_card_that_are_not_understood_are_an_error(self):
+        card = self.folder / "card.md"
+        card.write_text("---\noperating_states: some of them\n---\n")
+        with self.assertRaisesRegex(harness.HarnessError, "X-1: operating_states unparseable"):
+            harness.rule_os_set("X-1", card)
+
+    def test_the_quoted_campaign_accepts_a_find_and_no_other_code(self):
+        script = (harness.REPO / "tools/simharness/quoted_run.sh").read_text()
+        simulate = re.search(r"^simulate\(\).*?^}$", script, re.M | re.S)[0]
+        python = self.folder / "python3"
+        python.write_text('#!/bin/sh\nexit "$ENDS_WITH"\n')
+        python.chmod(0o755)
+        for code, accepted in ((0, True), (1, True), (2, False), (3, False), (127, False)):
+            with self.subTest(code):
+                ended = subprocess.run(
+                    ["bash", "-euc", f"{simulate}\nsimulate july 7-6 7-12"], capture_output=True, text=True,
+                    env={"PATH": f"{self.folder}:/usr/bin:/bin", "ENDS_WITH": str(code), "out": str(self.folder),
+                         "energyplus": "x", "building": "y"})
+                self.assertEqual(ended.returncode == 0, accepted)
+                self.assertEqual(f"ended with exit code {code}" in ended.stderr, not accepted)
 
 
 class ChilledWaterLoopMembershipTests(unittest.TestCase):

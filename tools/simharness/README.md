@@ -54,7 +54,24 @@ model above 64 MiB.
 
 Each generated directory holds the emitted subject and one scenario. The harness runs
 `target/gate/oce-tools/bin/oce` built by the gate at `ENGINE_PIN`, records each receipt
-or refusal in `verify.log`, and exits nonzero on any failure or unevaluated run.
+or refusal in `verify.log`, and prints which rules it did not replay.
+
+### Exit codes
+
+A run can have more than one of these. The first that holds, in the order of the table, is
+the exit code.
+
+| Code | Meaning |
+| --- | --- |
+| 2 | An error: a wrong argument, a missing file, no `ENERGYPLUS_PATH`, an EnergyPlus that fails or leaves no CSV, a replay that the engine refuses or that has no data, no window to judge at all, or a fault of the harness itself. |
+| 1 | A replayed rule has an alarm: a false positive, or a detection with `--bias` or `--faultmodel`. |
+| 3 | The harness refused a loop, or the whole model or output, and no rule that it did replay has an alarm. The last lines name the rules that were not replayed, or the last line gives the reason for the whole. |
+| 0 | The harness refused nothing, and no rule that it replayed has an alarm. |
+
+So a run that refused something never ends with 0, and 1 does not say that all was replayed:
+read the report at the end. Rules that the harness leaves out by design, and rules whose
+operating state does not occur in the period, are in that report too. They change no exit code
+as long as another rule was replayed.
 
 ## Point mapping (packaged VAV)
 

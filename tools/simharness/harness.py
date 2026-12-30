@@ -34,7 +34,7 @@ apply to any conclusion drawn from proxied points.
 """
 
 from __future__ import annotations
-import argparse, csv, json, math, os, re, shutil, subprocess, sys
+import argparse, csv, json, math, os, re, shutil, subprocess, sys, traceback
 from array import array
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -55,6 +55,19 @@ STEP_S = 300           # configured by --step-s and written into the epJSON
 FAN_ON_W = 50.0
 ROUND = 3
 OCE = REPO / "target/gate/oce-tools/bin/oce"
+
+
+# How a run ends. An error comes before a found failure, and that before a refusal, because a run
+# can have all three. A run that replayed only a part of the rules never ends with 0.
+EXIT_FAILED, EXIT_ERROR, EXIT_REFUSED = 1, 2, 3
+
+
+class Refused(ValueError):
+    """An input that the harness cannot judge: a model, an output or a sizing result."""
+
+
+class HarnessError(Exception):
+    """The harness cannot do its work, whatever the input is."""
 
 
 def shown(value) -> str:
@@ -133,7 +146,7 @@ MAX_MODEL_BYTES = 1 << 26
 def check_size(path: Path, limit: int) -> None:
     size = path.stat().st_size
     if size > limit:
-        raise ValueError(f"{path}: {size} bytes, above the limit of {limit}")
+        raise Refused(f"{path}: {size} bytes, above the limit of {limit}")
 
 
 def read_lines(path: Path):
@@ -142,7 +155,7 @@ def read_lines(path: Path):
     with open(path, errors="replace", newline="") as f:
         while line := f.readline(MAX_LINE_CHARS + 1):
             if len(line) > MAX_LINE_CHARS:
-                raise ValueError(f"{path}: a line is longer than {MAX_LINE_CHARS} characters")
+                raise Refused(f"{path}: a line is longer than {MAX_LINE_CHARS} characters")
             yield line
 
 
@@ -155,7 +168,7 @@ def read_rows(csv_path: Path):
     def whole_lines():
         for line in read_lines(csv_path):
             if not line.endswith("\n"):
-                raise ValueError(
+                raise Refused(
                     f"{csv_path}: the file ends inside its last row, so a value can be cut off; "
                     "run EnergyPlus again")
             yield line
@@ -163,7 +176,7 @@ def read_rows(csv_path: Path):
     try:
         yield from csv.reader(whole_lines())
     except csv.Error as error:
-        raise ValueError(f"{csv_path}: not readable as CSV: {error}") from error
+        raise Refused(f"{csv_path}: not readable as CSV: {error}") from error
 
 
 def read_model(path: Path) -> dict:
@@ -172,11 +185,11 @@ def read_model(path: Path) -> dict:
     try:
         model = json.loads(path.read_bytes())
     except RecursionError:
-        raise ValueError(f"{path}: nested too deeply for a model") from None
+        raise Refused(f"{path}: nested too deeply for a model") from None
     except ValueError as error:
-        raise ValueError(f"{path}: not readable as JSON: {error}") from error
+        raise Refused(f"{path}: not readable as JSON: {error}") from error
     if not isinstance(model, dict):
-        raise ValueError(f"{path}: not an epJSON model")
+        raise Refused(f"{path}: not an epJSON model")
     return model
 
 
@@ -184,7 +197,7 @@ def objects(b: dict, kind: str) -> dict[str, dict]:
     """The objects of one type in the model, by name."""
     found = b.get(kind, {})
     if not isinstance(found, dict) or not all(isinstance(fields, dict) for fields in found.values()):
-        raise ValueError(f"the {kind} of the model is not a set of named objects")
+        raise Refused(f"the {kind} of the model is not a set of named objects")
     return found
 
 
@@ -194,7 +207,7 @@ MAX_LOOPS = 500
 def loop_objects(b: dict, kind: str) -> dict[str, dict]:
     loops = objects(b, kind)
     if len(loops) > MAX_LOOPS:
-        raise ValueError(f"the model has {len(loops)} objects {kind}, above the limit of {MAX_LOOPS}")
+        raise Refused(f"the model has {len(loops)} objects {kind}, above the limit of {MAX_LOOPS}")
     return loops
 
 
@@ -202,7 +215,7 @@ def name_in(fields: dict, field: str, owner: str) -> str:
     """The name, such as that of a node, that an object of the model gives in one field."""
     name = fields.get(field)
     if not isinstance(name, str) or not name.strip():
-        raise ValueError(f"{owner} has no {field} in the model")
+        raise Refused(f"{owner} has no {field} in the model")
     return name
 
 
@@ -210,7 +223,7 @@ def list_in(fields: dict, field: str, owner: str) -> list[dict]:
     """The entries of a list in an object of the model."""
     entries = fields.get(field, [])
     if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
-        raise ValueError(f"the {field} of {owner} is not a list of entries in the model")
+        raise Refused(f"the {field} of {owner} is not a list of entries in the model")
     return entries
 
 
@@ -275,7 +288,7 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
         date_time = row[0] if row else ""
         stamp = time_stamp(date_time, begin, crosses_year)
         if stamp is None:
-            raise ValueError(f"{csv_path}: cannot parse EnergyPlus Date/Time {shown(date_time)}")
+            raise Refused(f"{csv_path}: cannot parse EnergyPlus Date/Time {shown(date_time)}")
         text = date_time.strip()
         if before is None or starts_a_period(before, stamp):
             first = first or stamp
@@ -290,24 +303,24 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
             period.samples += 1
         before = stamp
     if samples < 2:
-        raise ValueError(f"{csv_path}: not enough rows to establish cadence")
+        raise Refused(f"{csv_path}: not enough rows to establish cadence")
     if periods > 1:
         more = f"; and {periods - len(named)} more" if periods > len(named) else ""
-        raise ValueError(
+        raise Refused(
             f"{csv_path}: the output holds {periods} periods, and the harness reads one only: "
             f"{'; '.join(map(str, named))}{more}. EnergyPlus runs each design day of the "
             "model as a period of its own where SimulationControl asks for the sizing periods")
     if broken:
         number, delta = broken
         reason = "environment/date reset" if delta <= 0 else "cadence mismatch"
-        raise ValueError(
+        raise Refused(
             f"{csv_path}: {reason} at data row {number}: delta={delta}s, expected {STEP_S}s; "
             "do not reuse this CSV for timer-based replay"
         )
     expected_first = period_start + timedelta(seconds=STEP_S)
     expected_samples = int((period_end - period_start).total_seconds()) // STEP_S
     if first != expected_first or before != period_end or samples != expected_samples:
-        raise ValueError(
+        raise Refused(
             f"{csv_path}: observed period does not match requested "
             f"{begin[0]}-{begin[1]}..{end[0]}-{end[1]} at {STEP_S}s: {period}; "
             f"expected first={expected_first.isoformat()}, "
@@ -351,7 +364,7 @@ def verify_cases(dirs: list[Path], log_path: Path,
     if not dirs:
         log_path.write_text("No evaluable windows; no scenarios ran.\n")
         print("No evaluable windows; no scenarios ran.", file=sys.stderr)
-        return {}, 2
+        return {}, EXIT_ERROR
     exit_code = 0
     with log_path.open("w") as log:
         for directory in dirs:
@@ -374,13 +387,20 @@ def verify_cases(dirs: list[Path], log_path: Path,
             uncounted = directory.name in not_counted
             print(f"{directory.name}: {status.upper()}{' (not counted)' if uncounted else ''}")
             if status != "pass" and not (uncounted and status == "fail"):
-                exit_code = max(exit_code, 1 if status == "fail" else 2)
+                exit_code = max(exit_code, EXIT_FAILED if status == "fail" else EXIT_ERROR)
     return outcomes, exit_code
 
 
 # What the harness reads of every air loop, and how a refusal names it.
 AIR_LOOP_PARTS = {"sat_node": "supply air node", "rat_node": "return air node",
                   "mat_node": "outdoor air controller with a mixed air node", "fan": "Fan:VariableVolume"}
+
+
+def run_exit_code(outcomes: dict[str, str], verified: int, skipped: NotReplayed) -> int:
+    """The exit code of a run whose replays gave `outcomes` and the code `verified`."""
+    if skipped.of_kind(REFUSED) and (not outcomes or not verified):
+        return EXIT_REFUSED
+    return verified
 
 
 def loop_nodes(b: dict) -> dict:
@@ -397,7 +417,7 @@ def loop_nodes(b: dict) -> dict:
             else loop.get("supply_side_inlet_node_names"),
         }
     if not loops:
-        raise ValueError("the model has no AirLoopHVAC, so there is no air loop to read")
+        raise Refused("the model has no AirLoopHVAC, so there is no air loop to read")
     for name, oa in objects(b, "Controller:OutdoorAir").items():
         loop = next((l for l in loops if name.startswith(l)), None)
         if loop:
@@ -420,7 +440,7 @@ def loop_nodes(b: dict) -> dict:
         try:
             for part, what in AIR_LOOP_PARTS.items():
                 name_in({what: loop.get(part)}, what, f"the air loop {shown(name)}")
-        except ValueError as error:
+        except Refused as error:
             loop["refused"] = short(error)
     return loops
 
@@ -456,14 +476,17 @@ def patch(b: dict, loops: dict, begin=(7, 6), end=(7, 12)) -> dict:
 def run_energyplus(epjson: Path, epw: Path, outdir: Path) -> Path:
     ep = os.environ.get("ENERGYPLUS_PATH")
     if not ep:
-        sys.exit("set ENERGYPLUS_PATH to the EnergyPlus install dir")
+        raise HarnessError("set ENERGYPLUS_PATH to the EnergyPlus install dir")
     exe = Path(ep) / "energyplus"
-    r = subprocess.run([str(exe), "-w", str(epw), "-d", str(outdir), "-r",
-                        str(epjson)], capture_output=True, text=True)
     csv_out = outdir / "eplusout.csv"
-    if not csv_out.is_file():
-        sys.exit(f"EnergyPlus produced no CSV; tail of stderr:\n{r.stderr[-2000:]}"
-                 f"\nsee {outdir}/eplusout.err")
+    for old in (csv_out, outdir / "eplusout.eio"):
+        old.unlink(missing_ok=True)  # the output of an earlier run is none of this one
+    r = subprocess.run([str(exe), "-w", str(epw), "-d", str(outdir), "-r",
+                        str(epjson)], capture_output=True, text=True, errors="replace")
+    if r.returncode or not csv_out.is_file():
+        what = f"ended with exit status {r.returncode}" if r.returncode else "produced no CSV"
+        said = " ".join(r.stderr[-600:].split())
+        raise HarnessError(f"EnergyPlus {what}; see {outdir}/eplusout.err; the end of its messages: {said}")
     return csv_out
 
 # ------------------------------------------------------------- extract
@@ -550,7 +573,7 @@ class Output:
                 columns.append((i, name, values, *endings[ending]))
         for number, row in enumerate(rows, 1):
             if len(row) > len(header):
-                raise ValueError(
+                raise Refused(
                     f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
             for i, name, values, unit, low, high in columns:
                 if name in self.problems:
@@ -574,12 +597,12 @@ class Output:
         name = column_name(key, variable)
         found = self.columns.get(name, [])
         if len(found) != 1:
-            raise ValueError(
+            raise Refused(
                 f"the EnergyPlus output has {len(found)} columns, not one, for the {variable} "
                 f"[{VARIABLES[variable][0]}] of {shown(key)} at each time step"
                 + ("" if found else "; an output of an older harness can lack it: run it again without --reuse"))
         if name in self.problems:
-            raise ValueError(f"the {variable} of {shown(key)} {self.problems[name]}")
+            raise Refused(f"the {variable} of {shown(key)} {self.problems[name]}")
         return found[0].tolist()
 
     def series(self, key: str, variable: str, scale: float = 1.0) -> list[float]:
@@ -612,7 +635,7 @@ def extract(csv_path: Path, loops: dict) -> dict:
             continue
         try:
             out[lp] = air_loop_points(output, lp, n)
-        except ValueError as error:
+        except Refused as error:
             n["refused"] = short(error)
     return out
 
@@ -672,8 +695,8 @@ def rule_os_set(rid: str, card: Path):
     m = re.search(r'^operating_states:\s*(.+)$', fm, re.M)
     got = parse_operating_states(m.group(1)) if m else None
     if got is None:
-        sys.exit(f"{rid}: operating_states unparseable ({m.group(1)[:60] if m else 'missing'}) — "
-                 "add an OS_OVERRIDE entry rather than defaulting")
+        raise HarnessError(f"{rid}: operating_states unparseable ({m.group(1)[:60] if m else 'missing'}) — "
+                           "add an OS_OVERRIDE entry rather than defaulting")
     return got
 
 
@@ -934,15 +957,15 @@ def check_loop_chillers(name: str, chillers: list[tuple[str, str]], equipment: s
     owner = f"the loop {shown(name)}"
     others = equipment - {(kind.upper(), chiller.upper()) for kind, chiller in chillers}
     if not chillers:
-        raise ValueError(f"{owner} has no chiller that the harness reads on its supply branches, "
-                         f"which hold {equipment_names(others)}")
+        raise Refused(f"{owner} has no chiller that the harness reads on its supply branches, "
+                      f"which hold {equipment_names(others)}")
     if others:
-        raise ValueError(
+        raise Refused(
             f"{owner} has other equipment beside its chillers on its supply branches "
             f"({equipment_names(others)}), so the sum of the outputs that the harness reads is not the "
             "cooling output of the loop that CHW-0004 is gated on")
     if len({chiller.upper() for _, chiller in chillers}) != len(chillers):
-        raise ValueError(f"{owner} has two chillers with one name, so their outputs cannot be told apart")
+        raise Refused(f"{owner} has two chillers with one name, so their outputs cannot be told apart")
 
 
 def decoupling(b: dict, pl: dict) -> tuple[bool, set[tuple[str, str]]]:
@@ -960,7 +983,7 @@ def check_loop_boilers(b: dict, name: str, pl: dict) -> None:
     common_pipe, bridges = decoupling(b, pl)
     if common_pipe or bridges:
         reason = "has a common pipe" if common_pipe else f"serves a heat exchanger ({equipment_names(bridges)})"
-        raise ValueError(
+        raise Refused(
             f"the loop of the boilers {shown(name)} {reason}, so coils can be on a secondary loop. "
             "HW-0004 is read at the secondary headers of such a plant, and the harness does not read "
             "those of a heating plant")
@@ -980,7 +1003,7 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
     the primary loop in place of the secondary headers.
     """
     def refuse(reason: str):
-        raise ValueError(
+        raise Refused(
             f"the secondary headers of the chilled water loop {shown(name)}, where CHW-0004 is "
             f"read, are not known: {reason}")
 
@@ -1050,7 +1073,7 @@ class Loop:
         """Keep the reason when this part of the loop is refused, and go on with the others."""
         try:
             yield
-        except ValueError as error:
+        except Refused as error:
             self.refused[part] = short(error)
 
 
@@ -1096,13 +1119,13 @@ def plant_nodes(b: dict) -> list[Loop]:
             with loop.refusing("loop"):
                 loop.nodes = nodes(pl, "plant", "loop_temperature_setpoint_node_name", owner)
                 if not loop.machines or not loop.pumps:
-                    raise ValueError(
+                    raise Refused(
                         f"{owner} must have a boiler and a pump on its supply branches, and has "
                         f"{len(loop.machines)} and {len(loop.pumps)}")
                 check_loop_boilers(b, name, pl)
             with loop.refusing("pumps"):
                 if not loop.pumps:
-                    raise ValueError(f"{owner} has no pump on its supply branches")
+                    raise Refused(f"{owner} has no pump on its supply branches")
         else:
             continue
         found.append(loop)
@@ -1117,7 +1140,7 @@ def plant_nodes(b: dict) -> list[Loop]:
                                f"the condenser loop {shown(name)}")
         found.append(loop)
     if not found:
-        raise ValueError(
+        raise Refused(
             "the model has no loop that the harness reads: no PlantLoop with a chiller, none with a name that "
             "begins with CoolSys, CHW, HeatSys or HW, and no CondenserLoop")
     found.sort(key=lambda loop: ("chw", "tower", "hw").index(loop.kind))
@@ -1179,7 +1202,7 @@ def sizing_result(eio_path: Path, loop: str, field: str, what: str) -> str:
     another field, so it is not found. `what` says in a refusal what is missing.
     """
     if not eio_path.is_file():
-        raise ValueError(f"no sizing results at {eio_path}: the {what} of {shown(loop)} is not known")
+        raise Refused(f"no sizing results at {eio_path}: the {what} of {shown(loop)} is not known")
     wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), field.upper()]
     text = None
     for line in read_lines(eio_path):
@@ -1187,16 +1210,16 @@ def sizing_result(eio_path: Path, loop: str, field: str, what: str) -> str:
         if [name.strip().upper() for name in names] != wanted:
             continue
         if not line.endswith("\n"):
-            raise ValueError(
+            raise Refused(
                 f"{eio_path}: the file ends inside the line with the {what} of "
                 f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
         value = value.strip()
         if text is not None and value != text:
-            raise ValueError(
+            raise Refused(
                 f"{eio_path}: two {what}s for {shown(loop)}, {shown(text)} and {shown(value)}")
         text = value
     if text is None:
-        raise ValueError(
+        raise Refused(
             f"{eio_path}: no {field!r} for the plant loop {shown(loop)}; "
             "the loop must be sized by the run that is replayed")
     return text
@@ -1221,7 +1244,7 @@ def loop_design_load_w(eio_path: Path, loop: str) -> float:
     design = finite(text)
     low, high = DESIGN_LOAD_W
     if not low <= design <= high:
-        raise ValueError(
+        raise Refused(
             f"{eio_path}: the design load of {shown(loop)} is {shown(text)}, {value_range(low, high, 'W')}")
     return design
 
@@ -1240,13 +1263,13 @@ def loop_design_delta_t_k(eio_path: Path, loop: str, kind: str) -> float:
         for side in ("Supply", "Return"))
     low, high = DESIGN_SUPPLY_C[kind]
     if not low <= finite(supply) <= high:
-        raise ValueError(
+        raise Refused(
             f"{eio_path}: the design supply temperature of {shown(loop)} is {shown(supply)}, "
             f"{value_range(low, high, '°C')}")
     design = round(finite(supply) - finite(back), 5)  # the digits that EnergyPlus writes
     low, high = DESIGN_DELTA_T_K
     if not low <= design <= high:
-        raise ValueError(
+        raise Refused(
             f"{eio_path}: the design delta-T of {shown(loop)} is {value_range(low, high, 'K')}: "
             f"its design supply temperature is {shown(supply)} and its design return temperature "
             f"{shown(back)}, which EnergyPlus writes as supply minus delta-T")
@@ -1268,7 +1291,7 @@ def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float
     for number, rates in enumerate(zip(*outputs, strict=True), 1):
         percent = sum(max(rate, 0.0) for rate in rates) / design_w * 100.0
         if not percent <= MAX_LOAD_PERCENT:
-            raise ValueError(
+            raise Refused(
                 f"data row {number}: the chillers make {percent}% of the design load of "
                 f"{design_w:.4g} W, above the limit of {MAX_LOAD_PERCENT:.0f}% for a plausible "
                 "loop; a cooling rate or the design load is wrong")
@@ -1452,7 +1475,7 @@ def plant_gate_windows(key: str | None, pts: dict, n: int) -> list:
     if key is None:
         last = (n - 1) * STEP_S
         if last < GATE_LEAD_S:
-            raise ValueError(
+            raise Refused(
                 f"run too short for an ungated rule: {n} sample(s) at {STEP_S}s end at "
                 f"{last}s, before the {GATE_LEAD_S}s lead margin is over, so the window "
                 f"{GATE_LEAD_S}..{last}s would hold no tick and compare nothing; "
@@ -1742,8 +1765,11 @@ def expected_silent(wins: list) -> list[dict]:
     return [{"output": "yFault", "from_s": a, "to_s": b_, "equals": False} for a, b_ in wins]
 
 
-def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool) -> None:
-    """Replay the plant rules. A rule is replayed at a loop when each part that it reads is accepted."""
+def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool) -> int:
+    """Replay the plant rules. A rule is replayed at a loop when each part that it reads is accepted.
+
+    Returns the exit code of the run.
+    """
     plant = plant_nodes(b)
     csv_path = out / "ep" / "eplusout.csv"
     timeline = None
@@ -1938,45 +1964,69 @@ def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool
                     "native Air Flow Rate Ratio x100 is disclosed as effective-airflow, not mechanical "
                     "VFD feedback. Expectations begin 1800 s after stable fan/cell/setpoint/plant state."
                 ))
-    outcomes, exit_code = verify_cases(dirs, out / "verify.log", not_counted)
+    outcomes, verified = verify_cases(dirs, out / "verify.log", not_counted)
     for tower_name, result in tower_validation["tower_objects"].items():
         case = tower_cases.get(tower_name)
         result["replay_result"] = outcomes.get(case.name, "not_evaluated") if case else "not_evaluated"
     (out / "tower_0005_validation.json").write_text(json.dumps(tower_validation, indent=1))
-    if exit_code:
+    if outcomes and verified:
         print(
-            f"verification failed with exit status {exit_code}; see {out / 'verify.log'}",
+            f"verification failed with exit status {verified}; see {out / 'verify.log'}",
             file=sys.stderr,
         )
     print(skipped.report())
-    if skipped.of_kind(REFUSED):
-        exit_code = exit_code or 1
-    if exit_code:
-        raise SystemExit(exit_code)
+    return run_exit_code(outcomes, verified, skipped)
 
 
 # ---------------------------------------------------------------- main
 
-def main():
+def month_day(text: str) -> tuple[int, int]:
+    """The month and the day of an argument such as 7-6."""
+    try:
+        month, day = (int(part) for part in text.split("-"))
+        datetime(2001, month, day)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{shown(text)} is no day as M-D") from None
+    return month, day
+
+
+def name_and_delta(text: str) -> tuple[str, float]:
+    """The two parts of an argument such as POINT=1.5."""
+    name, _, delta = text.partition("=")
+    if not name or math.isnan(finite(delta)):
+        raise argparse.ArgumentTypeError(f"{shown(text)} is no name with a number, as NAME=1.5")
+    return name, float(delta)
+
+
+def one_file(folder: Path, *patterns: str) -> Path:
+    """The first file of the building folder that a pattern finds."""
+    for pattern in patterns:
+        for path in sorted(folder.glob(pattern)):
+            return path
+    raise HarnessError(f"{folder} holds no {patterns[-1]}")
+
+
+def main() -> int:
+    """Run the command and return its exit code."""
     global STEP_S
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     runp = sub.add_parser("run")
     runp.add_argument("--building", required=True)
     runp.add_argument("--out", default=None)
-    runp.add_argument("--begin", default="7-6", help="run period start M-D")
-    runp.add_argument("--end", default="7-12", help="run period end M-D")
+    runp.add_argument("--begin", default="7-6", type=month_day, help="run period start M-D")
+    runp.add_argument("--end", default="7-12", type=month_day, help="run period end M-D")
     runp.add_argument("--mode", default="airloop", choices=["airloop", "plant", "vavcal"])
     runp.add_argument("--step-s", type=int, default=300,
                       help="EnergyPlus and replay cadence in seconds; must divide 3600 (60 recommended for TOWER-0005)")
     runp.add_argument("--reuse", action="store_true",
                       help="reuse an existing eplusout.csv instead of re-running EnergyPlus")
-    runp.add_argument("--faultmodel", default=None, metavar="KIND=DELTA",
+    runp.add_argument("--faultmodel", default=None, type=name_and_delta, metavar="KIND=DELTA",
                       help="physics-level fault: patch FaultModel objects into the "
                            "epJSON before simulation (e.g. oa_temp_offset=4.0 — the "
                            "CONTROLLER acts on the biased sensor; FDD replays truth). "
                            "FAILs are DETECTIONS")
-    runp.add_argument("--bias", default=None, metavar="POINT=DELTA",
+    runp.add_argument("--bias", default=None, type=name_and_delta, metavar="POINT=DELTA",
                       help="TPR mode: add DELTA to POINT in the replayed inputs "
                            "(faulted-sensor-as-seen-by-FDD); FAILs are DETECTIONS")
     args = ap.parse_args()
@@ -1984,39 +2034,36 @@ def main():
         ap.error("missing pinned oce; fetch the pinned sources and run the gate first")
     if args.step_s < 60 or 3600 % args.step_s:
         ap.error("--step-s must be at least 60 and divide 3600 exactly")
+    if args.faultmodel and args.faultmodel[0] != "oa_temp_offset":
+        ap.error("--faultmodel takes only the kind oa_temp_offset")
     STEP_S = args.step_s
 
     bdir = Path(args.building)
     out = Path(args.out) if args.out else bdir / "simharness_out"
+    src = one_file(bdir, "building.epjson", "*.epJSON")
+    epw = one_file(bdir, "*.epw")
     out.mkdir(parents=True, exist_ok=True)
-    src = bdir / "building.epjson"
-    if not src.is_file():
-        src = next(bdir.glob("*.epJSON"))
     b = read_model(src)
-    epw = next(bdir.glob("*.epw"))
-    begin = tuple(int(x) for x in args.begin.split("-"))
-    end = tuple(int(x) for x in args.end.split("-"))
+    begin, end = args.begin, args.end
 
     if args.mode == "plant":
-        run_plant(b, bdir, out, epw, begin, end, args.reuse)
-        return
+        return run_plant(b, bdir, out, epw, begin, end, args.reuse)
 
     if args.mode == "vavcal":
         vavcal(b, bdir, out, epw, begin, end, args)
-        return
+        return 0
 
     skipped = NotReplayed()
     loops = loop_nodes(b)
     patched = patch(b, loops, begin, end)
     if args.faultmodel:
-        kind, delta = args.faultmodel.split("=")
-        assert kind == "oa_temp_offset", kind
+        _, delta = args.faultmodel
         patched.setdefault("FaultModel:TemperatureSensorOffset:OutdoorAir", {})
         for i, oa in enumerate(objects(patched, "Controller:OutdoorAir")):
             patched["FaultModel:TemperatureSensorOffset:OutdoorAir"][f"simharness OAT fault {i}"] = {
                 "controller_object_type": "Controller:OutdoorAir",
                 "controller_object_name": oa,
-                "temperature_sensor_offset": float(delta),
+                "temperature_sensor_offset": delta,
             }
         print(f"FaultModel injected: OAT sensor offset {delta} degC on "
               f"{len(patched.get('Controller:OutdoorAir', {}))} OA controllers — FAILs are DETECTIONS")
@@ -2031,8 +2078,7 @@ def main():
         validate_csv_timeline(csv_path, begin, end)
         loops_pts = extract(csv_path, loops)
     if args.bias:
-        pt, delta = args.bias.split("=")
-        delta = float(delta)
+        pt, delta = args.bias
         for pts in loops_pts.values():
             if pt in pts:
                 pts[pt] = [round(v + delta, ROUND) for v in pts[pt]]
@@ -2042,7 +2088,7 @@ def main():
     for lp, loop in loops.items():
         for rid in rules if "refused" in loop else ():
             skipped.add(REFUSED, rid, loop["refused"], f"the air loop {shown(lp)}")
-    outcomes, exit_code = emit_and_replay(bdir.name, loops_pts, rules, out, skipped)
+    outcomes, verified = emit_and_replay(bdir.name, loops_pts, rules, out, skipped)
     per_rule: dict = {}
     label = "detection" if args.bias or args.faultmodel else "FP"
     for name, status in outcomes.items():
@@ -2058,18 +2104,25 @@ def main():
         )
     print(f"full log: {out}/verify.log")
     print(skipped.report())
-    if skipped.of_kind(REFUSED):
-        exit_code = exit_code or 1
-    if exit_code:
-        raise SystemExit(exit_code)
+    return run_exit_code(outcomes, verified, skipped)
 
 
 def cli() -> None:
-    """Run `main`, and end an input that cannot be judged with its reason and no traceback."""
+    """Run `main` and end with its exit code. What stops the run is one message and no traceback."""
     try:
-        main()
-    except ValueError as error:
-        sys.exit(f"simharness: {short(error)}")
+        code = main()
+    except Refused as error:
+        code, reason = EXIT_REFUSED, f"refused, {short(error)}"
+    except (HarnessError, OSError) as error:
+        code, reason = EXIT_ERROR, short(error)
+    except Exception as error:  # a fault of the harness; Python would end with 1, which is a find
+        frame = traceback.extract_tb(error.__traceback__)[-1]
+        code = EXIT_ERROR
+        reason = short(f"{type(error).__name__} at {Path(frame.filename).name}:{frame.lineno}: {error}")
+    else:
+        sys.exit(code)
+    print(f"simharness: {reason}", file=sys.stderr)
+    sys.exit(code)
 
 
 if __name__ == "__main__":
