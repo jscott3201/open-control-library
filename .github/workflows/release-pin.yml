@@ -1,7 +1,7 @@
-# The engine pin of a release, and the release of the book's address list. It runs on GitHub Actions for exactly two events: a pull request
-# into `main`, which is a release pull request, and a push to `main`, which is the release commit
-# before it is tagged. `Release pin OK` at the bottom is a required status for branch protection on
-# `main`, beside `Release OK` of release-gate.yml.
+# The engine pin of a release, and the release of the book's address list. It runs on GitHub Actions
+# for exactly two events: a pull request into `main`, which is a release pull request, and a push to
+# `main`, which is the release commit before it is tagged. `Release pin OK` at the bottom is a
+# required status for branch protection on `main`, beside `Release OK` of release-gate.yml.
 #
 # What it runs: .github/scripts/release_engine_pin.py, which fails unless `ENGINE_PIN` is the commit
 # of a released engine tag, and .github/scripts/release_book_addresses.py, which fails unless

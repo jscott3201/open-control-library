@@ -71,29 +71,52 @@ can use it:
 ```
 
 - **`last_in`** is the release of the list, the last one that had the addresses.
-- **`gone`** has pages, files, and headings as `page.html#heading`. A page stands for its
-  headings too, and only a page that is gone or only forwards now can stand there. What
-  `print.html` loses with them needs no entry.
+- **`gone`** has pages, files, and names on a page as `page.html#name`: a heading, an
+  `<a id="name"></a>` or a footnote. A page stands for its names too, and only a page that is
+  gone or only forwards now can stand there. What `print.html` loses with them needs no
+  entry.
 - **`readers_go_to`** is one address that is in the book: the page that forwards, the
   successor, or another heading.
 
 The failing check prints the entry to add, with an empty `readers_go_to`. It refuses an
-entry for an address that is not gone. Entries stay after the next release, for the
-readers of the older one.
+entry for an address that is not gone. A removed section can hand its names on: without the
+first of two `### Rules`, `#rules` leads to the second one. The check prints such a name
+too, and it belongs in `gone`.
+
+Entries stay after the next release, for the readers of the older one. A page or a file of
+such an entry cannot come back. A heading can, because mdBook gives a free name to the next
+heading with that text, so the check does not look for the headings of an older entry.
+
+**A removal that merges between a tag and the pull request that records it** has the release
+before as its `last_in`, and the book of the new release still had the address. The check
+fails in the pull request that records the list. Change `last_in` to the new release there,
+by hand.
+
+**An update of mdBook** can rename a control of its frame, which is on every page. The check
+prints these names. Add them behind `removed`, as `"frame_gone": ["mdbook-old-name"]`.
 
 ### After a release
 
 Record the list again after each release, from its tag. The release after it cannot merge
-before that: `release-pin.yml` compares the list with the last release tag. The command
-needs no network. It builds the book of the tag with the generator of that release, and
-`--texts` names a checkout of another project whose texts may link into the book. Each
-checkout needs its GitHub address as `origin`, and every project that the list has already
-has to be given again:
+before that: `release-pin.yml` compares the list with the last release tag. `record` needs
+no network, so fetch the tag first. It builds the book of the tag with the generator of that
+release, and `--texts` names a checkout of another project whose texts may link into the
+book. Each checkout needs its GitHub address as `origin`, and every project that the list
+has already has to be given again.
+
+`record` reads a checkout at its `HEAD`, whatever that is, and writes the commit into the
+list. Put the engine on its newest release tag and `open-control-docs` on the tip of `main`.
+A fresh clone of each does that and leaves your own checkouts alone (`vA.B.C` is the newest
+release of the engine):
 
 ```sh
+texts="$(mktemp -d)"
+git clone --depth 1 --branch vA.B.C \
+  https://github.com/jscott3201/open-control-engine.git "$texts/engine"
+git clone --depth 1 https://github.com/jscott3201/open-control-docs.git "$texts/docs"
+git fetch origin --tags
 bash tools/book/install-mdbook.sh
-python3 tools/book/addresses.py record vX.Y.Z \
-  --texts ../open-control-engine --texts ../open-control-docs
+python3 tools/book/addresses.py record vX.Y.Z --texts "$texts/engine" --texts "$texts/docs"
 ```
 
 ### For the step that forwards the old addresses

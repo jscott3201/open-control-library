@@ -12,6 +12,9 @@ from tools.book import addresses
 FRAME = '<input id="menu"><div id="search"></div>'
 
 
+UNREADABLE = ("{", "[" * 100_000, '{"removed": ["\\ud800"]}', '{"removed": ' + "9" * 5_000 + "}")
+
+
 class SmallBook(unittest.TestCase):
     """A built book of three chapters, small enough to break in one place."""
 
@@ -36,12 +39,16 @@ class SmallBook(unittest.TestCase):
             '<h2 id="notes-1">Notes</h2><h2 id="δt--5-k-why">ΔT</h2><h1 id="rule-b">B</h1>'
             '<h2 id="notes-2">Notes</h2>'))
         self.write("rules/old.html", '<body>Now <a href="a.html">A</a>.</body>')
+        self.write("404.html", FRAME + '<h1 id="not-found">Not found</h1>')
         self.write("style-1234abcd.css", "")
         for name in ("rules/a b.svg", "data.json", "mutants/m.json"):
             self.write(name, "x")
             (self.source / name).parent.mkdir(parents=True, exist_ok=True)
             (self.source / name).write_text("x")
-        self.recorded = {"release": "v1.2.3", "commit": "0" * 40, "base": addresses.BASE,
+        self.record_again("v1.2.3")
+
+    def record_again(self, release):
+        self.recorded = {"release": release, "commit": "0" * 40, "base": addresses.BASE,
                          "given": {}, **addresses.describe(self.book, self.source)}
 
     def write(self, name, text):
@@ -55,12 +62,17 @@ class SmallBook(unittest.TestCase):
         self.assertEqual(text.count(old), 1)
         path.write_text(text.replace(old, new), encoding="utf-8")
 
-    def lost(self, *removed):
-        return [loss.message for loss in addresses.missing(self.recorded, self.book, removed)]
+    def lost(self, *removed, frame_gone=()):
+        return [loss.message for loss in addresses.missing(self.recorded, self.book, removed, frame_gone)]
 
-    def refused(self, message, *removed):
+    def printed(self, to):
+        """The entry that the failing check prints, with the place for its readers filled in."""
+        lost = addresses.missing(self.recorded, self.book)
+        return self.entry(*addresses.to_record(lost), to=to, last_in=self.recorded["release"])
+
+    def refused(self, message, *removed, **more):
         with self.assertRaisesRegex(addresses.AddressError, message):
-            self.lost(*removed)
+            self.lost(*removed, **more)
 
     @staticmethod
     def entry(*gone, to, last_in="v1.2.3"):
@@ -77,6 +89,17 @@ class RecordTests(SmallBook):
                          "δt--5-k-why": [2, "ΔT > 5 K: why?"]},
             "other": ["old-name"],
         })
+
+    def test_a_name_that_a_person_put_on_the_first_page_is_not_one_of_the_frame(self):
+        self.edit("index.html", '<h1 id="start">', '<a id="old-start"></a><h1 id="start">')
+        described = addresses.describe(self.book, self.source)
+        self.assertEqual(described["frame"], ["menu", "search"])
+        self.assertEqual(described["pages"]["index.html"]["other"], ["old-start"])
+        self.assertEqual({page: entry for page, entry in described["pages"].items() if page != "index.html"},
+                         {page: entry for page, entry in self.recorded["pages"].items() if page != "index.html"})
+        (self.book / "404.html").unlink()
+        with self.assertRaisesRegex(addresses.AddressError, "has no 404.html"):
+            addresses.describe(self.book, self.source)
 
     def test_a_page_that_only_forwards_has_the_places_it_leads_to(self):
         self.write("rules/older.html", '<meta http-equiv="refresh" content="0; url=b.html#notes">'
@@ -126,6 +149,10 @@ class RecordTests(SmallBook):
             with self.subTest(name=name), self.assertRaisesRegex(
                     addresses.AddressError, "not a release tag"):
                 addresses.record(name, [], addresses.MDBOOK)
+
+    def test_a_tag_that_is_not_here_has_to_be_fetched(self):
+        with self.assertRaisesRegex(addresses.AddressError, "no tag v999.0.0 here. .* git fetch origin --tags"):
+            addresses.record("v999.0.0", [], addresses.MDBOOK)
 
 
 class CheckoutTests(unittest.TestCase):
@@ -327,7 +354,8 @@ class RemovalTests(SmallBook):
         self.refused("rules/a.html is still a page", self.entry("rules/a.html", to="rules/b.html"))
         self.refused("data.json is not gone", self.entry("data.json", to="rules/b.html"))
         self.refused("nome.json is not in the list", self.entry("nome.json", to="rules/b.html"))
-        self.refused("Name the heading on its own page", self.entry("print.html#notes-2", to="rules/b.html"))
+        self.refused("Name it on its own page", self.entry("print.html#notes-2", to="rules/b.html"))
+        self.refused("menu is not gone from mdBook's frame", frame_gone=["menu"])
         self.refused("list is of v1.2.3", self.entry("data.json", to="rules/b.html", last_in="v1.10.0"))
         (self.book / "data.json").unlink()
         for to in ("rules/none.html", "rules/b.html#none", "data.json"):
@@ -335,13 +363,59 @@ class RemovalTests(SmallBook):
 
     def test_a_record_stays_when_the_next_release_is_recorded(self):
         old = self.entry(*self.RETIRED, "rules/b.html#gone", to="rules/a.html", last_in="v1.2.2")
-        self.refused("rules/a b.svg is in the book of v1.2.3 again",
-                     self.entry("rules/a b.svg", to="rules/a.html", last_in="v1.2.2"))
+        self.refused("rules/a b.svg is in this build again",
+                     self.entry("rules/a b.svg", to="rules/b.html", last_in="v1.2.2"))
+        self.refused("rules/a.html is in this build again",
+                     self.entry("rules/a.html", to="rules/b.html", last_in="v1.2.2"))
         self.retire()
         for name in ("rules/a b.svg", "data.json"):
             (self.source / name).unlink()
-        self.recorded.update(addresses.describe(self.book, self.source))
+        self.record_again("v1.2.3")
         self.assertEqual(self.lost(old), [])
+
+    def test_a_removal_that_the_recorded_release_did_not_have_yet_needs_its_last_in(self):
+        self.retire()
+        self.refused("data.json was still in the book of v1.2.3. Write that release",
+                     self.entry("data.json", to="rules/a.html", last_in="v1.2.2"))
+
+    def test_an_anchor_can_go_and_takes_its_name_on_the_print_page_with_it(self):
+        self.edit("rules/b.html", '<h2 id="notes">', '<a id="remarks"></a><h2 id="notes">')
+        self.edit("print.html", '<h2 id="notes-2">', '<a id="remarks"></a><a id="print-only"></a><h2 id="notes-2">')
+        self.record_again("v1.2.3")
+        for page in ("rules/b.html", "print.html"):
+            self.edit(page, '<a id="remarks"></a>', "")
+        self.assertEqual(self.lost(), ["name print.html#remarks is gone", "name rules/b.html#remarks is gone"])
+        entry = self.printed("rules/b.html#notes")
+        self.assertEqual(entry["gone"], ["rules/b.html#remarks"])
+        self.assertEqual(self.lost(entry), [])
+        self.refused("Name it on its own page", self.entry("print.html#remarks", to="rules/b.html"))
+        # A name that only the print page has stands for itself.
+        self.edit("print.html", '<a id="print-only"></a>', "")
+        entry = self.printed("rules/b.html#notes")
+        self.assertEqual(entry["gone"], ["print.html#print-only", "rules/b.html#remarks"])
+        self.assertEqual(self.lost(entry), [])
+
+    def test_names_of_the_frame_can_go_with_an_update_of_mdbook(self):
+        for path in self.book.rglob("*.html"):
+            path.write_text(path.read_text().replace('id="menu"', 'id="mdbook-menu"'))
+        self.assertEqual(self.lost(), [
+            "1 of the 2 names of mdBook's frame are gone from every page. When mdBook was updated on purpose, "
+            'add them to frame_gone in removed-addresses.json: ["menu"]'])
+        self.assertEqual(addresses.to_record(addresses.missing(self.recorded, self.book)), [])
+        self.assertEqual(self.lost(frame_gone=["menu"]), [])
+        # Every name is new: the pages are still pages of the book, and one that lost its frame is found.
+        for path in self.book.rglob("*.html"):
+            path.write_text(path.read_text().replace('id="search"', 'id="mdbook-search"'))
+        self.assertEqual(len(self.lost()), 1)
+        self.assertEqual(self.lost(frame_gone=["menu", "search"]), [])
+        self.write("rules/b.html", '<h1 id="rule-b">B</h1><h2 id="notes">Notes</h2><a href="a.html">A</a>')
+        self.assertEqual(self.lost(frame_gone=["menu", "search"]), [
+            "page rules/b.html only forwards now, without mdBook's frame"])
+        # The names stay in the file when the next release is recorded.
+        self.setUp()
+        self.recorded["frame"] = ["search"]
+        self.edit("404.html", '<input id="menu">', "")
+        self.assertEqual(self.lost(frame_gone=["menu"]), [])
 
     def test_the_form_of_the_file_is_held(self):
         path = self.root / "removed.json"
@@ -354,14 +428,110 @@ class RemovalTests(SmallBook):
             ({"removed": [{**good, "last_in": "0.4.1"}]}, "last_in is"),
             ({"removed": [{**good, "readers_go_to": ""}]}, "readers_go_to is"),
             ({"removed": [good, good]}, "entry 2: a.html stands twice"),
+            ({"removed": [good, {**good, "last_in": "v1.3.0"}]}, "entry 2: a.html stands twice"),
+            ({"removed": [{**good, "gone": ["a.html#b", "a.html#b"]}]}, "a.html#b stands twice"),
+            ({"removed": [{**good, "last_in": "v1.0." + "9" * 5_000}]}, "last_in is"),
+            ({"removed": [], "frame_gone": "menu"}, "has to be"),
+            ({"removed": [], "frame_gone": [1]}, "has to be"),
         ):
             with self.subTest(value=value), self.assertRaisesRegex(addresses.AddressError, message):
                 path.write_text(json.dumps(value))
                 addresses.read_removed(path)
-        path.write_text("{")
-        with self.assertRaisesRegex(addresses.AddressError, "cannot read removed.json"):
-            addresses.read_removed(path)
-        self.assertIsInstance(addresses.read_removed(addresses.REMOVED), list)
+        for text in UNREADABLE:
+            path.write_text(text)
+            with self.subTest(text=text[:20]), self.assertRaisesRegex(
+                    addresses.AddressError, "cannot read removed.json"):
+                addresses.read_removed(path)
+        path.write_text(json.dumps({"removed": [good], "frame_gone": ["menu"]}))
+        self.assertEqual(addresses.read_removed(path), ([good], ["menu"]))
+        # The name of a heading can come back and go again, and then each release has its entry.
+        heading = {**good, "gone": ["a.html#b"]}
+        path.write_text(json.dumps({"removed": [heading, {**heading, "last_in": "v1.3.0"}]}))
+        self.assertEqual(len(addresses.read_removed(path)[0]), 2)
+        self.assertIsInstance(addresses.read_removed(addresses.REMOVED)[0], list)
+
+
+class RemovedSectionTests(SmallBook):
+    """Sections with the same headings in them, as the schema has: what a removal hands on is not hidden."""
+
+    OLD = (("graph", "Graph", "rules", "stance"), ("card", "Card", "rules"), ("last", "Last"))
+
+    def sections(self, *sections):
+        """Write the page as mdBook does, with a count at each name that the page had before."""
+        seen, html = {}, '<h1 id="rule-b">B</h1>'
+        for name, text, *below in sections:
+            for level, one, said in ((2, name, text), *((3, name, name.title()) for name in below)):
+                count = seen[one] = seen.get(one, -1) + 1
+                html += f'<h{level} id="{one}{f"-{count}" if count else ""}">{said}</h{level}>'
+        self.write("rules/b.html", FRAME + html)
+        self.write("toc.html", '<a href="index.html">Start</a><a href="rules/b.html">B</a>')
+        self.write("print.html", FRAME + '<h1 id="start">Start</h1>' + html)
+
+    def setUp(self):
+        super().setUp()
+        self.sections(*self.OLD)
+        self.record_again("v1.2.3")
+
+    def gone(self):
+        return addresses.to_record(addresses.missing(self.recorded, self.book))
+
+    def test_a_new_section_before_the_others_is_found_by_the_command(self):
+        self.sections(("ids", "Ids", "rules"), *self.OLD)
+        self.assertEqual(self.lost(), [
+            "heading link rules/b.html#rules led to 'Rules' below 'Graph', and leads to 'Rules' below 'Ids' now",
+            "heading link rules/b.html#rules-1 led to 'Rules' below 'Card', and leads to 'Rules' below 'Graph' now"])
+
+    def test_a_removed_section_names_the_heading_whose_name_goes_to_another_section(self):
+        self.sections(*self.OLD[1:])
+        self.assertIn("heading link rules/b.html#rules led to 'Rules' below 'Graph', and leads to 'Rules' below "
+                      "'Card' now", self.lost())
+        every = [f"rules/b.html#{name}" for name in ("graph", "rules", "rules-1", "stance")]
+        self.assertEqual(self.gone(), every)
+        for to in ("rules/b.html", "rules/b.html#card", "rules/b.html#last"):
+            with self.subTest(to=to):
+                self.assertEqual(self.lost(self.printed(to)), [])
+                # An entry that leaves it out does not hide it, wherever it sends its readers.
+                self.assertEqual(self.lost(self.entry(*(one for one in every if one != "rules/b.html#rules"), to=to)), [
+                    "heading link rules/b.html#rules led to 'Rules' below 'Graph', and leads to 'Rules' "
+                    "below 'Card' now"])
+
+    def test_a_heading_that_no_longer_stands_below_any_other_is_found_too(self):
+        self.write("rules/b.html", FRAME + '<h2 id="rules">Rules</h2><h1 id="rule-b">B</h1>'
+                   '<h2 id="card">Card</h2><h3 id="rules-1">Rules</h3><h2 id="last">Last</h2>')
+        self.assertIn("rules/b.html#rules", self.gone())
+
+    def test_a_section_with_the_text_of_the_removed_one_does_not_hide_it(self):
+        twins = (("part", "Part", "rules"), ("part", "Part", "rules"), ("last", "Last"))
+        self.sections(*twins)
+        self.record_again("v1.2.3")
+        self.sections(*twins[1:])
+        self.assertEqual(self.gone(), [f"rules/b.html#{name}" for name in ("part", "part-1", "rules", "rules-1")])
+
+    def test_a_new_text_of_the_heading_above_is_no_other_section(self):
+        self.sections(self.OLD[0], ("cards", "Cards", "rules"), self.OLD[2])
+        self.assertEqual(self.gone(), ["rules/b.html#card", "rules/b.html#rules-1"])
+        # Both entries are true: the printed one, and the one with only the heading that has a new text.
+        self.assertEqual(self.lost(self.printed("rules/b.html#cards")), [])
+        self.assertEqual(self.lost(self.entry("rules/b.html#card", to="rules/b.html#cards")), [])
+        self.assertEqual(len(self.lost(self.entry("rules/b.html#card", to="rules/b.html#last"))), 1)
+
+    def test_a_new_name_with_the_same_text_above_is_only_that(self):
+        self.edit("rules/b.html", 'id="card"', 'id="the-card"')
+        self.assertEqual(self.gone(), ["rules/b.html#card"])
+
+    def test_a_removed_heading_stays_recorded_after_the_next_release(self):
+        self.sections(("graph", "Graph", "stance"), *self.OLD[1:])
+        entry = self.printed("rules/b.html#graph")
+        self.assertEqual(entry["gone"], ["rules/b.html#rules", "rules/b.html#rules-1"])
+        self.assertEqual(self.lost(entry), [])
+        self.record_again("v1.3.0")
+        self.assertIn("rules", self.recorded["pages"]["rules/b.html"]["headings"])
+        self.assertEqual(self.lost(entry), [])
+        # The name goes again, and gets an entry of the release that had it.
+        self.sections(("graph", "Graph", "stance"), ("card", "Card"), self.OLD[2])
+        again = self.printed("rules/b.html#card")
+        self.assertEqual((again["last_in"], again["gone"]), ("v1.3.0", ["rules/b.html#rules"]))
+        self.assertEqual(self.lost(entry, again), [])
 
 
 class RepeatedHeadingTests(unittest.TestCase):
@@ -408,6 +578,9 @@ class RepeatedHeadingTests(unittest.TestCase):
         for new in ('<h1 id="t">T</h1><h2 id="n">N</h2>',
                     '<h1 id="t">T</h1><h2 id="n">N</h2><h2 id="n-1">N</h2><h2 id="n-2">N</h2>'):
             self.assertTrue(self.moved(new, old))
+        # The name of the one that went is kept by hand, and leads to the other.
+        self.assertEqual(self.moved('<h1 id="t">T</h1><a id="n-1"></a><h2 id="n">N</h2>', old), [
+            "heading link p.html#n led to 'N' below 'T', and leads to 'N' below 'T' now, which may be another one"])
         # The name of the one that has a new text is kept by hand.
         self.assertEqual(self.moved(
             '<h1 id="t">T</h1><h2 id="n">N</h2><a id="n-1"></a><h2 id="m">M</h2>', old), [])
@@ -464,6 +637,37 @@ class PublishedListTests(unittest.TestCase):
 
     def test_the_tracked_list_is_in_the_form_that_the_command_writes(self):
         self.assertEqual(addresses.as_text(copy.deepcopy(self.recorded)), self.text)
+
+    def test_a_list_that_a_person_broke_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "list.json"
+            for text in UNREADABLE:
+                path.write_text(text)
+                with self.subTest(text=text[:20]), self.assertRaisesRegex(
+                        addresses.AddressError, "cannot read list.json"):
+                    addresses.read_list(path)
+            good = self.recorded
+            page = {"frame": True, "headings": {"a": [1, "A"]}, "other": []}
+            for name, value in {
+                "a list": [], "a number": 1, "nothing": {}, "a field more": {**good, "x": 1},
+                "a release": {**good, "release": "1"}, "the frame": {**good, "frame": [1]},
+                "the files": {**good, "files": []}, "a file": {**good, "files": {"linked": [[]], "not_linked": []}},
+                "the texts": {**good, "given": {"a/b": {"commit": "x", "texts": []}}},
+                "a text": {**good, "given": {"a/b": {"commit": "x", "texts": {"README.md": "x"}}}},
+                "the pages": {**good, "pages": []},
+                **{f"a page: {broken}": {**good, "pages": {"a.html": {**page, **broken}}} for broken in (
+                    {"frame": 1}, {"other": [None]}, {"to": "x"}, {"headings": []}, {"headings": {"a": "A"}},
+                    {"headings": {"a": ["1", "A"]}}, {"more": 1})},
+                "a printed heading": {**good, "pages": {"print.html": page}},
+            }.items():
+                path.write_text(json.dumps(value))
+                with self.subTest(name=name), self.assertRaisesRegex(
+                        addresses.AddressError, "list.json does not have the form"):
+                    addresses.read_list(path)
+            with mock.patch.object(addresses, "LIST", path), redirect_stderr(StringIO()) as said:
+                self.assertEqual(addresses.main(["check"]), 1)
+            self.assertTrue(said.getvalue().startswith("FAIL: list.json does not have"))
+        self.assertEqual(addresses.read_list(addresses.LIST), self.recorded)
 
     def test_every_given_address_and_every_printed_heading_has_a_place_in_the_list(self):
         for giver in self.recorded["given"].values():

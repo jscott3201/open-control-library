@@ -48,6 +48,7 @@ class ListOfTheLastRelease(unittest.TestCase):
 
     def test_the_list_of_an_older_release_or_of_another_commit_fails(self):
         for release, commit in (("v0.9.0", self.commits[0]), ("v0.10.0", self.commits[0]),
+                                ("v0.9.0", self.commits[1]),
                                 ("v0.11.0-rc.1", self.commits[2])):
             with self.subTest(release=release, commit=commit):
                 status, said = self.call(release, commit)
@@ -57,20 +58,39 @@ class ListOfTheLastRelease(unittest.TestCase):
 
     def test_a_repeated_run_on_the_release_commit_does_not_ask_for_its_own_list(self):
         git(self.root, "tag", "--annotate", "--message=release", "v0.11.0", self.commits[2])
-        self.assertEqual(self.call("v0.10.0", self.commits[1])[0], 0)
+        status, said = self.call("v0.10.0", self.commits[1])
+        self.assertEqual(status, 0, said)
+        self.assertIn("is of v0.10.0, the last release before this commit", said)
+        self.assertIn("this commit is v0.11.0, and its list is not recorded yet", said)
+        self.assertIn("addresses.py record v0.11.0", said)
+        self.assertEqual(self.call("v0.9.0", self.commits[0])[0], 1)
+        # The list was recorded here, and is not committed yet.
+        status, said = self.call("v0.11.0", self.commits[2])
+        self.assertEqual(status, 0, said)
+        self.assertIn("is of v0.11.0, the release on this commit", said)
+        self.assertEqual(self.call("v0.11.0", self.commits[1])[0], 1)
         git(self.root, "commit", "--quiet", "--allow-empty", "--message=after the release")
         status, said = self.call("v0.10.0", self.commits[1])
         self.assertEqual(status, 1)
         self.assertIn("the last release is v0.11.0", said)
+
+    def test_a_first_release_has_no_list_to_compare_with_and_fails(self):
+        git(self.root, "tag", "--delete", "v0.9.0", "v0.10.0")
+        git(self.root, "tag", "v0.11.0", self.commits[2])
+        status, said = self.call("v0.10.0", self.commits[1])
+        self.assertEqual(status, 1)
+        self.assertIn("the library has no release tag before this commit", said)
 
     def test_what_cannot_be_read_fails(self):
         for library, message in ((self.root / "none", "cannot list the library's tags"),):
             status, said = self.call("v0.10.0", self.commits[1], library)
             self.assertEqual(status, 1)
             self.assertIn(message, said)
-        (self.root / release_addresses.LIST).write_text("[]")
-        with self.assertRaisesRegex(release_addresses.CheckError, "cannot read the release"):
-            release_addresses.check(self.root, str(self.root))
+        for text in ("[]", "{", "[" * 100_000):
+            (self.root / release_addresses.LIST).write_text(text)
+            with self.subTest(text=text[:5]), self.assertRaisesRegex(
+                    release_addresses.CheckError, "cannot read the release"):
+                release_addresses.check(self.root, str(self.root))
 
 
 if __name__ == "__main__":
