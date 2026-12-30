@@ -184,18 +184,23 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
 
 Right after the tag, record the addresses of the book that the release published. This is a pull
 request of its own into `development`, merged before the next change to the book, because the
-command needs the tag. It takes a checkout of the engine and one of `open-control-docs`
-(`book/README.md`, "After a release"):
+command needs the tag. Fetch the tag first. The command also reads a checkout of the engine and one
+of `open-control-docs`, each at whatever `HEAD` it is on, and writes those commits into the list.
+Put the engine on its newest release tag and `open-control-docs` on the tip of `main`;
+`book/README.md`, "After a release", does it with fresh clones:
 
 ```bash
+git fetch origin --tags
 bash tools/book/install-mdbook.sh
 python3 tools/book/addresses.py record "v$version" \
-  --texts ../open-control-engine --texts ../open-control-docs
+  --texts <engine at its newest release tag> --texts <open-control-docs at the tip of main>
 ```
 
 Until it is merged the gate still holds the book to the release before, so an address that is new
-in this release can be lost with a green gate. `python3 .github/scripts/release_book_addresses.py`
-says whether the step was done, and `release-pin.yml` stops the next release when it was not.
+in this release can be lost with a green gate. On the commit of the tag,
+`python3 .github/scripts/release_book_addresses.py` passes and says that the list of that tag is
+still to be recorded. On any later commit it fails until the list is merged, and so
+`release-pin.yml` stops the next release.
 
 ---
 
