@@ -49,25 +49,40 @@ HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009 and PMP-000
   get none in between. A common zero of time matters only for hosts that are compared with each other
   or with a replay (jscott3201/open-control-library#513, jscott3201/open-control-library#534).
 - **Start, every rule with more than one input:** the verdict is NO_EVAL ("not judged") until every
-  input has a reading made since the start, unless the card names a value to give until then
+  input has a reading made since the start, unless the card names a value to give until then. On
+  CHW-0002, CHW-0003, HW-0006 and HW-0008 these readings come from a plant that runs and has settled
   (jscott3201/open-control-library#534).
 - **Stop of the plant, 4 rules (CHW-0002, CHW-0003, HW-0006, HW-0008):** until the plant has settled
   again, make frames on the sample instants only, with the last settled values. Then read every input
   again. The verdict is NO_EVAL until all were read (jscott3201/open-control-library#534).
 - **Gaps between readings, the eight rules that count:** enter the shortest time on and off, or in one
-  state. Until then, and after a longer gap, a quiet result is NO_EVAL. On all but AHU-0004 and
-  FCU-0001 a long gap makes an alarm NO_EVAL too (jscott3201/open-control-library#367,
-  jscott3201/open-control-library#495, jscott3201/open-control-library#500).
-- **Values sent only on a change, the same eight:** confirm the value by re-reads. The delay of an
-  answer without a time runs from the question. An answer that shows a change before its notification
-  comes is no lost change if that one follows within the delivery delay. After an answer that differs,
-  let that delay pass before you renew the subscription (jscott3201/open-control-library#509,
-  jscott3201/open-control-library#533, jscott3201/open-control-library#541).
+  state. A quiet result is NO_EVAL until then, and after a longer gap for the time that the card gives.
+  An alarm is too after a gap above the alarm delay on HW-0001, RTU-0001 and TOWER-0003. CHW-0009 and
+  PMP-0004 give no verdict at all with readings more than 60 s apart, so poll every 30 s, for example.
+  HP-0002 gives none after a gap of more than 300 s, or of more than its shortest time between two
+  defrosts, and no quiet result after one of more than its shortest defrost
+  (jscott3201/open-control-library#367, jscott3201/open-control-library#495,
+  jscott3201/open-control-library#500).
+- **Delivery delay, the same eight:** enter the longest time from a reading to its arrival. Every frame
+  goes out that much later, plus the set time on the four rules with cleaning, and carries the time of
+  its reading or sample instant. A reading that arrives later than that is not used and counts as
+  missing. For a value sent on a change the delay is not 0 just because the host stamps on arrival: it
+  has to cover how much later than an answer the notification of the same change can come and, where
+  answers have no time, the round trip of a read (jscott3201/open-control-library#509,
+  jscott3201/open-control-library#513, jscott3201/open-control-library#533).
+- **Values sent only on a change, the same eight:** read the value again at least as often as the gap
+  limit that the verdict needs. The delay of an answer without a time runs from the question. An answer
+  that shows a change before its notification comes is no lost change if that one follows within the
+  delivery delay. After an answer that differs, let that delay pass before you renew the subscription
+  (jscott3201/open-control-library#509, jscott3201/open-control-library#533,
+  jscott3201/open-control-library#541).
 - **Cleaning, 4 rules:** on HP-0002 and TOWER-0003 take only a short drop out of the status flag,
-  never a short on; on TOWER-0003 clean nothing until the site enters a time. On AHU-0004 and FCU-0001
-  take a mode out only when the mode before returns in time. Show how many you took out
-  (jscott3201/open-control-library#500, jscott3201/open-control-library#509).
-- **Site values and gates, 10 rules:** the table below (jscott3201/open-control-library#243,
+  never a short on; on TOWER-0003 clean nothing until the site enters a set time. Show the card's notice
+  while the count before the cleaning is above the limit and the count after it is not, but not where an
+  alarm would be NO_EVAL. On AHU-0004 and FCU-0001 take a mode out only when the mode before returns
+  within the set time. On all four show how many you took out (jscott3201/open-control-library#500,
+  jscott3201/open-control-library#509, jscott3201/open-control-library#513).
+- **Site values and gates, 12 rules:** the table below (jscott3201/open-control-library#243,
   jscott3201/open-control-library#367, jscott3201/open-control-library#523,
   jscott3201/open-control-library#529).
 - **`confidence`, 25 cards:** 22 go from HIGH to MEDIUM, because a healthy unit or another fault can
@@ -84,13 +99,14 @@ HW-0001, HP-0002, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009 and PMP-000
 | Rule | Enter or check for each unit |
 |---|---|
 | CHW-0002 | The load is the cooling output, or the signal that the reset follows. Otherwise NO_EVAL |
-| CHW-0004 | Load of the whole loop; its lowest flow as a share of design flow, which sets `min_load_for_eval` |
-| CHW-0007 | Lowest output of the machine. Until it is known, an alarm with `yTooCold` is NO_EVAL |
-| HW-0004 | Does the flow fall with the load by design; pump speed at the minimum flow. NO_EVAL until both are known |
-| TOWER-0001 | Lowest wet-bulb temperature at which the clean tower stays below the limit. NO_EVAL until then |
-| TOWER-0006 | `minimum_basin_temp` lies below the temperature at which the basin heater switches on |
-| VFD-0002, VFD-0003, VFD-0004 | Report NO_EVAL yourself while the drive is in an approved bypass |
-| VFD-0003 | `max_speed`, where the output of the loop is limited to 97% or less |
+| CHW-0004 | Load of the whole loop; its lowest flow as a share of design flow (1 if it is constant, also between pump stages, or not known), which sets `min_load_for_eval`. With motor current, NO_EVAL until its excess is entered and while more than one chiller runs. With one chiller's load, NO_EVAL while another runs |
+| CHW-0005, CHW-0006 | `chiller_load` is this machine's own load, not the plant's or another machine's |
+| CHW-0007 | Lowest output of the machine; `minimum_load` lies above it, and never below 20%. Until it is known, `yFault` is NO_EVAL while `yTooCold` is true. With motor current the whole rule is NO_EVAL until `minimum_load` lies above what that signal shows at the lowest output |
+| HW-0004 | NO_EVAL unless the flow falls with the load by design and the pumps slow down with it, and until the pump speed at the minimum flow is known |
+| TOWER-0001 | NO_EVAL while the wet-bulb is below the lowest value at which the clean tower stays below the limit by at least the measuring error, and until that value is entered. `yWetBulbOk` does not cover this |
+| TOWER-0006 | `minimum_basin_temp` lies below the temperature at which the basin heater switches on, by more than the water still cools after that plus the difference between the monitored sensor and the heater's thermostat |
+| VFD-0002, VFD-0003, VFD-0004 | Report NO_EVAL yourself while the drive is in an approved bypass, and start fresh afterwards |
+| VFD-0003 | `max_speed`, where the output of the loop is limited to 97% or less for good, or by a maximum set only in the drive, no more than 5 points below that output |
 | FCU-0005 | Remove it from units that take ducted outdoor air upstream of the coils |
 
 **Tools**
@@ -109,7 +125,9 @@ The designs for Guideline 36 zone requests and trim and respond, first planned f
 
 ### Known limits
 
-The first four follow in 0.5.1. The last is measured in 0.6.0.
+The known limits of 0.4.1 still stand
+([list](https://github.com/jscott3201/open-control-library/releases/tag/v0.4.1)). Of those below, the
+first four follow in 0.5.1, and the one on the share of outdoor air is measured in 0.6.0.
 
 - **SYS-0010:** a sound ramp just above 5 K a minute can alarm where readings come every 60 s and one
   is lost, or where they jitter around the sample instants. Readings every 30 s or less did not show
@@ -125,6 +143,9 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 - **AHU-0006, AHU-0021** check the share of outdoor air. A healthy variable-airflow unit that brings
   in a constant amount of outdoor air, without demand control, can alarm when its supply airflow is
   low. The run that measures it is planned (jscott3201/open-control-library#551).
+- **AHU-0019, AHU-0035:** boxes without a reheat coil count as boxes that do not reheat. Where half of
+  the boxes or more have none, AHU-0019 cannot alarm, and AHU-0035 is held back less often than it
+  should be (jscott3201/open-control-library#483).
 
 ### Migration notes
 
@@ -172,8 +193,8 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 - **TOWER-0001:** Enter the lowest wet-bulb temperature at which the clean tower, with the fan at
   `fan_capacity_threshold`, design water flow and its highest load, stays below
   `approach_high_band` by at least the error of the measured approach. Take it from the tower's
-  performance data or a measurement, not from the design point. Until then the verdict is NO_EVAL
-  (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+  performance data or a measurement, not from the design point. Report NO_EVAL until then, and while
+  `oa_wetbulb` is below that value (#367). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
 
 - **VFD-0003:** Where the highest output of the loop is limited to 97% or less for good, set
   `max_speed` to that limit. Do the same for a maximum that is set only in the drive if it lies no
@@ -184,8 +205,8 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 - **HP-0002, AHU-0004, FCU-0001, RTU-0001, TOWER-0003, CHW-0009, PMP-0004:** Enter each unit's
   shortest time on and off, or in one state. A quiet result is NO_EVAL until then, and for 61 to 125
   min (see the card) after two readings further apart than that. An alarm is too after a gap above
-  the alarm delay (RTU-0001, TOWER-0003) or above 60 s (CHW-0009, PMP-0004: no verdict at all). The
-  limit for an alarm of HP-0002 has its own entry (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+  the alarm delay (RTU-0001, TOWER-0003) or above 60 s (CHW-0009, PMP-0004: no verdict at all). HP-0002
+  has a limit of its own, for a quiet result too: see its next entry (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
 
 - **HP-0002:** Read every 60 s, and enter the shortest defrost and the shortest time between two. After
   two readings further apart than the smaller of 300 s and the time between, show NO_EVAL for 5700 s,
@@ -206,11 +227,12 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 - **HP-0002, HW-0001, RTU-0001, TOWER-0003, AHU-0004, FCU-0001, CHW-0009, PMP-0004:** If the status
   comes by change of value, report every change and read it again at least as often as the card's limit
   on gaps: the one for an alarm, or for a quiet result if you use that. If a re-read differs, the time
-  since the last confirmed reading is a gap (but see #533). A re-read without an answer confirms
+  since the last confirmed reading is a gap, unless the notification of that change follows within the
+  delivery delay (#533). A re-read without an answer confirms
   nothing. If a change can be swallowed, count each notification and re-read as one polled reading (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
 
 - **HP-0002, TOWER-0003, AHU-0004, FCU-0001:** Enter the longest delivery delay (0 if you stamp on
-  receipt, but see #533). Send each frame the set time plus this delay after the time it carries. Do not use a
+  receipt, except for values sent on a change, #533). Send each frame the set time plus this delay after the time it carries. Do not use a
   reading that takes longer than this delay to arrive; count and show such readings. Of two readings
   with one time, use the one that arrived later; of a read and a notification, take the read first, so
   the notification stands. Apply host gates and other inputs by the time a frame carries (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
@@ -239,7 +261,7 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
   test for gaps. A verdict near the limit can differ from before (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
 
 - **HW-0001, RTU-0001, CHW-0009, PMP-0004:** Enter the longest delivery delay (0 if you stamp on
-  receipt, but see #533) and send each frame that much later than the time it carries. Do not use a reading that
+  receipt, except for values sent on a change, #533) and send each frame that much later than the time it carries. Do not use a reading that
   arrives later than that. On a change-of-value point, subscribe first, then read (#513). ([95076e1](https://github.com/jscott3201/open-control-library/commit/95076e1a255bed59ed66f43e863127b75e57a991))
 
 - **HW-0001, RTU-0001, CHW-0009, PMP-0004:** After a notification that comes too late, read again at
@@ -494,8 +516,8 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
   nothing about the other (#243).
 
 - **Rule behaviour:** `minimum_basin_temp` of TOWER-0006 must lie below the temperature at which
-  the basin heater switches on, also after the difference between its thermostat and the monitored
-  sensor, or a healthy basin can alarm. Check the value that your site has entered (#243). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
+  the basin heater switches on, by more than the water still cools after that plus the difference
+  between its thermostat and the monitored sensor, or a healthy basin can alarm. Check the value that your site has entered (#243). ([7f55793](https://github.com/jscott3201/open-control-library/commit/7f557934e6c5424db2a4e9d79bb4f48720d553c5))
 
 - **Rule behaviour:** With motor current as `chiller_load`, or a part load that is not checked,
   CHW-0002 is NO_EVAL unless the reset follows that signal. A healthy reset alarmed when the
@@ -559,12 +581,12 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 
 - **Rule behaviour:** Readings that miss the time between two defrosts make them look like one long
   defrost, and HP-0002 alarmed on a sound unit. An alarm is now NO_EVAL after readings further apart
-  than that time, which the site enters (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+  than that time, which the site enters, or 300 s, whichever is smaller (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
 
 - **Rule behaviour:** HP-0002, RTU-0001 and TOWER-0003 need readings no further apart than the
-  shortest time on or off, which the site enters. Without it, or after a longer gap, a quiet result
-  is NO_EVAL. On RTU-0001 and TOWER-0003 an alarm is too after a pause longer than the alarm delay
-  (#495). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
+  shortest time on or off, which the site enters, and on HP-0002 no further apart than 300 s either.
+  Without that time, or after a longer gap, a quiet result is NO_EVAL. On RTU-0001 and TOWER-0003 an alarm is too after a pause longer than the alarm delay
+  (#495, #500). ([507bf5b](https://github.com/jscott3201/open-control-library/commit/507bf5bc387640da4d7f028206ec8540b2d52737))
 
 - **Rule behaviour:** Slow readings could make HP-0002 alarm on a sound unit. An alarm now counts only
   while no two readings are further apart than the smaller of 300 s and the shortest time between two
@@ -590,7 +612,8 @@ The first four follow in 0.5.1. The last is measured in 0.6.0.
 
 - **Rule behaviour:** On the eight rules that count, a value sent only on a change counts as read until
   the next notification, while the host confirms it by re-reads no further apart than the limit on
-  gaps that the verdict needs. A re-read that differs marks a gap (but see #533) (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
+  gaps that the verdict needs. A re-read that differs marks a gap, unless the notification of that
+  change follows within the delivery delay (#533) (#509). ([1e271bc](https://github.com/jscott3201/open-control-library/commit/1e271bcd767c892c21ee2b827f2e7ca8d7c3fc2d))
 
 - **Rule behaviour:** On HP-0002 and TOWER-0003 the host shows a notice while the changes in the hour
   that the rule counts are above the limit before the cleaning and not after it. The notice does not
