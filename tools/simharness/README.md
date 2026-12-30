@@ -76,11 +76,12 @@ auto-eligible AHU rules fully clean.** Recorded on each swept card as a
 are two explained findings, not noise:
 
 1. **AHU-0006/AHU-0021 (31 events each, winter-dominant, all buildings)** —
-   DCV-driven excess outdoor air: `Controller:MechanicalVentilation` holds
-   ventilation flow while VAV turndown shrinks total flow, so OA fraction
-   legitimately exceeds any fixed minimum (~86% observed at −7.8 °C OAT —
-   freeze-stat territory in a real building). Conclusion: OA-fraction
-   rules need a DCV-aware host precondition.
+   the models' own ventilation: it is set per floor area, with no rate per
+   person, so there is no demand control in it. When VAV turndown shrinks the
+   total flow, it becomes a large share, and the OA fraction legitimately
+   exceeds the fixed 0.15 (~86% observed at −7.8 °C OAT — freeze-stat
+   territory in a real building). What the rules do about it is open in
+   [#551](https://github.com/jscott3201/open-control-library/issues/551).
 2. **AHU-0033 (8 events, winter only)** — the fleet publishes one
    constant cooling-oriented SAT setpoint, so heating-season tracking
    error is real per the rule's letter while the setpoint no longer means
@@ -104,7 +105,7 @@ baselines read "reset absent" by construction).
 Injects a bias into the replayed inputs of an already-simulated healthy run
 (the faulted-sensor-as-seen-by-FDD case; zero EnergyPlus time). FAILs are
 DETECTIONS; attribution requires differencing against the healthy baseline
-(rules that fail on the healthy run — the DCV pair — are confounded and
+(rules that fail on the healthy run — AHU-0006 and AHU-0021 — are confounded and
 excluded). First campaign, +/-3 degC OAT bias (OfficeMedium-4004, July):
 the envelope family and the direction-appropriate economizer rule catch the
 bias in both directions — +3: AHU-0028 (3/3), 002 (3/3), 068 (3/3,
@@ -324,13 +325,10 @@ Two findings:
 1. **AHU-0006 and AHU-0021 fire together during hot afternoons** (e.g.
    day 2 ~11:20, implied OA fraction (mat−rat)/(oat−rat) ≈ 66% at
    OAT 30.6 °C, economizer locked out). Root cause is real, not an
-   artifact: `Controller:MechanicalVentilation` holds ventilation *flow*
-   while VAV turndown shrinks total flow, so OA *fraction* balloons.
-   Field-relevant conclusion: **OA-fraction rules need a DCV-aware host
-   precondition** (suspend evaluation while ventilation demand overrides
-   the minimum-OA state) — a documented noise source in the FDD
-   literature, reproduced here with ground truth. Candidate card edit
-   pending the owner's decision on recording validation results.
+   artifact: the model sets its ventilation *flow* per floor area, without
+   demand control, and VAV turndown shrinks the total flow, so the OA
+   *fraction* balloons. What the rules do about it is open in
+   [#551](https://github.com/jscott3201/open-control-library/issues/551).
 2. **The B2B baseline runs its fans 24/7** (no night setback): the fleet
    carries an after-hours fault by construction. Useful as a
    known-positive for schedule rules; excluded from FPR claims.

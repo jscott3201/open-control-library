@@ -72,7 +72,7 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 47
     failures: 31
-    notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
+    notes: "all failures come from the models' own ventilation, which is set per floor area, without demand control (no rate per person): at low supply flow it is a large share of the supply air, so OA fraction legitimately exceeds the fixed 0.15 (~86% at -7.8 degC OAT). What the rule does about it is open in jscott3201/open-control-library#551"
 verified:
   content_id: "oce:canon1:4706266606b0a2e12d895331c10d9e7bfdeff03b4b5870e80255869190890e38"
   engine_version: "0.14.0"
@@ -287,7 +287,8 @@ exhaust fan reads the same as a stuck damper from these three points.
 The 31 failures in the `validation` record come from a run with `min_oa_fraction` at the shipped 0.15,
 which is not a setting of the models: they state no minimum fraction, only a ventilation flow per
 floor area, and a given flow is a larger share of a smaller supply flow. So the failures measure
-neither the rule nor a site setting. They only show the mechanism that the preconditions name
+neither the rule nor a site setting. A constant ventilation flow alone, without demand control, can
+make these rules alarm at low supply flow: in a later run of eight such models with one, they did
 ([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements
