@@ -127,7 +127,7 @@ The designs for Guideline 36 zone requests and trim and respond, first planned f
 
 The known limits of 0.4.1 still stand
 ([list](https://github.com/jscott3201/open-control-library/releases/tag/v0.4.1)). Of those below, the
-first four follow in 0.5.1, and the one on the share of outdoor air is measured in 0.6.0.
+one on the share of outdoor air is measured in 0.6.0. The others are planned for 0.5.1.
 
 - **SYS-0010:** a sound ramp just above 5 K a minute can alarm where readings come every 60 s and one
   is lost, or where they jitter around the sample instants. Readings every 30 s or less did not show
@@ -145,7 +145,7 @@ first four follow in 0.5.1, and the one on the share of outdoor air is measured 
   low. The run that measures it is planned (jscott3201/open-control-library#551).
 - **AHU-0019, AHU-0035:** boxes without a reheat coil count as boxes that do not reheat. Where half of
   the boxes or more have none, AHU-0019 cannot alarm, and AHU-0035 is held back less often than it
-  should be (jscott3201/open-control-library#483).
+  should be. The fix is planned for 0.5.1 (jscott3201/open-control-library#483).
 
 ### Migration notes
 
