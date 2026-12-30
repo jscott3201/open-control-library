@@ -669,9 +669,15 @@ lock on base `66da24eb`. On the branch the `base` request of this rule moved, on
 envelope and the registry digest moved with it. Every other request is byte-identical, and so are
 all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
+For #529, which gives CHW-0004 and HW-0004 the results of new simulation runs and CHW-0004 a load
+floor for pumps that start in stages, the script reproduced every committed lock on base `b10add2a`.
+On the branch the `base` requests of these two rules moved, on `c` alone. Their 2 envelopes and the
+registry digest moved with them. Every other request is byte-identical, and so are all 165 answer
+bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
 For #534, which says on CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, SYS-0010, VAV-0007, VAV-0008
 and VAV-0009 which frames a host makes, and on these and the eight rules that count when a common
-zero of time matters, `python3 tools/update_digests.py` compared the branch with base `b10add2a`. The
+zero of time matters, `python3 tools/update_digests.py` compared the branch with base `33137381`. The
 `base` requests of these 17 rules moved, on `c` alone. Their 17 envelopes and the registry digest
 moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
 provided controls (the baseline answer digest is still `91f12e39`).
@@ -788,8 +794,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `f92fb5b6c48f9fa2418807bb9ce5c38d1c001451a4f125071557ae59e351b597` |
-| 165 private answer envelopes | `647c2e9d8274cbd0ec48d824005eaf1e77c6e72981718785e0057667435c6ed6` |
+| 165 complete requests, as frozen | `251fc38ed0b2380ee637922874da0cfb28f33ef3798b228108537d5d729ad757` |
+| 165 private answer envelopes | `13b7a77629b46b1b6465fc8988916bbed1ba09796dc185101f5021e07b40c416` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

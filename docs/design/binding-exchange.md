@@ -88,7 +88,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`a0b070cf047a993193f20ac9b46c47ba7a2a055fb2a3ee5e7f37a9dff320faba`).
+`b9d1d30b8a64b54cf3d6d6bc127864b3779f2dd666be061bbb08050c8a14e47f`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 278
 cases: original, then reversed triples, host rows and proposal rows. The other

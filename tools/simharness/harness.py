@@ -35,6 +35,7 @@ apply to any conclusion drawn from proxied points.
 
 from __future__ import annotations
 import argparse, csv, json, math, os, re, shutil, subprocess, sys
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -42,6 +43,8 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from tools.lint.fault_bundle import read_card
+from tools.lint.parameter_limits import parameter_paths, write_copy
 from tools.lint.vector_receipt import VectorReceipt, decode_receipt, read_vector_receipt
 
 MAPPED_POINTS = {"Supply_Air_Temperature_Sensor", "Supply_Air_Temperature_Setpoint", "Return_Air_Temperature_Sensor", "Mixed_Air_Temperature_Sensor", "Outside_Air_Temperature_Sensor", "Fan_On_Off_Status__Supply_Fan",
@@ -158,8 +161,13 @@ def receipt_outcome(receipt: VectorReceipt, code: int) -> str:
     return "error"
 
 
-def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]:
-    """One receipt per generated scenario. A refused input is not a false positive."""
+def verify_cases(dirs: list[Path], log_path: Path,
+                 not_counted=frozenset()) -> tuple[dict[str, str], int]:
+    """One receipt per generated scenario. A refused input is not a false positive.
+
+    An alarm in a case of `not_counted` is no false positive either, because the card does not
+    ask for the place that was read. It is printed, and leaves the exit code as it is.
+    """
     outcomes = {}
     if not dirs:
         log_path.write_text("No evaluable windows; no scenarios ran.\n")
@@ -184,8 +192,9 @@ def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]
             except ValueError as error:
                 print(f"Invalid verification receipt: {error}", file=log)
             outcomes[directory.name] = status
-            print(f"{directory.name}: {status.upper()}")
-            if status != "pass":
+            uncounted = directory.name in not_counted
+            print(f"{directory.name}: {status.upper()}{' (not counted)' if uncounted else ''}")
+            if status != "pass" and not (uncounted and status == "fail"):
                 exit_code = max(exit_code, 1 if status == "fail" else 2)
     return outcomes, exit_code
 
@@ -451,8 +460,19 @@ def gated_windows(sf: list[bool], os_: list, allowed: set) -> list[tuple[int, in
     return wins
 
 
-def write_case(directory: Path, rule_dir: Path, horizon: int, scenario: dict) -> None:
-    shutil.copyfile(rule_dir / "graph.cxf.jsonld", directory / "graph.cxf.jsonld")
+def write_case(directory: Path, rule_dir: Path, horizon: int, scenario: dict,
+               site_values: dict | None = None) -> None:
+    """Write one replay: the graph of the rule and one scenario.
+
+    `site_values` maps a parameter of the card to the value of this plant. The copy of the graph
+    gets it, and stays the shipped graph in everything else (AGENTS.md, standing rule 5).
+    """
+    if site_values:
+        card, _ = read_card(rule_dir)
+        write_copy(rule_dir / "graph.cxf.jsonld", rule_dir.name.lower().replace("-", "_"),
+                   parameter_paths(card["params"], site_values), directory / "graph.cxf.jsonld")
+    else:
+        shutil.copyfile(rule_dir / "graph.cxf.jsonld", directory / "graph.cxf.jsonld")
     vectors = {
         "schema": "oce/vectors/v1",
         "clock": {"step_s": STEP_S, "horizon_s": horizon},
@@ -532,9 +552,9 @@ PMP_ON_W = 0.0
 WATER_DENSITY_KG_M3 = 997.0
 
 
-def plant_side_components(b: dict, pl: dict) -> list[tuple[str, str]]:
-    """Return the (type, name) of everything on the supply branches of a PlantLoop."""
-    list_name = pl.get("plant_side_branch_list_name")
+def loop_components(b: dict, pl: dict, side: str) -> list[tuple[str, str]]:
+    """The (type, name) of everything on the supply ("plant") or "demand" branches of a PlantLoop."""
+    list_name = pl.get(f"{side}_side_branch_list_name")
     branch_list = b.get("BranchList", {}).get(list_name, {})
     components = []
     for branch_ref in branch_list.get("branches", []):
@@ -547,12 +567,27 @@ def plant_side_components(b: dict, pl: dict) -> list[tuple[str, str]]:
 def plant_side_component_names(b: dict, pl: dict, object_types: set[str]) -> list[str]:
     """Return exact supply-side equipment membership from PlantLoop topology."""
     return list(dict.fromkeys(
-        name for kind, name in plant_side_components(b, pl) if kind in object_types))
+        name for kind, name in loop_components(b, pl, "plant") if kind in object_types))
 
 
 # The chillers whose output the harness reads, and the object types that make no cooling.
 CHILLER_TYPES = ("Chiller:Electric:ReformulatedEIR", "Chiller:Electric:EIR")
-PASSIVE_SUPPLY_TYPES = ("PIPE:", "PUMP:", "HEADEREDPUMPS:")
+PASSIVE_TYPES = ("PIPE:", "PUMP:", "HEADEREDPUMPS:")
+# The object that joins the primary and the secondary loop of a decoupled plant.
+BRIDGE_TYPE = "HEATEXCHANGER:FLUIDTOFLUID"
+
+
+def loop_equipment(b: dict, pl: dict, side: str) -> set[tuple[str, str]]:
+    """The (type, name) of the equipment on one side of a loop, without pumps and pipes.
+
+    EnergyPlus does not tell upper from lower case in names, so both are in upper case.
+    """
+    return {(str(kind).upper(), str(name).upper()) for kind, name in loop_components(b, pl, side)
+            if not str(kind).upper().startswith(PASSIVE_TYPES)}
+
+
+def equipment_names(items) -> str:
+    return shown(", ".join(f"{kind} {item}" for kind, item in sorted(items)) or "none")
 
 
 def check_loop_chillers(b: dict, name: str, pl: dict) -> None:
@@ -562,20 +597,78 @@ def check_loop_chillers(b: dict, name: str, pl: dict) -> None:
     the load of this loop only when they are exactly the cooling equipment on its supply
     branches, by type and name: a second chilled water loop, or a cooling source that the
     harness does not read, makes the sum too high or too low without any other sign.
-    EnergyPlus does not tell upper from lower case in names, so neither does this.
     """
     read = {(kind.upper(), chiller.upper()) for kind in CHILLER_TYPES for chiller in b.get(kind, {})}
-    equipment = {(str(kind).upper(), str(item).upper())
-                 for kind, item in plant_side_components(b, pl)
-                 if not str(kind).upper().startswith(PASSIVE_SUPPLY_TYPES)}
+    equipment = loop_equipment(b, pl, "plant")
     if not read or read != equipment:
-        def names(items):
-            return shown(", ".join(f"{kind} {item}" for kind, item in sorted(items)) or "none")
         raise ValueError(
-            f"the chillers that the harness reads in this model ({names(read)}) are not exactly the "
-            f"equipment on the supply branches of the loop {shown(name)} ({names(equipment)}), so "
+            f"the chillers that the harness reads in this model ({equipment_names(read)}) are not exactly the "
+            f"equipment on the supply branches of the loop {shown(name)} ({equipment_names(equipment)}), so "
             "the sum of their outputs is not the cooling output of the loop that CHW-0004 is gated "
             "on; a model with two chilled water loops is not supported")
+
+
+def decoupling(b: dict, pl: dict) -> tuple[bool, set[tuple[str, str]]]:
+    """What sets the loop `pl` apart from its coils: a common pipe, and heat exchangers it serves."""
+    return (str(pl.get("common_pipe_simulation") or "None").upper() != "NONE",
+            {item for item in loop_equipment(b, pl, "demand") if item[0] == BRIDGE_TYPE})
+
+
+def check_loop_boilers(b: dict, name: str, pl: dict) -> None:
+    """Refuse a heating plant that can have coils on another loop than its boilers.
+
+    The card of HW-0004 asks for the secondary headers of such a plant. The harness reads the rule
+    at the loop of the boilers only, and there a healthy delta-T can hide a low one at the coils.
+    """
+    common_pipe, bridges = decoupling(b, pl)
+    if common_pipe or bridges:
+        reason = "has a common pipe" if common_pipe else f"serves a heat exchanger ({equipment_names(bridges)})"
+        raise ValueError(
+            f"the loop of the boilers {shown(name)} {reason}, so coils can be on a secondary loop. "
+            "HW-0004 is read at the secondary headers of such a plant, and the harness does not read "
+            "those of a heating plant")
+
+
+def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
+    """The headers that serve the coils of a decoupled plant; None where the loop of the chillers does.
+
+    The card of CHW-0004 asks for the temperatures where the coils are. The loop `pl` holds the
+    chillers. EnergyPlus has two shapes of a decoupled plant:
+
+    - a common pipe inside the loop: its demand side is the secondary loop;
+    - a second loop behind heat exchangers: they are all that the primary loop serves, and the
+      whole supply side of the second loop.
+
+    Every other shape is refused: the harness cannot tell where its coils are, and must not read
+    the primary loop in place of the secondary headers.
+    """
+    def refuse(reason: str):
+        raise ValueError(
+            f"the secondary headers of the chilled water loop {shown(name)}, where CHW-0004 is "
+            f"read, are not known: {reason}")
+
+    served = loop_equipment(b, pl, "demand")
+    common_pipe, bridges = decoupling(b, pl)
+    if not bridges:
+        return {"name": name, "out_node": pl["demand_side_inlet_node_name"],
+                "in_node": pl["demand_side_outlet_node_name"]} if common_pipe else None
+    if common_pipe:
+        refuse("the loop has a common pipe and also serves a heat exchanger "
+               f"({equipment_names(bridges)})")
+    if served != bridges:
+        refuse(f"the loop serves other equipment beside a heat exchanger ({equipment_names(served)})")
+    behind = {other: loop for other, loop in b["PlantLoop"].items()
+              if other != name and bridges & loop_equipment(b, loop, "plant")}
+    if len(behind) != 1:
+        refuse(f"{len(behind)} loops, not one, have its heat exchangers ({equipment_names(bridges)}) "
+               "on their supply branches")
+    (other, loop), = behind.items()
+    supply = loop_equipment(b, loop, "plant")
+    if supply != bridges:
+        refuse(f"the supply branches of {shown(other)} hold {equipment_names(supply)}, and not "
+               f"exactly its heat exchangers ({equipment_names(bridges)})")
+    return {"name": other, "out_node": loop["plant_side_outlet_node_name"],
+            "in_node": loop["plant_side_inlet_node_name"]}
 
 
 def plant_nodes(b: dict) -> dict:
@@ -590,6 +683,7 @@ def plant_nodes(b: dict) -> dict:
         if any(name.startswith(p) for p in ("CoolSys", "CHW")) and "Demand" not in name:
             entry["chillers"] = [c for kind in CHILLER_TYPES for c in b.get(kind, {})]
             check_loop_chillers(b, name, pl)
+            entry["secondary"] = secondary_headers(b, name, pl)
             out["chw"] = entry
         elif any(name.startswith(p) for p in ("HeatSys", "HW")) and "SWH" not in name:
             entry["boilers"] = plant_side_component_names(
@@ -600,6 +694,7 @@ def plant_nodes(b: dict) -> dict:
             if not entry["boilers"] or not entry["pumps"]:
                 raise ValueError(
                     f"{name}: HW loop topology must identify at least one boiler and pump")
+            check_loop_boilers(b, name, pl)
             out["hw"] = entry
     for name, cl in b.get("CondenserLoop", {}).items():
         out["tower"] = {"out_node": cl["condenser_side_outlet_node_name"],
@@ -626,6 +721,9 @@ def patch_plant(b: dict, pn: dict, begin, end) -> dict:
         req(c["out_node"], "System Node Temperature")
         req(c["in_node"], "System Node Temperature")
         req(c["sp_node"], "System Node Setpoint Temperature")
+        if c["secondary"]:
+            req(c["secondary"]["out_node"], "System Node Temperature")
+            req(c["secondary"]["in_node"], "System Node Temperature")
         for ch in c["chillers"]:
             req(ch, "Chiller Part Load Ratio")
             req(ch, "Chiller Evaporator Cooling Rate")
@@ -669,40 +767,69 @@ def finite(text: str) -> float:
     return value if math.isfinite(value) else math.nan
 
 
+def sizing_result(eio_path: Path, loop: str, field: str, what: str) -> str:
+    """The text of one field of a plant loop in the sizing results of the run, `eplusout.eio`.
+
+    `field` is the name with its unit, such as "Design Capacity [W]". A value in another unit is
+    another field, so it is not found. `what` says in a refusal what is missing.
+    """
+    if not eio_path.is_file():
+        raise ValueError(f"no sizing results at {eio_path}: the {what} of {shown(loop)} is not known")
+    wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), field.upper()]
+    text = None
+    with open(eio_path, errors="replace") as f:
+        for line in f:
+            fields = [part.strip() for part in line.split(",")]
+            if [part.upper() for part in fields[:4]] != wanted:
+                continue
+            if not line.endswith("\n"):
+                raise ValueError(
+                    f"{eio_path}: the file ends inside the line with the {what} of "
+                    f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
+            value = ",".join(fields[4:])
+            if text is not None and value != text:
+                raise ValueError(
+                    f"{eio_path}: two {what}s for {shown(loop)}, {shown(text)} and {shown(value)}")
+            text = value
+    if text is None:
+        raise ValueError(
+            f"{eio_path}: no {field!r} for the plant loop {shown(loop)}; "
+            "the loop must be sized by the run that is replayed")
+    return text
+
+
 def loop_design_load_w(eio_path: Path, loop: str) -> float:
     """The design cooling load of a plant loop, from the sizing results of the same run.
 
     EnergyPlus writes it to `eplusout.eio` as the "Design Capacity [W]" of the PlantLoop. It is
     not the installed capacity: chillers with a capacity of their own can be larger or smaller.
     """
-    if not eio_path.is_file():
-        raise ValueError(
-            f"no sizing results at {eio_path}: the design load of {shown(loop)} is not known")
-    wanted = ["COMPONENT SIZING INFORMATION", "PLANTLOOP", loop.upper(), "DESIGN CAPACITY [W]"]
-    text = None
-    with open(eio_path, errors="replace") as f:
-        for line in f:
-            fields = [field.strip() for field in line.split(",")]
-            if [field.upper() for field in fields[:4]] != wanted:
-                continue
-            if not line.endswith("\n"):
-                raise ValueError(
-                    f"{eio_path}: the file ends inside the line with the design load of "
-                    f"{shown(loop)}, so its value can be cut off; run EnergyPlus again")
-            value = ",".join(fields[4:])
-            if text is not None and value != text:
-                raise ValueError(
-                    f"{eio_path}: two design loads for {shown(loop)}, {shown(text)} and {shown(value)}")
-            text = value
-    if text is None:
-        raise ValueError(
-            f"{eio_path}: no 'Design Capacity [W]' for the plant loop {shown(loop)}; "
-            "the loop must be sized by the run that is replayed")
+    text = sizing_result(eio_path, loop, "Design Capacity [W]", "design load")
     design = finite(text)
     if not design >= sys.float_info.min:
         raise ValueError(
             f"{eio_path}: the design load of {shown(loop)} is {shown(text)}, "
             "not a normal number of watts above 0")
+    return design
+
+
+def loop_design_delta_t_k(eio_path: Path, loop: str) -> float:
+    """The design delta-T of a plant loop in K, from the sizing results of the same run.
+
+    EnergyPlus 25.1 writes the "Design Return Temperature [C]" of every loop as the supply
+    temperature minus the design difference, also for a cooling loop, where the water in fact
+    returns warmer (6.67 and -1.66 for a loop of 8.33 K). So supply minus return is the design
+    delta-T of a heating and of a cooling loop, and one of 0 or below is refused.
+    """
+    supply, back = (
+        sizing_result(eio_path, loop, f"Design {side} Temperature [C]", f"design {side.lower()} temperature")
+        for side in ("Supply", "Return"))
+    design = round(finite(supply) - finite(back), 5)  # the digits that EnergyPlus writes
+    if not 0.0 < design < math.inf:
+        raise ValueError(
+            f"{eio_path}: the design delta-T of {shown(loop)} is not a number of K above 0: "
+            f"its design supply temperature is {shown(supply)} and its design return temperature "
+            f"{shown(back)}, which EnergyPlus writes as supply minus delta-T")
     return design
 
 
@@ -751,6 +878,37 @@ def loop_load_percent(outputs: list[list[float]], design_w: float) -> list[float
     return load
 
 
+def node_temperatures(header: list[str], data: list[list[str]], node: str) -> list[float]:
+    """The water temperature at a node in °C. A value that is no finite number is refused.
+
+    A temperature that is not a number would make a delta-T that is never below the alarm line,
+    so the run would look sound.
+    """
+    values = []
+    for number, text in enumerate(cells(data, col(header, node, "System Node Temperature")), 1):
+        value = finite(text)
+        if math.isnan(value):
+            raise ValueError(
+                f"data row {number}: the temperature at {shown(node)} is {shown(text)}, not a number")
+        values.append(round(value, ROUND))
+    return values
+
+
+@dataclass(frozen=True)
+class DeltaTPlace:
+    """One place where a low delta-T rule is read.
+
+    `counted` is False for a place that the card does not ask for: an alarm there shows what a
+    wrong binding does, and is no false alarm of the rule. `suffix` names its replay.
+    """
+
+    where: str
+    points: dict
+    design_delta_t: float
+    counted: bool = True
+    suffix: str = ""
+
+
 def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
     rows = read_rows(csv_path)
     header, data = rows[0], rows[1:]
@@ -759,27 +917,48 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             raise ValueError(
                 f"{csv_path}: data row {number} has {len(row)} values for {len(header)} columns")
     oat = series(data, col(header, "Environment", "Site Outdoor Air Drybulb Temperature"))
+    eio_path = csv_path.with_name("eplusout.eio")
     fams = {}
+    places = fams["_delta_t_places"] = {}
     if "chw" in pn:
         c = pn["chw"]
         plrs = [series(data, col(header, ch, "Chiller Part Load Ratio")) for ch in c["chillers"]]
         powers = [series(data, col(header, ch, "Chiller Electricity Rate")) for ch in c["chillers"]]
         leaving = [series(data, col(header, ch, "Chiller Evaporator Outlet Temperature"))
                    for ch in c["chillers"]]
-        design_w = loop_design_load_w(csv_path.with_name("eplusout.eio"), c["name"])
+        design_w = loop_design_load_w(eio_path, c["name"])
         load = loop_load_percent([cooling_rates(header, data, ch) for ch in c["chillers"]], design_w)
         print(f"{c['name']}: design cooling load {design_w:.0f} W from the sizing results")
-        loop_chwst = series(data, col(header, c["out_node"], "System Node Temperature"))
+        loop_chwst = node_temperatures(header, data, c["out_node"])
         loop_sp = series(data, col(header, c["sp_node"], "System Node Setpoint Temperature"))
         fams["chw"] = {
             "Outside_Air_Temperature_Sensor": oat,
             "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
-            "Entering_Chilled_Water_Temperature_Sensor": series(data, col(header, c["in_node"], "System Node Temperature")),
+            "Entering_Chilled_Water_Temperature_Sensor": node_temperatures(header, data, c["in_node"]),
             "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
             # Not the part-load ratio: that is the output of one chiller against
             # its capacity at the present temperatures (#505).
             "Chiller_Load_Sensor": load,
         }
+        primary_k = loop_design_delta_t_k(eio_path, c["name"])
+        if c["secondary"]:
+            headers = c["secondary"]
+            places["CHW-0004"] = [
+                DeltaTPlace(
+                    f"secondary headers ({headers['name']})",
+                    fams["chw"] | {
+                        "Leaving_Chilled_Water_Temperature_Sensor":
+                            node_temperatures(header, data, headers["out_node"]),
+                        "Entering_Chilled_Water_Temperature_Sensor":
+                            node_temperatures(header, data, headers["in_node"]),
+                    },
+                    loop_design_delta_t_k(eio_path, headers["name"])),
+                DeltaTPlace(f"primary loop ({c['name']}), not counted", fams["chw"], primary_k,
+                            counted=False, suffix="__primary_loop"),
+            ]
+        else:
+            places["CHW-0004"] = [
+                DeltaTPlace(f"loop of the chillers and the coils ({c['name']})", fams["chw"], primary_k)]
         fams["_chillers"] = {
             ch: {
                 # EnergyPlus exposes no independent BAS final stage command.
@@ -846,8 +1025,8 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         fmax = max(v for row in flows for v in row) or 1.0
         fams["hw"] = {
             "Outside_Air_Temperature_Sensor": oat,
-            "Leaving_Hot_Water_Temperature_Sensor": series(data, col(header, h["out_node"], "System Node Temperature")),
-            "Entering_Hot_Water_Temperature_Sensor": series(data, col(header, h["in_node"], "System Node Temperature")),
+            "Leaving_Hot_Water_Temperature_Sensor": node_temperatures(header, data, h["out_node"]),
+            "Entering_Hot_Water_Temperature_Sensor": node_temperatures(header, data, h["in_node"]),
             "Leaving_Hot_Water_Temperature_Setpoint": series(data, col(header, h["sp_node"], "System Node Setpoint Temperature")),
             # Any positive target-loop PLR is the simulation's disclosed
             # firing-status proxy. Do not discard low-fire operation with an
@@ -861,6 +1040,8 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
             # (affinity-law approximation; documented proxy)
             "Motor_Speed_Sensor__Hot_Water_Pump": [round(max(v) / fmax * 100.0, ROUND) for v in zip(*flows)],
         }
+        places["HW-0004"] = [DeltaTPlace(f"loop of the boilers ({h['name']})", fams["hw"],
+                                         loop_design_delta_t_k(eio_path, h["name"]))]
         fams["_pumps"] = {
             p: {
                 # EnergyPlus has no independent proof point in this prototype;
@@ -926,6 +1107,93 @@ def plant_gate_windows(key: str | None, pts: dict, n: int) -> list:
                 wins.append((a, b_))
             start, state = None, None
     return wins
+
+
+# rule -> (supply, return, load signal, the card's parameter for the floor of that signal, 1 if a
+# healthy loop returns warmer than it supplies and -1 if colder)
+DELTA_T_RULES = {
+    "CHW-0004": ("Leaving_Chilled_Water_Temperature_Sensor", "Entering_Chilled_Water_Temperature_Sensor",
+                 "Chiller_Load_Sensor", "min_load_for_eval", 1),
+    "HW-0004": ("Leaving_Hot_Water_Temperature_Sensor", "Entering_Hot_Water_Temperature_Sensor",
+                "Motor_Speed_Sensor__Hot_Water_Pump", "min_pump_speed_for_eval", -1),
+}
+
+
+def delta_t_summary(rid: str, params: dict, place: DeltaTPlace, wins: list) -> str:
+    """What a run says about a low delta-T rule at one place, for the card to quote.
+
+    A pass alone does not say it: a run in which the gate of the rule (its yLoadOk) never stays
+    open for `alarm_delay` cannot alarm, whatever the delta-T is. So this counts the evaluated
+    ticks at which the gate has been open that long, and gives the longest time without a break
+    in which the delta-T was below the alarm line with the gate open, over the whole run. One
+    sample stands for one replay step.
+    """
+    supply, back, load, floor, sign = DELTA_T_RULES[rid]
+    delta_t = [sign * (r - s) for s, r in zip(place.points[supply], place.points[back], strict=True)]
+    line = place.design_delta_t * params["low_dt_fraction"]["default"]
+    gate = [value > params[floor]["default"] for value in place.points[load]]
+    longest = low = open_for = 0
+    could_alarm = []
+    for value, ok in zip(delta_t, gate, strict=True):
+        low = low + 1 if ok and value < line else 0
+        longest = max(longest, low)
+        open_for = open_for + 1 if ok else 0
+        could_alarm.append((open_for - 1) * STEP_S >= params["alarm_delay"]["default"])
+    ticks = [i for a, b in wins for i in range(a // STEP_S, b // STEP_S + 1)]
+    return (
+        f"design delta-T {place.design_delta_t:g} K, alarm below {line:g} K; {len(wins)} window(s), "
+        f"{len(ticks)} evaluated tick(s), {sum(gate[i] for i in ticks)} with the gate of the rule "
+        f"open, {sum(could_alarm[i] for i in ticks)} where it could alarm; "
+        f"lowest delta-T {min(delta_t[i] for i in ticks):.2f} K; longest time below the line with "
+        f"the gate open {longest * STEP_S / 60:g} min")
+
+
+def emit_delta_t_cases(rid: str, rule_dir: Path, places: list, replay: Path,
+                       building: str) -> tuple[list[Path], set[str]]:
+    """Write one replay per place with the design delta-T of its loop.
+
+    Returns the replays, and the names of those whose alarm is no false alarm of the rule.
+    """
+    params = read_card(rule_dir)[0]["params"]
+    dirs, not_counted = [], set()
+    for place in places:
+        pts = place.points
+        n = len(pts["Outside_Air_Temperature_Sensor"])
+        wins = plant_gate_windows(PLANT_GATE[rid], pts, n)
+        if not wins:
+            print(f"  {rid} at the {place.where}: no gated windows this period")
+            continue
+        print(f"  {rid} at the {place.where}: {delta_t_summary(rid, params, place, wins)}")
+        description = (
+            f"Healthy-baseline EnergyPlus week ({building}), read at the {place.where}. "
+            f"design_delta_t is {place.design_delta_t:g} K, from the sizing results of the run. ")
+        expect = [("yFault", False)]
+        if rid == "CHW-0004":
+            description += (
+                "The load is the summed evaporator cooling rate of the chillers in percent of the "
+                f"design load of their loop. Windows begin {OS_LEAD_S} s after it passes 40%, and the "
+                "rule must judge in all of them. ")
+            # A rule that does not judge never alarms. This catches a gate of the rule that is closed
+            # inside a window: a higher floor in its graph, or an input below the load that made the
+            # windows. A load that is wrong in `Chiller_Load_Sensor` itself moves the windows with
+            # it and passes; the tests of the load and the counts that a card quotes catch that.
+            expect.append(("yLoadOk", True))
+        description += (
+            "An alarm is a false positive." if place.counted else
+            "The card does not ask for this place, so an alarm here is no false positive of the rule.")
+        d = replay / f"{rid}{place.suffix}"
+        d.mkdir(parents=True)
+        write_case(d, rule_dir, (n - 1) * STEP_S, {
+            "name": f"{building}_{rid.split('-')[0]}{place.suffix}".replace("-", "_").replace(".", "_").lower(),
+            "description": description,
+            "inputs": {p: to_steps(pts[p]) for p in card_points(rule_dir / "card.md")},
+            "expect": [{"output": output, "from_s": a, "to_s": b, "equals": value}
+                       for output, value in expect for a, b in wins],
+        }, {"design_delta_t": place.design_delta_t})
+        dirs.append(d)
+        if not place.counted:
+            not_counted.add(d.name)
+    return dirs, not_counted
 
 
 def tower_0005_gate_windows(pts: dict, n: int) -> list:
@@ -1110,6 +1378,7 @@ def main():
         chillers = fams.pop("_chillers", {})
         pumps = fams.pop("_pumps", {})
         towers = fams.pop("_towers", {})
+        places = fams.pop("_delta_t_places")
         if "tower" in fams:
             tp = fams.pop("tower")
             on = tp["tower_fan_on"]
@@ -1164,8 +1433,14 @@ def main():
         replay = out / "replay"
         if replay.exists():
             shutil.rmtree(replay)
-        dirs = []
+        dirs, not_counted = [], set()
         for rid, r in rules.items():
+            if rid in DELTA_T_RULES:
+                cases, uncounted = emit_delta_t_cases(
+                    rid, r["dir"], places.get(rid, []), replay, bdir.name)
+                dirs += cases
+                not_counted |= uncounted
+                continue
             fam = rid.split("-")[0].lower()
             pts = fams.get(fam) or fams.get("chw") or fams.get("hw")
             if pts is None or not all(p in pts for p in r["points"]):
@@ -1174,18 +1449,10 @@ def main():
             wins = plant_gate_windows(PLANT_GATE.get(rid), pts, n)
             if not wins:
                 print(f"  {rid}: no gated windows this period"); continue
-            if rid in ("CHW-0004", "HW-0010"):
-                kind = "loaded" if rid == "CHW-0004" else "settled tracking"
+            if rid == "HW-0010":
                 evaluated_ticks = sum((b_ - a) // STEP_S + 1 for a, b_ in wins)
-                lowest = ""
-                if rid == "CHW-0004":
-                    delta_t = [r - s for r, s in zip(
-                        pts["Entering_Chilled_Water_Temperature_Sensor"],
-                        pts["Leaving_Chilled_Water_Temperature_Sensor"])]
-                    lowest = min(min(delta_t[a // STEP_S:b_ // STEP_S + 1]) for a, b_ in wins)
-                    lowest = f", lowest delta-T {lowest:.2f} K"
-                print(f"  {rid}: {len(wins)} {kind} window(s), "
-                      f"{evaluated_ticks} evaluated tick(s){lowest}")
+                print(f"  {rid}: {len(wins)} settled tracking window(s), "
+                      f"{evaluated_ticks} evaluated tick(s)")
             d = replay / rid
             d.mkdir(parents=True)
             if rid == "HW-0010":
@@ -1197,14 +1464,6 @@ def main():
                     "with its own final node setpoint only in windows beginning 1800 s after "
                     "both proxies are active and restarting on setpoint change. Any FAIL is a "
                     "false positive."
-                )
-            elif rid == "CHW-0004":
-                description = (
-                    f"Healthy-baseline EnergyPlus week ({bdir.name}); the load is the summed "
-                    "evaporator cooling rate of the chillers of the loop in percent of the loop's "
-                    f"design load from the sizing results. Windows begin {OS_LEAD_S} s after it "
-                    "passes 40%. The graph keeps its shipped design_delta_t, and the temperatures "
-                    "are those of the loop that holds the chillers. Any FAIL is a false positive."
                 )
             else:
                 description = (f"Healthy-baseline EnergyPlus week ({bdir.name}); "
@@ -1324,7 +1583,7 @@ def main():
                 }
                 write_case(d, r["dir"], (n - 1) * STEP_S, scen)
                 dirs.append(d)
-        outcomes, exit_code = verify_cases(dirs, out / "verify.log")
+        outcomes, exit_code = verify_cases(dirs, out / "verify.log", not_counted)
         for tower_name, result in tower_validation["tower_objects"].items():
             safe_name = re.sub(r"[^a-z0-9]+", "_", tower_name.lower()).strip("_")
             result["replay_result"] = outcomes.get(

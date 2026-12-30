@@ -216,13 +216,11 @@ class PlantTopologyTests(unittest.TestCase):
             harness.OS_LEAD_S = old_lead
 
 
-class LoopLoadGateTests(unittest.TestCase):
-    """CHW-0004 is gated on the output of the whole loop in percent of its design load."""
+class PlantRun(unittest.TestCase):
+    """A chilled water plant whose EnergyPlus output and sizing results are written here."""
 
     SAMPLES = 120
     CHILLERS = ("Chiller 1", "Chiller 2")
-    # The case that the card quotes: two chillers of 999 kW on a loop designed for 2,102 kW.
-    QUOTED_CAPACITY_W, QUOTED_DESIGN_W = 999070.745, 2102261.22207
 
     def setUp(self):
         self.addCleanup(setattr, harness, "STEP_S", harness.STEP_S)
@@ -232,14 +230,17 @@ class LoopLoadGateTests(unittest.TestCase):
         self.folder = Path(folder.name)
         self.csv = self.folder / "eplusout.csv"
         self.nodes = {"chw": {"name": "CoolSys1", "out_node": "Out", "in_node": "In",
-                              "sp_node": "Out", "chillers": list(self.CHILLERS)}}
+                              "sp_node": "Out", "chillers": list(self.CHILLERS), "secondary": None}}
 
-    def sizing(self, *values, loop="COOLSYS1"):
+    def sizing(self, *values, loop="COOLSYS1", temperatures=(("COOLSYS1", 6.67, -1.66),)):
+        """The design loads `values` of `loop`, and the design supply and return temperatures."""
         self.csv.with_name("eplusout.eio").write_text("".join(
             ["! <Component Sizing Information>, Component Type, Component Name, "
              "Input Field Description, Value\n",
              " Component Sizing Information, PlantLoop, COOLSYS1_OTHER, Design Capacity [W], 1.0\n",
              " Component Sizing Information, PlantLoop, COOLSYS1, Maximum Loop Flow Rate [m3/s], 2.0\n",
+             *(f" Component Sizing Information, PlantLoop, {name}, Design {side} Temperature [C], {v}\n"
+               for name, *both in temperatures for side, v in zip(("Supply", "Return"), both)),
              *(f" Component Sizing Information, PlantLoop, {loop}, Design Capacity [W], {v}\n"
                for v in values)]))
 
@@ -264,6 +265,59 @@ class LoopLoadGateTests(unittest.TestCase):
 
     def extract(self):
         return harness.extract_plant(self.csv, self.nodes, {})["chw"]
+
+    def refused(self, reason):
+        """The input is refused for this reason, in a message that a terminal can show."""
+        with self.assertRaisesRegex(ValueError, reason) as caught:
+            self.extract()
+        self.assertLess(len(str(caught.exception)), 600)
+
+    def run_command(self, edit=None, model=None, temperatures=(("COOLSYS1", 6.67, -1.66),)):
+        """`cli` over one day at 300 s whose EnergyPlus output is there already; returns stdout.
+
+        `model` changes the plant model, and `temperatures` holds its design temperatures.
+        """
+        building = self.folder
+        nodes = {"plant_side_outlet_node_name": "Out", "plant_side_inlet_node_name": "In",
+                 "loop_temperature_setpoint_node_name": "Out", "plant_side_branch_list_name": "l"}
+        kind = "Chiller:Electric:ReformulatedEIR"
+        plant = {
+            "PlantLoop": {"CoolSys1": nodes}, "BranchList": {"l": {"branches": [{"branch_name": "b"}]}},
+            "Branch": {"b": {"components": [
+                {"component_object_type": kind, "component_name": c} for c in self.CHILLERS]}},
+            kind: {c: {} for c in self.CHILLERS}}
+        if model:
+            model(plant)
+        (building / "building.epjson").write_text(json.dumps(plant))
+        (building / "weather.epw").touch()
+        self.csv = building / "out/ep/eplusout.csv"
+        self.csv.parent.mkdir(parents=True, exist_ok=True)
+
+        def day(rows):
+            for i, row in enumerate(rows[1:], 1):
+                row[0] = f" 07/06  {i // 12:02}:{i % 12 * 5:02}:00"
+            if edit:
+                edit(rows)
+
+        self.sizing("2000000.0", temperatures=temperatures)
+        with mock.patch.object(self, "SAMPLES", 288):
+            self.output([(0.5, 0.5e6), (0.5, 0.5e6)], day)
+        argv = ["harness", "run", "--building", str(building), "--out", str(building / "out"),
+                "--mode", "plant", "--step-s", "300", "--begin", "7-6", "--end", "7-6", "--reuse"]
+        printed = io.StringIO()
+        # The verifier is not part of this test: the lint job has none.
+        with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
+              mock.patch.object(harness, "verify_cases", return_value=({}, 0)) as self.verified,
+              redirect_stdout(printed)):
+            harness.cli()
+        return printed.getvalue()
+
+
+class LoopLoadGateTests(PlantRun):
+    """CHW-0004 is gated on the output of the whole loop in percent of its design load."""
+
+    # The case that the card quotes: two chillers of 999 kW on a loop designed for 2,102 kW.
+    QUOTED_CAPACITY_W, QUOTED_DESIGN_W = 999070.745, 2102261.22207
 
     def gates(self, chillers, design_w):
         """(old proxy in %, load in %, whether each of the two leaves a window to judge)."""
@@ -302,12 +356,6 @@ class LoopLoadGateTests(unittest.TestCase):
         ]:
             with self.subTest(case):
                 self.assertEqual(self.gates(chillers, design_w), expected)
-
-    def refused(self, reason):
-        """The input is refused for this reason, in a message that a terminal can show."""
-        with self.assertRaisesRegex(ValueError, reason) as caught:
-            self.extract()
-        self.assertLess(len(str(caught.exception)), 600)
 
     def test_sizing_results_without_a_usable_design_load_are_refused(self):
         self.output([(0.5, 0.5e6), (0.5, 0.5e6)])
@@ -482,40 +530,6 @@ class LoopLoadGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no column 'CHILLER 1:Chiller Electricity Rate'"):
             self.extract()
 
-    def run_command(self, edit=None):
-        """`cli` over one day at 300 s whose EnergyPlus output is there already; returns stdout."""
-        building = self.folder
-        nodes = {"plant_side_outlet_node_name": "Out", "plant_side_inlet_node_name": "In",
-                 "loop_temperature_setpoint_node_name": "Out", "plant_side_branch_list_name": "l"}
-        kind = "Chiller:Electric:ReformulatedEIR"
-        (building / "building.epjson").write_text(json.dumps({
-            "PlantLoop": {"CoolSys1": nodes}, "BranchList": {"l": {"branches": [{"branch_name": "b"}]}},
-            "Branch": {"b": {"components": [
-                {"component_object_type": kind, "component_name": c} for c in self.CHILLERS]}},
-            kind: {c: {} for c in self.CHILLERS}}))
-        (building / "weather.epw").touch()
-        self.csv = building / "out/ep/eplusout.csv"
-        self.csv.parent.mkdir(parents=True, exist_ok=True)
-
-        def day(rows):
-            for i, row in enumerate(rows[1:], 1):
-                row[0] = f" 07/06  {i // 12:02}:{i % 12 * 5:02}:00"
-            if edit:
-                edit(rows)
-
-        self.sizing("2000000.0")
-        with mock.patch.object(self, "SAMPLES", 288):
-            self.output([(0.5, 0.5e6), (0.5, 0.5e6)], day)
-        argv = ["harness", "run", "--building", str(building), "--out", str(building / "out"),
-                "--mode", "plant", "--step-s", "300", "--begin", "7-6", "--end", "7-6", "--reuse"]
-        printed = io.StringIO()
-        # The verifier is not part of this test: the lint job has none.
-        with (mock.patch("sys.argv", argv), mock.patch.object(harness, "OCE", Path(__file__)),
-              mock.patch.object(harness, "verify_cases", return_value=({}, 0)),
-              redirect_stdout(printed)):
-            harness.cli()
-        return printed.getvalue()
-
     def test_the_command_prints_the_design_load_and_the_judged_windows(self):
         def edit(rows):
             rows[2][-2] = 8.0  # 1.3 K, before the window starts
@@ -526,11 +540,15 @@ class LoopLoadGateTests(unittest.TestCase):
         for sample, lowest in [(5, 5.3), (6, 2.3), (287, 2.3)]:
             with self.subTest(sample=sample):
                 printed = self.run_command(lambda rows: rows[sample + 1].__setitem__(-2, 9.0))
-                self.assertIn(f"lowest delta-T {lowest:.2f} K\n", printed)
+                self.assertIn(f"lowest delta-T {lowest:.2f} K; ", printed)
         self.assertIn("CoolSys1: design cooling load 2000000 W from the sizing results", lines)
         # From 1800 s to the last sample at 86,100 s.
+        # The alarm needs 3,600 s with the gate open, so 6 samples more.
         self.assertIn(
-            "  CHW-0004: 1 loaded window(s), 282 evaluated tick(s), lowest delta-T 3.30 K", lines)
+            "  CHW-0004 at the loop of the chillers and the coils (CoolSys1): design delta-T 8.33 K, "
+            "alarm below 4.165 K; 1 window(s), 282 evaluated tick(s), 282 with the gate of the rule "
+            "open, 276 where it could alarm; lowest delta-T 3.30 K; longest time below the line "
+            "with the gate open 5 min", lines)
         case = json.loads((self.folder / "out/replay/CHW-0004/vectors.json").read_bytes())
         self.assertEqual(case["scenarios"][0]["inputs"]["Chiller_Load_Sensor"], 50.0)
 
@@ -542,6 +560,8 @@ class LoopLoadGateTests(unittest.TestCase):
              "eplusout.csv: not readable as CSV: field larger than field limit"),
             ("blank line", lambda rows: rows[7].clear(), "cannot parse EnergyPlus Date/Time ''"),
             ("no cooling rate", lambda rows: rows[7].__setitem__(5, ""), "is '', not a number"),
+            ("a temperature that is no number", lambda rows: rows[7].__setitem__(-2, "nan"),
+             "data row 7: the temperature at 'In' is 'nan', not a number"),
             ("a long cell of another variable", lambda rows: rows[7].__setitem__(2, "x" * 10**5),
              "could not convert string to float: 'xxx"),
         ]:
@@ -560,6 +580,355 @@ class LoopLoadGateTests(unittest.TestCase):
             if r["variable_name"] == "Chiller Evaporator Cooling Rate"
         }
         self.assertEqual(requested, {(c, "Timestep") for c in self.CHILLERS})
+
+
+class DesignDeltaTTests(PlantRun):
+    """`design_delta_t` of CHW-0004 and HW-0004 is the one that the sizing results give the loop."""
+
+    def design(self, supply, back, loop="COOLSYS1"):
+        self.sizing("2000000.0", temperatures=((loop, supply, back),))
+        return harness.loop_design_delta_t_k(self.csv.with_name("eplusout.eio"), "CoolSys1")
+
+    def test_supply_minus_return_is_the_value_of_a_cooling_and_of_a_heating_loop(self):
+        # As EnergyPlus 25.1.0 writes them for the model that both cards quote.
+        self.assertEqual(self.design("6.67000", "-1.66000"), 8.33)
+        self.assertEqual(self.design("82.00000", "71.00000"), 11.0)
+
+    def test_a_value_that_is_no_delta_t_is_refused(self):
+        for case, supply, back, shown in [
+            ("zero", "6.67", "6.67", "supply temperature is '6.67' and its design return temperature '6.67'"),
+            ("negative", "6.67", "15.0", "'15.0'"),
+            ("text", "Autosize", "-1.66", "'Autosize'"),
+            ("blank", "6.67", "", "return temperature ''"),
+            ("nan", "nan", "-1.66", "'nan'"),
+            ("infinite", "inf", "-1.66", "'inf'"),
+            ("more than a number holds", "1e308", "-1e308", "'1e308'"),
+            ("less than the digits of the file", "6.67", "6.669999", "'6.669999'"),
+            ("long", "9" * 10**5, "-1.66", r"'9{80}\.\.\.'"),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(
+                    ValueError, f"design delta-T of 'CoolSys1' is not a number of K above 0: .*{shown}") as caught:
+                self.design(supply, back)
+            self.assertLess(len(str(caught.exception)), 600)
+
+    def test_a_value_that_is_missing_or_not_to_be_trusted_is_refused(self):
+        self.design("6.67", "-1.66")
+        eio = self.csv.with_name("eplusout.eio")
+        whole = eio.read_text()
+        rows = {side: f" Component Sizing Information, PlantLoop, COOLSYS1, Design {side} Temperature [C], {v}\n"
+                for side, v in (("Supply", 6.67), ("Return", -1.66))}
+        for case, text, reason in [
+            ("no supply", whole.replace(rows["Supply"], ""), "no 'Design Supply Temperature .C.' for the plant loop"),
+            ("no return", whole.replace(rows["Return"], ""), "no 'Design Return Temperature .C.' for the plant loop"),
+            ("another unit", whole.replace("Temperature [C]", "Temperature [F]"), "no 'Design Supply Temperature .C.'"),
+            ("only another loop", whole.replace("COOLSYS1,", "COOLSYS1_DEMAND,"), "no 'Design Supply Temperature .C.'"),
+            ("two values", whole + rows["Supply"].replace("6.67", "7.0"),
+             "two design supply temperatures for 'CoolSys1', '6.67' and '7.0'"),
+            ("cut", whole[:whole.index(rows["Return"]) + len(rows["Return"]) - 2], "ends inside the line with the design return temperature"),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(ValueError, reason):
+                eio.write_text(text)
+                harness.loop_design_delta_t_k(eio, "CoolSys1")
+        eio.unlink()
+        with self.assertRaisesRegex(ValueError, "no sizing results at .*design supply temperature of 'CoolSys1'"):
+            harness.loop_design_delta_t_k(eio, "CoolSys1")
+
+    def test_a_refused_value_ends_the_command_with_its_reason(self):
+        with self.assertRaises(SystemExit) as ended:
+            self.run_command(temperatures=(("COOLSYS1", 6.67, 6.67),))
+        self.assertRegex(ended.exception.code, "^simharness: .*design delta-T of 'CoolSys1' is not a number")
+
+    def test_the_cards_take_the_value_in_the_unit_of_the_sizing_results(self):
+        for rule in harness.DELTA_T_RULES:
+            card, _ = harness.read_card(next((harness.REPO / "faults").glob(f"*/{rule}")))
+            self.assertEqual(card["params"]["design_delta_t"]["unit"], "°C")
+
+    def test_the_replayed_graph_differs_from_the_shipped_one_in_the_value_alone(self):
+        self.run_command(temperatures=(("COOLSYS1", 6.67, -1.66),))
+        shipped = json.loads((harness.REPO / "faults/chw/CHW-0004/graph.cxf.jsonld").read_bytes())
+        replayed_graph = json.loads((self.folder / "out/replay/CHW-0004/graph.cxf.jsonld").read_bytes())
+        moved = [(a, b) for a, b in zip(shipped["@graph"], replayed_graph["@graph"], strict=True) if a != b]
+        self.assertEqual([a["@id"].rsplit(":", 1)[1] for a, _ in moved], ["chw_0004.designDt.k"])
+        self.assertEqual(moved[0][1]["S231:value"]["@value"], "8.33")
+        moved[0][1]["S231:value"]["@value"] = moved[0][0]["S231:value"]["@value"]
+        self.assertEqual(shipped, replayed_graph)
+
+    def test_hw_0004_takes_the_value_of_its_own_loop(self):
+        nodes = {"hw": {"name": "HeatSys1", "out_node": "Hot out", "in_node": "Hot in",
+                        "sp_node": "Hot out", "boilers": ["Boiler"], "pumps": ["Pump"]}}
+        self.sizing(temperatures=(("COOLSYS1", 6.67, -1.66), ("HEATSYS1", 80.0, 65.0)))
+
+        def extract(supply_c):
+            columns = {
+                "ENVIRONMENT:Site Outdoor Air Drybulb Temperature [C](TimeStep)": 1.0,
+                "HOT OUT:System Node Temperature [C](TimeStep)": supply_c,
+                "HOT IN:System Node Temperature [C](TimeStep)": 65.0,
+                "HOT OUT:System Node Setpoint Temperature [C](TimeStep)": 80.0,
+                "BOILER:Boiler Part Load Ratio [](TimeStep)": 0.5,
+                "PUMP:Pump Electricity Rate [W](TimeStep)": 5.0,
+                "PUMP:Pump Mass Flow Rate [kg/s](TimeStep)": 9.0}
+            with self.csv.open("w", newline="") as f:
+                csv.writer(f).writerows([["Date/Time", *columns], *([["", *columns.values()]] * self.SAMPLES)])
+            return harness.extract_plant(self.csv, nodes, {})["_delta_t_places"]
+
+        place, = extract(80.0)["HW-0004"]
+        self.assertEqual((place.design_delta_t, place.counted, place.suffix), (15.0, True, ""))
+        rule = harness.REPO / "faults/hw/HW-0004"
+        with redirect_stdout(io.StringIO()) as printed:
+            (case,), not_counted = harness.emit_delta_t_cases(
+                "HW-0004", rule, [place], self.folder / "replay", "b")
+        self.assertIn("design delta-T 15 K, alarm below 7.5 K; 1 window(s), 90 evaluated tick(s), "
+                      "90 with the gate of the rule open, 60 where it could alarm; lowest delta-T 15.00 K",
+                      printed.getvalue())
+        self.assertEqual((case.name, not_counted), ("HW-0004", set()))
+        # The windows of the harness ask for a firing boiler, not for the pump speed of the card.
+        expect = json.loads((case / "vectors.json").read_bytes())["scenarios"][0]["expect"]
+        self.assertEqual({e["output"] for e in expect}, {"yFault"})
+        graph = json.loads((case / "graph.cxf.jsonld").read_bytes())
+        self.assertEqual([node["S231:value"]["@value"] for node in graph["@graph"]
+                          if node["@id"].endswith("designDt.k")], ["15.0"])
+        with self.assertRaisesRegex(ValueError, "data row 1: the temperature at 'Hot out' is 'nan'"):
+            extract("nan")
+
+
+class DeltaTPlaceTests(PlantRun):
+    """CHW-0004 is read at the headers that serve the coils, and the primary loop is kept apart."""
+
+    BRIDGE = ("HeatExchanger:FluidToFluid", "Bridge")
+
+    @staticmethod
+    def branches(plant, loop, side, *equipment):
+        """Put this equipment, beside a pump and a pipe, on one side of the loop."""
+        key = f"{loop} {side}"
+        plant["PlantLoop"][loop][f"{side}_side_branch_list_name"] = key
+        plant["BranchList"][key] = {"branches": [{"branch_name": key}]}
+        plant["Branch"][key] = {"components": [
+            {"component_object_type": kind, "component_name": name}
+            for kind, name in (("Pump:VariableSpeed", f"{key} pump"), ("Pipe:Adiabatic", f"{key} pipe"),
+                               *equipment)]}
+
+    def second_loop(self, plant):
+        """A decoupled plant as two loops with a heat exchanger between them."""
+        plant["PlantLoop"]["Sec"] = {"plant_side_outlet_node_name": "Sec out",
+                                     "plant_side_inlet_node_name": "Sec in"}
+        self.branches(plant, "CoolSys1", "demand", self.BRIDGE)
+        # EnergyPlus does not tell upper from lower case.
+        self.branches(plant, "Sec", "plant", ("HEATEXCHANGER:FLUIDTOFLUID", "BRIDGE"))
+        self.branches(plant, "Sec", "demand", ("Coil:Cooling:Water", "Coil"))
+
+    def common_pipe(self, plant):
+        """A decoupled plant as one loop whose demand side is the secondary loop."""
+        plant["PlantLoop"]["CoolSys1"] |= {
+            "common_pipe_simulation": "TwoWayCommonPipe",
+            "demand_side_inlet_node_name": "Sec out", "demand_side_outlet_node_name": "Sec in"}
+        self.branches(plant, "CoolSys1", "demand", ("Coil:Cooling:Water", "Coil"))
+
+    @staticmethod
+    def secondary(supply, back):
+        """The columns of the secondary headers, before those of the primary loop."""
+        def edit(rows):
+            for i, row in enumerate(rows):
+                row[2:2] = ([f"SEC {side}:System Node Temperature [C](TimeStep)" for side in ("OUT", "IN")]
+                            if i == 0 else [supply, back])
+        return edit
+
+    def case(self, name):
+        directory = self.folder / "out/replay" / name
+        graph = json.loads((directory / "graph.cxf.jsonld").read_bytes())
+        value, = (n["S231:value"]["@value"] for n in graph["@graph"] if n["@id"].endswith("designDt.k"))
+        return json.loads((directory / "vectors.json").read_bytes())["scenarios"][0], value
+
+    def test_both_shapes_of_a_decoupled_plant_are_read_at_the_secondary_headers(self):
+        for shape, loop, sizing, value in [
+            (self.second_loop, "Sec", (("COOLSYS1", 6.67, -1.66), ("SEC", 7.0, 1.0)), "6.0"),
+            (self.common_pipe, "CoolSys1", (("COOLSYS1", 6.67, -1.66),), "8.33"),
+        ]:
+            with self.subTest(shape.__name__):
+                printed = self.run_command(self.secondary(8.0, 13.5), shape, sizing)
+                counted, design = self.case("CHW-0004")
+                self.assertEqual(design, value)
+                self.assertEqual(
+                    [counted["inputs"][f"{side}_Chilled_Water_Temperature_Sensor"]
+                     for side in ("Leaving", "Entering")], [8.0, 13.5])
+                primary, design = self.case("CHW-0004__primary_loop")
+                self.assertEqual(design, "8.33")
+                self.assertEqual(
+                    [primary["inputs"][f"{side}_Chilled_Water_Temperature_Sensor"]
+                     for side in ("Leaving", "Entering")], [6.7, 12.0])
+                self.assertIn(f"CHW-0004 at the secondary headers ({loop}): design", printed)
+                self.assertIn("lowest delta-T 5.50 K", printed)
+                self.assertIn("CHW-0004 at the primary loop (CoolSys1), not counted: design", printed)
+                self.assertIn("lowest delta-T 5.30 K", printed)
+                self.assertEqual(self.verified.call_args.args[2], {"CHW-0004__primary_loop"})
+                self.assertIn("An alarm is a false positive.", counted["description"])
+                self.assertIn("an alarm here is no false positive of the rule", primary["description"])
+
+    def test_a_loop_that_serves_its_coils_itself_is_read_there_and_nowhere_else(self):
+        for none in ({}, {"common_pipe_simulation": "None"}, {"common_pipe_simulation": ""}):
+            def model(plant):
+                plant["PlantLoop"]["CoolSys1"] |= none
+                self.branches(plant, "CoolSys1", "demand", ("Coil:Cooling:Water", "Coil"))
+
+            with self.subTest(none):
+                printed = self.run_command(None, model)
+                self.assertIn("CHW-0004 at the loop of the chillers and the coils (CoolSys1): ", printed)
+                self.assertNotIn("primary loop", printed)
+                self.assertEqual(self.verified.call_args.args[2], set())
+                self.assertFalse((self.folder / "out/replay/CHW-0004__primary_loop").exists())
+
+    def test_a_plant_whose_secondary_headers_are_not_known_is_refused(self):
+        def no_second_loop(plant):
+            self.second_loop(plant)
+            del plant["PlantLoop"]["Sec"]
+
+        def two_second_loops(plant):
+            self.second_loop(plant)
+            plant["PlantLoop"]["Third"] = dict(plant["PlantLoop"]["Sec"])
+
+        def coils_on_both(plant):
+            self.second_loop(plant)
+            self.branches(plant, "CoolSys1", "demand", self.BRIDGE, ("Coil:Cooling:Water", "Coil"))
+
+        def cooling_behind(plant):
+            self.second_loop(plant)
+            self.branches(plant, "Sec", "plant", self.BRIDGE, ("DistrictCooling:Water", "purchased"))
+
+        def one_of_two_bridges(plant):
+            self.second_loop(plant)
+            self.branches(plant, "CoolSys1", "demand", self.BRIDGE, (self.BRIDGE[0], "Other"))
+
+        def both_shapes(plant):
+            self.second_loop(plant)
+            plant["PlantLoop"]["CoolSys1"]["common_pipe_simulation"] = "CommonPipe"
+
+        for model, reason in [
+            (no_second_loop, "0 loops, not one, have its heat exchangers"),
+            (two_second_loops, "2 loops, not one"),
+            (coils_on_both, "serves other equipment beside a heat exchanger"),
+            (cooling_behind, "supply branches of 'Sec' hold .*PURCHASED"),
+            (one_of_two_bridges, "supply branches of 'Sec' hold .*and not exactly its heat exchangers"),
+            (both_shapes, "has a common pipe and also serves a heat exchanger"),
+        ]:
+            with self.subTest(model.__name__), self.assertRaises(SystemExit) as ended:
+                self.run_command(self.secondary(8.0, 13.5), model)
+            self.assertRegex(ended.exception.code,
+                             f"^simharness: the secondary headers of .*'CoolSys1'.* are not known: .*{reason}")
+            self.assertLess(len(ended.exception.code), 600)
+
+    def test_a_decoupled_heating_plant_is_refused(self):
+        def heating(plant):
+            plant["PlantLoop"]["HeatSys1"] = {
+                "plant_side_outlet_node_name": "Hot out", "plant_side_inlet_node_name": "Hot in",
+                "demand_side_inlet_node_name": "Coil in", "demand_side_outlet_node_name": "Coil out"}
+            self.branches(plant, "HeatSys1", "plant", ("Boiler:HotWater", "Boiler"))
+            self.branches(plant, "HeatSys1", "demand", ("Coil:Heating:Water", "Coil"))
+
+        def common_pipe(plant):
+            plant["PlantLoop"]["HeatSys1"]["common_pipe_simulation"] = "TwoWayCommonPipe"
+
+        def heat_exchanger(plant):
+            self.branches(plant, "HeatSys1", "demand", self.BRIDGE)
+
+        def heat_exchanger_beside_a_coil(plant):
+            self.branches(plant, "HeatSys1", "demand", ("Coil:Heating:Water", "Coil"),
+                          ("HEATEXCHANGER:FLUIDTOFLUID", "Bridge"))
+
+        for shape, reason in [
+            (common_pipe, "has a common pipe"),
+            (heat_exchanger, r"serves a heat exchanger \('HEATEXCHANGER:FLUIDTOFLUID BRIDGE'\)"),
+            (heat_exchanger_beside_a_coil, r"serves a heat exchanger \('HEATEXCHANGER:FLUIDTOFLUID BRIDGE'\)"),
+        ]:
+            def model(plant):
+                heating(plant)
+                shape(plant)
+
+            with self.subTest(shape.__name__), self.assertRaises(SystemExit) as ended:
+                self.run_command(None, model)
+            self.assertRegex(
+                ended.exception.code,
+                f"^simharness: the loop of the boilers 'HeatSys1' {reason}, so coils can be on a secondary loop")
+            self.assertLess(len(ended.exception.code), 600)
+
+        # The same plant with its coils on the loop of the boilers is read there.
+        for none in ({}, {"common_pipe_simulation": "None"}, {"common_pipe_simulation": ""}):
+            plant = {"PlantLoop": {}, "BranchList": {}, "Branch": {}}
+            heating(plant)
+            plant["PlantLoop"]["HeatSys1"] |= none
+            with self.subTest(none):
+                hw = harness.plant_nodes(plant)["hw"]
+                self.assertEqual((hw["out_node"], hw["in_node"]), ("Hot out", "Hot in"))
+
+    def test_an_output_without_a_usable_temperature_at_the_headers_is_refused(self):
+        sizing = (("COOLSYS1", 6.67, -1.66), ("SEC", 6.67, -1.66))
+        for edit, reason in [
+            (None, "no column 'SEC OUT:System Node Temperature'"),
+            (self.secondary(8.0, "nan"), "data row 1: the temperature at 'Sec in' is 'nan', not a number"),
+            (self.secondary("", 13.5), "data row 1: the temperature at 'Sec out' is '', not a number"),
+            (self.secondary("x" * 10**5, 13.5), r"'Sec out' is 'x{80}\.\.\.', not a number"),
+        ]:
+            with self.subTest(reason), self.assertRaises(SystemExit) as ended:
+                self.run_command(edit, self.second_loop, sizing)
+            self.assertRegex(ended.exception.code, f"^simharness: .*{reason}")
+
+    def test_the_temperatures_at_the_headers_are_requested(self):
+        self.nodes["chw"]["secondary"] = {"name": "Sec", "out_node": "Sec out", "in_node": "Sec in"}
+        model = harness.patch_plant({}, self.nodes, (7, 6), (7, 12))
+        requested = {r["key_value"] for r in model["Output:Variable"].values()
+                     if r["variable_name"] == "System Node Temperature"}
+        self.assertEqual(requested, {"Out", "In", "Sec out", "Sec in"})
+
+    def test_the_rule_must_judge_in_every_window_of_both_places(self):
+        def edit(rows):
+            self.secondary(8.0, 13.5)(rows)
+            for row in rows[100:120]:
+                row[7] = row[11] = 0.1e6  # the cooling rates: 10% load, so two windows
+        self.run_command(edit, self.common_pipe)
+        for name in ("CHW-0004", "CHW-0004__primary_loop"):
+            with self.subTest(name):
+                expect = self.case(name)[0]["expect"]
+                windows = [(1800, 29400), (37500, 86100)]
+                self.assertEqual(
+                    [(e["output"], e["equals"], (e["from_s"], e["to_s"])) for e in expect],
+                    [(output, value, window) for output, value in (("yFault", False), ("yLoadOk", True))
+                     for window in windows])
+
+    def test_an_alarm_that_is_not_counted_leaves_the_exit_code_and_nothing_else_does(self):
+        def run(args, *, cwd, **kwargs):
+            data = json.dumps(replayed(cwd.name)).encode()
+            return subprocess.CompletedProcess(args, int(cwd.name != "pass"), data, b"")
+
+        for name, counted, expected in [
+            ("fail", True, 1), ("fail", False, 0), ("no_data", False, 2), ("frame_refused", False, 2)]:
+            with (self.subTest(name, counted=counted), redirect_stdout(io.StringIO()) as printed,
+                  mock.patch.object(harness.subprocess, "run", run)):
+                outcomes, code = harness.verify_cases(
+                    [self.folder / name], self.folder / "verify.log", set() if counted else {name})
+                self.assertEqual(code, expected)
+                self.assertEqual(outcomes[name], "error" if name == "frame_refused" else name)
+                self.assertEqual("(not counted)" in printed.getvalue(), not counted)
+
+    def test_the_summary_says_how_long_the_line_was_crossed_and_whether_the_rule_could_alarm(self):
+        rule = harness.REPO / "faults/chw/CHW-0004"
+        params = harness.read_card(rule)[0]["params"]
+
+        def summary(delta_t, load, wins):
+            place = harness.DeltaTPlace("here", {
+                "Leaving_Chilled_Water_Temperature_Sensor": [6.0] * len(delta_t),
+                "Entering_Chilled_Water_Temperature_Sensor": [6.0 + v for v in delta_t],
+                "Chiller_Load_Sensor": load}, 8.0)
+            return harness.delta_t_summary("CHW-0004", params, place, wins)
+
+        # On the line is not below it, and a closed gate starts the time again.
+        delta_t = [5.0] * 15 + [3.5] * 20 + [3.0] * 30 + [4.0] * 5 + [5.0] * 50
+        load = [50.0] * 30 + [40.0] + [50.0] * 89
+        wins = [(1800, 1860), (3600, 7140)]
+        text = summary(delta_t, load, wins)
+        self.assertIn("alarm below 4 K; 2 window(s), 62 evaluated tick(s), 61 with the gate of the "
+                      "rule open, 29 where it could alarm; lowest delta-T 3.00 K; longest time below "
+                      "the line with the gate open 34 min", text)
+        # The gate opens at the sample 31, so the rule can alarm from the sample 91 on.
+        self.assertIn(" 1 where it could alarm", summary(delta_t, load, [(3600, 91 * 60)]))
+        self.assertIn(" 0 where it could alarm", summary(delta_t, load, [(3600, 90 * 60)]))
 
 
 class ChilledWaterLoopMembershipTests(unittest.TestCase):
