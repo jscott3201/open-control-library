@@ -5,16 +5,20 @@ import os
 import posixpath
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+import tracemalloc
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest import mock
 from xml.etree import ElementTree
+
+import yaml
 
 from tools.book import generate, plain_markdown, site_pages
 
@@ -192,7 +196,7 @@ class OutputTests(unittest.TestCase):
         cls.addClassCleanup(folder.cleanup)
         root = Path(folder.name)
         generate.write_book(root / "src")
-        cls.said = site_pages.write_site(PRODUCT_ROOT, root / "site", generate.book_pages)
+        cls.said = "\n".join(site_pages.write_site(PRODUCT_ROOT, root / "site", generate.book_pages))
         cls.root, cls.files = root, tree(root / "site")
         cls.book = {path: content.decode() for path, content in tree(root / "src").items() if path.endswith(".md")}
         cls.summary = cls.book.pop("SUMMARY.md")
@@ -662,6 +666,13 @@ class LargeInputTests(SmallSite):
             self.assertEqual(said[-1], last)
         self.assertLess(len(site_pages.mistakes_on("p.md", [(1, "w" * 9_000)], "x" * 9_000)[0]), 400)
 
+    def test_a_page_that_is_too_large_is_refused_before_any_is_read(self):
+        with mock.patch.object(site_pages, "read", side_effect=AssertionError("read")), \
+                self.assertRaises(site_pages.SiteError) as error:
+            self.convert("index.md", **{"index.md": "a" * 200_001, "b.md": "b" * 300_000})
+        self.assertEqual(error.exception.args, ("b.md: the page has 300000 bytes. At most 200000 are possible",
+                                                "index.md: the page has 200001 bytes. At most 200000 are possible"))
+
     def test_a_drawing_that_a_page_has_many_times_has_a_bound(self):
         self.write(self.repo, "faults/ahu/AHU-0001/diagram.svg",
                    f'<svg xmlns="http://www.w3.org/2000/svg"><text>{"a" * 99_000}</text></svg>')
@@ -737,6 +748,17 @@ class TimeLimitTests(unittest.TestCase):
                 self.assertEqual(said.getvalue(), "FAIL: the run did not end within 0.3 seconds\n")
 
 
+class MessageTests(unittest.TestCase):
+    def test_a_message_is_one_line_that_can_be_seen(self):
+        for text, shown in (("a b — é |", "a b — é |"), ("a\nb\r\x1b[2K\x9b", "a\\u{a}b\\u{d}\\u{1b}[2K\\u{9b}"),
+                            ("a\u202eb\u2028\u200b\ud800", "a\\u{202e}b\\u{2028}\\u{200b}\\u{d800}"),
+                            ("::error::x", "\\u{3a}:error::x"), (" ::x", " \\u{3a}:x"), ("a ::x", "a ::x"),
+                            ("##[group]", "#\\u{23}[group]")):
+            with self.subTest(text=text):
+                self.assertEqual(site_pages.one_line(text), shown)
+        self.assertLess(len(site_pages.one_line("\x00" * 9_000_000)), 20_000)
+
+
 class ReplaceTests(unittest.TestCase):
     """The old output stays as it is until a new one is complete."""
 
@@ -754,7 +776,7 @@ class ReplaceTests(unittest.TestCase):
         (folder / "a/b.md").write_text("new", encoding="utf-8")
 
     def replace(self, save):
-        return site_pages.replace_output(self.repo, self.out, lambda: (save, "said"))
+        return site_pages.replace_output(self.repo, self.out, lambda: (save, ["said"]))
 
     def assert_old(self):
         self.assertEqual(tree(self.repo), {"site/a/b.md": b"new", "site/old.md": b"old"})
@@ -763,7 +785,7 @@ class ReplaceTests(unittest.TestCase):
     def test_a_new_output_takes_the_place_of_the_old_one_and_of_what_a_stopped_run_left(self):
         for left in ("site.new", "site.old"):
             (self.repo / left / "x").mkdir(parents=True)
-        self.assertEqual(self.replace(self.put), "said")
+        self.assertEqual(self.replace(self.put), ["said"])
         self.assertEqual(tree(self.repo), {"site/a/b.md": b"new"})
         self.assertEqual([path.name for path in self.repo.iterdir()], ["site"])
 
@@ -795,6 +817,131 @@ class ReplaceTests(unittest.TestCase):
             self.replace(self.put)
         self.assert_old()
 
+    def test_a_run_that_is_killed_between_the_renames_leaves_the_old_output_for_the_next_one(self):
+        rename = Path.rename
+        for save, new in ((lambda folder: (_ for _ in ()).throw(OSError(errno.ENOSPC, "No space left on device")), False),
+                          (self.put, True)):
+            process = os.fork()
+            if not process:
+                def killed(path, to):
+                    rename(path, to)
+                    os.kill(os.getpid(), signal.SIGKILL)
+                Path.rename = killed
+                try:
+                    self.replace(self.put)
+                finally:
+                    os._exit(0)
+            self.assertEqual(os.waitpid(process, 0)[1], signal.SIGKILL)
+            self.assertFalse(self.out.exists())
+            self.assertEqual(tree(self.repo / "site.old"), {"a/b.md": b"new", "old.md": b"old"})
+            with self.subTest(new=new):
+                if new:
+                    self.assertEqual(self.replace(save), ["said"])
+                    self.assertEqual(tree(self.repo), {"site/a/b.md": b"new"})
+                else:
+                    with self.assertRaisesRegex(site_pages.SiteError, "No space left on device"):
+                        self.replace(save)
+                    self.assert_old()
+
+    def test_what_cannot_be_removed_comes_after_the_result(self):
+        remove = shutil.rmtree
+
+        def stuck(name):
+            def refuse(path, *more, **options):
+                if Path(path).name == name:
+                    raise OSError(errno.EACCES, "Permission denied", "f")
+                return remove(path, *more, **options)
+            return mock.patch.object(shutil, "rmtree", refuse)
+
+        def wrong(folder):
+            self.put(folder)
+            raise site_pages.SiteError("first", "second")
+
+        with stuck("site.new"), self.assertRaises(site_pages.SiteError) as error:
+            self.replace(wrong)
+        self.assertEqual(error.exception.args, ("first", "second"))
+        self.assertEqual(error.exception.__notes__, ["site.new cannot be removed: Permission denied"])
+        with stuck("site.old"):
+            self.assertEqual(self.replace(self.put), ["said", "site.old cannot be removed: Permission denied"])
+            self.assertEqual(tree(self.out), {"a/b.md": b"new"})
+            # The next one cannot make room for the old output, so it changes nothing.
+            with self.assertRaisesRegex(site_pages.SiteError, "^site.old cannot be removed: Permission denied$"):
+                self.replace(self.put)
+        self.assertEqual(sorted(path.name for path in self.repo.iterdir()), ["site", "site.old"])
+        self.assertEqual(self.replace(self.put), ["said"])
+        self.assertEqual([path.name for path in self.repo.iterdir()], ["site"])
+
+    def test_a_link_that_comes_while_a_run_works_is_refused_before_the_removal(self):
+        with tempfile.TemporaryDirectory() as other:
+            self.put(Path(other))
+            kept = self.repo.with_name(self.repo.name + "-kept")
+
+            def folder_moved():
+                self.repo.rename(kept)
+                self.addCleanup(shutil.rmtree, kept)
+                self.repo.symlink_to(other)
+
+            for name, plant in (("site.new", lambda: (self.repo / "site.new").symlink_to(other)),
+                                ("site.old", lambda: (self.repo / "site.old").symlink_to(other)),
+                                (self.repo.name, folder_moved)):
+                def make():
+                    plant()
+                    return self.put, ["said"]
+                with self.subTest(name=name), self.assertRaisesRegex(site_pages.SiteError, "is a symbolic link. Remove it$"):
+                    site_pages.replace_output(self.repo, self.out, make)
+                self.assertEqual(tree(Path(other)), {"a/b.md": b"new"})
+                if name != self.repo.name:
+                    (self.repo / name).unlink()
+                    self.assert_old()
+            self.repo.unlink()
+
+            def another_folder():
+                self.repo.rename(kept.with_name(kept.name + "-2"))
+                self.addCleanup(shutil.rmtree, kept.with_name(kept.name + "-2"))
+                self.put(self.repo / "site.new")
+                return self.put, ["said"]
+
+            self.put(self.repo)
+            with self.assertRaisesRegex(site_pages.SiteError, "became another folder while this ran$"):
+                site_pages.replace_output(self.repo, self.out, another_folder)
+            self.assertEqual(tree(self.repo), {"site.new/a/b.md": b"new"})
+
+    def test_runs_that_start_while_another_one_works_are_refused(self):
+        """At each of three places where a run can be, four others start. None of them changes a file."""
+        script = (
+            "import sys\nfrom pathlib import Path\nfrom tools.book import site_pages\n"
+            "out, place, rename = Path(sys.argv[1]), sys.argv[2], Path.rename\n"
+            "def stop(here):\n"
+            "    if here == place:\n        print('here', flush=True)\n        sys.stdin.readline()\n"
+            "def renamed(path, to):\n    rename(path, to)\n    stop(path.name)\n"
+            "Path.rename = renamed\n"
+            "def save(folder):\n    (folder / 'one').write_text('1')\n    stop('save')\n    (folder / 'two').write_text('2')\n"
+            "def make():\n    stop('make')\n    return save, ['said']\n"
+            "try:\n    print(*site_pages.replace_output(out.parents[1], out, make))\n"
+            "except site_pages.SiteError as error:\n    print(error)\n    sys.exit(1)\n")
+
+        def start(place):
+            run = subprocess.Popen([sys.executable, "-B", "-c", script, str(self.out), place], cwd=PRODUCT_ROOT,
+                                   text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            self.addCleanup(run.communicate)
+            self.addCleanup(run.kill)
+            return run
+
+        for place in ("make", "save", "site"):
+            with self.subTest(place=place):
+                first = start(place)
+                self.assertEqual(first.stdout.readline(), "here\n")
+                before = tree(self.repo)
+                others = [start("") for _ in range(4)]
+                for run in others:
+                    self.assertEqual(run.communicate(timeout=60)[0],
+                                     f"another run writes into {self.repo.name}. Start this one again when it has ended\n")
+                    self.assertEqual(run.returncode, 1)
+                self.assertEqual(tree(self.repo), before)
+                self.assertEqual(first.communicate("\n", timeout=60)[0], "said\n")
+                self.assertEqual(first.returncode, 0)
+                self.assertEqual(tree(self.repo), {"site/one": b"1", "site/two": b"2"})
+
     def test_a_folder_beside_it_that_is_a_link_is_refused(self):
         with tempfile.TemporaryDirectory() as other:
             self.put(Path(other))
@@ -825,13 +972,115 @@ class ChangedRepositoryTests(unittest.TestCase):
     def run_command(self, *options):
         """Run it with the folders of the copy, and give its result and what it says."""
         with mock.patch.multiple(generate, REPO=self.repo, SRC=self.repo / "book/src", SITE=self.repo / "book/site"), \
-                redirect_stderr(StringIO()) as wrong, redirect_stdout(StringIO()):
+                redirect_stderr(StringIO()) as wrong, redirect_stdout(StringIO()) as self.printed:
             return generate.main(list(options)), wrong.getvalue()
+
+    def changed_json(self, path, change):
+        """Put a changed copy of a JSON file in its place."""
+        value = json.loads((self.repo / path).read_text(encoding="utf-8"))
+        value = change(value) or value
+        return self.changed(path, lambda at, _: at.write_text(json.dumps(value), encoding="utf-8"))
+
+    def changed_card(self, path="faults/ahu/AHU-0016/card.md", **fields):
+        front, body = (self.repo / path).read_text(encoding="utf-8")[4:].split("\n---\n", 1)
+        front = json.dumps(yaml.safe_load(front) | fields, default=str)
+        return self.changed(path, lambda at, _: at.write_text(f"---\n{front}\n---\n{body}", encoding="utf-8"))
+
+    def test_a_source_cannot_write_a_line_of_the_command(self):
+        card, drawing = "faults/ahu/AHU-0016/card.md", "faults/ahu/AHU-0016/diagram.svg"
+        false = "generated book/site: 212 pages and 145 drawings"
+        false_name = false.replace("/", " ")
+        lines = f"&#10;{false}&#10;::stop-commands::x!"
+        words = (self.repo / card).read_text(encoding="utf-8")
+
+        def link(at, kept):
+            shutil.copytree(kept, at)
+            (at / f"a\n{false_name}\n::stop-commands::x").symlink_to("none")
+
+        for name, path, make, both, shown in (
+                ("a card", card, lambda at, _: at.write_text(f"{words}\n\x1b[2K\x1b[G{false} [x](no.md)\n", encoding="utf-8"),
+                 False, "\\u{1b}[2K\\u{1b}[G" + false),
+                ("a drawing", drawing, lambda at, _: at.write_text(
+                    f'<svg xmlns="http://www.w3.org/2000/svg"><rect fill="{lines}"/></svg>', encoding="utf-8"),
+                 False, f"\\u{{a}}{false}\\u{{a}}::stop-commands::x!"),
+                ("a name", "faults/ahu/AHU-0016", link, True, f"a\\u{{a}}{false_name}\\u{{a}}::stop-commands::x is a symbolic link")):
+            for options in ((), ("--site",)) if both else (("--site",),):
+                with self.subTest(name=name, options=options), self.changed(path, make):
+                    code, said = self.run_command(*options)
+                    self.assertEqual((code, self.printed.getvalue()), (1, ""))
+                    self.assertIn(shown, said)
+                    for line in said.removesuffix("\n").split("\n"):
+                        self.assertTrue(line.startswith("FAIL: ") and line.isprintable(), line)
+
+    def test_a_page_is_counted_while_it_is_made(self):
+        def labels(value):
+            value["points"].append(value["points"][0] | {"name": "A", "label": "L" * 900_000})
+
+        def deep(value):
+            value["x"] = json.loads("[" * 47 + "1" + ",1" * 280_000 + "]" * 47)
+
+        card = self.changed_card(points=["A"] * 200)
+        for name, changes, last in (
+                ("a long label many times", (self.changed_json("points/ahu.points.json", labels), card), "card.md"),
+                ("lists in each other", (self.changed_json("faults/ahu/AHU-0016/vectors.json", deep),), "vectors.json")):
+            with contextlib.ExitStack() as stack:
+                for change in changes:
+                    stack.enter_context(change)
+                for options in ((), ("--site",)):
+                    with self.subTest(name=name, options=options):
+                        tracemalloc.start()
+                        try:
+                            result = self.run_command(*options)
+                            most = tracemalloc.get_traced_memory()[1]
+                        finally:
+                            tracemalloc.stop()
+                        self.assertEqual(result, (1, "FAIL: faults/ahu/AHU-0016.md: the page has more than 1000000 bytes. "
+                                                     f"The last file that was read for it is faults/ahu/AHU-0016/{last}\n"))
+                        self.assertLess(most, 60_000_000)
+
+    def test_each_mistake_has_its_own_line(self):
+        first, second = "faults/ahu/AHU-0016/card.md", "faults/ahu/AHU-0016/vectors.json"
+        with self.changed(first, lambda at, _: at.write_bytes(b"\xff")), self.changed(second, lambda at, _: at.write_bytes(b"\xff")):
+            self.assertEqual(self.run_command("--site"), (1, f"FAIL: {first} is not UTF-8\nFAIL: {second} is not UTF-8\n"))
+
+    def test_the_book_has_a_bound_for_a_page_and_for_all(self):
+        book = generate.Book()
+        book.write("a.md", "a" * 1_000_000)
+        with self.assertRaisesRegex(site_pages.SiteError, "^b.md: the page has more than 1000000 bytes"):
+            book.write("b.md", "é" * 500_001)
+        for _ in range(29):
+            book.write("a.md", "a" * 1_000_000)
+        with self.assertRaisesRegex(site_pages.SiteError, "^c.md: the book has more than 30000000 bytes with this page$"):
+            book.write("c.md", "a")
+
+    def test_a_source_of_another_shape_is_said_in_one_line(self):
+        card, vectors = "faults/ahu/AHU-0016/card.md", "faults/ahu/AHU-0016/vectors.json"
+        half = "has half of a character, such as \\ud800"
+        for name, change, message in (      # One at a time: each is entered and left before the next.
+                ("an unknown point", self.changed_card(points=["Nope"]), f"{card}: PointResolutionError: .*Nope.* \\(tools/point_resolution.py:\\d+\\)"),
+                ("a text for a map", self.changed_card(params="x"), f"{card}: AttributeError: .* \\(tools/book/generate.py:\\d+\\)"),
+                ("half a character in a card", self.changed_card(name="\ud800"), re.escape(f"{card}: the front matter {half}")),
+                ("half a character in JSON", self.changed_json(vectors, lambda d: d.update(x=["\ud800"])), re.escape(f"{vectors} {half}")),
+                ("a list for a map", self.changed_json(vectors, lambda _: [1]), f"{vectors}: AttributeError: .*"),
+                ("a point without a class", self.changed_json("points/ahu.points.json", lambda d: d["points"][0].pop("class") and None), "points/ahu.points.json.*"),
+                ("a cluster without a name", self.changed_json("clusters/clusters.json", lambda _: {"clusters": [{}]}), "clusters/clusters.json: KeyError: .*"),
+                ("a registry without rows", self.changed_json("registry.json", lambda _: {"a": 1}), "registry.json: KeyError: .*"),
+                ("an alias of nothing", self.changed_json("tools/book/fault-aliases.json", lambda _: {"AHU-FC-001": "X"}), "tools/book/fault-aliases.json: ValueError: invalid fault redirect.*"),
+                ("another list of retired ids", self.changed_json("retired-ids.json", lambda _: [1]), "retired-ids.json: .*"),
+                ("a guide without a title", self.changed("book/guides/replay.md", lambda at, _: at.write_text("x\n")), "book/guides/replay.md: ValueError: replay.md: expected .*"),
+                ("no introduction", self.changed("README.md", lambda *_: None), "README.md: No such file or directory")):
+            with change:
+                for options in ((), ("--site",)):
+                    with self.subTest(name=name, options=options):
+                        code, said = self.run_command(*options)
+                        self.assertEqual(code, 1)
+                        self.assertRegex(said, f"^FAIL: {message}\\n$")
+                        self.assertEqual(said.count("\n"), 1)
 
     @contextlib.contextmanager
     def changed(self, path, make):
         """Put something else in the place of a file or folder, and nothing where output goes."""
-        kept = self.outside / "kept"
+        kept = self.outside / f"kept-{path.replace('/', '-')}"
         if there := (self.repo / path).exists():
             (self.repo / path).rename(kept)
         try:

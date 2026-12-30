@@ -59,12 +59,16 @@ The content is that of the book, page by page, and a test compares the two. Only
 is on the site and not in the book. A part of it between `<!-- repository-only -->` and
 `<!-- /repository-only -->` is not handed over.
 
-**Go by the exit code.** After a failure the output of an earlier run is still there, whole and
-as it was. So a build that uses these pages has to stop when the command fails, and not look
-whether `book/site/` exists.
+**Go by the exit code.** A run that ends with a line `FAIL:` leaves the output of the run before
+as it was, or names the folder that has it. So a build that uses these pages has to stop when
+the command fails, and not look whether `book/site/` exists.
+
+**One run at a time** writes into `book/`, for the book or for the site. A second one does not
+wait. It says so and ends with exit code 1, because its caller would find the output changed
+again by the other run.
 
 The command uses no network and no other program, and no clock but for its time limit. It
-gives the same bytes for the same commit, and these bounds hold for each run. The first three
+gives the same bytes for the same commit, and these bounds hold for each run. The first five
 hold for the mdBook output too:
 
 - It reads files of the repository only. A source that is a symbolic link, or stands behind
@@ -76,7 +80,13 @@ hold for the mdBook output too:
   Python prints where it was.
 - It writes a new output beside the old one, as `book/site.new/`, and then puts it in its place
   with two renames. So a stop while it writes leaves the old output. A process that is killed
-  between the two leaves no output, and never half of one.
+  between the two leaves no `book/site/`: the old output is then `book/site.old/`, whole, and
+  the next run first puts it back. If a folder cannot be removed or renamed, a line says which
+  one is left.
+- It says each mistake in a line of its own that begins with `FAIL:`. What a source could use
+  to change that line or to write another one, such as a line break, is shown as `\u{a}`.
+- A page of the book's source has at most 1 MB and all of them 30 MB, counted while they are
+  made.
 - It writes at most 1,000 files with 10 MB, and only after every check has passed. Today it is
   358 files with 5 MB. A page shows at most 100 of its mistakes and says how many more it has.
 

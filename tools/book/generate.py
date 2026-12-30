@@ -9,7 +9,7 @@ book/site/: plain Markdown pages and one list of them (tools/book/site_pages.py)
 
 Both are made in memory first (class Book), and only from files of the repository: a source that is
 a symbolic link is refused. The old output stays until a new one is complete, also after a failure, so
-go by the exit code.
+go by the exit code. One run at a time writes into book/, and a second one is refused.
 
 Usage: python3 tools/book/generate.py [--site]   (from the repo root or anywhere)
 """
@@ -19,6 +19,7 @@ import json
 import re
 import shutil
 import sys
+import traceback
 from pathlib import Path
 
 import yaml
@@ -34,6 +35,7 @@ from tools.point_resolution import load_point_corpus, read_json_object
 
 SRC = REPO / "book" / "src"
 SITE = REPO / "book" / "site"
+ROOT = REPO                 # of this code, also when a test has another folder for the sources
 
 
 class Book:
@@ -41,8 +43,15 @@ class Book:
 
     def __init__(self):
         self.files: dict[str, str | Path] = {}
+        self.bytes = 0
 
     def write(self, path: str, content: str):
+        size = len(content.encode())
+        if size > site_pages.MAX_BOOK_PAGE_BYTES:
+            raise too_large(path)
+        self.bytes += size
+        if self.bytes > site_pages.MAX_BOOK_BYTES:
+            raise site_pages.SiteError(f"{path}: the book has more than {site_pages.MAX_BOOK_BYTES} bytes with this page")
         self.files[path] = content
 
     def copy(self, path: str, source: Path):
@@ -72,6 +81,40 @@ class Book:
                 shutil.copyfile(content, target)
 
 
+def too_large(path: str) -> site_pages.SiteError:
+    return site_pages.SiteError(f"{path}: the page has more than {site_pages.MAX_BOOK_PAGE_BYTES} bytes. "
+                                f"The last file that was read for it is {site_pages.Now.at}")
+
+
+class Page:
+    """The parts of one page, counted while they are made and not when they are together.
+
+    A card can name one long label many hundred times, so a few files can stand for gigabytes.
+    """
+
+    def __init__(self, path: str, lines=(), between: int = 1):
+        self.path, self.between, self.size = path, between, 0
+        self.lines: list[str] = []
+        self += lines
+
+    def append(self, line: str):
+        self.size += len(line) + self.between
+        if self.size > site_pages.MAX_BOOK_PAGE_BYTES:
+            raise too_large(self.path)
+        self.lines.append(line)
+
+    def __iadd__(self, lines):
+        for line in lines:
+            self.append(line)
+        return self
+
+
+def text_of(path: Path) -> str:
+    """The text of a source. A message can then name the file that the run was at."""
+    site_pages.Now.at = path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else path.name
+    return path.read_text(encoding="utf-8")
+
+
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
@@ -87,9 +130,8 @@ class CardLoader(yaml.SafeLoader):
 
 
 def read_card(card_path: Path):
-    where = card_path.relative_to(REPO) if card_path.is_relative_to(REPO) else card_path.name
-    site_pages.Now.at = str(where)
-    text = card_path.read_text(encoding="utf-8")
+    text = text_of(card_path)
+    where = site_pages.Now.at
     m = FRONTMATTER_RE.match(text)
     if not m:
         raise site_pages.SiteError(f"{where}: no YAML frontmatter")
@@ -106,6 +148,8 @@ def read_card(card_path: Path):
         raise site_pages.SiteError(f"{where}: the front matter cannot be read: {error}") from error
     if not isinstance(fm, dict):
         raise site_pages.SiteError(f"{where}: the front matter is not a map")
+    if site_pages.half_character(fm):
+        raise site_pages.SiteError(f"{where}: the front matter has half of a character, such as \\ud800")
     return fm, text[m.end():]
 
 
@@ -126,7 +170,7 @@ def sized_svg(src: Path) -> str:
     attributes restore the intrinsic size; book/custom.css scales them back
     down responsively.
     """
-    text = src.read_text(encoding="utf-8")
+    text = text_of(src)
     m = SVG_ROOT_RE.search(text)
     if m and not re.search(r'(?<![-\w])(width|height)\s*=', m.group(0)):
         vb = SVG_VIEWBOX_RE.search(m.group(0))
@@ -162,7 +206,8 @@ def stamp_text(stamp: dict) -> str:
 def render_fault_page(
     fid: str, fdir: Path, fm: dict, body: str, known: set, point_corpus
 ) -> str:
-    out = [f"# {fid} — {fm.get('name', '')}\n"]
+    path = f"faults/{fdir.parent.name}/{fid}.md"
+    out = Page(path, [f"# {fid} — {fm.get('name', '')}\n"])
 
     status = fm.get("status", "")
     verified = fm.get("verified") or {}
@@ -196,7 +241,7 @@ def render_fault_page(
     if pts:
         family = fid.split("-")[0].lower()
         dictionary_path = f"points/{family}.points.json"
-        links = []
+        links = Page(path, between=2)
         for point in pts:
             resolved = point_corpus.resolve_bare(dictionary_path, point)
             canonical_family = Path(resolved.path).name.removesuffix(".points.json")
@@ -204,7 +249,7 @@ def render_fault_page(
                 f"[`{point}`](../../points/{canonical_family}.md#{resolved.name})"
                 f" (`{resolved.record['label']}`)"
             )
-        linked = ", ".join(links)
+        linked = ", ".join(links.lines)
         out.append(f"**Points:** {linked}\n")
 
     outs = yaml_list(fm.get("outputs"))
@@ -246,10 +291,10 @@ def render_fault_page(
 
     vectors_path = fdir / "vectors.json"
     if vectors_path.is_file():
-        vec = json.loads(vectors_path.read_text(encoding="utf-8"))
+        vec = json.loads(text_of(vectors_path))
         if site_pages.deeper_than(vec, site_pages.MAX_DEPTH):     # Each level is written further to the right.
-            raise site_pages.SiteError(f"faults/{fdir.parent.name}/{fid}/vectors.json: more than "
-                                       f"{site_pages.MAX_DEPTH} values stand in each other")
+            raise site_pages.SiteError(f"{site_pages.Now.at}: more than {site_pages.MAX_DEPTH} values "
+                                       "stand in each other")
         scenarios = vec.get("scenarios", [])
         clock = vec.get("clock", {})
         out.append(
@@ -261,10 +306,10 @@ def render_fault_page(
             out.append(f"| `{s.get('name')}` | {s.get('description', '')} |")
         out.append("\n<details><summary>vectors.json</summary>\n")
         out.append("```json")
-        out.append(json.dumps(vec, indent=2))
+        out.append("".join(Page(path, json.JSONEncoder(indent=2).iterencode(vec), between=0).lines))
         out.append("```\n</details>")
 
-    return "\n".join(out) + "\n"
+    return "\n".join(out.lines) + "\n"
 
 
 def build_family(family_dir: Path, known: set, point_corpus, book: Book):
@@ -287,7 +332,7 @@ def build_family(family_dir: Path, known: set, point_corpus, book: Book):
     # Family index: the README with fault IDs linked to their pages.
     readme = family_dir / "README.md"
     if readme.is_file():
-        text = readme.read_text(encoding="utf-8")
+        text = text_of(readme)
         for fid, _ in entries:
             text = text.replace(f"| {fid} |", f"| [{fid}]({fid}.md) |")
         text = text.replace("](../../points/", "](../../points/").replace(
@@ -302,6 +347,7 @@ def build_points(point_corpus, book: Book):
     pages = []
     for dictionary_path in point_corpus.paths:
         dictionary = point_corpus.dictionaries[dictionary_path]
+        site_pages.Now.at = str(dictionary_path)
         family = Path(dictionary_path).name.removesuffix(".points.json")
         d = dictionary.document
         pts = d.get("points", [])
@@ -358,7 +404,7 @@ def build_points(point_corpus, book: Book):
 
 
 def build_clusters(known: set, book: Book):
-    d = json.loads((REPO / "clusters" / "clusters.json").read_text(encoding="utf-8"))
+    d = json.loads(text_of(REPO / "clusters" / "clusters.json"))
     clusters = d.get("clusters", d if isinstance(d, list) else [])
     out = ["# Fault Clusters\n"]
     out.append(
@@ -390,7 +436,7 @@ def build_clusters(known: set, book: Book):
 def build_playbooks(known: set, book: Book):
     names = []
     for pfile in sorted((REPO / "playbooks").glob("*.md")):
-        lines = pfile.read_text(encoding="utf-8").splitlines()
+        lines = text_of(pfile).splitlines()
         number, entries = applies_to(pfile, lines)
         links = []
         for identifier, label in entries.items():
@@ -414,6 +460,7 @@ def build_routines(book: Book):
     """Use the existing card/book idiom without treating references as deployments."""
     from tools.lint.routine_bundle import boundary
     from tools.routines.reference import ARTIFACTS, catalog_rows, read_json, safe_path
+    site_pages.Now.at = "registry.json"
     rows = catalog_rows(REPO)
     index = ["# Control routines\n",
              ("> **Reference subsequences, not qualified deployments.** These cards expose "
@@ -431,6 +478,7 @@ def build_routines(book: Book):
         fm, body = read_card(directory / "card.md")
         if any(fm.get(key) != row[key] for key in ("id", "name", "status")):
             raise ValueError(f"{row['id']}: catalog/card mismatch")
+        site_pages.Now.at = f"{row['path']}/interface.json"
         ref = boundary(directory, fm, read_json(directory / "interface.json"))
         out = [f"# {row['id']} — {row['name']}\n",
                ("> **Reference only. No deployment qualification.** Engine replay is "
@@ -467,7 +515,7 @@ def build_routines(book: Book):
         index.append(f"| [{row['name']}]({row['id']}/index.md) | {fm['standard']} | "
                      f"{fm['g36']} | reference |")
         pages.append((row["id"], row["name"]))
-    guide = (REPO / "routines/README.md").read_text(encoding="utf-8")
+    guide = text_of(REPO / "routines/README.md")
     index.append("## Reference replay\n" + guide.split("## Reference replay\n", 1)[1].replace("../Handoff.md", "../handoff.md"))
     book.write("routines/index.md", "\n".join(index) + "\n")
     return pages
@@ -475,7 +523,8 @@ def build_routines(book: Book):
 
 def read_fault_aliases(root: Path) -> dict:
     errors = []
-    aliases = read_json_object(root, "tools/book/fault-aliases.json", errors)
+    site_pages.Now.at = "tools/book/fault-aliases.json"
+    aliases = read_json_object(root, site_pages.Now.at, errors)
     if aliases is None:
         raise ValueError("\n".join(errors))
     return aliases
@@ -521,7 +570,7 @@ def build_guides(registry, playbooks, source: Path, book: Book):
 
     chapters = []
     for name in ("bindings.md", "replay.md", "routines.md"):
-        text = (source / name).read_text(encoding="utf-8")
+        text = text_of(source / name)
         heading = text.partition("\n")[0]
         if not heading.startswith("# ") or not heading[2:].strip():
             raise ValueError(f"{name}: expected a nonempty H1 on the first line")
@@ -542,7 +591,10 @@ def build_guides(registry, playbooks, source: Path, book: Book):
 def make_book() -> tuple[Book, str]:
     """The source of the book, and what is in it."""
     site_pages.check_sources(REPO)
-    point_corpus = load_point_corpus(REPO).require_valid()
+    site_pages.Now.at = "points"
+    point_corpus = load_point_corpus(REPO)
+    if point_corpus.errors:
+        raise site_pages.SiteError(*point_corpus.errors)
     book = Book()
 
     # Every fault directory that exists in this build gets a page; links to
@@ -558,13 +610,13 @@ def make_book() -> tuple[Book, str]:
     # Introduction and schema, links rewritten for the book layout.
     if (REPO / "assets").is_dir():
         book.copy_folder("assets", REPO / "assets")
-    intro = (REPO / "README.md").read_text(encoding="utf-8")
+    intro = text_of(REPO / "README.md")
     intro = intro.replace("](book/guides/", "](guides/")
     intro = site_pages.for_readers(intro)
     intro = intro.replace(f"]({RELEASED_REGISTRY})", "](registry.md)")
     intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
-    handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
+    handoff = text_of(REPO / "Handoff.md")
     handoff = handoff.replace("](routines/README.md)", "](routines/index.md)")
     handoff = handoff.replace("](routines/g36/PASS1-REVIEW.md)", "](routine-review.md)")
     book.write("handoff.md", handoff)
@@ -590,7 +642,7 @@ def make_book() -> tuple[Book, str]:
                 families[fam.name] = entries
 
     # Fault code map: the registry rendered as one library-wide table.
-    registry = json.loads((REPO / "registry.json").read_bytes())
+    registry = json.loads(text_of(REPO / "registry.json"))
     faults = [row for row in registry["bundles"] if row["kind"] == "fault"]
     ids = {row["id"] for row in faults}
 
@@ -613,6 +665,7 @@ def make_book() -> tuple[Book, str]:
         fam = new.split("-")[0].lower()
         if fam in families:
             book.write(f"faults/{fam}/{old}.html", redirect_html.format(old=old, new=new))
+    site_pages.Now.at = "registry.json"
     reg = ["# Fault Code Map\n",
            ("One row per rule, from [`registry.json`](https://github.com/"
            "jscott3201/open-control-library/blob/main/registry.json). "
@@ -625,6 +678,7 @@ def make_book() -> tuple[Book, str]:
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
             f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
+    site_pages.Now.at = "retired-ids.json"
     reg += build_retired(read_retired(REPO), book)
     book.write("registry.md", "\n".join(reg) + "\n")
 
@@ -662,16 +716,17 @@ def make_book() -> tuple[Book, str]:
         summary.append(f"- [Point Dictionary: {fam.upper()}](points/{fam}.md)")
     book.write("SUMMARY.md", "\n".join(summary) + "\n")
 
+    site_pages.Now.at = ""
     n_pages = sum(len(e) for e in families.values())
     return book, (f"{n_pages} fault pages, {len(playbooks)} playbooks, "
                   f"{len(point_pages)} point dictionaries, {len(routine_pages)} reference routines")
 
 
-def write_book(folder: Path) -> str:
+def write_book(folder: Path) -> list[str]:
     """Write the source tree of the book and say what is in it."""
     def make():
         book, said = make_book()
-        return book.save, said
+        return book.save, [f"generated book/src: {said}"]
 
     return site_pages.replace_output(REPO, folder, make)
 
@@ -682,20 +737,38 @@ def book_pages() -> tuple[dict[str, str], str]:
     return book.pages(), said
 
 
+def unexpected(error: Exception) -> str:
+    """One line for what no check has foreseen, most often a source of another shape.
+
+    It names the file that the run was at and the last line of this repository's code.
+    """
+    places = [frame for frame in traceback.extract_tb(error.__traceback__)
+              if Path(frame.filename).is_relative_to(ROOT)]
+    place = f" ({Path(places[-1].filename).relative_to(ROOT)}:{places[-1].lineno})" if places else ""
+    at = f"{site_pages.Now.at}: " if site_pages.Now.at else ""
+    said = str(error).replace(f"{REPO}/", "")
+    return f"{at}{type(error).__name__}: {said}{place}"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Generate the documentation from the repository.")
     parser.add_argument("--site", action="store_true",
                         help="write the pages and the list for the common documentation site")
     site = parser.parse_args(argv).site
+    site_pages.Now.at = ""
     try:
-        if site:
-            print(site_pages.write_site(REPO, SITE, book_pages))
-        else:
-            print(f"generated book/src: {write_book(SRC)}")
-    except (site_pages.SiteError, OSError) as error:
-        print(f"FAIL: {error}", file=sys.stderr)
-        return 1
-    return 0
+        said = site_pages.write_site(REPO, SITE, book_pages) if site else write_book(SRC)
+    except site_pages.SiteError as error:
+        mistakes = [*error.args, *getattr(error, "__notes__", [])]
+    except Exception as error:      # The command promises a line, also for what nobody has foreseen.
+        mistakes = [unexpected(error), *getattr(error, "__notes__", [])]
+    else:
+        for line in said:
+            print(site_pages.one_line(line))
+        return 0
+    for mistake in mistakes:
+        print("FAIL: " + site_pages.one_line(mistake), file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ same commit.
 
 import contextlib
 import faulthandler
+import fcntl
 import json
 import os
 import posixpath
@@ -52,10 +53,15 @@ MAX_LIST_BYTES = 200_000
 MAX_SOURCE_BYTES = {".md": MAX_PAGE_BYTES}
 MAX_OTHER_SOURCE_BYTES = 1_000_000
 MAX_DEPTH = 50
+# The source of the mdBook. Today its largest page has 313,504 bytes, because it shows the vectors.
+MAX_BOOK_PAGE_BYTES = 1_000_000
+MAX_BOOK_BYTES = 30_000_000
 MAX_CELLS = 5_000
 MAX_COLOURED = 5_000
 MAX_MISTAKES = 100          # shown for one page
 MAX_MESSAGE = 300
+MAX_LINE = 2_000
+HIDDEN = {"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"}
 # In a drawing. Today the most are 10 styles with 467 characters, and one class.
 MAX_STYLES = 100
 MAX_STYLE_CHARACTERS = 10_000
@@ -113,15 +119,31 @@ SOURCES = ("README.md", "SCHEMA.md", "Handoff.md", "registry.json", "retired-ids
 
 
 class SiteError(Exception):
-    """What is wrong with the pages, one mistake in each line."""
+    """What is wrong, one mistake in each argument. A mistake can repeat words of a source, so it is
+    printed by `one_line` only."""
+
+    def __str__(self):
+        return "\n".join(self.args)
 
 
 class Unreadable(SiteError):
     """What this module cannot read on one page: the line and the reason."""
 
     def __init__(self, mistakes):
-        super().__init__("\n".join(f"{line}: {message}" for line, message in mistakes))
+        super().__init__(*(f"{line}: {message}" for line, message in mistakes))
         self.mistakes = mistakes
+
+
+def one_line(text: str) -> str:
+    """A message as one line, whatever a source has put into it. The site does the same (`logLine`).
+
+    A character that moves the cursor or begins a line could hide the message or write another one,
+    and GitHub reads a line that begins with `::`, or has `##[`, as a command.
+    """
+    if len(text) > MAX_LINE:
+        text = f"{text[:MAX_LINE - 300]} … {text[-200:]}"
+    text = "".join(f"\\u{{{ord(c):x}}}" if unicodedata.category(c) in HIDDEN else c for c in text)
+    return re.sub(r"^(\s*):(?=:)", r"\1\\u{3a}", text.replace("##[", "#\\u{23}["))
 
 
 def mistakes_on(page: str, mistakes: list[tuple[int, str]], text: str) -> list[str]:
@@ -170,12 +192,29 @@ def time_limit(seconds: float):
         signal.signal(signal.SIGALRM, before)
 
 
+def half_character(value) -> bool:
+    """Has a text in here only one half of a pair, such as \\ud800? No file can have it as text."""
+    waiting = [value]
+    while waiting:
+        one = waiting.pop()
+        if isinstance(one, str):
+            if any("\ud800" <= c <= "\udfff" for c in one):
+                return True
+        elif isinstance(one, dict):
+            waiting += [*one, *one.values()]
+        elif isinstance(one, (list, tuple)):
+            waiting += one
+    return False
+
+
 def check_source(path: Path) -> str | None:
     """Can this file be read as text, and as JSON if its name says so?"""
     try:
         text = path.read_text(encoding="utf-8")
         if path.suffix in (".json", ".jsonld"):
-            json.loads(text)
+            value = json.loads(text)
+            if re.search(r"\\u[dD][89a-fA-F]", text) and half_character(value):
+                return "has half of a character, such as \\ud800"
     except UnicodeDecodeError:
         return "is not UTF-8"
     except json.JSONDecodeError as error:
@@ -221,7 +260,7 @@ def check_sources(repo: Path):
             look(source, path.is_symlink(), path.is_dir(), 0 if path.is_symlink() else path.stat().st_size)
     Now.at = ""
     if mistakes:
-        raise SiteError("\n".join(dict.fromkeys(mistakes)))
+        raise SiteError(*dict.fromkeys(mistakes))
 
 
 def deeper_than(value, most: int) -> bool:
@@ -244,7 +283,7 @@ def for_readers(text: str) -> str:
         before, _, rest = rest.partition(begin)
         _, found, rest = ("\n" + rest).partition(end)
         if not found:
-            raise SiteError(f"a part of a text begins with {begin.strip()} and has no end")
+            raise SiteError(f"{Now.at}: a part begins with {begin.strip()} and has no end")
         parts.append(before)
         rest = "\n" + rest
     return "".join([*parts, rest])[1:]
@@ -400,6 +439,7 @@ class Site:
         self.pages = dict(sorted(pages.items()))
         self.summary = self.pages.pop("SUMMARY.md")
         for page, (source, _) in OWN_PAGES.items():
+            Now.at = source
             self.pages[page] = for_readers((repo / source).read_text(encoding="utf-8"))
         registry = json.loads((repo / "registry.json").read_text(encoding="utf-8"))
         # Where each page comes from, and the bundle whose files stood beside it in the book.
@@ -426,6 +466,16 @@ class Site:
             elif page.startswith("guides/"):
                 self.sources[page] = f"book/{page}"
         self.page_of = {source: page for page, source in self.sources.items() if page in self.pages}
+        too_large = []
+        for page, text in self.pages.items():
+            if source := self.sources.get(page):
+                vectors = f"{posixpath.dirname(source)}/vectors.json"
+                if (start := text.rfind(VECTORS[0])) >= 0 and text.endswith(VECTORS[1]):
+                    text = self.pages[page] = f"{text[:start]}\n[vectors.json]({{{{file: {vectors}}}}})\n"
+            if (size := len(text.encode())) > MAX_PAGE_BYTES:
+                too_large.append(f"{page}: {too_many_bytes(size)}")
+        if too_large:       # Before any page is read, which takes many times its size.
+            raise SiteError(*too_large)
         self.headings = {}
         for page, text in self.pages.items():
             Now.at = page
@@ -492,10 +542,6 @@ class Site:
     def convert(self, page: str) -> str:
         """One page of the book as a page for the site."""
         text = self.pages[page]
-        if source := self.sources.get(page):
-            vectors = f"{posixpath.dirname(source)}/vectors.json"
-            if (start := text.rfind(VECTORS[0])) >= 0 and text.endswith(VECTORS[1]):
-                text = f"{text[:start]}\n[vectors.json]({{{{file: {vectors}}}}})\n"
         lines = text.split("\n")
         for heading, name in zip(self.headings[page], site_names(self.headings[page])):
             if heading.name:
@@ -551,6 +597,10 @@ class Site:
             parts += [text[end:start], new]
             end = stop
         return "".join([*parts, text[end:]])
+
+
+def too_many_bytes(size: int) -> str:
+    return f"the page has {size} bytes. At most {MAX_PAGE_BYTES} are possible"
 
 
 def address_of(page: str) -> str:
@@ -767,7 +817,7 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
             mistakes.append((heading.line, f"the site uses the name #{name} itself"))
     size = len(text.encode())
     if size > MAX_PAGE_BYTES:
-        mistakes.append((1, f"the page has {size} bytes. At most {MAX_PAGE_BYTES} are possible"))
+        mistakes.append((1, too_many_bytes(size)))
 
     coloured = 0
     for line, options, content in blocks:
@@ -902,7 +952,7 @@ def check_list(listed: dict, pages: dict[str, str], drawings: dict[str, str]) ->
 # ── The command ──────────────────────────────────────────────────────────────────────────────
 
 
-def write_site(repo: Path, out: Path, make_book: Callable[[], "tuple[dict[str, str], str]"]) -> str:
+def write_site(repo: Path, out: Path, make_book: Callable[[], "tuple[dict[str, str], str]"]) -> list[str]:
     """Write the pages and the list into `out`, or raise SiteError with every mistake.
 
     `make_book` gives the Markdown of the book and says what is in it.
@@ -919,56 +969,108 @@ def write_site(repo: Path, out: Path, make_book: Callable[[], "tuple[dict[str, s
     return replace_output(repo, out, make)
 
 
-def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Path], None], str]"]) -> str:
+@contextlib.contextmanager
+def one_run(folder: Path, name):
+    """Hold a folder for one run, and give what tells whether it is still the same folder.
+
+    A second run is refused and does not wait: its caller shares the output with another one, and
+    would find it changed again under its next step. The system frees the folder when the process
+    ends, however it ends, and no file is left for it.
+    """
+    held = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SiteError(f"another run writes into {name}. Start this one again when it has ended") from None
+        yield lambda: os.path.samestat(os.fstat(held), os.lstat(folder))
+    finally:
+        os.close(held)
+
+
+def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Path], None], list[str]]"]) -> list[str]:
     """Put a new output in the place of an old one, all of it or nothing.
 
     `make` checks and makes everything in memory, and gives what saves it into a folder and what to
     say. That folder stands beside `out`, so a stop while it is written leaves the old output as it
-    was. Two renames then put it in place. If the process ends between them, `out` is missing and
-    never half of an output. The next run removes what such an end has left.
+    was. Two renames then put it in place. If the process is killed between them, the old output is
+    still there, whole, as `.old`, and the next run puts it back before it does anything else.
     """
     new, old = out.with_name(f"{out.name}.new"), out.with_name(f"{out.name}.old")
 
     def name(path: Path):
         return path.relative_to(repo) if path.is_relative_to(repo) else path.name
 
-    try:
-        # Behind a link, what is removed here could be a folder of somebody else.
+    def refuse_links():
+        """Behind a link, what is removed here could be a folder of somebody else."""
         for folder in (*reversed(Path(os.path.abspath(out)).parents), out, new, old):
             if folder.is_symlink():
                 raise SiteError(f"{name(folder)} is a symbolic link. Remove it")
             if folder.exists() and not folder.is_dir():
                 raise SiteError(f"{name(folder)} is not a folder. Remove it")
+
+    def remove(folder: Path):
+        refuse_links()
+        if not same_folder():
+            raise SiteError(f"{name(out.parent)} became another folder while this ran")
         try:
-            with time_limit(MAX_SECONDS):
-                save, said = make()
-                for left in (new, old):
-                    remove(left)
-                new.mkdir(parents=True)
-                save(new)
-            # No alarm can come between these.
-            if out.exists():
-                out.rename(old)
-            try:
-                new.rename(out)
-            except OSError:
-                if old.exists():
-                    old.rename(out)
-                raise
-        finally:
+            if folder.exists():
+                shutil.rmtree(folder)
+        except OSError as error:
+            raise SiteError(f"{name(folder)} cannot be removed: {error.strerror or error}") from error
+
+    def left_over(folder: Path) -> list[str]:
+        """Remove what is no longer needed. That it stays is worth a line and changes no result."""
+        try:
+            remove(folder)
+        except (SiteError, OSError) as error:
+            return [str(error)]
+        return []
+
+    def put_back():
+        if old.exists() and not out.exists():
+            old.rename(out)
+
+    def put_in_place() -> list[str]:
+        with time_limit(MAX_SECONDS):
+            save, said = make()
             remove(new)
+            new.mkdir()
+            save(new)
+        # The time limit cannot end a run from here on. An output of a run before is removed only
+        # now, when the new one is saved.
         remove(old)
+        if out.exists():
+            out.rename(old)
+        new.rename(out)
+        return said
+
+    try:
+        refuse_links()
+        if not out.parent.exists():
+            out.parent.mkdir(parents=True)
+        with one_run(out.parent, name(out.parent)) as same_folder:
+            refuse_links()
+            put_back()
+            try:
+                said = put_in_place()
+            except BaseException as error:
+                # What went wrong comes first, and then what could not be put in order.
+                try:
+                    put_back()
+                except OSError:
+                    error.add_note(f"the output of the run before is in {name(old)}, whole")
+                for line in left_over(new):
+                    if line != str(error):
+                        error.add_note(line)
+                raise
+            return [*said, *left_over(old)]
     except OSError as error:
-        raise SiteError(f"{name(Path(error.filename or out))}: {error.strerror or error}") from error
-    return said
+        raise SiteError(f"{name(Path(error.filename or out))}: {error.strerror or error}",
+                        *getattr(error, "__notes__", [])) from error
 
 
-def remove(folder: Path):
-    if folder.exists():
-        shutil.rmtree(folder)
-
-
-def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
+def make_site(repo: Path, make_book) -> tuple[dict[str, str], list[str]]:
     """The content of every file of the output, checked, and what the command says about it."""
     book, made = make_book()
     site = Site(repo, book)
@@ -980,9 +1082,9 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
         except Unreadable as error:
             mistakes += mistakes_on(page, error.mistakes, site.pages[page])
         except SiteError as error:
-            mistakes.append(f"{page}: {error}")
+            mistakes += [f"{page}: {mistake}" for mistake in error.args]
     if mistakes:
-        raise SiteError("\n".join(mistakes))
+        raise SiteError(*mistakes)
     listed = site_list(site)
     text = list_text(listed)
     mistakes = check_list(listed, pages, site.drawings)
@@ -1000,9 +1102,9 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
     if len(contents) > MAX_FILES or size > MAX_BYTES:
         mistakes.append(f"{len(contents)} files with {size} bytes. At most {MAX_FILES} with {MAX_BYTES} are possible")
     if mistakes:
-        raise SiteError("\n".join(mistakes))
+        raise SiteError(*mistakes)
     large = [f"{path} {len(content.encode())}" for path, content in contents.items()
              if len(content.encode()) > SITE_PAGE_BYTES]
-    return contents, (f"generated book/site: {made}; {len(pages)} pages and {len(site.drawings)} drawings, "
-                      f"{size} bytes\nover the {SITE_PAGE_BYTES} bytes that the site takes today: "
-                      f"{', '.join(large) or 'none'}")
+    return contents, [f"generated book/site: {made}; {len(pages)} pages and {len(site.drawings)} drawings, "
+                      f"{size} bytes",
+                      f"over the {SITE_PAGE_BYTES} bytes that the site takes today: {', '.join(large) or 'none'}"]
