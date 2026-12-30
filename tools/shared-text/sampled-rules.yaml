@@ -41,19 +41,22 @@ texts:
           change. The first frame for a reading after that time comes when every input has been read
           again, with the time of the last of these readings. A sample instant before it still
           carries the last settled values of all inputs, and the verdict stays NO_EVAL until that
-          frame. This goes before the clock condition. An alarm that falls due in that time shows at
-          the first frame for a reading after it. If the flat window ends in that time, the alarm
-          delay starts only at the next frame.
+          frame. A stop that begins before that frame goes on with the one before: no reading between
+          the two is used. This goes before the clock condition. An alarm that falls due in that time
+          shows at the first frame for a reading after it. If the flat window ends in that time, the
+          alarm delay starts only at the next frame.
   stands:
-    from: An alarm that stands can go out
+    from: But an alarm that stands can go out
     to: stays 'not judged since'.
     paragraphs:
       - - >-
-          An alarm that stands can go out over a stop when the held value of the other input has
-          stood for a window, the time in the stop included: on a sample instant before the first
-          frame for a reading, or at that frame if the new reading still lies within the tolerance
-          of that input. It comes back about one alarm delay after that input has moved by more than
-          its tolerance. Until then the finding stays 'not judged since'.
+          But an alarm that stands can go out over a stop, and one that falls due in that time, or
+          whose flat window ends in it, can fail to show, when the other input has been within its
+          tolerance of the reference for a window, the time in the stop included: on a sample instant
+          before the first frame for a reading, or at that frame if the new reading still lies within
+          that tolerance or the frame falls on a sample instant. It comes back, or shows, about one
+          alarm delay after that input has moved away from the reference by its tolerance or more.
+          Until then the finding of an alarm that stood stays 'not judged since'.
   period:
     from: The sample period is the parameter
     to: the whole multiples of that value.
