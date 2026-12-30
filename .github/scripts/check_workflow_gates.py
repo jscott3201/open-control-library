@@ -110,6 +110,9 @@ TOOLCHAIN_CHANNEL = 'channel="$(bash .github/scripts/pinned-sources.sh toolchain
 INSTALL_TOOLCHAIN = 'rustup toolchain install "$channel" --profile minimal --no-self-update'
 EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
+# The one check that only the release gate runs. The script decides from the event whether the run
+# is one of a release; the step itself has no condition.
+CHECK_RELEASE_PIN = "python3 .github/scripts/release_engine_pin.py"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
 INSTALL_OCE = (
     '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
@@ -192,6 +195,7 @@ PR_GATE = {
 }
 RELEASE_GATE = {
     "gate": (
+        CHECK_RELEASE_PIN,
         FETCH_SOURCES,
         TOOLCHAIN_CHANNEL,
         INSTALL_TOOLCHAIN,

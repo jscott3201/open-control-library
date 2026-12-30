@@ -370,6 +370,14 @@ CASES = [
      FULL_GATE, "      - run: |\n          bash .agents/gate.sh\n"),
     ("gate-commands", "the release gate's script run is allowed to fail", RELEASE,
      FULL_GATE, "      - run: |\n          bash .agents/gate.sh full || true\n"),
+    ("gate-commands", "the release gate drops the check of a release's engine pin", RELEASE,
+     run_step(gates.CHECK_RELEASE_PIN), ""),
+    ("gate-commands", "the check of a release's engine pin is allowed to fail", RELEASE,
+     gates.CHECK_RELEASE_PIN, gates.CHECK_RELEASE_PIN + " || true"),
+    ("gate-if", "the check of a release's engine pin is conditional", RELEASE,
+     run_step(gates.CHECK_RELEASE_PIN),
+     ("      - if: github.event_name == 'pull_request'\n        run: |\n"
+      f"          {gates.CHECK_RELEASE_PIN}\n")),
     ("gate-commands", "the release gate restores a cache", RELEASE,
      FULL_GATE,
      f"      - uses: actions/setup-python@{SHA} # v5.6.0\n        with:\n          cache: pip\n"
@@ -663,9 +671,12 @@ class PinnedGateCommands(unittest.TestCase):
         release_lines = {line for lines in gates.RELEASE_GATE.values() for line in lines}
         self.assertLessEqual(set(gates.CI_ONLY), pr_gate_lines)
         self.assertEqual(set(gates.GATE_COMMANDS), pr_gate_lines - set(gates.CI_ONLY))
-        # The release gate runs the gate script and nothing else that is not runner preparation.
+        # The release gate runs the gate script, the check of a release's engine pin, and nothing
+        # else that is not runner preparation.
         self.assertEqual(release_lines - set(gates.CI_ONLY) - set(gates.GATE_COMMANDS),
-                         {"bash .agents/gate.sh full"})
+                         {"bash .agents/gate.sh full", gates.CHECK_RELEASE_PIN})
+        # Between releases the pin may be on no tag, so the per-PR gate must not run that check.
+        self.assertNotIn(gates.CHECK_RELEASE_PIN, pr_gate_lines)
 
     def test_every_step_function_is_pinned_and_none_is_plumbing(self):
         self.assertLessEqual(set(gates.SCRIPT_STEP_FUNCTIONS), set(gates.SCRIPT_FUNCTIONS))
