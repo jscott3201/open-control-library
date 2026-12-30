@@ -37,7 +37,7 @@ from __future__ import annotations
 import argparse, csv, json, math, os, re, shutil, subprocess, sys
 from array import array
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -165,55 +165,112 @@ def list_in(fields: dict, field: str, owner: str) -> list[dict]:
     return entries
 
 
+DAY = timedelta(days=1)
+MAX_PERIODS_NAMED = 6
+
+
+@dataclass
+class Period:
+    """A part of an output that EnergyPlus ran on its own: a design day, or a run period."""
+
+    first: str
+    last: str
+    samples: int = 1
+
+    def __str__(self) -> str:
+        first, last = (" ".join(text.split()) for text in (self.first, self.last))
+        return f"{first} to {last} ({self.samples} samples)"
+
+
+def time_stamp(date_time: str, begin, crosses_year: bool) -> datetime | None:
+    """The time of a row; None where the text is none of EnergyPlus."""
+    m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})\s*", date_time, re.ASCII)
+    if not m:
+        return None
+    month, day, hour, minute, second = map(int, m.groups())
+    year = 2002 if crosses_year and (month, day) < tuple(begin) else 2001
+    try:
+        if (hour, minute, second) == (24, 0, 0):
+            return datetime(year, month, day) + DAY
+        return datetime(year, month, day, hour, minute, second)
+    except ValueError:
+        return None
+
+
+def starts_a_period(before: datetime, stamp: datetime) -> bool:
+    """Whether a period ends at `before` and another begins with `stamp`, by its first time step.
+
+    Each period of EnergyPlus holds whole days, so one ends at midnight, and the first row of the
+    next is at most an hour into its day. Two periods with no day between them read as one.
+    """
+    midnight = datetime(stamp.year, stamp.month, stamp.day)
+    return (before.time() == time.min and midnight != before
+            and timedelta(0) < stamp - midnight <= timedelta(hours=1))
+
+
 def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     """Validate cadence and prove that CSV dates match the requested period."""
-    rows = list(read_rows(csv_path))
-    if len(rows) < 3:
-        raise ValueError(f"{csv_path}: not enough rows to establish cadence")
     period_start = datetime(2001, *begin)
-    period_end = datetime(2001, *end) + timedelta(days=1)
+    period_end = datetime(2001, *end) + DAY
     if period_end <= period_start:
         period_end = period_end.replace(year=2002)
     crosses_year = period_end.year > period_start.year
-    stamps = []
-    for row in rows[1:]:
+    rows = read_rows(csv_path)
+    next(rows, None)
+    named: list[Period] = []
+    period, periods = None, 0
+    broken = None  # the first place where the step is not the one that was asked for
+    first = before = None
+    samples = 0
+    for samples, row in enumerate(rows, 1):
         date_time = row[0] if row else ""
-        m = re.match(r"\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})", date_time)
-        if not m:
+        stamp = time_stamp(date_time, begin, crosses_year)
+        if stamp is None:
             raise ValueError(f"{csv_path}: cannot parse EnergyPlus Date/Time {shown(date_time)}")
-        month, day, hour, minute, second = map(int, m.groups())
-        year = 2002 if crosses_year and (month, day) < tuple(begin) else 2001
-        stamp = datetime(year, month, day, hour % 24, minute, second)
-        if hour == 24:
-            stamp += timedelta(days=1)
-        stamps.append(stamp)
-    deltas = [int((b - a).total_seconds()) for a, b in zip(stamps, stamps[1:])]
-    bad = [(i + 1, d) for i, d in enumerate(deltas) if d != STEP_S]
-    if bad:
-        i, delta = bad[0]
+        text = date_time.strip()
+        if before is None or starts_a_period(before, stamp):
+            first = first or stamp
+            period, periods = Period(text, text), periods + 1
+            if periods <= MAX_PERIODS_NAMED:
+                named.append(period)
+        else:
+            delta = int((stamp - before).total_seconds())
+            if delta != STEP_S and broken is None:
+                broken = samples, delta
+            period.last = text
+            period.samples += 1
+        before = stamp
+    if samples < 2:
+        raise ValueError(f"{csv_path}: not enough rows to establish cadence")
+    if periods > 1:
+        more = f"; and {periods - len(named)} more" if periods > len(named) else ""
+        raise ValueError(
+            f"{csv_path}: the output holds {periods} periods, and the harness reads one only: "
+            f"{'; '.join(map(str, named))}{more}. EnergyPlus runs each design day of the "
+            "model as a period of its own where SimulationControl asks for the sizing periods")
+    if broken:
+        number, delta = broken
         reason = "environment/date reset" if delta <= 0 else "cadence mismatch"
         raise ValueError(
-            f"{csv_path}: {reason} at data row {i + 1}: delta={delta}s, expected {STEP_S}s; "
+            f"{csv_path}: {reason} at data row {number}: delta={delta}s, expected {STEP_S}s; "
             "do not reuse this CSV for timer-based replay"
         )
     expected_first = period_start + timedelta(seconds=STEP_S)
-    expected_last = period_end
     expected_samples = int((period_end - period_start).total_seconds()) // STEP_S
-    if stamps[0] != expected_first or stamps[-1] != expected_last or len(stamps) != expected_samples:
+    if first != expected_first or before != period_end or samples != expected_samples:
         raise ValueError(
             f"{csv_path}: observed period does not match requested "
-            f"{begin[0]}-{begin[1]}..{end[0]}-{end[1]} at {STEP_S}s: "
-            f"first={rows[1][0].strip()!r}, last={rows[-1][0].strip()!r}, "
-            f"samples={len(stamps)}; expected first={expected_first.isoformat()}, "
-            f"last={expected_last.isoformat()}, samples={expected_samples}; "
+            f"{begin[0]}-{begin[1]}..{end[0]}-{end[1]} at {STEP_S}s: {period}; "
+            f"expected first={expected_first.isoformat()}, "
+            f"last={period_end.isoformat()}, samples={expected_samples}; "
             "do not relabel or reuse this CSV"
         )
     return {
         "begin": f"{begin[0]}-{begin[1]}",
         "end": f"{end[0]}-{end[1]}",
-        "observed_first": rows[1][0].strip(),
-        "observed_last": rows[-1][0].strip(),
-        "samples": len(stamps),
+        "observed_first": period.first,
+        "observed_last": period.last,
+        "samples": samples,
     }
 
 

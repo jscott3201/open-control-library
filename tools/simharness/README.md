@@ -33,6 +33,11 @@ four timesteps/hour (900 s) relabeled as a 300 s replay is valid evidence. Use
 60 s for TOWER-0005's 600 s persistence; 300 s remains the default for legacy
 sweeps.
 
+An output that holds more than one period is refused, and the message names each period by
+its first and last row. EnergyPlus runs a design day as a period of its own when the
+`SimulationControl` of the model asks for the sizing periods. Two periods with no day between
+them read as one, and are refused because the output is longer than the requested period.
+
 ### What the harness reads
 
 A column of the EnergyPlus output is found by its whole header,
@@ -74,7 +79,7 @@ job, so the harness implements it as expect-window construction:
   Per-tick OS is derived APAR-style from actuator signatures: the burner
   heating rate, the DX runtime fraction and the E+ economizer status.
   Heating and DX cooling each count at a tick when they were on for more
-  than half of the samples of the 30 min before it, so that the cycling of a
+  than half of the samples of the 30 min up to it, so that the cycling of a
   compressor does not change the state. Windows intersect the rule's set with
   an 1800 s lead after each state entry. Vent-only operation (no heating, no
   cooling, no economizing) maps to no OS and is never evaluated.

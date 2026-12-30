@@ -88,6 +88,61 @@ class TimelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, reason):
                     harness.validate_csv_timeline(path, (7, 6), (7, 6))
 
+    def read(self, days, step=60, begin=(7, 6), end=(7, 6), edit=None):
+        """The timeline of an output that holds these days, each as (month, day), one after another."""
+        rows = [f" {month:02}/{day:02}  {minute // 60:02}:{minute % 60:02}:00,1"
+                for month, day in days for minute in range(step, 24 * 60 + 1, step)]
+        if edit:
+            edit(rows)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "eplusout.csv"
+            path.write_text("\n".join(["Date/Time,value", *rows]) + "\n")
+            return harness.validate_csv_timeline(path, begin, end)
+
+    def test_an_output_with_more_than_one_period_is_refused_and_each_is_named(self):
+        for case, days, named in [
+            ("design days before the run period", [(7, 21), (12, 21), (7, 6)],
+             "3 periods, .*: 07/21 01:00:00 to 07/21 24:00:00 .24 samples.; 12/21 01:00:00 to "
+             "12/21 24:00:00 .24 samples.; 07/06 01:00:00 to 07/06 24:00:00 .24 samples.. EnergyPlus runs"),
+            ("the same day twice", [(7, 6), (7, 6)], "2 periods, .*: 07/06 .*; 07/06 "),
+            ("two run periods with days between them", [(7, 5), (7, 6), (7, 8)],
+             "2 periods, .*: 07/05 01:00:00 to 07/06 24:00:00 .48 samples.; 07/08 "),
+            ("the last day of the year before the first", [(12, 31), (1, 1)], "2 periods, .*: 12/31 .*; 01/01 "),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(ValueError, named):
+                self.read(days)
+        with self.assertRaisesRegex(ValueError, "2 periods, .*to 12/21 24:00:00 .1440 samples.; "):
+            self.read([(12, 21), (7, 6)], step=1)
+
+    def test_the_message_names_six_periods_and_counts_the_others(self):
+        for days, end in [(6, "samples.. EnergyPlus"), (7, "samples.; and 1 more. EnergyPlus"), (300, "; and 294 more. ")]:
+            with self.subTest(days), self.assertRaisesRegex(ValueError, f"holds {days} periods, .*{end}") as caught:
+                self.read([(7, 6)] * days)
+            self.assertLess(len(str(caught.exception)), 800)
+
+    def test_one_period_is_read_over_the_end_of_a_month_and_of_a_year(self):
+        self.assertEqual(self.read([(6, 30), (7, 1)], begin=(6, 30), end=(7, 1))["samples"], 48)
+        self.assertEqual(self.read([(12, 31), (1, 1)], begin=(12, 31), end=(1, 1))["samples"], 48)
+
+    def test_a_step_that_is_wrong_inside_a_period_is_no_second_period(self):
+        for case, step, edit, reason in [
+            ("a row is missing", 60, lambda rows: rows.pop(5), "cadence mismatch at data row 6: delta=7200s"),
+            ("the first row of the second day is missing", 60, lambda rows: rows.pop(24),
+             "cadence mismatch at data row 25: delta=7200s"),
+            ("a row is there twice", 60, lambda rows: rows.insert(5, rows[5]), "date reset at data row 7: delta=0s"),
+            ("another step", 30, None, "cadence mismatch at data row 2: delta=1800s, expected 3600s"),
+        ]:
+            with self.subTest(case), self.assertRaisesRegex(ValueError, reason):
+                self.read([(7, 6), (7, 7)], step, end=(7, 7), edit=edit)
+        with self.assertRaisesRegex(ValueError, "does not match requested 7-6..7-7 .*: 07/06 01:00:00 to 07/06 24:00:00"):
+            self.read([(7, 6)], end=(7, 7))
+
+    def test_a_time_that_no_day_has_is_refused(self):
+        for text in ("02/30  01:00:00", "13/01  01:00:00", "07/06  25:00:00", "07/06  24:01:00",
+                     "07/06  01:60:00", "07/06  01:00:00 x", "07/06"):
+            with self.subTest(text), self.assertRaisesRegex(ValueError, f"cannot parse EnergyPlus Date/Time '{text}'"):
+                self.read([(7, 6)], edit=lambda rows: rows.__setitem__(3, f"{text},1"))
+
     def test_missing_runperiod_is_created(self):
         model = {}
         harness.configure_period_and_timestep(model, (1, 6), (1, 12))
