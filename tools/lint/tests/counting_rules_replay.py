@@ -9,6 +9,8 @@ on every sample instant. The cases show:
 - how often the verdicts of A and B differ, in built cases and on random signals, for all eight
   rules, and that two hosts B, written in two ways, never differ while their clocks have the same
   zero, and can differ when they do not;
+- the figures of the cards for a host that makes their frames and no others: how long a verdict stays
+  NO_EVAL, how far apart the starts of an alarm can lie, and what a start at exactly 0 changes;
 - the rules for readings that arrive late, together or only on a change, each in a built case, with
   wrong variants of the host that the cases catch.
 
@@ -16,6 +18,7 @@ An alarm is a frame with yFault and yWindowValid true. All equipment here is ass
 the random runs are the numbers 0 to RUNS - 1, and the run prints its figures.
 """
 
+import itertools
 import json
 import random
 import re
@@ -34,6 +37,23 @@ OCE = ROOT / "target/gate/oce-tools/bin/oce"
 SOURCE = ROOT / "tools/shared-text/counting-rules.yaml"
 HOUR = 3600
 RUNS = 50
+
+
+def replay(graph: Path, inputs: list[str], rows: list[tuple]) -> tuple[list, dict[str, list]]:
+    """The times and the outputs of the graph. Each row is a time and the values of the inputs."""
+    lines = [",".join(["time", *inputs])]
+    lines += [",".join(str(value).lower() for value in row) for row in rows]
+    done = subprocess.run(
+        [OCE, "replay", graph, "-", "--render", "never"],
+        input="\n".join(lines) + "\n",
+        capture_output=True,
+        text=True,
+    )
+    if done.returncode:
+        raise AssertionError(f"{graph}: {done.stdout[:600]}{done.stderr[:600]}")
+    trace = json.loads(done.stdout)["trace"]
+    outputs = {o["path"].rsplit(".", 1)[1]: o["values"] for o in trace["outputs"]}
+    return trace["times"], outputs
 
 
 class Rule:
@@ -57,25 +77,13 @@ class Rule:
 
     def run(self, frames: list[tuple]) -> list[tuple]:
         """(time, verdict) of each frame."""
-        lines = [",".join(["time", self.status, *self.others])]
-        for time, value in frames:
-            value = str(value).lower()
-            lines.append(",".join([str(time), value, *map(str, self.others.values())]))
-        done = subprocess.run(
-            [OCE, "replay", self.graph, "-", "--render", "never"],
-            input="\n".join(lines) + "\n",
-            capture_output=True,
-            text=True,
-        )
-        if done.returncode:
-            raise AssertionError(f"{self.fid}: {done.stdout[:600]}{done.stderr[:600]}")
-        trace = json.loads(done.stdout)["trace"]
-        out = {o["path"].rsplit(".", 1)[1]: o["values"] for o in trace["outputs"]}
+        rows = [(time, value, *self.others.values()) for time, value in frames]
+        times, out = replay(self.graph, [self.status, *self.others], rows)
         verdicts = [
             ("alarm" if fault else "quiet") if valid else "NO_EVAL"
             for fault, valid in zip(out["yFault"], out["yWindowValid"], strict=True)
         ]
-        return list(zip(trace["times"], verdicts, strict=True))
+        return list(zip(times, verdicts, strict=True))
 
 
 RULES = {
@@ -269,6 +277,134 @@ class TwoHosts(unittest.TestCase):
             with self.subTest(fid):
                 self.assertGreater(figures[1], 0)
                 self.assertEqual([run[4] for run in runs], [True] * RUNS)
+
+
+
+class FiguresOfTheCards(unittest.TestCase):
+    """The waits and spans that the cards give, on a host with a frame on every sample instant, one
+    for each reading and no other. Each delay then starts and ends on an instant, so the waits need no
+    addition for a host that reads faster than the sample step."""
+
+    @staticmethod
+    def quiet_readings(rule: Rule, times) -> list[tuple]:
+        return [(float(t), 3 if rule.mode else False) for t in times]
+
+    @staticmethod
+    def judged(verdicts: list[tuple], since: float = 0) -> float:
+        """How long after `since` the first verdict comes."""
+        return next(t for t, v in verdicts if t >= since and v != "NO_EVAL") - since
+
+    def test_how_long_a_start_and_a_lost_time_are_not_judged(self):
+        """Frames start, or go on after a stop of the host, on an instant and beside one. The longest
+        wait on a host of the card is the figure of the card. A host that frames each reading and not
+        the instants waits up to two frame intervals more."""
+        for fid, rule in RULES.items():
+            step, wait = rule.step, rule.wait
+            longest = {}
+            for every, of_card in itertools.product((7, 29, 59), (True, False)):
+                for late in (0, 1, step // 2, step - 1):
+                    begin = 5 * step + late
+                    values = self.quiet_readings(rule, range(begin, begin + wait + 3 * step, every))
+                    first = self.quiet_readings(rule, range(0, 9000, every))
+                    goes_on = 9000 + 3 * step + late
+                    again = self.quiet_readings(rule, range(goes_on, goes_on + wait + step + 120, every))
+                    if of_card:
+                        after = rule.host().frames(first + again, again[-1][0])
+                        after = [frame for frame in after if frame[0] >= goes_on]
+                        values = rule.host().frames(values, values[-1][0])
+                        first = rule.host().frames(first, first[-1][0])
+                    else:
+                        after = again
+                    found = {
+                        ("start", late > 0): self.judged(rule.run(values), begin),
+                        ("skip", late > 0): self.judged(rule.run(first + after), goes_on),
+                    }
+                    for case, seconds in found.items():
+                        key = (*case, of_card)
+                        longest[key] = max(longest.get(key, 0), seconds)
+            with self.subTest(fid):
+                self.assertEqual(longest["start", False, True], wait)
+                self.assertEqual(longest["start", True, True], wait + step - 1)
+                self.assertEqual(longest["skip", False, True], wait)
+                self.assertEqual(longest["skip", True, True], wait - 1)
+                timer = max(longest["start", False, False], longest["skip", False, False])
+                self.assertTrue(wait < timer < wait + 2 * 59, timer)
+
+    def test_a_hidden_alarm_is_back_within_the_wait(self):
+        """The events of each hour come close together, one more than the limit, so the count is always
+        too high. A gap in the readings hides those of one hour and ends just after them. The alarm is
+        back at the end of the wait of the card, and not after it."""
+        for fid, rule in RULES.items():
+            with self.subTest(fid):
+                ends = 3 * rule.wait // rule.step * rule.step + 20
+                last = ends - (5 if rule.mode else 15)
+                hour = [last - 40 * i for i in range(rule.limit + 1)]
+                events = sorted(t + HOUR * h for h in range(-8, 6) for t in hour)
+                edges = signal(rule, [t for t in events if t > 0], 10)
+                gap = max(2 * rule.delay, HOUR // 2)
+                times = [t for t in range(0, ends + rule.wait + HOUR, 5) if not ends - gap <= t < ends]
+                values = polled(edges, [float(t) for t in times])
+                verdicts = rule.run(rule.host(set_time=0).frames(values, times[-1]))
+                self.assertIn("alarm", {v for t, v in verdicts if ends - gap - HOUR < t < ends - gap})
+                quiet = [t for t, v in verdicts if t >= ends and v == "quiet"]
+                self.assertEqual({v for t, v in verdicts if t >= ends + rule.wait}, {"alarm"})
+                self.assertGreater(quiet[-1] - ends, rule.wait - 40)
+
+    def test_a_start_at_exactly_0_is_judged_earlier(self):
+        """The same readings on three zeros. The first frame at 0 begins no wait for a skip."""
+        for fid, rule in RULES.items():
+            with self.subTest(fid):
+                values = self.quiet_readings(rule, range(0, rule.wait + 60, 10))
+                found = []
+                for ahead in (0, rule.step, 2 * rule.step):
+                    shifted = [(t + ahead, value) for t, value in values]
+                    frames = rule.host().frames(shifted, shifted[-1][0])
+                    found.append(self.judged(rule.run(frames), ahead))
+                self.assertEqual(found, [HOUR, rule.wait, rule.wait])
+
+    def test_a_start_at_exactly_0_can_alarm_alone(self):
+        """One start more than the limit in the first hour, the first of them in the first minute. It
+        has left the hour when the other two zeros are judged for the first time."""
+        for fid in ("CHW-0009", "PMP-0004"):
+            rule, end = RULES[fid], 2 * HOUR
+            events = [20 + 600 * i for i in range(rule.limit + 1)]
+            values = polled(signal(rule, events), [float(t) for t in range(0, end, 10)])
+            found = []
+            for ahead in (0, rule.step, 2 * rule.step):
+                shifted = [(t + ahead, value) for t, value in values]
+                verdicts = rule.run(rule.host().frames(shifted, end + ahead - 10))
+                found.append([t - ahead for t, v in verdicts if v == "alarm"])
+            self.assertEqual(found, [[HOUR + 10.0 * i for i in range(6)], [], []], fid)
+
+    def test_how_far_apart_the_starts_of_an_alarm_can_lie(self):
+        """The figures of the cards: an hour and the longest gap between two readings, less the seconds
+        that the case needs. The old starts are each read as late as the gap allows, and the new ones
+        `soon` seconds after they happen."""
+        cases = (("HW-0001", 64, 1, 3661), ("CHW-0009", 120, 0, 3718), ("PMP-0004", 120, 0, 3718))
+        for fid, gap, soon, spans in cases:
+            rule = RULES[fid]
+            with self.subTest(fid):
+                high = 4 * HOUR  # the first instant with too many starts, and the number of instants
+                instants = [high + i * rule.step for i in range(rule.delay // rule.step + 1)]
+                each = rule.limit if len(instants) > 1 else 1
+                old = [t - HOUR + 1 for t in instants[:each]]  # read just inside the hour
+                # The starts between the two groups, where the delay does not need one of each kind.
+                middle = [high - HOUR + 900 * i for i in range(1, rule.limit + 1 - each)]
+                new = instants
+                events = [t - gap + 1 for t in old] + middle + [t - soon for t in new]
+                times = {t for r in old for t in (r - gap, r)} | set(new) | {t - gap for t in new}
+                points = sorted({0, *times})
+                for before, after in zip(points, points[1:]):
+                    times |= set(range(before, after, gap))
+                values = polled(signal(rule, sorted(events), 130), [float(t) for t in sorted(times)])
+                self.assertLessEqual(max(b - a for (a, _), (b, _) in zip(values, values[1:])), gap)
+                verdicts = rule.run(rule.host().frames(values, instants[-1]))
+                self.assertEqual(verdicts[-1], (instants[-1], "alarm"))
+                self.assertEqual(alarm(verdicts), instants[-1])
+                near = zip(sorted(events), sorted(events)[rule.limit :])
+                self.assertEqual(min(b - a for a, b in near), spans)
+                card = (ROOT / "faults" / fid.split("-")[0].lower() / fid / "card.md").read_text("utf-8")
+                self.assertIn(f"starts within {spans:,} s", " ".join(card.split()))
 
 
 class LateAndTogether(unittest.TestCase):

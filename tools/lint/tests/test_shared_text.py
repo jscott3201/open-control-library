@@ -19,6 +19,12 @@ CLEANED = {"HP-0002", "TOWER-0003", "AHU-0004", "FCU-0001"}
 UNSET = {"TOWER-0003"}
 # Rules that count with Integers.OnCounter and whose card does not hold the text, with the reason.
 EXCEPTIONS: dict[str, str] = {}
+SAMPLED_SOURCE = "tools/shared-text/sampled-rules.yaml"
+SAMPLED = yaml.safe_load((registry.REPO / SAMPLED_SOURCE).read_text(encoding="utf-8"))["cards"]
+FIRST_SOURCE = "tools/shared-text/first-frame.yaml"
+FIRST = yaml.safe_load((registry.REPO / FIRST_SOURCE).read_text(encoding="utf-8"))["cards"]
+# Rules that sample their inputs and whose card does not say its frames yet (#534, step 4).
+NOT_YET = {"AHU-0023", "AHU-0024"}
 
 
 def card_path(repo: Path, fid: str) -> Path:
@@ -155,6 +161,121 @@ class SharedTextTests(unittest.TestCase):
             if "Integers.OnCounter" in path.read_text(encoding="utf-8")
         }
         self.assertEqual(counting, CARDS.keys() | EXCEPTIONS.keys())
+
+    def test_a_card_holds_the_texts_that_it_names_from_any_file(self):
+        shutil.copy(registry.REPO / SAMPLED_SOURCE, self.repo / SAMPLED_SOURCE)
+        for fid in SAMPLED:
+            path = card_path(self.repo, fid)
+            path.parent.mkdir(parents=True)
+            shutil.copy(card_path(registry.REPO, fid), path)
+        self.assertEqual(shared_text.findings(self.repo), [])
+        self.edit(self.repo / SOURCE, "for every rule\n          compared, are enough\n", "are enough\n")
+        self.edit(self.repo / SOURCE, "to: for every rule compared, are enough\n", "to: are enough\n")
+        self.assertEqual(
+            shared_text.findings(self.repo),
+            [f"{fid}: text 'zero' differs from counting-rules.yaml" for fid in CARDS]
+            + [f"{fid}: text 'zero' differs from sampled-rules.yaml" for fid in SAMPLED],
+        )
+
+    def test_a_malformed_source_is_refused_by_name_and_writes_no_card(self):
+        counting, sampled = "counting-rules.yaml", "sampled-rules.yaml"
+        one = "a: {from: x, to: y, paragraphs: [[x y]]}"
+        of_list = f"PMP-0004: 'texts' in {sampled} must be a list of one or more names"
+        cases = {  # the second file, and what the lint says of it
+            "unknown": (
+                f"texts: {{{one}}}\ncards: {{PMP-0004: {{texts: [a, nowhere], groups: []}}}}",
+                [f"PMP-0004: 'texts' in {sampled} names 'nowhere', which no file has"],
+            ),
+            "string": (f"texts: {{{one}}}\ncards: {{PMP-0004: {{texts: zero, groups: []}}}}", [of_list]),
+            "none": (f"texts: {{{one}}}\ncards: {{PMP-0004: {{texts: [], groups: []}}}}", [of_list]),
+            "no names": (f"texts: {{{one}}}\ncards: {{PMP-0004: {{texts: [1], groups: []}}}}", [of_list]),
+            "twice": (
+                f"texts: {{{one}}}\ncards: {{PMP-0004: {{texts: [zero, a, zero], groups: []}}}}",
+                [f"PMP-0004: 'texts' in {sampled} names 'zero' more than once"],
+            ),
+            "the name of another file": (
+                f"texts: {{{one.replace('a:', 'zero:', 1)}}}\ncards: {{}}",
+                [f"{sampled}: 'texts' has 'zero', which {counting} has too"],
+            ),
+            "empty file": ("", [f"{sampled}: expected a mapping 'texts' and a mapping 'cards'"]),
+            "no cards": (
+                f"texts: {{{one}}}",
+                [f"{sampled}: expected a mapping 'texts' and a mapping 'cards'"],
+            ),
+            "empty text": (
+                "texts: {a: }\ncards: {}",
+                [f"{sampled}: text 'a' needs 'from', 'to' and 'paragraphs'"],
+            ),
+            "empty card": (
+                f"texts: {{{one}}}\ncards: {{PMP-0004: }}",
+                [f"PMP-0004: no values in {sampled}"],
+            ),
+        }
+        # A text that differs, so that a run with `write` has something to write.
+        card = card_path(self.repo, "PMP-0004")
+        self.edit(card, "A common zero of time is needed only for", "A common zero is needed only for")
+        before = card.read_text(encoding="utf-8")
+        for name, (text, expected) in cases.items():
+            for write in (False, True):
+                with self.subTest(name, write=write):
+                    (self.repo / SAMPLED_SOURCE).write_text(text, encoding="utf-8")
+                    self.assertEqual(shared_text.findings(self.repo, write=write), expected)
+                    self.assertEqual(card.read_text(encoding="utf-8"), before)
+
+    def test_a_card_without_a_value_of_its_text_is_refused(self):
+        self.edit(self.repo / SOURCE, "    over: 5\n    step: 300\n", "    over: 5\n")
+        found = shared_text.findings(self.repo)
+        self.assertIn("HW-0001: text 'clock' needs 'step' in counting-rules.yaml", found)
+        self.assertEqual([line for line in found if not line.startswith("HW-0001: text ")], [])
+
+    def test_only_the_rules_that_count_name_the_start_at_0(self):
+        """Their guard takes a start at any other time for a skip. The others judge both alike."""
+        for fid in CARDS.keys() | SAMPLED.keys():
+            text = " ".join(card_path(registry.REPO, fid).read_text("utf-8").split())
+            with self.subTest(fid):
+                self.assertEqual(text.count("compared, are enough"), 1)
+                self.assertEqual("puts the first frame at exactly 0" in text, fid in CARDS)
+
+    def test_every_rule_with_a_sampled_block_says_its_frames(self):
+        sampled = {
+            path.parent.name
+            for path in registry.REPO.glob("faults/*/*/graph.oce")
+            if "samplePeriod" in path.read_text(encoding="utf-8")
+        }
+        self.assertEqual(sampled, CARDS.keys() | SAMPLED.keys() | NOT_YET)
+
+    def test_the_frames_of_a_sampled_rule_are_those_of_its_graph(self):
+        for fid, values in SAMPLED.items():
+            with self.subTest(fid):
+                card = card_path(registry.REPO, fid)
+                graph = card.with_name("graph.oce").read_text("utf-8")
+                [(kind, step)] = set(
+                    re.findall(r"CDL\.Discrete\.(\w+)\(samplePeriod = ([\d.]+)\)", graph)
+                )
+                self.assertEqual(values["step"], float(step))
+                front = yaml.safe_load(card.read_text("utf-8").split("---\n")[1])
+                param = front["params"][values["param"]]
+                self.assertEqual(param["default"], values["step"])
+                self.assertIn(".samplePeriod", str(param["cxf"]))
+                # A held reference needs a frame for each reading. A unit delay does not bear one.
+                frames = {"Sampler": "clock", "UnitDelay": "instants"}[kind]
+                self.assertEqual(values["texts"][:2], [frames, "zero"])
+                stops = "last settled values from before the stop" in front["preconditions"]
+                self.assertEqual("stop" in values["texts"], stops)
+
+    def test_every_sampled_rule_with_more_than_one_input_says_when_its_first_frame_comes(self):
+        several = set()
+        for fid in CARDS.keys() | SAMPLED.keys():
+            card = card_path(registry.REPO, fid).read_text("utf-8")
+            graph = card_path(registry.REPO, fid).with_name("graph.oce").read_text("utf-8")
+            if len(re.findall(r"^in ", graph, re.M)) > 1:
+                several.add(fid)
+            text = " ".join(card.split())
+            with self.subTest(fid):
+                self.assertEqual(text.count("The first frame comes when every input"), fid in FIRST)
+                stops = "stop" in SAMPLED.get(fid, {"texts": []})["texts"]
+                self.assertEqual("was started, from a plant that runs and has settled" in text, stops)
+        self.assertEqual(several, FIRST.keys())
 
 
 if __name__ == "__main__":
