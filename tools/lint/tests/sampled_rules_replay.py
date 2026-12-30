@@ -1081,9 +1081,10 @@ class Stops(unittest.TestCase):
 
     def test_the_sentences_on_an_alarm_against_the_engine(self):
         """288 random stops with a fixed seed. The alarm stands, or it falls due in the stop, or the flat
-        window ends in it, or the window ends before it and the delay after it. The other input varies, or it is even from about a window before the stop on,
-        with another value before that. Its new reading is on either side of the tolerance or exactly at
-        it, the readings come in each order, and the first frame for one can fall on an instant."""
+        window ends in it, or the window ends before it and the delay after it. The other input varies, or it
+        is even from about a window before the stop on, with another value before that. Its new reading is on
+        either side of the tolerance or exactly at it, the readings come in each order, and the first frame
+        for one can fall on an instant."""
         random, seen = Random(547), []
         kinds = ("stands", "falls due", "the window ends", "the delay")
         for rule in self.judged():
