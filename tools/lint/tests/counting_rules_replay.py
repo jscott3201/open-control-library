@@ -12,7 +12,9 @@ on every sample instant. The cases show:
 - the figures of the cards for a host that makes their frames and no others: how long a verdict stays
   NO_EVAL, how far apart the starts of an alarm can lie, and what a start at exactly 0 changes;
 - the rules for readings that arrive late, together or only on a change, each in a built case, with
-  wrong variants of the host that the cases catch.
+  wrong variants of the host that the cases catch;
+- when the host renews its subscription, and what the times of device clocks show, in built cases and
+  on the random lists of `counting_rules_device.py`.
 
 An alarm is a frame with yFault and yWindowValid true. All equipment here is assumed. The seeds of
 the random runs are the numbers 0 to RUNS - 1, and the run prints its figures.
@@ -26,10 +28,12 @@ import subprocess
 import unittest
 from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 import yaml
 
+from tools.lint.tests.counting_rules_device import Site, true_signal
 from tools.lint.tests.counting_rules_host import Host, change, longest_gap, read, rises, streamed
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -407,8 +411,8 @@ class FiguresOfTheCards(unittest.TestCase):
                 self.assertIn(f"starts within {spans:,} s", " ".join(card.split()))
 
 
-class LateAndTogether(unittest.TestCase):
-    """What the host uses when readings come late, together or only on a change."""
+class Replayed(unittest.TestCase):
+    """What the cases below share."""
 
     def used(self, host: Host, *messages) -> list[tuple]:
         """The readings that the host uses. The frames of the host as it runs are the same."""
@@ -421,6 +425,10 @@ class LateAndTogether(unittest.TestCase):
     def verdicts(self, rule: Rule, messages: list, end: float, **kwargs) -> list[tuple]:
         host = rule.host(**kwargs)
         return rule.run(host.frames(host.values(messages), end))
+
+
+class LateAndTogether(Replayed):
+    """What the host uses when readings come late, together or only on a change."""
 
     def test_a_rule_without_cleaning_uses_no_late_reading_and_the_later_of_two(self):
         rule = RULES["RTU-0001"]
@@ -1184,9 +1192,274 @@ class LateAndTogether(unittest.TestCase):
                 else:
                     wait = rng.randint(0, max(6, delay + 3))
                     messages.append(read(t + wait, value, asked=t))
+            clocks = random.Random(-1 - seed)
+            host.apart = clocks.choice((None, 0, 3))
+            messages = [replace(m, device=m.change and clocks.random() < 0.7) for m in messages]
             if any(not m.change and m.value is not None for m in messages):
                 with self.subTest(seed=seed):
                     self.used(host, *messages)
+
+
+class RenewalsAndDeviceTimes(Replayed):
+    """#541. When a host renews its subscription, and what the times of device clocks show."""
+
+    ON_FAN = "TOWER-0003"
+    ON_MODE = {"AHU-0004": 7800, "FCU-0001": 7560}
+
+    def alarm_on(self, fid: str, host: Host, events: list, quiet: int, stamped=True):
+        """The first alarm of the rule where the same messages come every 600 s. Re-reads that show
+        the held value come every 30 s, but not until `quiet` seconds after the events begin."""
+        rule, end = RULES[fid], 3 * HOUR
+        value, begin = 3 if rule.mode else True, 600
+        asks = [t for t in range(0, end, 30) if t < begin - 1 or t % 600 >= quiet]
+        messages = [read(t + 1, value, asked=t if stamped else None) for t in asks]
+        for t in range(begin, end, 600):
+            for m in events:
+                asked = None if m.asked is None else m.asked + t
+                messages.append(replace(m, time=m.time + t, arrived=m.arrived + t, asked=asked))
+        self.used(host, *[m for m in messages if m.arrived < 2 * begin])
+        return alarm(rule.run(host.frames(host.values(messages), end)))
+
+    @staticmethod
+    def cleaning(fid: str, delay: float, **kwargs) -> Host:
+        return RULES[fid].host(set_time=30, delay=delay, **kwargs)
+
+    def test_a_renewal_at_once_would_hide_a_stop(self):
+        """Six times an hour a unit leaves its state for 45 s, and the notification of that is lost.
+        A re-read shows it after 20 s, and the host renews the subscription. A renewal at once
+        brings a notification that explains the answer. So does one in the last second of the
+        delay. After the delay it explains nothing, and the gap shows."""
+        cases = {self.ON_FAN: (4620, False, True), "AHU-0004": (7800, 5, 3), "FCU-0001": (7560, 5, 3)}
+        early = "renews at once", "renews as the delay ends"
+        for fid, (expected, other, back) in cases.items():
+            for wrong in ("", *early):
+                host = self.cleaning(fid, 5, wrong=wrong)
+                answer = read(20, other, asked=19)
+                events = [answer, change(host.renews_at(answer), other), change(45, back)]
+                found = self.alarm_on(fid, host, events, 60)
+                self.assertEqual(found, None if wrong else expected, (fid, wrong))
+        # The four rules without a cleaning count the stop in both cases. The host sees the gap.
+        for wrong, held in (("", False), *((wrong, True) for wrong in early)):
+            host = Host(60, delay=5, wrong=wrong)
+            answer = read(20, False, asked=19)
+            messages = [read(0, True), answer, change(host.renews_at(answer), False)]
+            self.used(host, *messages)
+            self.assertEqual(host.readings(messages)[1].held, held)
+
+    def test_when_the_host_may_renew(self):
+        """The delay runs from the arrival of the answer, also where the answer has its own time."""
+        host = Host(60, delay=5)
+        self.assertEqual(host.renews_at(read(20, False, asked=19)), 26)
+        self.assertEqual(host.renews_at(read(20, False, 23)), 29)
+        host.wrong = "waits from the time of the answer"
+        self.assertEqual(host.renews_at(read(20, False, 23)), 26)
+
+    @staticmethod
+    def counted(seed: int, delay=None, lost=False, apart=None, wrong="", waits="", **site) -> str:
+        """Whether the host counts the changes of a random signal right."""
+        rng = random.Random(seed)
+        mode = bool(seed % 2)
+        edges, end, true = true_signal(rng, mode)
+        delay = rng.choice((5, 8, 20))
+        host = Host(60, 30, delay, drops=not mode, wrong=waits)
+        place = rng.randrange(len(edges) - 1) if lost else None
+        messages = Site(host, lost=place, **site).messages(edges, end, rng)
+        host.apart, host.wrong = apart, wrong
+        found = changes(host.values(messages))
+        return "right" if found == true else "high" if found > true else "low"
+
+    def count(self, runs: int, **kwargs) -> dict:
+        """How often a flag and a mode count high. Nothing is lost, and none counts low."""
+        found = [self.counted(seed, **kwargs) for seed in range(runs)]
+        self.assertNotIn("low", found)
+        high = {"flag": found[::2].count("high"), "mode": found[1::2].count("high")}
+        print(f"\n  high of {runs // 2} each: {high}, {kwargs}", end="", flush=True)
+        return high
+
+    def test_a_host_that_waits_counts_a_sound_unit_right(self):
+        """Random lists with nothing lost. The device sends one notification for a change and a
+        renewal, or both. Where the site has confirmed what the device times are, a renewal at once
+        counts sound units high, because the change then has the time of the renewal."""
+        none = {"flag": 0, "mode": 0}
+        for one in (True, False):
+            for stamps in (True, False):
+                found = self.count(400, stamps=stamps, renews=True, one_for_both=one)
+                self.assertEqual(found, none)
+        site = {"stamps": False, "renews": True, "one_for_both": True, "apart": 0}
+        self.assertEqual(self.count(400, **site), none)
+        early = self.count(400, waits="renews at once", **site)
+        self.assertTrue(early["flag"] and early["mode"], early)
+
+    def test_periodic_renewals(self):
+        """The host waits after an answer, and also renews every 60 s. Whether a periodic renewal
+        waits too changes little on random lists. In one built case it makes a sound unit count
+        high: the answer overtakes the notifications of two changes, and the repeat of a periodic
+        renewal comes just before them. The count is also high without any renewal."""
+        site = {"renews": True, "one_for_both": True, "every": 60}
+        for waits, expected in ((True, {"flag": 0, "mode": 1}), (False, {"flag": 0, "mode": 2})):
+            self.assertEqual(self.count(400, periodic_waits=waits, **site), expected)
+            found = self.count(400, periodic_waits=waits, stamps=False, **site)
+            self.assertEqual(found, {"flag": 0, "mode": 0})
+        host = Host(60, set_time=30, delay=20, drops=False)
+        messages = [read(0, 3), change(28, 5), read(29, 4, asked=27)]
+        overtaken = [change(33, 3), change(34, 4)]
+        for repeat, expected in (([change(33, 4)], 1), ([], 3)):
+            self.used(host, *messages, *repeat, *overtaken)
+            self.assertEqual(changes(host.values([*messages, *repeat, *overtaken])), expected)
+
+    def test_a_third_mode_between(self):
+        """A mode of 45 s and more comes every 10 minutes, and the notification of the change to it
+        is lost. The answer shows it at 40, and the device then sends 4, 5 and 3. The 5 of 55 would
+        explain the answer. It does not where the site has confirmed the times and it is later by
+        more than the clocks can differ. Without the confirmation the change stays hidden."""
+        events = [read(40, 5, 41)]
+        events += [change(t, value, t + 3, device=True) for t, value in ((45, 4), (55, 5), (65, 3))]
+        for fid, expected in self.ON_MODE.items():
+            for apart, found in ((None, None), (0, expected), (14, expected), (15, None)):
+                host = self.cleaning(fid, 20, apart=apart)
+                self.assertEqual(self.alarm_on(fid, host, events, 85, stamped=False), found)
+            stamped = [events[0], change(45, 4), change(55, 5), change(65, 3)]
+            host = self.cleaning(fid, 20, apart=0)
+            self.assertIsNone(self.alarm_on(fid, host, stamped, 85, stamped=False))
+
+    def test_times_that_would_give_a_false_alarm(self):
+        """A sound fan drops out for 3 s six times an hour, at 19 or 20. Each case has times that do
+        not show the order of the answer and the change."""
+        device = {"device": True}
+        off, on = read(20, False), read(20, False, asked=19)
+        ahead = [change(22, False, 21, **device), change(25, True, 23, **device)]
+        noticed = [change(21, False, **device), change(23, True, **device)]
+        stamps = [change(21, False), change(24, True)]
+        cases = (
+            # The clock of the notifications is 3 s ahead, and the site has confirmed so much.
+            ([off, *ahead], 3, "clocks never differ"),
+            # The device puts the time on the notification at which it noticed the change.
+            ([off, *noticed], None, "not confirmed"),
+            # The answer has the host's stamp, or the notification, or both.
+            ([on, *ahead], 0, "a stamp is a time"),
+            ([off, *stamps], 0, "a stamp is a time"),
+            ([on, *stamps], 0, "a stamp is a time"),
+        )
+        for events, apart, wrong in cases:
+            stamped = events[0].asked is not None
+            for name, expected in (("", None), (wrong, 4620)):
+                host = self.cleaning(self.ON_FAN, 5, apart=apart, wrong=name)
+                found = self.alarm_on(self.ON_FAN, host, events, 50, stamped)
+                self.assertEqual(found, expected, (events, name))
+
+    def test_what_the_confirmation_has_to_cover(self):
+        """The same sound fan at a site that has confirmed what is not so: how far the clocks can
+        differ, that a notification has the time of the change, and that one for a renewal has it
+        too, where the device sends no other for the change."""
+        cases = {
+            "3 s ahead": (2, change(23, False, 21, device=True), 3),
+            "the time when it was noticed": (0, change(21, False, device=True), 0),
+            "the time of a periodic renewal": (0, change(21, False, 22, device=True), 0),
+        }
+        for name, (apart, told, ahead) in cases.items():
+            events = [read(20, False), told, change(23 + ahead, True, 23, device=True)]
+            for confirmed, expected in ((None, None), (apart, 4620)):
+                host = self.cleaning(self.ON_FAN, 5, apart=confirmed)
+                found = self.alarm_on(self.ON_FAN, host, events, 50, stamped=False)
+                self.assertEqual(found, expected, name)
+
+    def test_clocks_that_differ_on_random_lists(self):
+        """Nothing is lost. A confirmation that holds changes no count."""
+        for ahead in (0, 3):
+            site = {"stamps": False, "ahead": ahead}
+            confirmed = self.count(400, apart=ahead, **site)
+            self.assertEqual(confirmed, {"flag": 0, "mode": 0})
+        for wrong, site in (
+            ("clocks never differ", {"stamps": False, "ahead": 3, "apart": 3}),
+            ("a stamp is a time", {"stamps": True, "apart": 0}),
+        ):
+            high = self.count(400, wrong=wrong, **site)
+            self.assertTrue(high["flag"] and high["mode"], high)
+        noticed = {"stamps": False, "notices_late": 2}
+        before, high = self.count(400, **noticed), self.count(400, wrong="not confirmed", **noticed)
+        self.assertTrue(high["flag"] > before["flag"] and high["mode"] > before["mode"], high)
+
+    def test_the_stops_that_stay_hidden(self):
+        """Limits that the cards name. Six times an hour a fan stops for 45 s and the notification
+        of the stop is lost. A sound fan can send the same messages."""
+        back, answer = change(45, True), read(20, False, asked=19)
+        cases = {
+            "a renewal shortly before the answer": [change(19, False), answer, back],
+            "the device repeats the value, and the host never renews": [
+                answer,
+                change(21, False),
+                back,
+            ],
+            "only a periodic renewal shows the stop": [change(21, False), back],
+        }
+        for name, events in cases.items():
+            host = self.cleaning(self.ON_FAN, 5)
+            self.assertIsNone(self.alarm_on(self.ON_FAN, host, events, 60), name)
+        # With the times of a device clock that the site has confirmed, the repeat hides nothing.
+        events = [read(20, False), change(21, False, device=True), change(45, True, device=True)]
+        for apart, expected in ((None, None), (0, 4620)):
+            host = self.cleaning(self.ON_FAN, 5, apart=apart)
+            found = self.alarm_on(self.ON_FAN, host, events, 60, stamped=False)
+            self.assertEqual(found, expected)
+
+    def test_a_stop_that_is_surely_counted(self):
+        """A limit that the cards name, with nothing lost and stamps on receipt. The case of the
+        cards: a stop of 45 s, a delay of 20 s and a set time of 30 s. The stop goes as a dropout."""
+        events = [read(17, False, asked=8), change(18, False), read(47, True, asked=44)]
+        host = self.cleaning(self.ON_FAN, 20)
+        self.assertIsNone(self.alarm_on(self.ON_FAN, host, [*events, change(64, True)], 75))
+        exact = [change(0, False), change(45, True)]
+        host = self.cleaning(self.ON_FAN, 0)
+        self.assertEqual(self.alarm_on(self.ON_FAN, host, exact, 75, stamped=False), 4620)
+        # The notification of the stop comes as late as it can, and that of the return at once.
+        for set_time, delay in ((30, 20), (30, 5), (10, 20), (0, 20), (0, 5)):
+            host = Host(60, set_time, delay)
+            for longer, expected in ((0, 0), (1, 2)):
+                stop = [change(delay, False), change(set_time + delay + longer, True)]
+                self.used(host, read(-60, True), *stop)
+                self.assertEqual(changes(host.values([read(-60, True), *stop])), expected)
+
+    def test_every_longer_stop_is_counted(self):
+        """Random stops around that length, with each message as early or late as it can come."""
+        found = {True: [], False: []}
+        for seed in range(4000):
+            rng = random.Random(seed)
+            set_time, delay, mode = rng.choice((0, 10, 30)), rng.choice((5, 20)), rng.random() < 0.5
+            base, other = (3, 5) if mode else (True, False)
+            length = max(1, set_time + delay + rng.randint(-6, 6))
+            edges = [(-100, base), (0, other), (length, rng.choice((3, 4)) if mode else base)]
+            told = [t + rng.choice((0, delay, rng.randint(0, delay))) for t in (0, length)]
+            told[1] = max(told)
+            messages = [read(-60, base, asked=-61)]
+            messages += [change(at, value) for at, (_, value) in zip(told, edges[1:])]
+            near = [0, 0, length, length]
+            asks = [t + rng.randint(-delay, 3) for t in near] + [length + 2 * delay + 5]
+            for asked in sorted(asks):
+                taken = rng.choice((asked, asked + rng.randint(0, delay)))
+                [(_, value)] = polled(edges, [taken])
+                messages.append(read(rng.randint(taken, asked + delay), value, asked=asked))
+            host = Host(60, set_time, delay, drops=not mode)
+            found[length > set_time + delay].append(changes(host.values(messages)) >= 2)
+        self.assertNotIn(False, found[True])
+        self.assertIn(False, found[False])
+
+    def test_the_cards_say_what_these_cases_replay(self):
+        """Each sentence stands in the preconditions and in the Host requirements of each card."""
+        sentences = (
+            "After an answer that differs from the held value, the host does not renew the "
+            "subscription until the delivery delay after the arrival of that answer is over.",
+            "Where the site has confirmed that answers and notifications both carry the time of a "
+            "device clock, that a notification of a change carries the time at which the value "
+            "changed, and by how much these clocks can differ at most, a notification whose time is "
+            "later than that of the answer by more than this difference explains nothing. The host's "
+            "own stamp is never such a time.",
+        )
+        for fid, rule in RULES.items():
+            card = " ".join(rule.graph.with_name("card.md").read_text("utf-8").split())
+            longer = "" if "raw" in rule.groups else "the set time plus "
+            longer = f"is surely counted only if it is longer than {longer}the delivery delay."
+            for sentence in (*sentences, longer):
+                self.assertEqual(card.count(sentence), 2, (fid, sentence))
 
 
 def changes(values: list[tuple]) -> int:
