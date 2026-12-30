@@ -954,18 +954,25 @@ class DesignDeltaTTests(PlantRun):
                         "sp_node": "Hot out", "boilers": ["Boiler"], "pumps": ["Pump"]}}
         self.sizing(temperatures=(("COOLSYS1", 6.67, -1.66), ("HEATSYS1", 80.0, 65.0)))
 
-        def extract(supply_c):
+        def extract(supply_c, ratio=0.5):
             columns = {
                 "ENVIRONMENT:Site Outdoor Air Drybulb Temperature [C](TimeStep)": 1.0,
                 "HOT OUT:System Node Temperature [C](TimeStep)": supply_c,
                 "HOT IN:System Node Temperature [C](TimeStep)": 65.0,
                 "HOT OUT:System Node Setpoint Temperature [C](TimeStep)": 80.0,
-                "BOILER:Boiler Part Load Ratio [](TimeStep)": 0.5,
+                "BOILER:Boiler Part Load Ratio [](TimeStep)": ratio,
                 "PUMP:Pump Electricity Rate [W](TimeStep)": 5.0,
                 "PUMP:Pump Mass Flow Rate [kg/s](TimeStep)": 9.0}
             with self.csv.open("w", newline="") as f:
                 csv.writer(f).writerows([["Date/Time", *columns], *([["", *columns.values()]] * self.SAMPLES)])
             return harness.extract_plant(self.csv, nodes)["_delta_t_places"]
+
+        # The floor of the ratio, which is what a rounding to three decimals gave before.
+        for ratio, firing in [(0.0005, True), (math.nextafter(0.0005, 0.0), False), (0.0, False), (1.2, True)]:
+            with self.subTest(ratio=ratio):
+                place, = extract(80.0, repr(ratio))["HW-0004"]
+                self.assertEqual(place.points["Run_Status"], [firing] * self.SAMPLES)
+                self.assertEqual(round(ratio, 3) > 0.0, firing)
 
         place, = extract(80.0)["HW-0004"]
         self.assertEqual((place.design_delta_t, place.counted, place.suffix), (15.0, True, ""))

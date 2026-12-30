@@ -287,6 +287,13 @@ flow it opens the gate where the speed of a real pump would stay below the floor
 `evidence/CHW-0004/simulation-fpr.sh` and `evidence/HW-0004/simulation-fpr.sh` work out
 the results that the two cards quote.
 
+### When a boiler fires
+
+A heating loop is firing at a sample when the part-load ratio of one of its boilers is 0.0005
+or above (`MIN_FIRING_RATIO`). EnergyPlus also gives ratios between 0 and that floor, and the
+harness reads them as off: in the quoted January week of HW-0004 these are 419 minutes of
+very low fire. So do not quote the operating hours of a boiler from the harness.
+
 ### Rules per machine
 
 PR 04 adds a separate **per-chiller adapter** for CHW-0007/CHW-0009 instead

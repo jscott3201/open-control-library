@@ -777,6 +777,9 @@ TOWER_MAPPED = {"Entering_Condenser_Water_Temperature_Sensor", "Entering_Condens
 PLANT_GATE = {"CHW-0004": "chw_load40", "HW-0004": "hw_on", "HW-0007": "hw_on",
               "HW-0010": "hw_tracking"}
 PMP_ON_W = 0.0
+# A boiler counts as firing from this part-load ratio on. Below it the simulation gives a fire that
+# no burner holds.
+MIN_FIRING_RATIO = 0.0005
 WATER_DENSITY_KG_M3 = 997.0
 
 
@@ -1210,7 +1213,7 @@ def extract_plant(csv_path: Path, pn: dict) -> dict:
         }
     if "hw" in pn:
         h = pn["hw"]
-        plrs = [output.series(bo, "Boiler Part Load Ratio") for bo in h["boilers"]]
+        ratios = [output.values(bo, "Boiler Part Load Ratio") for bo in h["boilers"]]
         pump_w = [output.series(p, "Pump Electricity Rate") for p in h["pumps"]]
         flows = [output.series(p, "Pump Mass Flow Rate") for p in h["pumps"]]
         fmax = max(v for row in flows for v in row) or 1.0
@@ -1219,10 +1222,9 @@ def extract_plant(csv_path: Path, pn: dict) -> dict:
             "Leaving_Hot_Water_Temperature_Sensor": output.series(h["out_node"], "System Node Temperature"),
             "Entering_Hot_Water_Temperature_Sensor": output.series(h["in_node"], "System Node Temperature"),
             "Leaving_Hot_Water_Temperature_Setpoint": output.series(h["sp_node"], "System Node Setpoint Temperature"),
-            # Any positive target-loop PLR is the simulation's disclosed
-            # firing-status proxy. Do not discard low-fire operation with an
-            # arbitrary PLR cutoff.
-            "Run_Status": [max(v) > 0.0 for v in zip(*plrs)],
+            # The part-load ratio of the boilers of the loop is the simulation's
+            # disclosed firing-status proxy.
+            "Run_Status": [max(v) >= MIN_FIRING_RATIO for v in zip(*ratios)],
             # Same-loop native mass flow is a stronger circulation proxy than
             # pump power here: the variable-speed prototype legitimately draws
             # only single-digit watts at low flow.
@@ -1646,6 +1648,8 @@ def main():
             d = replay / rid
             d.mkdir(parents=True)
             if rid == "HW-0010":
+                # "any positive boiler PLR" is loose: the floor is MIN_FIRING_RATIO. The text is part
+                # of the replay files of the quoted campaign, so it stays until those move.
                 description = (
                     f"Healthy-baseline EnergyPlus week ({bdir.name}); target-loop boiler "
                     "membership is traversed from the PlantLoop supply branches, any positive "
