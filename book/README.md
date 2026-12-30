@@ -103,7 +103,9 @@ the old ones rely on them.
 
 ### Which rules of the site are checked
 
-The command refuses a page or a list that breaks one of these, and names the page and line:
+The command refuses a page or a list that breaks one of these. It names the page, the line
+and the first words of the line, which are there to search for: the line counts in the made
+page, not in its source.
 
 - the list: its fields, addresses, paths and texts, and that every page is on it once;
 - the title, the headings and their names, the size of a page, the cells of its tables;

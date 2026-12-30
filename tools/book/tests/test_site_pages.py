@@ -721,8 +721,16 @@ class ChangedRepositoryTests(unittest.TestCase):
             code, said = self.run_command("--site")
             self.assertEqual(code, 1)
             # Of the files that the pages name, the copy has only the sources.
-            self.assertEqual(len(re.findall(r"faults/ahu/AHU-0016\.md:\d+: (?!the link \S+ leads nowhere)", said)), 3, said)
+            found = re.findall(r"faults/ahu/AHU-0016\.md:\d+: (?!the link \S+ leads nowhere).* \| (.*)", said)
+            self.assertEqual(found, list(added))
             self.assertFalse((self.repo / "book/site").exists())
+
+    def test_a_mistake_that_only_the_finished_page_shows_has_its_words(self):
+        pages = {"index.md": "# Start\n\n## _top\n", "SUMMARY.md": "- [Start](index.md)\n- [Clusters](clusters.md)\n",
+                 "clusters.md": "# Clusters\n"}
+        with self.assertRaises(site_pages.SiteError) as error:
+            site_pages.make_site(PRODUCT_ROOT, lambda: (pages, ""))
+        self.assertIn("index.md:3: the site uses the name #_top itself | ## _top", str(error.exception).split("\n"))
 
     def test_an_output_folder_that_cannot_be_written_is_said_in_one_line(self):
         for name, make, message in (
@@ -741,7 +749,8 @@ class RuleTests(unittest.TestCase):
 
     def mistakes(self, text, whole=False):
         text = text if whole else f"# Title\n\n{text}\n"
-        return site_pages.check_page("a/page.md", text, {**self.pages, "a/page.md": text}, {"a/x.svg"}, PRODUCT_ROOT)
+        found = site_pages.check_page("a/page.md", text, {**self.pages, "a/page.md": text}, {"a/x.svg"}, PRODUCT_ROOT)
+        return [f"{line}: {message}" for line, message in found]
 
     def test_what_a_page_can_have(self):
         for text in ("[a](other.md) [b](other.md#two-words-1) [c](#here) [d](x.svg) [e](other.md#own)\n\n## Here",
@@ -752,7 +761,7 @@ class RuleTests(unittest.TestCase):
                      "```json\n{}\n```\n\n```\n<script>\n```\n\n~~~txt\n![x](y)\n~~~", "- [x] done\n- [ ] open",
                      "| a | b |\n|---|:-:|\n| `x\\|y` | 1 |", "text\n\n---\n\nmore", "<!-- a comment -->", "`<!-- a -->` and `<?x ?>`"):
             with self.subTest(text=text):
-                expected = ["a/page.md:4: the site does not know the name {{"] if "`{{`" in text else []
+                expected = ["4: the site does not know the name {{"] if "`{{`" in text else []
                 self.assertEqual(self.mistakes(text), expected)
 
     def test_what_a_page_cannot_have(self):
@@ -824,9 +833,9 @@ class RuleTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(any("has to start with its title" in found for found in self.mistakes(text, True)))
 
-    def test_a_mistake_names_the_page_and_the_line(self):
+    def test_a_mistake_names_the_line(self):
         self.assertEqual(self.mistakes("## A\n\n```\nx\n```\n\n[a](none.md)"), [
-            "a/page.md:9: the link none.md leads to no page and no file on the site"])
+            "9: the link none.md leads to no page and no file on the site"])
 
     def test_a_page_has_at_most_as_many_bytes_as_the_library_asks_for(self):
         self.assertEqual(self.mistakes("é" * 90_000), [])

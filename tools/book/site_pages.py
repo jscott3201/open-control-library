@@ -656,8 +656,8 @@ def leads_here(address: str) -> bool:
     return any(host == own.hostname and path.startswith(own.path) for own in map(urlsplit, (SITE, BOOK)))
 
 
-def check_page(page: str, text: str, pages: dict[str, str], files: set[str], repo: Path) -> list[str]:
-    """What the site would refuse on one page, as far as it can be found without its renderer."""
+def check_page(page: str, text: str, pages: dict[str, str], files: set[str], repo: Path) -> list[tuple[int, str]]:
+    """What the site would refuse on one page, with the line, as far as it can be found without its renderer."""
     page_read = read(text)
     fenceless, prose, blocks, headings = page_read.fenceless, page_read.prose, page_read.blocks, page_read.headings
     mistakes: list[tuple[int, str]] = list(page_read.refused)
@@ -749,7 +749,7 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
     for line, href in [*links, *tags.links]:
         if mistake := check_link(page, href, pages, files):
             mistakes.append((line, mistake))
-    return [f"{page}:{line}: {message}" for line, message in sorted(set(mistakes))]
+    return sorted(set(mistakes))
 
 
 def check_link(page: str, href: str, pages: dict[str, str], files: set[str]) -> str | None:
@@ -833,6 +833,12 @@ def write_site(repo: Path, out: Path, make_book: Callable[[], "tuple[dict[str, s
     return said
 
 
+def in_words(page: str, line: int, message: str, text: str) -> str:
+    """A mistake with the start of its line, because a page with a mistake is not written."""
+    words = text.split("\n")[line - 1].strip()
+    return f"{page}:{line}: {message}" + (f" | {words[:60]}" if words else "")
+
+
 def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
     """The content of every file of the output, checked, and what the command says about it."""
     book, made = make_book()
@@ -842,7 +848,7 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
         try:
             pages[page] = site.convert(page)
         except Unreadable as error:
-            mistakes += [f"{page}:{line}: {message}" for line, message in error.mistakes]
+            mistakes += [in_words(page, line, message, site.pages[page]) for line, message in error.mistakes]
         except SiteError as error:
             mistakes.append(f"{page}: {error}")
     if mistakes:
@@ -851,7 +857,8 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
     text = list_text(listed)
     mistakes = check_list(listed, pages, site.drawings)
     for page, content in pages.items():
-        mistakes += check_page(page, content, pages, set(site.drawings), repo)
+        mistakes += [in_words(page, line, message, content)
+                     for line, message in check_page(page, content, pages, set(site.drawings), repo)]
     if len(text.encode()) > MAX_LIST_BYTES:
         mistakes.append(f"{LIST} has {len(text.encode())} bytes. At most {MAX_LIST_BYTES} are possible")
     contents = {**pages, **site.drawings, LIST: text}
