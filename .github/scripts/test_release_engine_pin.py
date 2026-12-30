@@ -22,9 +22,10 @@ from test_gate_scripts import SCRIPTS, git, run  # noqa: E402
 
 ABSENT = "0123456789abcdef0123456789abcdef01234567"
 # A pre-release, a word, a tag of two parts, one with no `v`, one with a leading zero in each of its
-# parts in turn, and one with digits that are not ASCII.
+# parts in turn, one with digits that are not ASCII, and one with such a digit after the first digit
+# of each of its parts in turn.
 NO_RELEASE_TAGS = ("v0.10.0-rc.1", "vendored", "v7.7", "0.9.1", "v00.9.1", "v0.014.0", "v0.9.01",
-                   "v0.\u0661\u0660.1")
+                   "v0.\u0661\u0660.1", "v1\u0660.9.1", "v0.1\u0660.1", "v0.9.1\u0660")
 
 
 class Fixture(unittest.TestCase):

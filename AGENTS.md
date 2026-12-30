@@ -149,11 +149,11 @@ for a rehearsal). Write `### Release highlights` by hand immediately below the n
 `## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
 and the fragment deletions, run the full gate and merge the preparation PR into `development`.
 
-A release is a pull request from `development` into `main` through `release-gate.yml`, tagged
-`vX.Y.Z` on `main`; the book publishes from `main`. Merge a release pull request with a merge
-commit, not a squash: after a squash, the run on `main` can fail over the entries for the engine
-pin. `main` requires `Release OK` and `Release pin OK` (in place of `CI OK`; the owner switches them
-after the merge for #558) on a branch that is up to date with it, so a release pull request can
+A release is a pull request from `development` into `main` through `release-gate.yml` and
+`release-pin.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. Merge a release pull
+request with a merge commit, not a squash: after a squash, the run on `main` can fail over the
+entries for the engine pin. `main` requires `Release OK` and `Release pin OK` on a branch that is up
+to date with it, so a release pull request can
 merge only while `main` is an ancestor of `development`. Check before opening one: `git merge-base
 --is-ancestor origin/main origin/development`. It fails after any release that was merged through a
 pull request, because the merge leaves a commit on `main` that `development` does not contain (the
@@ -291,7 +291,8 @@ its workflow; no `${{ }}` expression inside a `run:` block; a read-only token, w
 Pages deploy job, which runs only for a push or a dispatch on `main`; exactly these four workflow
 files. In the gate workflows: exactly the triggers in the table above; no job or step condition
 except the `always()` of its status job (`CI OK`, `Release OK` or `Release pin OK`, a name that no
-other job takes); every job listed in that job, which runs exactly the result check;
+other job takes, in any case or spacing or through an expression); every job listed in that job,
+which runs exactly the result check;
 every checkout with exactly its pinned inputs, which in `pr-gate.yml` and `release-pin.yml` name no
 `ref` and no `repository`, so each job checks out the pull request itself (or the commit pushed to
 `main`), and in the release gate name the one commit resolved for the run (`github.sha`;

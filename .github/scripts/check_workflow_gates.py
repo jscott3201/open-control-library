@@ -18,7 +18,8 @@ test_check_workflow_gates.py holds at least one refused fixture per id.
   permissions       the workflow token is contents: read; only the Pages deploy job widens it, to
                     exactly pages: write and id-token: write
   pages-deploy      the Pages deploy job runs only for a push or a dispatch on main
-  concurrency       one group per event and ref; only a superseded pull-request run is cancelled
+  concurrency       one group per event and ref, and per workflow for a gate workflow; only a
+                    superseded pull-request run is cancelled
   pr-gate-triggers  pr-gate.yml runs on exactly pull requests into development and dispatch
   release-triggers  release-gate.yml runs on exactly pushes to development and main, pull requests
                     into main, one daily schedule and dispatch
@@ -30,7 +31,8 @@ test_check_workflow_gates.py holds at least one refused fixture per id.
                     the run's own commit in release-pin.yml
   ci-ok-needs       each gate workflow ends in the job that reports its required status (CI OK,
                     Release OK or Release pin OK), which always runs, needs every other job and
-                    runs exactly ci_ok.py on their results; no other job has one of these names
+                    runs exactly ci_ok.py on their results; no other job has one of these names,
+                    in any case or spacing, and no job name in any workflow is an expression
   gate-if           no job or step in a gate workflow is conditional, except that job's always()
   gate-commands     each gate workflow runs exactly the pinned command lines, job by job and in
                     order; release-gate.yml restores no cache
@@ -419,6 +421,8 @@ def check_workflow(name: str, workflow: dict) -> list[str]:
     group = str(concurrency.get("group", "")) if isinstance(concurrency, dict) else ""
     if "github.event_name" not in group or "github.ref" not in group:
         fail("concurrency", "the group must be keyed on github.event_name and github.ref")
+    if name in PINNED_GATES and "${{ github.workflow }}" not in group:
+        fail("concurrency", "the group must be keyed on github.workflow, or two gates share it")
     if not isinstance(concurrency, dict) or (
         concurrency.get("cancel-in-progress") != CANCEL_SUPERSEDED_PR
     ):
@@ -491,13 +495,20 @@ def check_workflow(name: str, workflow: dict) -> list[str]:
 
 
 def check_status_names(name: str, workflow: dict) -> list[str]:
-    """No job but a gate workflow's own CI_OK_JOB reports under the name of a required status."""
+    """No job but a gate workflow's own CI_OK_JOB reports under the name of a required status.
+
+    Blanks and case are folded, and an expression, which only GitHub evaluates, is refused.
+    """
     failures = []
+    statuses = {status.casefold() for status in STATUSES.values()}
     for job_id, job in jobs_of(workflow).items():
         if name in STATUSES and job_id == CI_OK_JOB:
             continue
-        shown = job.get("name", job_id) if isinstance(job, dict) else job_id
-        if shown in STATUSES.values():
+        shown = str(job.get("name", job_id) if isinstance(job, dict) else job_id)
+        if "${{" in shown:
+            failures.append(f"{name}: ci-ok-needs: the name of job {job_id} is an expression, which"
+                            f" can give the name of a required status: {shown}")
+        elif folded(shown).casefold() in statuses:
             failures.append(f"{name}: ci-ok-needs: job {job_id} is named `{shown}`, the name of a"
                             " required status")
     return failures
