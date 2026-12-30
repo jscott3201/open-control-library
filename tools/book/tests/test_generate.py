@@ -1,6 +1,8 @@
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.book import generate
 from tools.point_resolution import load_point_corpus
@@ -19,6 +21,56 @@ class FaultAliasTests(unittest.TestCase):
                 ValueError, "duplicate object key 'SYS-FC-100'"
             ):
                 generate.read_fault_aliases(root)
+
+
+class TableTests(unittest.TestCase):
+    """A `|` ended its cell, and the rest of the row was cut without a word."""
+
+    def test_what_ends_a_cell_is_escaped(self):
+        for value, cell in (
+            ("Maximum |sat − mat| tolerated", r"Maximum \|sat − mat\| tolerated"),
+            (r"already \|escaped\|", r"already \|escaped\|"),
+            ("`a | b` in code", r"`a \| b` in code"),
+            (r"`a \| b` in code", r"`a \| b` in code"),
+            # Two backslashes are one that is shown, and leave the `|` as it is.
+            (r"a \\| b", r"a \\\| b"),
+            ("|", r"\|"),
+            ("||", r"\|\|"),
+            ("one\ntwo |x|\r\n  three\n", r"one two \|x\| three"),
+            ("first\n\n| second |", r"first \| second \|"),
+            ("  as it is ", "  as it is "),
+            (6.0, "6.0"), (None, "None"), ("", ""),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(generate.table_cell(value), cell)
+                self.assertEqual(generate.table("| Name | Text |", [("x", value)])[-1], f"| x | {cell} |")
+
+    def test_a_row_that_does_not_fit_its_header_is_refused(self):
+        self.assertEqual(generate.table("| | |", [("a", "b")]), ["| | |", "|---|---|", "| a | b |"])
+        for row in (("a", "b", "c"), ("a",)):
+            with self.subTest(row=row), self.assertRaisesRegex(
+                    ValueError, rf"a table row has {len(row)} cells, and its header has 2: \| a \|"):
+                generate.table("| Name | Text |", [row])
+        # The row is counted as it is written, so a value that is not escaped is found here.
+        with mock.patch.object(generate, "table_cell", str), self.assertRaisesRegex(ValueError, "has 4 cells"):
+            generate.table("| Name | Text |", [("x", "Maximum |sat − mat| tolerated")])
+
+    def test_a_long_value_takes_no_time(self):
+        start = time.process_time()
+        for one in ("|", "\\", "\n", " ", "\\|", " \n"):
+            generate.table("| Name | Text |", [("x", one * 200_000)])
+        self.assertLess(time.process_time() - start, 10)
+
+    def test_every_table_of_a_fault_page_shows_its_whole_text(self):
+        """The rows of the parameters, of the scenarios and of the card's facts."""
+        fault = PRODUCT_ROOT / "faults/rtu/RTU-0003"
+        fm, body = generate.read_card(fault / "card.md")
+        fm["category"] = "one | two"
+        page = generate.render_fault_page("RTU-0003", fault, fm, body, set(), load_point_corpus(PRODUCT_ROOT))
+        self.assertIn(r"Maximum \|sat − mat\| tolerated with no compressor and no heat running; covers combined "
+                      "sensor accuracy plus fan heat |\n", page)
+        self.assertIn(r"Threshold edge: \|sat − mat\| = 3.0 °C exactly while idle", page)
+        self.assertIn("| **Category** | one \\| two |\n", page)
 
 
 class RetiredIdTests(unittest.TestCase):
