@@ -103,6 +103,9 @@ texts:
             value again, which it does at once. A notification that repeats the held value counts as
             one more reading. It can mean a lost change, and it is also what a device sends when a
             subscription is renewed. The host counts such notifications and shows the number.
+        - &renewal >-
+            After an answer that differs from the held value, the host does not renew the
+            subscription until the delivery delay after the arrival of that answer is over.
         - >-
             Of two readings with the same time, the one that arrived later stands. A read and a
             notification with the same time are the exception: the host takes the read first and
@@ -147,6 +150,38 @@ texts:
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
             then alarm, and with a longer set time the 4 can go as a dropout, so the count of
             changes can be low.
+        - &clocks >-
+            Where the site has confirmed that answers and notifications both carry the time of a
+            device clock, that a notification of a change carries the time at which the value
+            changed, and by how much these clocks can differ at most, a notification whose time is
+            later than that of the answer by more than this difference explains nothing. The host's
+            own stamp is never such a time. The time of an answer has to be the time at which the
+            device read the value. If it can be earlier, or if a time is cut or rounded, that is
+            added to the difference. The confirmation has to hold for every notification that can
+            report a change, also for one that the device sends for a renewal, where no other one
+            reports the change. Without it such a notification can explain the answer.
+        - mode: &third >-
+            A change can then stay hidden where a third mode comes between: the notification of the
+            change to 5 is lost, the answer shows 5, and the notifications of 4, of 5 and of 3
+            follow.
+        - flag: &hidden_flag >-
+            A stop whose notification is lost can stay hidden also where the host renewed the
+            subscription shortly before the answer, where the device repeats the value by itself and
+            the host stamps the notifications, even if the host never renews, and where only the
+            notification of a periodic renewal shows the stop. With nothing lost, and with stamps on
+            receipt, a real stop is surely counted only if it is longer than {behind}.
+        - mode: &hidden_mode >-
+            A change whose notification is lost can stay hidden also where the host renewed the
+            subscription shortly before the answer, where the device repeats the value by itself and
+            the host stamps the notifications, even if the host never renews, and where only the
+            notification of a periodic renewal shows the change. With nothing lost, and with stamps
+            on receipt, a real state is surely counted only if it is longer than {behind}.
+        - raw: &hidden_raw >-
+            The loss of the notification of a stop can stay hidden also where the host renewed the
+            subscription shortly before the answer, where the device repeats the value by itself and
+            the host stamps the notifications, even if the host never renews, and where only the
+            notification of a periodic renewal shows the stop. With nothing lost, and with stamps on
+            receipt, a real stop is surely counted only if it is longer than {behind}.
         - >-
             The site enters the longest delivery delay, from the time of a reading to its arrival
             at the host. It is 0 where the host stamps the readings when they arrive, but not on a
@@ -422,6 +457,21 @@ texts:
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
             then alarm, and with a longer set time the 4 can go as a dropout, so the count of
             changes can be low.
+      - - >-
+            **When the host renews the subscription.**
+        - *renewal
+        - >-
+            The device answers a renewal with a notification of its value, and one that comes
+            before that can explain an answer for which the notification of the change was lost.
+      - - >-
+            **Times of device clocks.**
+        - *clocks
+        - mode: *third
+      - - >-
+            **What can stay hidden.**
+        - flag: *hidden_flag
+        - mode: *hidden_mode
+        - raw: *hidden_raw
       - - >-
             **The site enters the longest delivery delay,** from the time of a reading to its
             arrival at the host. It is 0 where the host stamps the readings when they arrive, but
