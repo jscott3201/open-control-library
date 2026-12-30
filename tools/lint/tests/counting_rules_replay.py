@@ -377,9 +377,11 @@ class FiguresOfTheCards(unittest.TestCase):
             self.assertEqual(found, [[HOUR + 10.0 * i for i in range(6)], [], []], fid)
 
     def test_how_far_apart_the_starts_of_an_alarm_can_lie(self):
-        """An hour and the longest gap between two readings, less the seconds that the case needs. The
-        old starts are each read as late as the gap allows and the new ones at once."""
-        for fid, gap, spans in (("HW-0001", 64, 3661), ("CHW-0009", 120, 3717), ("PMP-0004", 120, 3717)):
+        """The figures of the cards: an hour and the longest gap between two readings, less the seconds
+        that the case needs. The old starts are each read as late as the gap allows, and the new ones
+        `soon` seconds after they happen."""
+        cases = (("HW-0001", 64, 1, 3661), ("CHW-0009", 120, 0, 3718), ("PMP-0004", 120, 0, 3718))
+        for fid, gap, soon, spans in cases:
             rule = RULES[fid]
             with self.subTest(fid):
                 high = 4 * HOUR  # the first instant with too many starts, and the number of instants
@@ -389,7 +391,7 @@ class FiguresOfTheCards(unittest.TestCase):
                 # The starts between the two groups, where the delay does not need one of each kind.
                 middle = [high - HOUR + 900 * i for i in range(1, rule.limit + 1 - each)]
                 new = instants
-                events = [t - gap + 1 for t in old] + middle + [t - 1 for t in new]
+                events = [t - gap + 1 for t in old] + middle + [t - soon for t in new]
                 times = {t for r in old for t in (r - gap, r)} | set(new) | {t - gap for t in new}
                 points = sorted({0, *times})
                 for before, after in zip(points, points[1:]):
@@ -401,6 +403,8 @@ class FiguresOfTheCards(unittest.TestCase):
                 self.assertEqual(alarm(verdicts), instants[-1])
                 near = zip(sorted(events), sorted(events)[rule.limit :])
                 self.assertEqual(min(b - a for a, b in near), spans)
+                card = (ROOT / "faults" / fid.split("-")[0].lower() / fid / "card.md").read_text("utf-8")
+                self.assertIn(f"starts within {spans:,} s", " ".join(card.split()))
 
 
 class LateAndTogether(unittest.TestCase):

@@ -21,13 +21,15 @@ texts:
     paragraphs:
       - - >-
           The host must make a frame on every {step} s sample instant, with the last reading of every
-          input at or before that instant, and one frame for each reading of any input, with the time
-          of that reading and the last reading of every other input. Where both fall together, that is
-          one frame (the clock condition).
+          input of this rule at or before that instant, and one frame for each reading of any input of
+          this rule, with the time of that reading and the last reading of every other input. Where
+          both fall together, that is one frame (the clock condition).
         - &only >-
           It makes no other frame: one that only repeats the last reading can end a delay between two
           readings and change the verdict. A host that needs frames closer together reads the value
-          again, and that is a reading.
+          again, and that is a reading. A host that makes one set of frames for all its rules gives
+          this rule only those that belong to it: a frame for a sample instant of another rule, or for
+          a reading that this rule does not take, only repeats the last reading here.
         - >-
           The sample instants are the whole multiples of {step} s of the time that the frames carry. A host whose frame times
           count from a zero that is not a whole number of {step} s away has other sample instants
@@ -304,11 +306,12 @@ texts:
       - - >-
             **A frame on every sample instant, and one for each reading** (the clock condition). The
             sample instants are the whole multiples of {step} s of the time that the frames carry.
-            On each of them the host makes a frame with the last reading of every input at or before it. A host
+            On each of them the host makes a frame with the last reading of every input of this rule at or
+            before it. A host
             whose frame times count from a zero that is not a whole number of {step} s away has
             other sample instants and can reach another verdict. The host also makes a frame for
-            each reading of any input, with the time of that reading and the last reading of every other
-            input. Where a reading falls on a sample instant, that is one frame.
+            each reading of any input of this rule, with the time of that reading and the last reading of
+            every other input. Where a reading falls on a sample instant, that is one frame.
         - *only
         - >-
             The rule counts at the sample instants. A host without a frame there gives

@@ -102,7 +102,8 @@ def spans(verdicts: list[tuple]) -> list[tuple]:
 
 
 def repeating(frames: list[tuple], every: int, end: float) -> list[tuple]:
-    """The frames, and between them the last one again on a timer. No card asks for the second kind."""
+    """The frames, and between them the last one again on a timer. No card asks for the second kind.
+    The sample instants of a rule with the period `every` are such a timer for another rule."""
     return polled(frames, sorted({*(float(t) for t in range(0, int(end) + 1, every)), *dict(frames)}))
 
 
@@ -480,28 +481,60 @@ class FramesThatNoCardAsksFor(unittest.TestCase):
         for fid, (lost, back) in gone.items():
             with self.subTest(fid):
                 rule = RULES[fid]
-                window, end = rule.step, 3 * rule.step
-                value, _, (low, high), delay = self.SIGNALS[fid]
-                last = lost - 55.0  # the reading that is lost
-                readings = []
-                for t in self.after_the_instants(end, 600):
-                    flat = last - window <= t <= last
-                    hour = t % 7200 < 3600 and t not in (last - window - 600, last + 600)
-                    if t != last:
-                        readings.append((t, (value, low if flat or hour else high)))
+                window, end, delay = rule.step, 3 * rule.step, self.SIGNALS[fid][3]
+                readings = self.other_input_flat(rule, lost - 55.0, end)
                 card, more = self.both(rule, readings, 60, end)
                 self.assertEqual(card, [(window + delay + 5, end)])
                 self.assertEqual(more, [(window + delay, lost - 60), (back, end)])
+
+    def other_input_flat(self, rule: Rule, last: float, end: int) -> list[tuple]:
+        """Readings every 600 s with a setpoint that never moves. The other input varies, but for one
+        window up to `last`, and the reading of that time is lost."""
+        value, _, (low, high), _ = self.SIGNALS[rule.fid]
+        readings = []
+        for t in self.after_the_instants(end, 600):
+            flat = last - rule.step <= t <= last
+            hour = t % 7200 < 3600 and t not in (last - rule.step - 600, last + 600)
+            if t != last:
+                readings.append((t, (value, low if flat or hour else high)))
+        return readings
+
+    def test_the_instants_of_another_rule_hide_an_alarm(self):
+        """One set of frames for all rules. CHW-0002 gets the sample instants of a rule that counts
+        too, and loses its alarm for a day."""
+        rule, end = RULES["CHW-0002"], 3 * RULES["CHW-0002"].step
+        readings = self.other_input_flat(rule, 950405.0, end)
+        frames = rule.both_kinds(readings, end)
+        self.assertEqual(spans(rule.run(frames)), [(691205, end)])
+        for step in sorted({counting.step for counting in COUNTING.values()}):
+            with self.subTest(step):
+                found = spans(rule.run(repeating(frames, step, end)))
+                self.assertEqual(found, [(691200, 950400), (1037405, end)])
+
+    def test_the_instants_of_another_rule_raise_an_alarm(self):
+        """HP-0002 at 15 °C with the sample instants of a rule that counts every 60 s, or every
+        180 s."""
+        rule, end = COUNTING["HP-0002"], 4 * HOUR
+        rows = self.long_defrost(rule, 15, end)
+        runs = Rule("HP-0002", rule.step)
+        self.assertEqual(spans(runs.run(rows)), [])
+        for step in (60, 180):
+            self.assertEqual(spans(runs.run(repeating(rows, step, end))), [(9360, 9540)])
+
+    @staticmethod
+    def long_defrost(rule, degrees: float, end: int) -> list[tuple]:
+        """The frames of the card for one defrost of 2030 s, read every 290 s."""
+        times = [0.0, *(5.0 + 290 * k for k in range(end // 290))]
+        frames = rule.host(set_time=0).frames(polled(signal(rule, [7545], 2030), times), end)
+        return [(t, (on, degrees)) for t, on in frames]
 
     def test_a_defrost_in_mild_weather(self):
         """HP-0002 also reads its status without a counter: a defrost at 15 °C starts the alarm delay.
         One of 2030 s, read every 290 s, alarms only on the host with more frames."""
         rule, end = COUNTING["HP-0002"], 4 * HOUR
-        times = [0.0, *(5.0 + 290 * k for k in range(end // 290))]
-        frames = rule.host(set_time=0).frames(polled(signal(rule, [7545], 2030), times), end)
         [air] = rule.others
         for degrees, expected in ((15, [(9350, 9570)]), (0, [])):
-            rows = [(t, (on, degrees)) for t, on in frames]
+            rows = self.long_defrost(rule, degrees, end)
             runs = Rule("HP-0002", rule.step)
             self.assertEqual(runs.inputs, [rule.status, air])
             self.assertEqual(spans(runs.run(rows)), [])
