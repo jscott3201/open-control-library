@@ -29,13 +29,17 @@ texts:
         - between two sample instants.
   stop:
     from: During a stop, and until the plant has settled again,
-    to: shows at the first reading after it.
+    to: starts only at the next frame.
     paragraphs:
       - - >-
           During a stop, and until the plant has settled again, the host makes a frame on the sample
-          instants only, with the last settled values. A reading in that time makes no frame. This
-          goes before the clock condition. An alarm that falls due in that time shows at the first
-          reading after it.
+          instants only, with the last settled values. That time begins with the stop command and
+          ends when the plant has settled: a reading stamped at the command belongs to it, a reading
+          stamped at its end does not. A reading in that time makes no frame and is never used: the
+          last settled value of an input stands until its first reading after that time. This goes
+          before the clock condition. An alarm that falls due in that time shows at the first
+          reading after it. If the flat window ends in that time, the alarm delay starts only at the
+          next frame.
   period:
     from: The sample period is the parameter
     to: the whole multiples of that value.

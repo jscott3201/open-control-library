@@ -274,7 +274,7 @@ class SharedTextTests(unittest.TestCase):
             with self.subTest(fid):
                 self.assertEqual(text.count("The first frame comes when every input"), fid in FIRST)
                 stops = "stop" in SAMPLED.get(fid, {"texts": []})["texts"]
-                self.assertEqual("has a reading from a plant that runs and has settled" in text, stops)
+                self.assertEqual("was started, from a plant that runs and has settled" in text, stops)
         self.assertEqual(several, FIRST.keys())
 
 

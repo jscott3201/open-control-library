@@ -10,8 +10,10 @@ texts:
     from: The first frame comes when every input of this rule
     to: Until then the verdict is NO_EVAL.
     paragraphs:
-      - - The first frame comes when every input of this rule has a reading
-        - stop: from a plant that runs and has settled
+      - - >-
+          The first frame comes when every input of this rule has a reading made since the rule was
+          started
+        - stop: ", from a plant that runs and has settled"
         - ". Until then the verdict is NO_EVAL."
   first_reference:
     from: This holds after every fresh start,

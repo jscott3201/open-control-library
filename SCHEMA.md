@@ -493,8 +493,9 @@ its outputs, the verdict is NO_EVAL for that time, and the rule starts fresh aft
 card says that it runs on. If only one output is suspended, only that output is NO_EVAL. "Suspend"
 never means to stop feeding the rule and then to go on with the same state: the engine would count
 the pause into the delays, and a healthy unit could alarm. A stop of the plant on CHW-0002,
-CHW-0003, HW-0006 and HW-0008 is no such pause: their graphs run on, the time counts on purpose, and
-the frames on the sample instants carry the last settled values.
+CHW-0003, HW-0006 and HW-0008 is no such pause, but for the end of the heating season on HW-0008:
+their graphs run on, the time counts on purpose, and the frames on the sample instants carry the
+last settled values.
 
 An alarm that was active when the host stopped judging is not repaired: the host shows it as "not
 judged since", with the time of the last verdict. It counts as cleared only when the rule was judged
