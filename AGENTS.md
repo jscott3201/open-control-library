@@ -162,8 +162,19 @@ merge commit itself). When it fails, bring `main` back into `development` first:
 `development`'s history, so the check keeps failing. It is the one pull request into `development`
 that is not squash-merged.
 
-On the release commit, check the engine pin and look for remaining fragments before tagging. Use the generated
-title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+Before merging the release pull request, open the `release-gate` run on its head whose event is
+`pull_request`, and confirm this line in its output:
+
+```text
+release engine pin: ok: ENGINE_PIN <commit> is the commit of engine vX.Y.Z
+```
+
+A green `CI OK` alone does not show it: the head is the tip of `development`, and a `release-gate`
+run for another event on the same commit (a push, the daily run, a dispatch) reports `CI OK` too,
+without checking the pin.
+
+On the release commit, check the engine pin and look for remaining fragments before tagging. Use
+the generated title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
 
 ```bash
 python3 .github/scripts/release_engine_pin.py --release

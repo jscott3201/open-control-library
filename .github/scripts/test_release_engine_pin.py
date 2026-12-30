@@ -23,6 +23,10 @@ import release_engine_pin as release_pin  # noqa: E402
 from test_gate_scripts import REPO, SCRIPTS, git, run  # noqa: E402
 
 ABSENT = "0123456789abcdef0123456789abcdef01234567"
+# A pre-release, a word, a tag of two parts, one with no `v`, one with a leading zero in each of its
+# parts in turn, and one with digits that are not ASCII.
+NO_RELEASE_TAGS = ("v0.10.0-rc.1", "vendored", "v7.7", "0.9.1", "v00.9.1", "v0.014.0", "v0.9.01",
+                   "v0.\u0661\u0660.1")
 NOT_CHECKED = "NOT CHECKED: this run is no release"
 UNKNOWN = "cannot tell whether this run is a release"
 
@@ -57,6 +61,12 @@ UNKNOWN_EVENTS = [
     ("an empty ref of a dispatch", event("workflow_dispatch", "")),
     ("an empty ref of the daily run", event("schedule", "")),
     ("a short ref", event("push", "development")),
+    ("a daily run on a tag", event("schedule", "refs/tags/v1.0.0")),
+    ("a daily run on a pull request", event("schedule", "refs/pull/7/merge")),
+    ("a dispatch on a pull request", event("workflow_dispatch", "refs/pull/7/merge")),
+    ("an event name in another case", event("Push", "refs/heads/development")),
+    ("an event name with a blank after it", event("push ", "refs/heads/development")),
+    ("an empty event name on main", event("", "refs/heads/main")),
     ("a branch ref with no name", event("workflow_dispatch", "refs/heads/")),
     ("no variables at all", {}),
     ("no ref", {"GITHUB_EVENT_NAME": "push"}),
@@ -76,7 +86,7 @@ class Fixture(unittest.TestCase):
     def call(self, arguments=("--release",), environment=None, pin=None, engine="no-engine"):
         """The check's exit status, output and errors, on this pin and this engine."""
         if pin is not None:
-            self.pin_file.write_text(pin, encoding="utf-8")
+            self.pin_file.write_bytes(pin.encode("utf-8"))
         output, errors = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
             status = release_pin.main(arguments, environment or {}, self.pin_file, str(engine))
@@ -155,7 +165,7 @@ class PinOfARelease(Fixture):
         self.commits = [self.commit(f"commit {number}") for number in range(4)]
         git(self.engine, "tag", "--annotate", "--message=release", "v0.9.0", self.commits[0])
         git(self.engine, "tag", "v0.10.0", self.commits[3])
-        for name in ("v0.10.0-rc.1", "vendored", "0.9.1"):
+        for name in NO_RELEASE_TAGS:
             git(self.engine, "tag", name, self.commits[1])
 
     def commit(self, message):
@@ -203,7 +213,7 @@ class PinOfARelease(Fixture):
     def test_a_tag_that_is_no_release_tag_does_not_count(self):
         errors = self.refused("is not the commit of a released engine tag",
                               pin=self.commits[1] + "\n", engine=self.engine)
-        for name in ("rc.1", "vendored", "0.9.1"):
+        for name in NO_RELEASE_TAGS:
             self.assertNotIn(name, errors)
 
     def test_the_object_of_an_annotated_tag_is_not_its_commit(self):
@@ -211,6 +221,14 @@ class PinOfARelease(Fixture):
         self.assertNotEqual(tag_object, self.commits[0])
         self.refused("is the tag object of engine v0.9.0, not a commit",
                      f"points to is {self.commits[0]}", pin=tag_object + "\n", engine=self.engine)
+
+    def test_a_release_tag_on_a_tree_is_not_a_commit(self):
+        tree = git(self.engine, "rev-parse", "HEAD^{tree}")
+        for tag in (("v0.12.0",), ("--annotate", "--message=release", "v0.12.0")):
+            with self.subTest(tag=tag):
+                git(self.engine, "tag", "--force", *tag, tree)
+                self.refused(f"ENGINE_PIN {tree}, to which engine v0.12.0 points, is a tree",
+                             pin=tree + "\n", engine=self.engine)
 
     def test_a_release_commit_whose_tag_does_not_exist_fails(self):
         release = self.commit("release: 0.11.0, not tagged yet")
@@ -238,7 +256,8 @@ class PinOfARelease(Fixture):
     def test_a_malformed_pin_fails(self):
         commit = self.commits[0]
         for pin in ("", "\n", "v0.9.0\n", commit[:12] + "\n", commit + "0\n",
-                    ABSENT.upper() + "\n", f" {commit}\n", f"{commit}\n\n", f"{commit}\n{commit}\n"):
+                    ABSENT.upper() + "\n", f" {commit}\n", f"{commit}\n\n",
+                    f"{commit}\n{commit}\n", f"{commit}\r\n", f"{commit}\r", f"{commit}\n\r"):
             with self.subTest(pin=pin):
                 self.refused("does not hold one lower-case 40-hex commit", pin=pin,
                              engine=self.engine)
@@ -261,6 +280,11 @@ class PinOfARelease(Fixture):
     def test_a_refused_tag_list_fails_a_pin_that_is_on_a_tag(self):
         self.failing_git("ls-remote")
         self.refused("cannot list the engine's tags", "error: 429", pin=self.commits[0] + "\n",
+                     engine=self.engine)
+
+    def test_a_tagged_pin_whose_type_cannot_be_read_fails(self):
+        self.failing_git("fetch")
+        self.refused(f"cannot fetch {self.commits[0]}", "error: 429", pin=self.commits[0] + "\n",
                      engine=self.engine)
 
     def test_a_refused_history_still_fails_and_names_the_last_tag(self):

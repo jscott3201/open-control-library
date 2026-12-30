@@ -16,11 +16,13 @@ an unconditional step of release-gate.yml, and decides from the event that start
 The local release steps (AGENTS.md, "Release") pass `--release`, which checks whatever the event.
 pr-gate.yml and .agents/gate.sh never run this check, only its offline tests.
 
-A released engine tag is `vMAJOR.MINOR.PATCH` in the engine's repository. Such a tag may be
-annotated: it then has an object id of its own, and the check compares the pin with the commit
-that the tag points to. The tags are read from the repository itself, never from a checkout, whose
-tags can be old or local. When the pin is on no tag, the history is fetched, without files, to
-name the nearest tags. Every error (no network, a refused request, an empty or unreadable tag
+A released engine tag is `vMAJOR.MINOR.PATCH`, with no leading zero, in the engine's repository.
+Such a tag may be annotated: it then has an object id of its own, and the check compares the pin
+with the commit that the tag points to. The tags are read from the repository itself, never from a
+checkout, whose tags can be old or local. That list does not give the type of an object, and git
+can tag a tree, so the one object that the pin names is fetched, without history or files, to see
+that it is a commit. When the pin is on no tag, the history is fetched, without files, to name the
+nearest tags. Every error (no network, a refused request, an empty or unreadable tag
 list, a malformed pin) fails the check. Standard library and git only.
 
 Usage: python3 .github/scripts/release_engine_pin.py [--release]
@@ -28,12 +30,13 @@ Usage: python3 .github/scripts/release_engine_pin.py [--release]
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
@@ -42,7 +45,7 @@ ENGINE_URL = "https://github.com/jscott3201/open-control-engine.git"
 GIT_TIMEOUT_SECONDS = 180
 COMMIT = re.compile(r"[0-9a-f]{40}")
 LISTED = re.compile(r"(?P<id>[0-9a-f]{40})\trefs/tags/(?P<name>\S+?)(?P<peeled>\^\{\})?")
-RELEASE_TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
+RELEASE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 WHAT_TO_DO = (
     "A library release pins a released engine. Release the engine first and move ENGINE_PIN to the"
     " commit of its new tag, or release the library with ENGINE_PIN on the commit of the last"
@@ -63,20 +66,17 @@ class Tag(NamedTuple):
 def is_release(environment: Mapping[str, str]) -> tuple[bool, str]:
     """Whether the run is one of a release, and the event in words. Fail on anything unknown."""
 
-    def value(name: str, form: str) -> str:
-        text = environment.get(name, "")
-        if not re.fullmatch(form, text):
-            raise CheckError(
-                f"cannot tell whether this run is a release: {name} is"
-                f" {repr(text) if text else 'missing or empty'}. Outside GitHub Actions, pass"
-                " --release"
-            )
-        return text
-
-    event = value("GITHUB_EVENT_NAME", r"[a-z_]+")
-    ref = value("GITHUB_REF", r"refs/(?:heads|tags|pull)/\S+")
+    # The event and the base branch need no check of their own: a rule below names each value that
+    # it takes, and any other one, a missing one included, reaches the failure at the end.
+    event = environment.get("GITHUB_EVENT_NAME", "")
+    ref = environment.get("GITHUB_REF", "")
+    base = environment.get("GITHUB_BASE_REF", "")
+    if not re.fullmatch(r"refs/(?:heads|tags|pull)/\S+", ref):
+        raise CheckError(
+            f"cannot tell whether this run is a release: GITHUB_REF is {ref!r}. Outside GitHub"
+            " Actions, pass --release"
+        )
     if event == "pull_request":
-        base = value("GITHUB_BASE_REF", r"\S+")
         if base == "main" and ref.startswith("refs/pull/"):
             return True, "pull request into main"
     elif event == "push" and ref == "refs/heads/main":
@@ -89,12 +89,14 @@ def is_release(environment: Mapping[str, str]) -> tuple[bool, str]:
         return ref == "refs/heads/main", f"manual dispatch on {ref}"
     raise CheckError(
         f"cannot tell whether this run is a release: no rule for the event {event!r} on {ref!r}"
+        f" with the base branch {base!r}"
     )
 
 
 def read_pin(path: Path) -> str:
     try:
-        text = path.read_text(encoding="utf-8")
+        # Bytes, because a text read turns CRLF and CR into the line feed that the file must have.
+        text = path.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as error:
         raise CheckError(f"cannot read ENGINE_PIN: {error}") from error
     pin = text.removesuffix("\n")
@@ -144,6 +146,24 @@ def commits(count: int) -> str:
     return f"{count} commit" + ("" if count == 1 else "s")
 
 
+@contextlib.contextmanager
+def scratch_repository() -> Iterator[str]:
+    """An empty repository for the time of the block, as the option that makes git use it."""
+    with tempfile.TemporaryDirectory(prefix="release-engine-pin-") as scratch:
+        store = f"--git-dir={scratch}/engine.git"
+        git("create a scratch repository", store, "init", "--bare", "--quiet")
+        yield store
+
+
+def object_type(object_id: str, engine: str) -> str:
+    """The type of one object of the engine's repository, fetched without history or files."""
+    with scratch_repository() as store:
+        purpose = f"fetch {object_id} from the engine's repository"
+        git(purpose, store, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=tree:0",
+            engine, object_id)
+        return git(f"read the type of {object_id}", store, "cat-file", "-t", object_id).strip()
+
+
 def nearest_tags(pin: str, tags: Sequence[Tag], engine: str) -> list[str]:
     """One line each for the last release tag before the pin and the first one after it.
 
@@ -151,9 +171,7 @@ def nearest_tags(pin: str, tags: Sequence[Tag], engine: str) -> list[str]:
     history is named too.
     """
     before, after, beside = [], [], []
-    with tempfile.TemporaryDirectory(prefix="release-engine-pin-") as scratch:
-        store = f"--git-dir={scratch}/engine.git"
-        git("create a scratch repository", store, "init", "--bare", "--quiet")
+    with scratch_repository() as store:
         fetch = (store, "fetch", "--quiet", "--no-tags", "--filter=tree:0", engine)
         git("fetch the history of the engine's tags", *fetch, *sorted({tag.commit for tag in tags}))
         git(f"fetch {pin} from the engine's repository", *fetch, pin)
@@ -188,7 +206,12 @@ def check(pin: str, engine: str) -> str:
     tags = release_tags(engine)
     names = [tag.name for tag in tags if tag.commit == pin]
     if names:
-        return f"ok: ENGINE_PIN {pin} is the commit of engine {' and '.join(names)}"
+        engines = " and ".join(names)
+        kind = object_type(pin, engine)
+        if kind != "commit":
+            raise CheckError(f"ENGINE_PIN {pin}, to which engine {engines} points, is a {kind},"
+                             " not a commit")
+        return f"ok: ENGINE_PIN {pin} is the commit of engine {engines}"
     for tag in tags:
         if tag.object_id == pin:
             raise CheckError(
