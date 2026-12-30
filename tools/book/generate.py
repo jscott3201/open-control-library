@@ -7,6 +7,9 @@ by CI before `mdbook build`. Nothing under book/src/ is ever edited by hand.
 With --site it writes the same content for the common documentation site instead, into
 book/site/: plain Markdown pages and one list of them (tools/book/site_pages.py).
 
+Both are made in memory first (class Book), and only from files of the repository: a source that is
+a symbolic link is refused.
+
 Usage: python3 tools/book/generate.py [--site]   (from the repo root or anywhere)
 """
 
@@ -31,6 +34,43 @@ from tools.point_resolution import load_point_corpus, read_json_object
 SRC = REPO / "book" / "src"
 SITE = REPO / "book" / "site"
 
+
+class Book:
+    """The source of the book: each path with its text, or with the file that it is a copy of."""
+
+    def __init__(self):
+        self.files: dict[str, str | Path] = {}
+
+    def write(self, path: str, content: str):
+        self.files[path] = content
+
+    def copy(self, path: str, source: Path):
+        self.files[path] = source
+
+    def copy_folder(self, path: str, source: Path):
+        for file in sorted(source.rglob("*")):
+            if file.is_file():
+                to = f"{path}/{file.relative_to(source).as_posix()}"
+                if file.suffix == ".svg" and path == "assets":
+                    self.write(to, sized_svg(file))
+                else:
+                    self.copy(to, file)
+
+    def pages(self) -> dict[str, str]:
+        """Every page, as text."""
+        return {path: content if isinstance(content, str) else content.read_text(encoding="utf-8")
+                for path, content in self.files.items() if path.endswith(".md")}
+
+    def save(self, folder: Path):
+        for path, content in self.files.items():
+            target = folder / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, str):
+                target.write_text(content, encoding="utf-8")
+            else:
+                shutil.copyfile(content, target)
+
+
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
@@ -50,8 +90,8 @@ SVG_VIEWBOX_RE = re.compile(
 )
 
 
-def copy_svg(src: Path, dst: Path):
-    """Copy an SVG, injecting width/height from the viewBox when absent.
+def sized_svg(src: Path) -> str:
+    """The text of an SVG, with width/height from the viewBox when absent.
 
     An <svg> with only a viewBox has no intrinsic size inside an <img>
     element. The book wraps diagrams in shrink-to-fit self-links, and the
@@ -69,7 +109,7 @@ def copy_svg(src: Path, dst: Path):
             text = (text[: m.end() - 1]
                     + f' width="{w}" height="{h}">'
                     + text[m.end():])
-    dst.write_text(text, encoding="utf-8")
+    return text
 
 
 def fault_link(fid: str, from_depth: int, known: set) -> str:
@@ -172,7 +212,7 @@ def render_fault_page(
 
     # Body: fix diagram and playbook links for the book layout. Diagram
     # images become links to themselves so wide graphs open full-size.
-    body = re.sub(r"!\[([^\]]*)\]\(diagram\.svg\)",
+    body = re.sub(r"!\[([^\[\]]*)\]\(diagram\.svg\)",
                   rf"[![\1]({fid}.svg)]({fid}.svg)", body)
     body = body.replace("](diagram.svg)", f"]({fid}.svg)")
     body = body.replace("](../../../playbooks/", "](../../playbooks/")
@@ -198,10 +238,9 @@ def render_fault_page(
     return "\n".join(out) + "\n"
 
 
-def build_family(family_dir: Path, known: set, point_corpus, source: Path):
+def build_family(family_dir: Path, known: set, point_corpus, book: Book):
     family = family_dir.name
-    dest = source / "faults" / family
-    dest.mkdir(parents=True, exist_ok=True)
+    dest = f"faults/{family}"
 
     entries = []
     for fdir in sorted(family_dir.iterdir()):
@@ -209,14 +248,11 @@ def build_family(family_dir: Path, known: set, point_corpus, source: Path):
             continue
         fid = fdir.name
         fm, body = read_card(fdir / "card.md")
-        (dest / f"{fid}.md").write_text(
-            render_fault_page(fid, fdir, fm, body, known, point_corpus),
-            encoding="utf-8",
-        )
-        shutil.copyfile(fdir / "graph.oce", dest / f"{fid}.oce")
+        book.write(f"{dest}/{fid}.md", render_fault_page(fid, fdir, fm, body, known, point_corpus))
+        book.copy(f"{dest}/{fid}.oce", fdir / "graph.oce")
         svg = fdir / "diagram.svg"
         if svg.is_file():
-            copy_svg(svg, dest / f"{fid}.svg")
+            book.write(f"{dest}/{fid}.svg", sized_svg(svg))
         entries.append((fid, fm.get("name", "")))
 
     # Family index: the README with fault IDs linked to their pages.
@@ -229,12 +265,11 @@ def build_family(family_dir: Path, known: set, point_corpus, source: Path):
             f"](../../points/{family}.points.json)", f"](../../points/{family}.md)"
         )
         text = text.replace("](../../retired-ids.json)", "](../../registry.md#retired-ids)")
-        (dest / "index.md").write_text(text, encoding="utf-8")
+        book.write(f"{dest}/index.md", text)
     return entries
 
 
-def build_points(point_corpus, dest: Path):
-    dest.mkdir(parents=True, exist_ok=True)
+def build_points(point_corpus, book: Book):
     pages = []
     for dictionary_path in point_corpus.paths:
         dictionary = point_corpus.dictionaries[dictionary_path]
@@ -288,12 +323,12 @@ def build_points(point_corpus, dest: Path):
                     f"- [`{name}`]({canonical_family}.md#{resolved.name}) → "
                     f"`{resolved.ref}`"
                 )
-        (dest / f"{family}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+        book.write(f"points/{family}.md", "\n".join(out) + "\n")
         pages.append(family)
     return pages
 
 
-def build_clusters(known: set, source: Path):
+def build_clusters(known: set, book: Book):
     d = json.loads((REPO / "clusters" / "clusters.json").read_text(encoding="utf-8"))
     clusters = d.get("clusters", d if isinstance(d, list) else [])
     out = ["# Fault Clusters\n"]
@@ -320,11 +355,10 @@ def build_clusters(known: set, source: Path):
             out.append(f"| **Energy impact** | {c['energy_impact']} |")
         if c.get("description"):
             out.append(f"\n{c['description']}")
-    (source / "clusters.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    book.write("clusters.md", "\n".join(out) + "\n")
 
 
-def build_playbooks(known: set, dest: Path):
-    dest.mkdir(parents=True, exist_ok=True)
+def build_playbooks(known: set, book: Book):
     names = []
     for pfile in sorted((REPO / "playbooks").glob("*.md")):
         lines = pfile.read_text(encoding="utf-8").splitlines()
@@ -337,21 +371,20 @@ def build_playbooks(known: set, dest: Path):
                 link = fault_link(identifier, 1, known)
             links.append(link + label)
         lines[number - 1] = ROW + " " + ", ".join(links) + " |"
-        (dest / pfile.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        book.write(f"playbooks/{pfile.name}", "\n".join(lines) + "\n")
         title = lines[0].lstrip("# ")
         names.append((pfile.stem, title))
     index = ["# Remediation Playbooks\n"]
     for stem, title in names:
         index.append(f"- [{title}]({stem}.md)")
-    (dest / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    book.write("playbooks/index.md", "\n".join(index) + "\n")
     return names
 
 
-def build_routines(destination: Path):
+def build_routines(book: Book):
     """Use the existing card/book idiom without treating references as deployments."""
     from tools.lint.routine_bundle import boundary
     from tools.routines.reference import ARTIFACTS, catalog_rows, read_json, safe_path
-    destination.mkdir(parents=True, exist_ok=True)
     rows = catalog_rows(REPO)
     index = ["# Control routines\n",
              ("> **Reference subsequences, not qualified deployments.** These cards expose "
@@ -365,8 +398,7 @@ def build_routines(destination: Path):
     pages = []
     for row in rows:
         directory = safe_path(REPO, row["path"])
-        target = destination / row["id"]
-        target.mkdir()
+        target = f"routines/{row['id']}"
         fm, body = read_card(directory / "card.md")
         if any(fm.get(key) != row[key] for key in ("id", "name", "status")):
             raise ValueError(f"{row['id']}: catalog/card mismatch")
@@ -391,24 +423,24 @@ def build_routines(destination: Path):
                     detail += "; " + ", ".join(f"{code} {member}" for member, code in spec["enum"].items())
                 out.append(f"| `{name}` | {direction[:-1]} | {detail} |")
         out.append("")
-        out.append(re.sub(r"!\[([^\]]*)\]\(overview\.svg\)", r"[![\1](overview.svg)](overview.svg)", body))
+        out.append(re.sub(r"!\[([^\[\]]*)\]\(overview\.svg\)", r"[![\1](overview.svg)](overview.svg)", body))
         # Keep canonical relative links valid by preserving each bundle as a directory.
-        shutil.copytree(directory / "mutants", target / "mutants")
+        book.copy_folder(f"{target}/mutants", directory / "mutants")
         for artifact in ARTIFACTS:
             if artifact == "card.md":
                 continue
             source = directory / artifact
             if artifact.endswith(".svg"):
-                copy_svg(source, target / artifact)
+                book.write(f"{target}/{artifact}", sized_svg(source))
             else:
-                shutil.copyfile(source, target / artifact)
-        (target / "index.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+                book.copy(f"{target}/{artifact}", source)
+        book.write(f"{target}/index.md", "\n".join(out) + "\n")
         index.append(f"| [{row['name']}]({row['id']}/index.md) | {fm['standard']} | "
                      f"{fm['g36']} | reference |")
         pages.append((row["id"], row["name"]))
     guide = (REPO / "routines/README.md").read_text(encoding="utf-8")
     index.append("## Reference replay\n" + guide.split("## Reference replay\n", 1)[1].replace("../Handoff.md", "../handoff.md"))
-    (destination / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+    book.write("routines/index.md", "\n".join(index) + "\n")
     return pages
 
 
@@ -420,7 +452,7 @@ def read_fault_aliases(root: Path) -> dict:
     return aliases
 
 
-def build_retired(entries, source: Path) -> list[str]:
+def build_retired(entries, book: Book) -> list[str]:
     """Write a page at each retired id's old address and return the table for the code map."""
     lines = ["\n## Retired ids\n", "| Retired ID | Since release | Replaced by |", "|---|---|---|"]
     for entry in entries:
@@ -428,10 +460,10 @@ def build_retired(entries, source: Path) -> list[str]:
         family = old.split("-")[0].lower()
         pages = {new: f"{new.split('-')[0].lower()}/{new}" for new in entry["successors"]}
         html = ", ".join(f'<a href="../{page}.html">{new}</a>' for new, page in pages.items())
-        (source / "faults" / family / f"{old}.html").write_text(
+        book.write(
+            f"faults/{family}/{old}.html",
             f'<!DOCTYPE html><html><head><meta charset="utf-8">\n<title>{old} is retired</title></head>\n'
             f"<body>{old} is retired since release {since}. It is replaced by {html}.</body></html>\n",
-            encoding="utf-8",
         )
         links = ", ".join(f"[{new}](faults/{page}.md)" for new, page in pages.items())
         lines.append(f"| {old} | {since} | {links} |")
@@ -441,9 +473,8 @@ def build_retired(entries, source: Path) -> list[str]:
 RELEASED_REGISTRY = "https://jscott3201.github.io/open-control-library/registry.html"
 
 
-def build_guides(registry, playbooks, source: Path, destination: Path):
+def build_guides(registry, playbooks, source: Path, book: Book):
     """Keep links browsable in Git and resolve them to the book's generated pages."""
-    destination.mkdir()
     targets = {
         "SCHEMA.md": "schema.md",
         **{f"playbooks/{stem}.md": f"playbooks/{stem}.md" for stem, _ in playbooks},
@@ -472,19 +503,18 @@ def build_guides(registry, playbooks, source: Path, destination: Path):
                 raise ValueError(f"{guide}: unmapped guide link ../../{path}")
             return "](../" + targets[path]
 
-        text = re.sub(r"\]\(\.\./\.\./([^#)]*)", resolve, text)
+        text = re.sub(r"\]\(\.\./\.\./([^#)\s]*)", resolve, text)
         text = text.replace(f"]({RELEASED_REGISTRY})", "](../registry.md)")
-        (destination / name).write_text(text, encoding="utf-8")
+        book.write(f"guides/{name}", text)
         chapters.append(f"- [{heading[2:].strip()}](guides/{name})")
     return chapters
 
 
-def write_book(source: Path) -> str:
-    """Write the source tree of the book and say what is in it."""
+def make_book() -> tuple[Book, str]:
+    """The source of the book, and what is in it."""
+    site_pages.check_sources(REPO)
     point_corpus = load_point_corpus(REPO).require_valid()
-    if source.exists():
-        shutil.rmtree(source)
-    source.mkdir(parents=True)
+    book = Book()
 
     # Every fault directory that exists in this build gets a page; links to
     # faults outside this set stay plain text.
@@ -498,25 +528,18 @@ def write_book(source: Path) -> str:
 
     # Introduction and schema, links rewritten for the book layout.
     if (REPO / "assets").is_dir():
-        shutil.copytree(REPO / "assets", source / "assets")
-        for asset_svg in (source / "assets").rglob("*.svg"):
-            copy_svg(asset_svg, asset_svg)
+        book.copy_folder("assets", REPO / "assets")
     intro = (REPO / "README.md").read_text(encoding="utf-8")
     intro = intro.replace("](book/guides/", "](guides/")
-    intro = re.sub(
-        r"<!-- repository-only -->.*?<!-- /repository-only -->\n",
-        "",
-        intro,
-        flags=re.DOTALL,
-    )
+    intro = site_pages.for_readers(intro)
     intro = intro.replace(f"]({RELEASED_REGISTRY})", "](registry.md)")
     intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
     handoff = handoff.replace("](routines/README.md)", "](routines/index.md)")
     handoff = handoff.replace("](routines/g36/PASS1-REVIEW.md)", "](routine-review.md)")
-    (source / "handoff.md").write_text(handoff, encoding="utf-8")
-    shutil.copyfile(REPO / "routines/g36/PASS1-REVIEW.md", source / "routine-review.md")
+    book.write("handoff.md", handoff)
+    book.copy("routine-review.md", REPO / "routines/g36/PASS1-REVIEW.md")
     # Contributor and license files live in the repository, not the book.
     for path in ("AGENTS.md", "book/README.md", "LICENSE-APACHE", "LICENSE-MIT"):
         intro = intro.replace(
@@ -527,13 +550,13 @@ def write_book(source: Path) -> str:
         "\n---\n\n*This book is generated from the repository by "
         "`tools/book/generate.py`; the files above are the source of truth.*\n"
     )
-    (source / "index.md").write_text(intro, encoding="utf-8")
-    shutil.copy(REPO / "SCHEMA.md", source / "schema.md")
+    book.write("index.md", intro)
+    book.copy("schema.md", REPO / "SCHEMA.md")
 
     families = {}
     for fam in sorted((REPO / "faults").iterdir()):
         if fam.is_dir():
-            entries = build_family(fam, known, point_corpus, source)
+            entries = build_family(fam, known, point_corpus, book)
             if entries:
                 families[fam.name] = entries
 
@@ -559,11 +582,8 @@ def write_book(source: Path) -> str:
             raise ValueError(f"invalid fault redirect: {old} -> {new}")
         legacy.setdefault(new, []).append(old)
         fam = new.split("-")[0].lower()
-        stub_dir = source / "faults" / fam
-        if stub_dir.is_dir():
-            (stub_dir / f"{old}.html").write_text(
-                redirect_html.format(old=old, new=new), encoding="utf-8"
-            )
+        if fam in families:
+            book.write(f"faults/{fam}/{old}.html", redirect_html.format(old=old, new=new))
     reg = ["# Fault Code Map\n",
            ("One row per rule, from [`registry.json`](https://github.com/"
            "jscott3201/open-control-library/blob/main/registry.json). "
@@ -576,19 +596,19 @@ def write_book(source: Path) -> str:
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
             f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
-    reg += build_retired(read_retired(REPO), source)
-    (source / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
+    reg += build_retired(read_retired(REPO), book)
+    book.write("registry.md", "\n".join(reg) + "\n")
 
-    build_clusters(known, source)
-    playbooks = build_playbooks(known, source / "playbooks")
-    point_pages = build_points(point_corpus, source / "points")
+    build_clusters(known, book)
+    playbooks = build_playbooks(known, book)
+    point_pages = build_points(point_corpus, book)
 
-    routine_pages = build_routines(source / "routines")
+    routine_pages = build_routines(book)
     summary = [
         "# Summary\n",
         "[Introduction](index.md)\n",
         "# Worked examples\n",
-        *build_guides(registry, playbooks, REPO / "book/guides", source / "guides"),
+        *build_guides(registry, playbooks, REPO / "book/guides", book),
         "\n# Control Routines\n",
         "- [Reference catalog](routines/index.md)",
     ]
@@ -611,23 +631,39 @@ def write_book(source: Path) -> str:
         summary.append(f"  - [{title}](playbooks/{stem}.md)")
     for fam in point_pages:
         summary.append(f"- [Point Dictionary: {fam.upper()}](points/{fam}.md)")
-    (source / "SUMMARY.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+    book.write("SUMMARY.md", "\n".join(summary) + "\n")
 
     n_pages = sum(len(e) for e in families.values())
-    return (f"{n_pages} fault pages, {len(playbooks)} playbooks, "
-            f"{len(point_pages)} point dictionaries, {len(routine_pages)} reference routines")
+    return book, (f"{n_pages} fault pages, {len(playbooks)} playbooks, "
+                  f"{len(point_pages)} point dictionaries, {len(routine_pages)} reference routines")
+
+
+def write_book(folder: Path) -> str:
+    """Write the source tree of the book and say what is in it."""
+    book, said = make_book()
+    if folder.exists() or folder.is_symlink():
+        shutil.rmtree(folder)
+    book.save(folder)
+    return said
+
+
+def book_pages() -> tuple[dict[str, str], str]:
+    """The pages of the book for the common site, without the files beside them."""
+    book, said = make_book()
+    return book.pages(), said
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Generate the documentation from the repository.")
     parser.add_argument("--site", action="store_true",
                         help="write the pages and the list for the common documentation site")
-    if not parser.parse_args(argv).site:
-        print(f"generated book/src: {write_book(SRC)}")
-        return 0
+    site = parser.parse_args(argv).site
     try:
-        print(site_pages.write_site(REPO, SITE, write_book))
-    except site_pages.SiteError as error:
+        if site:
+            print(site_pages.write_site(REPO, SITE, book_pages))
+        else:
+            print(f"generated book/src: {write_book(SRC)}")
+    except (site_pages.SiteError, OSError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     return 0

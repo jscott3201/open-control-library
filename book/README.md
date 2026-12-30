@@ -56,17 +56,24 @@ at a pinned commit and takes `book/site/` (gitignored): plain Markdown pages and
 list, `site.json`, in the form that the site calls
 [what a project hands over](https://github.com/jscott3201/open-control-docs/blob/main/docs/how-the-site-is-built.md#what-a-project-hands-over).
 The content is that of the book, page by page, and a test compares the two. Only this page
-is on the site and not in the book.
+is on the site and not in the book. A part of it between `<!-- repository-only -->` and
+`<!-- /repository-only -->` is not handed over.
 
-The command uses no network, no clock and no other program. It reads tracked files of the
-repository, writes only `book/site/`, and gives the same bytes for the same commit. One run
-takes at most 60 seconds and writes at most 1,000 files with 10 MB; today it is about 3
-seconds and 5 MB.
+The command uses no network and no other program, and no clock but for its time limit. It
+gives the same bytes for the same commit, and these bounds hold for each run:
+
+- It reads files of the repository only. A source that is a symbolic link, or stands behind
+  one, is refused, for the mdBook output too. So is a Markdown file over 200,000 bytes and
+  any other source over 1,000,000.
+- It stops after 60 seconds, also inside of one step that does not end. Today it takes 3.
+- It writes only `book/site/`, at most 1,000 files with 10 MB, and only after every check
+  has passed. Today it is 358 files with 5 MB.
 
 ### Addresses
 
-A page keeps its address in the book, in small letters and as a folder. The addresses do
-not change: the pages that forward the old ones rely on them.
+A page keeps its address in the book, in small letters and as a folder. `site.json` fixes
+these addresses, below the start of the section. They do not change: the pages that forward
+the old ones rely on them.
 
 | Page | In the book | In the section |
 |---|---|---|
@@ -80,7 +87,13 @@ not change: the pages that forward the old ones rely on them.
 | Every other page | `registry.html` | `/registry/` |
 | This page | not there | `/documentation/` |
 
-- **A drawing** keeps its path and its capitals: `/faults/ahu/AHU-0001.svg`.
+- **`print.html`, `toc.html` and `404.html`** have no new address. A reader who follows a
+  link to one of them gets the start of the section, `/`, also from one of the 1,853
+  headings of `print.html`. The step that forwards the old addresses builds that.
+- **A drawing** gets its address from the site, not from here. Today that is the path of
+  the file in this repository behind the address of the section, as in
+  `/library/book/site/faults/ahu/AHU-0001.svg`. The step that adds the section to the site
+  fixes it.
 - **Other files** are on GitHub at the pinned commit. The site takes no `.oce` and no
   `.jsonld`.
 - **An old ID or a retired one** has no page. The Fault Code Map names its successor.
@@ -94,17 +107,38 @@ The command refuses a page or a list that breaks one of these, and names the pag
 
 - the list: its fields, addresses, paths and texts, and that every page is on it once;
 - the title, the headings and their names, the size of a page, the cells of its tables;
-- links, their headings, and the files that a page names;
+- links, their headings, the files that a page names, and a web address that leads into the
+  documentation;
 - HTML, images, drawings, directives, code languages and characters that cannot be seen.
 
-Only the build of the site reads the Markdown as its reader will get it. So only there is
-checked: how deep elements stand in each other, how many a page has, HTML that a browser
-would move or repair, and the finished page with the parts that the site adds.
+It reads Markdown line by line and not with the parser of the site. What it cannot read for
+certain it refuses too, although the site could take it:
+
+- a heading, a block of code, a table or a directive in a list or a quote, or more than
+  three spaces from the start of the line;
+- a link in another form than `[text](address)`: with a title, a space, `<>` or a backslash
+  in the address, or with its address in another place;
+- a backtick without a partner, unless a backslash stands before it;
+- code that only its indent marks, a tab at the start of a line, and a block of code without
+  an end;
+- a table row that does not begin with `|`, and text on the line behind a table;
+- HTML and Markdown without an empty line between them, and a comment that does not stand
+  alone on one line;
+- a web address that a backtick, a bracket, a backslash or `>` follows without a space.
+
+Only the build of the site reads a page as its reader will get it. So only there is checked:
+
+- how deep lists and quotes stand in each other, and how many elements a page has;
+- HTML that a browser would move or repair, such as a link in the text of a link, and an
+  element that begins in one paragraph and ends in another;
+- the name of a heading with a mark that this reader does not know, such as `~~`;
+- the finished page with the parts that the site adds.
 
 The site takes 50,000 bytes for a page. The schema and a few rules are larger, up to
-160,000 bytes. The command names them and allows 200,000; the site has to allow that
+162,000 bytes. The command names them and allows 200,000; the site has to allow that
 before it can build the section.
 
+<!-- repository-only -->
 ## Open-source readiness checklist
 
 Work through this before flipping the repo public or enabling deployment:
@@ -128,3 +162,4 @@ Work through this before flipping the repo public or enabling deployment:
       reword for a public audience.
 - [ ] **Engine cross-link**: cards pin open-control engine revisions; if that
       repo stays private, the book should say so where it links out.
+<!-- /repository-only -->
