@@ -39,18 +39,21 @@ texts:
           last settled value of an input stands until its first reading after that time. When that
           time ends, the host reads every input again, also one that it otherwise receives only on a
           change. The first frame for a reading after that time comes when every input has been read
-          again. This goes before the clock condition. An alarm that falls due in that time shows at
-          the first frame after it. If the flat window ends in that time, the alarm delay starts
-          only at the next frame.
+          again, with the time of the last of these readings. A sample instant before it still
+          carries the last settled values of all inputs, and the verdict stays NO_EVAL until that
+          frame. This goes before the clock condition. An alarm that falls due in that time shows at
+          the first frame for a reading after it. If the flat window ends in that time, the alarm
+          delay starts only at the next frame.
   stands:
     from: An alarm that stands can go out
     to: stays 'not judged since'.
     paragraphs:
       - - >-
-          An alarm that stands can go out when a sample instant falls in that time and the held
-          value of the other input has by then stood for a window, the time in the stop included. It
-          comes back about one alarm delay after that input has been read again. Until then the
-          finding stays 'not judged since'.
+          An alarm that stands can go out over a stop when the held value of the other input has
+          stood for a window, the time in the stop included: on a sample instant before the first
+          frame for a reading, or at that frame if the new reading still lies within the tolerance
+          of that input. It comes back about one alarm delay after that input has moved by more than
+          its tolerance. Until then the finding stays 'not judged since'.
   period:
     from: The sample period is the parameter
     to: the whole multiples of that value.
