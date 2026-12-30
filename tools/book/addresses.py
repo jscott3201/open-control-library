@@ -72,7 +72,8 @@ class Page(HTMLParser):
         self.other, self.links, self.terms = [], [], []
         self.outline: list[Heading] = []        # every heading, in the order of the page
         self.leads: dict[str, int | None] = {}  # a name: the heading in the outline it leads to
-        self.open, self.waiting, self.put = None, [], set()
+        self.open, self.waiting = None, []
+        self.put: int | None = None     # where the last link that a person put at the next heading is in `other`
         self.feed(text)
         self.close()
         self.finish()
@@ -83,7 +84,7 @@ class Page(HTMLParser):
         """The names since the last text stand in the section above them, not at a new heading."""
         for name in self.waiting:
             self.leads[name] = len(self.outline) - 1 if self.outline else None
-        self.waiting = []
+        self.waiting, self.put = [], None
 
     def finish(self):
         """The end of a heading. Its id can stand on the page before it, put there by a person to keep
@@ -92,13 +93,11 @@ class Page(HTMLParser):
             return
         level, text, name, reached = self.open
         self.open = None
-        if not reached:
-            at = [other for other in self.other if other in self.put and self.leads[other] == len(self.outline)]
-            name_of = at[-1] if at else None
-            if name_of:
-                self.other.remove(name_of)
-        else:
+        if reached:
             name_of = name
+        else:
+            name_of = None if self.put is None else self.other.pop(self.put)
+        self.put = None
         self.outline.append(Heading(level, " ".join(text.split()), name, name_of))
 
     def handle_starttag(self, tag, attrs):
@@ -114,12 +113,12 @@ class Page(HTMLParser):
             self.waiting = []
         else:
             for name in names:
+                if tag == "a":
+                    self.put = len(self.other)
                 self.other.append(name)
                 self.leads[name] = len(self.outline)
                 if self.open is None:
                     self.waiting.append(name)
-            if tag == "a":
-                self.put.update(names)
             if tag == "dt" and attrs.get("id"):
                 self.terms.append(attrs["id"])
         self.links += [attrs[key] for key in ("href", "src") if attrs.get(key) is not None]
@@ -191,7 +190,25 @@ def read_book(book: Path):
         if pages[name].terms and name != PRINT:
             raise AddressError(f"{name} has a definition list, with the term #{pages[name].terms[0]}. Its terms "
                                "take the names of headings. Write a table or a list")
+    refuse_without_link(pages)
     return pages, files
+
+
+def refuse_without_link(pages: dict):
+    """Refuse a heading of the text that no link leads to, because nothing shows what stands below it.
+
+    The page that shows the names of the frame has its headings too, each once. Those of the page that
+    prints all are the headings of the others.
+    """
+    if FRAME_PAGE not in pages:
+        return
+    frame = Counter(heading[:2] for heading in pages[FRAME_PAGE].outline if heading.name is None)
+    for name, page in pages.items():
+        without = Counter(heading[:2] for heading in page.outline if heading.name is None) - frame
+        if without and name != PRINT:
+            raise AddressError(f"{name}: no link leads to the heading {next(iter(without))[1]!r}, so a heading below it "
+                               'looks as if it stood below the one before. Put <a id="a-new-name"></a> on a line '
+                               "before it, or {#a-new-name} behind its text")
 
 
 def print_places(pages: dict) -> dict:
@@ -199,8 +216,9 @@ def print_places(pages: dict) -> dict:
 
     That page repeats the chapters in the order of the contents, and mdBook adds a count to a name
     that it had before, so `test-vectors-47` moves to another rule with every new heading before it.
-    A heading that has no name on its own page stands on that page.
     """
+    if CONTENTS not in pages:
+        raise AddressError(f"{CONTENTS} is missing. It gives the order of the chapters that {PRINT} repeats")
     chapters = dict.fromkeys(
         found[0] for link in pages[CONTENTS].links if (found := target(CONTENTS, link))
     )
@@ -209,9 +227,13 @@ def print_places(pages: dict) -> dict:
            if heading.id is not None]
     printed = [heading for heading in pages[PRINT].outline if heading.id is not None]
     if [heading[:2] for _, heading in own] != [heading[:2] for heading in printed]:
+        first = {name: heading.level for name, heading in reversed(own)}
+        for name in chapters:
+            if name in pages and first.get(name) != 1:
+                raise AddressError(f"{name}: the first heading has to be the title of the page, # and its text. mdBook "
+                                   f"gives the page another title on {PRINT}, so its headings are not the same there")
         raise AddressError(f"{PRINT} does not repeat the headings of the chapters in their order")
-    return {there.name: page + (f"#{heading.name}" if heading.name else "")
-            for there, (page, heading) in zip(printed, own) if there.name}
+    return {there.name: f"{page}#{heading.name}" for there, (page, heading) in zip(printed, own) if there.name}
 
 
 def only_forwards(name: str, framed: bool) -> bool:
@@ -279,11 +301,13 @@ def given_by(root: Path, ref: str):
     texts = {}
     for entry in found.split(b"\0"):
         path = entry.partition(b":")[2].decode(errors="backslashreplace")
-        try:
-            if entry and (links := links_into_book(git(root, "show", entry.decode()).decode())):
-                texts[path] = links
-        except UnicodeDecodeError as error:
-            raise AddressError(f"{name[1]}: {path} links into the book and is not UTF-8") from error
+        text = git(root, "show", entry.decode(errors="surrogateescape")) if entry else b""
+        if links := links_into_book(text.decode(errors="replace")):
+            texts[path] = links
+            try:
+                text.decode()
+            except UnicodeDecodeError:
+                print(f"{name[1]}: {path} is not UTF-8, and was read with \ufffd in the place of what is wrong")
     return name[1], {"commit": commit, "texts": dict(sorted(texts.items()))}
 
 
@@ -778,8 +802,8 @@ def main(argv=None) -> int:
         else:
             recorded, left_out = read_list(LIST), []
             lost = missing(recorded, args.book, *read_removed(REMOVED))
-            if not lost:
-                print_places(read_book(args.book)[0])   # A book that cannot be recorded would stop its release.
+            if not lost and PRINT in (pages := read_book(args.book)[0]):
+                print_places(pages)     # A book that cannot be recorded would stop its release.
     except (AddressError, OSError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

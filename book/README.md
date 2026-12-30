@@ -44,7 +44,23 @@ python3 tools/book/addresses.py check
 - **A page or a file** keeps its name.
 - **A heading with a new text** keeps its old link when `<a id="old-name"></a>` stands
   before it. When a later heading has the old text, its own link is taken then. Put an
-  `<a id="…"></a>` before that one too, with the link that it had.
+  `<a id="…"></a>` before that one too, with the link that it had. In three places this does
+  not work:
+  - The title of a rule comes from `name:` in its card, and no link can stand at it. Add an
+    [entry](#when-an-address-goes-on-purpose) that sends the readers to the page.
+  - The title of a guide has to be the first line of its file. Put the
+    `<a id="old-name"></a>` on a line below it, with text after it.
+  - Of two headings with the same text, the first one on the page takes `#rules`, also when
+    they change places. Give each its old link with `### Rules {#rules}` and
+    `### Rules {#rules-1}`.
+- **The title of a page** with a new text counts as the same heading, so the sections below
+  it need no change. Its own link has to be kept like any other.
+- **Every heading needs a link**, or the check stops: it could not see which headings stand
+  below it. A heading without a letter or a digit has none, nor has `<h2>` in HTML without an
+  `id`, nor one whose link is taken by an `<a id="…"></a>` or by mdBook's frame. Put
+  `<a id="a-new-name"></a>` on a line before it, or `{#a-new-name}` behind its text.
+- **The first heading of a page** has to be its title, `#` and its text. mdBook gives any
+  other page a second title on `print.html`, and the check stops at that too.
 - **Every heading link** has to lead to the same words below the same heading as before.
   mdBook numbers the headings of one text on a page in their order: a new `### Rules`
   before two others takes `#rules` and moves both. Give the new heading another text. A
@@ -96,6 +112,11 @@ know that it is the same one. Its readers go to its own address: `gone` has
 `schema.html#design-stance`, and `readers_go_to` is `schema.html#design-stance`. The headings
 in it may stand in the same entry.
 
+**Where several headings have the same text,** its own address can now be that of another
+section, and the check cannot know. Write one entry for each name then, each to the new name
+of its section: when two `### Rules` change places, `#rules` goes to `#rules-1`, and
+`#rules-1` goes to `#rules`. With `{#rules}` and `{#rules-1}` no entry is needed.
+
 Entries stay after the next release, for the readers of the older one. A page or a file of
 such an entry cannot come back. A heading can, because mdBook gives a free name to the next
 heading with that text, so the check does not look for the headings of an older entry.
@@ -123,7 +144,8 @@ book. Each path is the top of a checkout, which needs its GitHub address as `ori
 every project that the list has already has to be given again. The generator needs PyYAML.
 
 `record` leaves out an address that a text gives and the book of the release does not have,
-and prints it as `left out: …`. Such a link leads nowhere: correct the text.
+and prints it as `left out: …`. Such a link leads nowhere: correct the text. It says so too
+when a text with a link is not UTF-8, and reads it with `�` in the place of what is wrong.
 
 `record` reads a checkout at its `HEAD`, whatever that is, and writes the commit into the
 list. Put the engine on its newest release tag and `open-control-docs` on the tip of `main`.
