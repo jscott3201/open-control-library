@@ -148,8 +148,9 @@ texts:
         - mode: >-
             An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
-            then alarm, and with a longer set time the 4 can go as a dropout, so the count of
-            changes can be low.
+            then alarm. With a longer set time the 4 can go as a dropout, so the count of changes
+            can be low. Where more changes follow within the set time, it can also be high, and a
+            sound {thing} can then alarm.
         - &clocks >-
             Where the site has confirmed that answers and notifications both carry the time of a
             device clock, that a notification of a change carries the time at which the value
@@ -455,8 +456,9 @@ texts:
         - mode: >-
             An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
-            then alarm, and with a longer set time the 4 can go as a dropout, so the count of
-            changes can be low.
+            then alarm. With a longer set time the 4 can go as a dropout, so the count of changes
+            can be low. Where more changes follow within the set time, it can also be high, and a
+            sound {thing} can then alarm.
       - - >-
             **When the host renews the subscription.**
         - *renewal

@@ -65,6 +65,7 @@ class Rule:
         self.fid, self.step, self.delay = fid, values["step"], values["delay"]
         self.wait, self.groups = values["wait"], values["groups"]
         self.mode = "mode" in self.groups
+        self.thing = values["thing"]
         self.set_time = 30 if "preset" in self.groups else 0
         self.graph = ROOT / "faults" / fid.split("-")[0].lower() / fid / "graph.cxf.jsonld"
         text = self.graph.with_name("graph.oce").read_text("utf-8")
@@ -414,6 +415,9 @@ class FiguresOfTheCards(unittest.TestCase):
 class Replayed(unittest.TestCase):
     """What the cases below share."""
 
+    ON_FAN = "TOWER-0003"
+    ON_MODE = {"AHU-0004": 7800, "FCU-0001": 7560}
+
     def used(self, host: Host, *messages) -> list[tuple]:
         """The readings that the host uses. The frames of the host as it runs are the same."""
         readings = host.readings(list(messages))
@@ -425,6 +429,57 @@ class Replayed(unittest.TestCase):
     def verdicts(self, rule: Rule, messages: list, end: float, **kwargs) -> list[tuple]:
         host = rule.host(**kwargs)
         return rule.run(host.frames(host.values(messages), end))
+
+    def alarm_on(self, fid: str, host: Host, events: list, quiet: int, stamped=True):
+        """The first alarm of the rule where the same messages come every 600 s. Re-reads that show
+        the held value come every 30 s, but not until `quiet` seconds after the events begin."""
+        rule, end = RULES[fid], 3 * HOUR
+        value, begin = 3 if rule.mode else True, 600
+        asks = [t for t in range(0, end, 30) if t < begin - 1 or t % 600 >= quiet]
+        messages = [read(t + 1, value, asked=t if stamped else None) for t in asks]
+        for t in range(begin, end, 600):
+            for m in events:
+                asked = None if m.asked is None else m.asked + t
+                messages.append(replace(m, time=m.time + t, arrived=m.arrived + t, asked=asked))
+        self.used(host, *[m for m in messages if m.arrived < 2 * begin])
+        return alarm(rule.run(host.frames(host.values(messages), end)))
+
+    def on_the_cards(self, sentence: str, group: str = "", times: int = 2):
+        """The case that calls this shows the sentence. It stands in the preconditions and in the
+        Host requirements of each card of the group, or `times` times."""
+        for fid, rule in RULES.items():
+            if not group or group in rule.groups:
+                sentence = sentence.replace("{thing}", rule.thing)
+                card = " ".join(rule.graph.with_name("card.md").read_text("utf-8").split())
+                self.assertEqual(card.count(sentence), times, (fid, sentence))
+
+    @staticmethod
+    def cleaning(fid: str, delay: float, **kwargs) -> Host:
+        return RULES[fid].host(set_time=30, delay=delay, **kwargs)
+
+    @staticmethod
+    def counted(seed: int, apart=None, wrong="", waits="", parts=False, **site) -> str:
+        """Whether the host counts the changes of a random signal right. With `parts` they come at
+        parts of a second."""
+        rng = random.Random(seed)
+        mode = bool(seed % 2)
+        edges, end, true = true_signal(rng, mode)
+        if parts:
+            part = random.Random(-1 - seed)
+            edges = edges[:1] + [(t + round(part.random(), 3), value) for t, value in edges[1:]]
+        host = Host(60, 30, rng.choice((5, 8, 20)), drops=not mode, wrong=waits)
+        messages = Site(host, **site).messages(edges, end, rng)
+        host.apart, host.wrong = apart, wrong
+        found = changes(host.values(messages))
+        return "right" if found == true else "high" if found > true else "low"
+
+    def count(self, runs: int, **kwargs) -> dict:
+        """How often a flag and a mode count high. Nothing is lost, and none counts low."""
+        found = [self.counted(seed, **kwargs) for seed in range(runs)]
+        self.assertNotIn("low", found)
+        high = {"flag": found[::2].count("high"), "mode": found[1::2].count("high")}
+        print(f"\n  high of {runs // 2} each: {high}, {kwargs}", end="", flush=True)
+        return high
 
 
 class LateAndTogether(Replayed):
@@ -859,6 +914,11 @@ class LateAndTogether(Replayed):
         4 for 1 s each time. The answer shows the new mode before both notifications. With a set
         time of 0 the unit alarms. With one of 30 s the 4 goes as a dropout, and half the changes
         count."""
+        self.on_the_cards(
+            "With a set time of 0 a sound {thing} can then alarm. With a longer set time the 4 can "
+            "go as a dropout, so the count of changes can be low.",
+            "mode",
+        )
         end = 6 * HOUR
         for fid, false_alarm in {"AHU-0004": 6600, "FCU-0001": 7200}.items():
             messages, plain, mode = [read(0, 3)], [read(0, 3)], 3
@@ -1203,35 +1263,6 @@ class LateAndTogether(Replayed):
 class RenewalsAndDeviceTimes(Replayed):
     """#541. When a host renews its subscription, and what the times of device clocks show."""
 
-    ON_FAN = "TOWER-0003"
-    ON_MODE = {"AHU-0004": 7800, "FCU-0001": 7560}
-
-    def alarm_on(self, fid: str, host: Host, events: list, quiet: int, stamped=True):
-        """The first alarm of the rule where the same messages come every 600 s. Re-reads that show
-        the held value come every 30 s, but not until `quiet` seconds after the events begin."""
-        rule, end = RULES[fid], 3 * HOUR
-        value, begin = 3 if rule.mode else True, 600
-        asks = [t for t in range(0, end, 30) if t < begin - 1 or t % 600 >= quiet]
-        messages = [read(t + 1, value, asked=t if stamped else None) for t in asks]
-        for t in range(begin, end, 600):
-            for m in events:
-                asked = None if m.asked is None else m.asked + t
-                messages.append(replace(m, time=m.time + t, arrived=m.arrived + t, asked=asked))
-        self.used(host, *[m for m in messages if m.arrived < 2 * begin])
-        return alarm(rule.run(host.frames(host.values(messages), end)))
-
-    def on_the_cards(self, sentence: str, group: str = "", times: int = 2):
-        """The case that calls this shows the sentence. It stands in the preconditions and in the
-        Host requirements of each card of the group, or `times` times."""
-        for fid, rule in RULES.items():
-            if not group or group in rule.groups:
-                card = " ".join(rule.graph.with_name("card.md").read_text("utf-8").split())
-                self.assertEqual(card.count(sentence), times, (fid, sentence))
-
-    @staticmethod
-    def cleaning(fid: str, delay: float, **kwargs) -> Host:
-        return RULES[fid].host(set_time=30, delay=delay, **kwargs)
-
     def test_a_renewal_at_once_would_hide_a_stop(self):
         """Six times an hour a unit leaves its state for 45 s, and the notification of that is lost.
         A re-read shows it after 20 s, and the host renews the subscription. A renewal at once
@@ -1270,30 +1301,6 @@ class RenewalsAndDeviceTimes(Replayed):
         self.assertEqual(host.renews_at(read(20, False, 23)), 29)
         host.wrong = "waits from the time of the answer"
         self.assertEqual(host.renews_at(read(20, False, 23)), 26)
-
-    @staticmethod
-    def counted(seed: int, apart=None, wrong="", waits="", parts=False, **site) -> str:
-        """Whether the host counts the changes of a random signal right. With `parts` they come at
-        parts of a second."""
-        rng = random.Random(seed)
-        mode = bool(seed % 2)
-        edges, end, true = true_signal(rng, mode)
-        if parts:
-            part = random.Random(-1 - seed)
-            edges = edges[:1] + [(t + round(part.random(), 3), value) for t, value in edges[1:]]
-        host = Host(60, 30, rng.choice((5, 8, 20)), drops=not mode, wrong=waits)
-        messages = Site(host, **site).messages(edges, end, rng)
-        host.apart, host.wrong = apart, wrong
-        found = changes(host.values(messages))
-        return "right" if found == true else "high" if found > true else "low"
-
-    def count(self, runs: int, **kwargs) -> dict:
-        """How often a flag and a mode count high. Nothing is lost, and none counts low."""
-        found = [self.counted(seed, **kwargs) for seed in range(runs)]
-        self.assertNotIn("low", found)
-        high = {"flag": found[::2].count("high"), "mode": found[1::2].count("high")}
-        print(f"\n  high of {runs // 2} each: {high}, {kwargs}", end="", flush=True)
-        return high
 
     def test_a_host_that_waits_counts_a_sound_unit_right(self):
         """Random lists with nothing lost. The device sends one notification for a change and a
@@ -1563,6 +1570,59 @@ class RenewalsAndDeviceTimes(Replayed):
             found[length > set_time + delay].append(changes(host.values(messages)) >= 2)
         self.assertNotIn(False, found[True])
         self.assertIn(False, found[False])
+
+
+class SoundUnitsThatCountWrong(Replayed):
+    """#572. Nothing is lost, and the unit is sound. The cards name each of these cases."""
+
+    def test_an_answer_that_overtakes_two_changes_and_more_follow(self):
+        """Six times an hour the mode goes 3, 4, 3, 5, 3 within a few seconds. Without the answer
+        all that goes as one dropout. The answer shows the 5 first. The 3 between keeps the
+        notification of the 5 from explaining it, so the host takes a change for lost, and the span
+        begins at the re-read before. That is longer than the set time, and each time counts as two
+        changes."""
+        self.on_the_cards(
+            "Where more changes follow within the set time, it can also be high, and a sound "
+            "{thing} can then alarm.",
+            "mode",
+        )
+        told = [change(31, 4), change(34, 3), change(35, 5), change(36, 3)]
+        answer = read(31, 5, asked=27)
+        for fid, expected in self.ON_MODE.items():
+            for events, found, count in (([answer, *told], expected, 2), (told, None, 0)):
+                host = self.cleaning(fid, 8)
+                self.assertEqual(self.alarm_on(fid, host, events, 60), found)
+                self.assertEqual(changes(host.values([read(1, 3, asked=0), *events])), count)
+
+    def test_dropouts_that_answers_overtake(self):
+        """Random dropouts, together shorter than the set time by more than the delay, with up to
+        four answers among their notifications. All of it goes on a flag, but not on a mode."""
+        for mode, values in ((False, (True, False)), (True, (3, 4, 5))):
+            high = runs = 0
+            for seed in range(12000):
+                rng = random.Random(seed)
+                delay, base = rng.choice((5, 8, 20)), values[0]
+                times = sorted(rng.sample(range(20, 51 - delay), rng.randint(2, 6)))
+                edges, last, messages = [(-100, base)], 0, [read(0, base, asked=-1)]
+                for time in times:
+                    others = [v for v in values if v != edges[-1][1]]
+                    edges.append((time, base if time == times[-1] else rng.choice(others)))
+                    last = max(last, time + rng.randint(0, delay))
+                    messages.append(change(last, edges[-1][1]))
+                if edges[-2][1] == base:  # the last change is none
+                    continue
+                for _ in range(rng.randint(1, 4)):
+                    asked = rng.randint(12, times[-1] + 3)
+                    taken = asked + rng.randint(0, delay // 2)
+                    [(_, value)] = polled(edges, [taken])
+                    messages.append(read(rng.randint(taken, asked + delay), value, asked=asked))
+                host = Host(60, 30, delay, drops=not mode)
+                told = [m for m in messages if m.change]
+                self.assertEqual(changes(host.values([messages[0], *told])), 0)
+                high += changes(host.values(messages)) > 0
+                runs += 1
+            print(f"\n  a {'mode' if mode else 'flag'}: {high} of {runs} high", end="", flush=True)
+            self.assertEqual(high > 0, mode)
 
 
 def changes(values: list[tuple]) -> int:
