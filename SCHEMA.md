@@ -475,18 +475,18 @@ as a convention note on the class; amending that note for the exception is
 
 Where a fault card says "restart", it means a fresh start: the engine starts without saved state,
 and every delay with `delayOnInit = true` serves its full time again. At every fresh start, the very
-first one included, the first frame comes when every input of the rule has a reading, unless the
-card says what the host gives for an input without a reading. Until then the verdict is NO_EVAL. A
-host may instead restore the saved state of the same rule, with the same parameters and the same
-engine version, and the delay goes on from where it was. It may do so only when no frame was missed,
-no input was silent for longer than the host allows for it, and every input was read again before
-the first frame. In model time that frame follows the last one by one ordinary frame period, so the
-stop counts as no more than that. In every other case the host starts fresh. A host that goes on
-from a saved engine state restores with it everything that it measures itself for the rule (hold
-times, run clocks, waits and earlier readings), saved at the same moment. If any of it is missing,
-comes from another moment, or the interruption was longer than the rule's limit for a gap, the host
-starts the rule fresh. The counter rules that look for a gap in model time always start fresh after
-a stop.
+first one included, the first frame comes when every input of the rule has a reading made since the
+rule was started, unless the card says what the host gives for an input without a reading. Until
+then the verdict is NO_EVAL. A host may instead restore the saved state of the same rule, with the
+same parameters and the same engine version, and the delay goes on from where it was. It may do so
+only when no frame was missed, no input was silent for longer than the host allows for it, and every
+input was read again before the first frame. In model time that frame follows the last one by one
+ordinary frame period, so the stop counts as no more than that. In every other case the host starts
+fresh. A host that goes on from a saved engine state restores with it everything that it measures
+itself for the rule (hold times, run clocks, waits and earlier readings), saved at the same moment.
+If any of it is missing, comes from another moment, or the interruption was longer than the rule's
+limit for a gap, the host starts the rule fresh. The counter rules that look for a gap in model time
+always start fresh after a stop.
 
 Where a card or a playbook says that the host suspends a rule, its evaluation, its verdict or one of
 its outputs, the verdict is NO_EVAL for that time, and the rule starts fresh afterwards unless the

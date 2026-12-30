@@ -7,7 +7,7 @@
 # need both kinds of frames, so they hold `clock`. The other four frame on the sample instants only and
 # hold `instants`. Groups: `lookback`, the rule compares with the value one sample back. `sums`, it adds
 # up one value for each sample. `stop` is for a rule that the host feeds its last settled values while
-# the plant is stopped.
+# the plant is stopped, and `stands` for one of them that also judges whether its other input moves.
 #
 # `step` is the sample period as shipped and `param` the parameter of the card that sets it.
 # `tools/lint/tests/sampled_rules_replay.py` replays these sentences.
@@ -36,10 +36,21 @@ texts:
           instants only, with the last settled values. That time begins with the stop command and
           ends when the plant has settled: a reading stamped at the command belongs to it, a reading
           stamped at its end does not. A reading in that time makes no frame and is never used: the
-          last settled value of an input stands until its first reading after that time. This goes
-          before the clock condition. An alarm that falls due in that time shows at the first
-          reading after it. If the flat window ends in that time, the alarm delay starts only at the
-          next frame.
+          last settled value of an input stands until its first reading after that time. When that
+          time ends, the host reads every input again, also one that it otherwise receives only on a
+          change. The first frame for a reading after that time comes when every input has been read
+          again. This goes before the clock condition. An alarm that falls due in that time shows at
+          the first frame after it. If the flat window ends in that time, the alarm delay starts
+          only at the next frame.
+  stands:
+    from: An alarm that stands can go out
+    to: stays 'not judged since'.
+    paragraphs:
+      - - >-
+          An alarm that stands can go out when a sample instant falls in that time and the held
+          value of the other input has by then stood for a window, the time in the stop included. It
+          comes back about one alarm delay after that input has been read again. Until then the
+          finding stays 'not judged since'.
   period:
     from: The sample period is the parameter
     to: the whole multiples of that value.
@@ -48,10 +59,10 @@ texts:
           The sample period is the parameter {param}, {step} s as shipped. Where the site sets
           another value, the sample instants are the whole multiples of that value.
 cards:
-  CHW-0002: {texts: [clock, zero, stop, period], groups: [], step: 604800, param: evaluation_window}
+  CHW-0002: {texts: [clock, zero, stop, stands, period], groups: [], step: 604800, param: evaluation_window}
   CHW-0003: {texts: [clock, zero, stop, period], groups: [], step: 259200, param: evaluation_window}
-  HW-0006: {texts: [clock, zero, stop, period], groups: [], step: 259200, param: evaluation_window}
-  HW-0008: {texts: [clock, zero, stop, period], groups: [], step: 604800, param: evaluation_window}
+  HW-0006: {texts: [clock, zero, stop, stands, period], groups: [], step: 259200, param: evaluation_window}
+  HW-0008: {texts: [clock, zero, stop, stands, period], groups: [], step: 604800, param: evaluation_window}
   SYS-0009: {texts: [clock, zero, period], groups: [], step: 7200, param: flatline_window}
   SYS-0010: {texts: [instants, zero, period], groups: [lookback], step: 60, param: sample_period}
   VAV-0007: {texts: [instants, zero, period], groups: [sums], step: 60, param: sample_period}
