@@ -292,9 +292,6 @@ def said(source: Path, name: str, groups: list, choices: dict) -> dict:
 
 # The sides of the two ends of a stop. A changed decision is one line here and one in the shared text.
 COMMAND_BELONGS, END_BELONGS = True, False
-# Whether a stop that begins before every input was read again goes on with the one before. If not, a
-# reading between the two is the last settled value in the second one.
-SECOND_STOP_GOES_ON = True
 SAID = said(
     SOURCE,
     "stop",
@@ -322,8 +319,13 @@ SAID = said(
         "hides": {"the verdict stays NO_EVAL until that frame.": True, None: False},
         "goes_on": {
             "A stop that begins before that frame goes on with the one before: no reading between the "
-            "two is used.": True,
-            None: False,
+            "two is used, and the values from before the first one stand.": True,
+            None: False,  # a reading between the two is the last settled value in the second one
+        },
+        "short_runs": {
+            "While a plant stops again and again within the time that the readings need, the verdict "
+            "stays NO_EVAL.": "NO_EVAL",
+            None: "a verdict",
         },
         "delay_starts": {
             "the alarm delay starts only at the next frame.": "at the next frame",
@@ -550,7 +552,6 @@ class Stops(unittest.TestCase):
 
     def test_the_text_names_the_ends_as_the_host_takes_them(self):
         self.assertEqual((SAID["command"], SAID["end"]), (COMMAND_BELONGS, END_BELONGS))
-        self.assertEqual(SAID["goes_on"], SECOND_STOP_GOES_ON)
 
     def test_a_reading_of_the_stop_is_never_used(self):
         """After the stop the setpoint and the other input are read 300 s apart, and the reading of one
@@ -1061,7 +1062,8 @@ class Stops(unittest.TestCase):
         """The plant settles, the other input is read, and the plant stops again before the setpoint is
         read. The second stop has a sample instant in it. Its frame carries the value from before the
         first stop, which is also the one after the second: the input stays even and the verdict NO_EVAL.
-        A host that keeps the reading between the two has it as its reference, and its alarm is back."""
+        The sentence guards against a host that keeps the reading between the two: it has that one as its
+        reference, and its alarm is back."""
         cases = {
             self.WINDOW: [(1160000, 1190000), (1190100, 1230000)],
             self.OTHER_WINDOW: [(470000, 500000), (500100, 540000)],
@@ -1082,7 +1084,69 @@ class Stops(unittest.TestCase):
                     [_, *later] = self.shown(rule, frames)
                     self.assertEqual(later, [] if goes_on else [(until + 5 + DAY, end - 595)])
                     same = self.frames(rule, live, stops, end, **args) == frames
-                    self.assertEqual(same, goes_on == SECOND_STOP_GOES_ON)
+                    self.assertEqual(same, goes_on)
+
+    def test_a_reading_at_the_command_of_the_second_stop(self):
+        """The setpoint is the last input to be read. Exactly at the second command it belongs to that stop
+        and does not complete the first frame. One second earlier it does, and the stops are two."""
+        for rule, window, value, away, other in self.rules():
+            begin, settled = 2 * window - 40000, 2 * window - 10000
+            for second, one in ((settled + 305, True), (settled + 306, False)):
+                until = second + 29700
+                stops, end = [(begin, settled), (second, until)], until + DAY
+
+                def live(t, value=value, other=other):
+                    return (value, other(t))
+
+                with self.subTest(rule.fid, second=second):
+                    args = {"at": (5, 5), "again": (305, 5)}
+                    frames = self.frames(rule, live, stops, end, **args)
+                    two = [(begin, settled + 305), (second, until + 305)]
+                    self.assertEqual(frames.hidden, [(begin, until + 305)] if one else two)
+                    self.assertEqual(settled + 305 in dict(frames), not one)
+                    wrong = self.frames(rule, live, stops, end, **args, command=not COMMAND_BELONGS)
+                    self.assertIn(settled + 305, dict(wrong))
+
+    def test_an_instant_between_two_stops(self):
+        """The other input is read, a sample instant passes, and the plant stops again before the setpoint
+        is read. The frame on that instant carries the values from before the first stop, and with them
+        an alarm that stands goes out. A host with the new reading on it is back a day after the stops."""
+        for rule in self.judged():
+            window, instant = rule.step, 2 * rule.step
+            stops = [(instant - 40000, instant - 100), (instant + 50, instant + 40000)]
+            points = [(window - 7200, 0), (instant - 100, 2), (instant + 50, 0)]
+            live, end = self.follows(rule, points), instant + 40000 + 2 * DAY
+            args = {"at": (300, 300), "again": (305, 5)}
+            with self.subTest(rule.fid):
+                frames = self.frames(rule, live, stops, end, **args)
+                self.assertEqual(frames.hidden, [(stops[0][0], stops[1][1] + 305)])
+                inside = [f for f in frames if stops[0][0] <= f[0] < stops[1][1] + 305]
+                self.assertEqual(inside, [(instant, live(stops[0][0]))])
+                self.assertEqual(len(self.shown(rule, frames)), 1)
+                args |= {"goes_on": False, "holds_all": False}
+                wrong = self.frames(rule, live, stops, end, **args)
+                self.assertEqual(dict(wrong)[instant], live(instant))
+                [_, (back, _)] = self.shown(rule, wrong)
+                self.assertEqual(back, stops[1][1] + 500 + DAY)  # the first reading after the delay
+
+    def test_a_plant_that_stops_again_and_again(self):
+        """It runs for five minutes in each hour, over more than a window, and the setpoint needs 305 s.
+        There is no verdict and no reading is used until it runs long enough once."""
+        for rule, window, value, away, other in self.rules():
+            begin = window + DAY + HOUR
+            stops = [(t, t + 3300) for t in range(begin, begin + window + DAY, HOUR)]
+            last = stops[-1][1] + 305
+
+            def live(t, begin=begin, value=value, away=away, other=other):
+                return (value if t < begin else away, other(t))
+
+            with self.subTest(rule.fid):
+                frames = self.frames(rule, live, stops, last + DAY, at=(5, 5), again=(305, 5))
+                self.assertEqual(frames.hidden, [(begin, last)])
+                inside = [row for t, row in frames if begin <= t < last]
+                self.assertEqual(set(inside), {live(begin - 200)})
+                shown = [t for t, _ in self.verdicts(rule, frames) if begin <= t < last]
+                self.assertEqual("a verdict" if shown else "NO_EVAL", SAID["short_runs"])
 
     def test_two_stops_against_one(self):
         """200 random pairs of stops with a fixed seed. If the second begins before every input was read
@@ -1106,7 +1170,7 @@ class Stops(unittest.TestCase):
                     args = (rule, live, stops, end, at, 600, again)
                     frames, whole = self.frames(*args), self.frames(*args, goes_on=True)
                     other_host = self.frames(*args, goes_on=False)
-                    self.assertEqual(frames, whole if SECOND_STOP_GOES_ON else other_host)
+                    self.assertEqual(frames, whole)
                     if len(whole.hidden) == 2:
                         self.assertEqual((whole, whole.hidden), (other_host, other_host.hidden))
                         continue
