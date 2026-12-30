@@ -1577,12 +1577,15 @@ class SoundUnitsThatCountWrong(Replayed):
 
     OFF, ON = {"value": False, "device": True}, {"value": True, "device": True}
 
-    def alarm_of(self, rule: Rule, dropout: list, stop: list, delay=5, stamped=False, apart=None):
+    def alarm_of(
+        self, rule: Rule, dropout: list, stop: list, delay=5, stamped=False, apart=None, quiet=60
+    ):
         """The first alarm of a sound unit. `dropout` holds what arrives around a dropout that begins
         about 20 s after the cycle, and `stop` what arrives around a stop of 180 s. A rule without a
         cleaning gets the stop, so often that twice as many are too many for it. The others get the
-        dropout, HP-0002 inside a defrost. A mode is 3 for on and 5 for off."""
-        begin, end, base, every, quiet = 600, 3 * HOUR, True, 600, 60
+        dropout, HP-0002 inside a defrost. A mode is 3 for on and 5 for off. The re-reads go on
+        `quiet` seconds after the cycle begins."""
+        begin, end, base, every = 600, 3 * HOUR, True, 600
         events = dropout
         if "raw" in rule.groups:
             events, every, quiet = stop, HOUR // (rule.limit // 2 + 1), 230
@@ -1623,8 +1626,9 @@ class SoundUnitsThatCountWrong(Replayed):
         lists rounding up does nothing."""
         self.on_the_cards(
             "Where the clock of the notifications runs behind that of the answers, or the time of a "
-            "notification is cut or rounded down, the readings can come into a wrong order, and a "
-            "sound {thing} can alarm, whatever difference the site confirms."
+            "notification is cut or rounded down, also by rounding to the nearest step, the "
+            "readings can come into a wrong order, and a sound {thing} can alarm, whatever "
+            "difference the site confirms."
         )
         off, on = self.OFF, self.ON
         behind = (
@@ -1635,10 +1639,23 @@ class SoundUnitsThatCountWrong(Replayed):
             [change(20, arrived=22, **off), read(22.5, False), change(22, arrived=24, **on)],
             [change(20, arrived=22, **off), read(200.5, False), change(200, arrived=202, **on)],
         )
-        for events in (behind, cut):
+        nearest = (  # the returns are at 22.4 and 200.4
+            [change(20, arrived=22, **off), read(22.2, False), change(22, arrived=24, **on)],
+            [change(20, arrived=22, **off), read(200.2, False), change(200, arrived=202, **on)],
+        )
+        for events in (behind, cut, nearest):
             for apart in (None, 100):
                 self.each_rule(*events, apart=apart)
             self.each_rule(*[[m for m in part if m.change] for part in events], alarms=False)
+        # A dropout from 1.5 s before a step to 1.5 s after it, read 0.3 s before its end. The last
+        # "off" then stands until the next re-read, far longer than the dropout and one step.
+        for step in (5, 20):
+            told = [change(0, arrived=step, **off), change(step, arrived=step + 2, **on)]
+            answer = read(step + 1.2, False, step + 1.5)
+            for events, alarms in (([told[0], answer, told[1]], True), (told, False)):
+                for apart in (None, 100):
+                    site = {"delay": step + 5, "apart": apart, "alarms": alarms}
+                    self.each_rule(events, [], group="cleaned", **site)
         for apart in (None, 3):
             high = self.count(400, stamps=False, ahead=-3, apart=apart)
             self.assertTrue(high["flag"] and high["mode"], high)
@@ -1675,7 +1692,8 @@ class SoundUnitsThatCountWrong(Replayed):
 
     def test_a_wait_that_starts_again(self):
         """A renewal is planned for 294, with a delay of 5 s. An answer shows "off" then, and in a
-        sound short dropout another one shows "on" at 297."""
+        sound short dropout another one shows "on" at 297. An answer that comes long before the
+        planned time, or after the renewal has gone out, changes nothing."""
         self.on_the_cards(
             "Each answer that differs starts the wait again, so a renewal can go out later than one "
             "delivery delay after it was planned."
@@ -1690,6 +1708,8 @@ class SoundUnitsThatCountWrong(Replayed):
         ):
             self.used(host, *messages)
             self.assertEqual(host.renewal_goes_out(294, messages), out)
+        self.assertEqual(host.renewal_goes_out(310, [*first, *second]), 310)
+        self.assertEqual(host.renewal_goes_out(290, [*first, *second]), 290)
 
     def test_an_answer_whose_time_is_later_than_the_reading(self):
         """The answer shows "off" from before the return, and its time comes after it: 2 s late, or
@@ -1713,21 +1733,66 @@ class SoundUnitsThatCountWrong(Replayed):
             for apart in (None, 100):
                 self.each_rule(events, events, alarms=alarms, apart=apart)
 
-    def test_times_cut_to_steps(self):
-        """The device cuts the time of an answer to steps, and reads the "off" 1 s before the next
-        step. The dropout of a sound unit then seems longer by the step less 1 s. With a set time of
-        30 s that is too long for one of 3 s at a step of 60 s, and for one of 12 s at 20 s."""
+    def test_times_of_answers_cut_to_steps(self):
+        """The device cuts only the time of an answer, and the set time is 30 s. The "off" is read
+        1 s before the next step, so a sound dropout seems longer by the step less 1 s. That is too
+        long for one of 3 s at a step of 60 s, and for one of 12 s at 20 s. The "on" after a real
+        stop of 45 s is read at 76 and stamped 60, and the stop goes as a dropout."""
         self.on_the_cards(
-            "Times cut to steps can lengthen a dropout by up to one step, and a sound {thing} can "
-            "alarm where it is then longer than the set time. No difference covers either.",
+            "Where only the times of answers are cut to steps, a dropout can seem longer, and a "
+            "real change shorter, by up to one step. A sound {thing} can then alarm, and a real "
+            "change can stay hidden. No difference covers either.",
             "cleaned",
         )
+        limits = "apart from the limits above."
+        longer = "A state that lasts longer than the set time "
+        self.on_the_cards(f"{longer}is never taken out, {limits}", "cleaned", times=1)
+        self.on_the_cards(f"{longer}always stays, {limits}", "cleaned", times=1)
         for step, length, alarms in ((60, 3, True), (20, 12, True), (20, 11, False)):
             events = [read(0, False, step), change(step - 1, arrived=step, **self.OFF)]
             events.append(change(step - 1 + length, arrived=step + length, **self.ON))
             for apart in (None, 100):
                 site = {"delay": 65, "apart": apart, "alarms": alarms, "group": "cleaned"}
                 self.each_rule(events, [], **site)
+        for stamp, alarms in ((76, True), (60, False)):
+            events = [change(30, arrived=31, **self.OFF), read(stamp, True, 77)]
+            events.append(change(75, arrived=76, **self.ON))
+            for apart in (None, 20, 100):
+                site = {"delay": 25, "apart": apart, "alarms": alarms, "group": "cleaned"}
+                self.each_rule(events, [], quiet=90, **site)
+
+    def test_by_how_much_a_cut_answer_moves_a_change(self):
+        """One stop of 1 to 150 s, read three times around each end. With only the answers cut the
+        span moves by less than one step either way, and by nearly one. That does not hold where the
+        notifications are cut too: two dropouts from 19 to 21 and from 35 to 44 then have the times
+        0, 20, 20 and 40, and are one of 40 s."""
+        moved = []
+        for seed in range(4000):
+            rng = random.Random(seed)
+            step, off = rng.choice((5, 10, 20, 30, 60)), 600 + 60 * rng.random()
+            on = off + rng.uniform(1, 150)
+            messages = [change(off, arrived=off + 1, **self.OFF), change(on, arrived=on + 1, **self.ON)]
+            asks = [t + rng.uniform(-2, 6) for t in (off, on) for _ in range(3)]
+            last = 0
+            for t in sorted([*range(500, 900, 30), *asks]):
+                t = max(t, last)  # one read at a time
+                last = t + rng.uniform(0.01, 3)
+                messages.append(read(t // step * step, not off <= t < on, last))
+            readings = Host(60, 30, step + 8, apart=rng.choice((None, step))).readings(messages)
+            begin = next((i for i, r in enumerate(readings) if not r.value), None)
+            if begin is None:  # the whole stop is gone
+                self.assertLess(on - off, step)
+                continue
+            left = readings[begin if readings[begin].held else begin - 1].time
+            back = next(r.time for r in readings[begin:] if r.value)
+            moved.append((back - left - (on - off)) / step)
+        print(f"\n  moved by {min(moved):.2f} to {max(moved):.2f} steps", end="", flush=True)
+        self.assertTrue(-1 < min(moved) < -0.9 and 0.9 < max(moved) < 1)
+        for cut, alarms in ((True, True), (False, False)):
+            events = [read(20 if cut else 36, False, 37)]
+            for t, told in ((19, self.OFF), (21, self.ON), (35, self.OFF), (44, self.ON)):
+                events.append(change(t // 20 * 20 if cut else t, arrived=t + 1, **told))
+            self.each_rule(events, [], delay=25, alarms=alarms, group="cleaned")
 
     def test_an_answer_that_overtakes_two_changes_and_more_follow(self):
         """Six times an hour the mode goes 3, 4, 3, 5, 3 within a few seconds. Without the answer

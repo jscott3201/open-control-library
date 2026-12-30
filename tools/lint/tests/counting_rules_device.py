@@ -76,42 +76,40 @@ class Site:
         return change(time, new, arrived, device=True)
 
     def renewals(self, value, sent, answers, end, seed) -> list[Message]:
-        """The notifications of the renewals. The host runs through what arrives, and renews."""
+        """The notifications of the renewals, each after the wait of `Host.renewal_goes_out`."""
         self.reported = set()  # when the changes would have been sent that a renewal reported
         begin = random.Random(seed).randint(20, self.every) if self.every else end
-        due = range(begin, end, self.every or 1)
-        # (when, what comes first at one time, the value, the answer or what the renewal is for, the
-        # change)
-        events = [(m.arrived, 1, m, None) for m in answers] + [(t, 3, t, None) for t in due]
-        events += [(e[2], 0, e[1], e[2]) for i, e in enumerate(sent) if i != self.lost]
-        out, held, quiet = [], None, -1  # no renewal up to `quiet`
-        while events:
-            event = min(events, key=lambda e: e[:2])
-            events.remove(event)
-            now, kind, new, place = event
-            if kind == 3 and self.periodic_waits and now <= quiet:
-                events.append((quiet + 1, 3, new, None))
-            elif kind >= 2:
-                rng = random.Random(f"{seed} {kind} {new}")  # the same for each way to renew
-                at = now + rng.randint(0, self.host.delay // 4)
-                unsent = {e[2] for e in sent if e[0] <= at < e[2]}
-                if self.one_for_both and len(unsent) == 1:
-                    self.reported |= unsent
-                # It overtakes nothing that the device sends later.
-                later = [e[2] for e in sent if e[0] > at] + [end + self.host.delay]
-                arrived = at + rng.randint(0, self.host.delay // 4)
-                if not self.overtakes:
-                    arrived = max(arrived, *unsent, 0)
-                arrived = min(arrived, *later)
-                out.append((arrived, at, self.notification(at, value(at), arrived)))
-                events.append((arrived, 0, value(at), None))
-            elif kind == 1:
-                if held is not None and new.value != held and self.renews:
-                    quiet = self.host.renews_at(new) - 1
-                    events.append((quiet + 1, 2, now, None))
-                held = new.value
-            elif place not in self.reported:
-                held = new
+        due = list(range(begin, end, self.every or 1))
+        told = {e[2]: change(e[2], e[1]) for i, e in enumerate(sent) if i != self.lost}
+        out, notices, renewed = [], [], -1  # each answer up to `renewed` has had its renewal
+        while True:
+            known = [*answers, *notices, *(m for t, m in told.items() if t not in self.reported)]
+            plans = []  # (when it goes out, the kind, when it was planned)
+            if self.renews:
+                differ = [m.arrived for m in self.host.that_differ(known) if m.arrived > renewed]
+                plans += [(self.host.renewal_goes_out(t, known), 2, t) for t in differ[:1]]
+            for t in due[:1]:
+                plans.append((self.host.renewal_goes_out(t, known) if self.periodic_waits else t, 3, t))
+            if not plans:
+                break
+            now, kind, planned = min(plans)
+            if kind == 2:
+                renewed = now
+            else:
+                due.pop(0)
+            rng = random.Random(f"{seed} {kind} {planned}")  # the same for each way to renew
+            at = now + rng.randint(0, self.host.delay // 4)
+            unsent = {e[2] for e in sent if e[0] <= at < e[2]}
+            if self.one_for_both and len(unsent) == 1:
+                self.reported |= unsent
+            # It overtakes nothing that the device sends later.
+            later = [e[2] for e in sent if e[0] > at] + [end + self.host.delay]
+            arrived = at + rng.randint(0, self.host.delay // 4)
+            if not self.overtakes:
+                arrived = max(arrived, *unsent, 0)
+            arrived = min(arrived, *later)
+            out.append((arrived, at, self.notification(at, value(at), arrived)))
+            notices.append(change(arrived, value(at)))
         self.swallowed = len(self.reported)
         return [m for _, _, m in sorted(out, key=lambda e: e[:2])]
 

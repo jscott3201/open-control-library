@@ -152,7 +152,7 @@ texts:
             Where the notification of a stop is lost and another one with the same value comes
             within the delivery delay after the answer, the host does not see that a change was
             lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
-        - mode: >-
+        - mode: &overtaken >-
             An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
             and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
             then alarm. With a longer set time the 4 can go as a dropout, so the count of changes
@@ -174,14 +174,16 @@ texts:
             follow.
         - &clock_behind >-
             Where the clock of the notifications runs behind that of the answers, or the time of a
-            notification is cut or rounded down, the readings can come into a wrong order, and a
-            sound {thing} can alarm, whatever difference the site confirms.
+            notification is cut or rounded down, also by rounding to the nearest step, the readings
+            can come into a wrong order, and a sound {thing} can alarm, whatever difference the site
+            confirms.
         - &answer_late >-
             An answer whose time is later than the moment at which the device read the value, also
             by rounding up, can make a sound {thing} alarm and can hide a real change.
         - cleaned: &coarse_times >-
-            Times cut to steps can lengthen a dropout by up to one step, and a sound {thing} can
-            alarm where it is then longer than the set time. No difference covers either.
+            Where only the times of answers are cut to steps, a dropout can seem longer, and a real
+            change shorter, by up to one step. A sound {thing} can then alarm, and a real change can
+            stay hidden. No difference covers either.
         - raw: &late_only >-
             No difference covers this.
         - flag: &hidden_flag >-
@@ -240,20 +242,20 @@ texts:
             accepted {state} to the first reading that shows it again, and a dropout is taken out
             only when that span is at most the set time: a return after exactly the set time is in
             time. The times are those of the readings, not of the frames. A state that lasts longer
-            than the set time is never taken out. Two dropouts with no reading of the accepted
-            {state} between them count as one span. With polled readings, removal is certain only
-            when the length of the dropout plus twice the longest gap between readings is at most
-            the set time. Where every gap between polled readings is longer than half the set time,
-            nothing is taken out, and an alarm there can come from a flickering signal. Between the
-            two, it depends on where the readings fall: some dropouts go, some stay, and at one site
-            it can be all or none. Where a value counts as read until the next notification, the
-            span runs from the notification that left the accepted {state} to the one that returned
-            to it. With exact change times a dropout of at most the set time then always goes. After
-            a lost change the span still runs from the last moment at which the accepted {state}
-            counts as read. Where the notification that left the accepted {state} was lost, that is
-            the last confirmed reading that showed it. Where only the notification of the return was
-            lost, that is the notification that left the accepted {state}. A plain debounce is not
-            this cleaning rule: it can take out a real state.
+            than the set time is never taken out, apart from the limits above. Two dropouts with no
+            reading of the accepted {state} between them count as one span. With polled readings,
+            removal is certain only when the length of the dropout plus twice the longest gap
+            between readings is at most the set time. Where every gap between polled readings is
+            longer than half the set time, nothing is taken out, and an alarm there can come from a
+            flickering signal. Between the two, it depends on where the readings fall: some dropouts
+            go, some stay, and at one site it can be all or none. Where a value counts as read until
+            the next notification, the span runs from the notification that left the accepted
+            {state} to the one that returned to it. With exact change times a dropout of at most the
+            set time then always goes. After a lost change the span still runs from the last moment
+            at which the accepted {state} counts as read. Where the notification that left the
+            accepted {state} was lost, that is the last confirmed reading that showed it. Where only
+            the notification of the return was lost, that is the notification that left the accepted
+            {state}. A plain debounce is not this cleaning rule: it can take out a real state.
         - raw: >-
             A live host gives the rule each reading
         - cleaned: >-
@@ -472,12 +474,7 @@ texts:
             Where the notification of a stop is lost and another one with the same value comes
             within the delivery delay after the answer, the host does not see that a change was
             lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
-        - mode: >-
-            An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
-            and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
-            then alarm. With a longer set time the 4 can go as a dropout, so the count of changes
-            can be low. Where more changes follow within the set time, it can also be high, and a
-            sound {thing} can then alarm.
+        - mode: *overtaken
       - - >-
             **When the host renews the subscription.**
         - *renewal
@@ -555,9 +552,9 @@ texts:
             becomes the accepted state, and the cleaning rule goes on from that reading. While off
             is accepted, the first reading that shows on stands at once.
         - cleaned: >-
-            A state that lasts longer than the set time always stays. In replay with a set time of
-            30 s, no {off_state} of 31, 35, 45 or 60 s was taken out, with readings from 5 s to 60
-            s apart.
+            A state that lasts longer than the set time always stays, apart from the limits above.
+            In replay with a set time of 30 s, no {off_state} of 31, 35, 45 or 60 s was taken out,
+            with readings from 5 s to 60 s apart.
       - - cleaned: >-
             - **When a dropout is sure to go.** With polled readings its length plus twice the
             longest gap between readings must be at most the set time. With a set time of 30 s, a
