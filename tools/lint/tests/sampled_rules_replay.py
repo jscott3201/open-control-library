@@ -311,9 +311,10 @@ SAID = said(
             "receives only on a change.": True,
             None: False,
         },
-        "together": {
-            "comes when every input has been read again, with the time of the last of these readings.": True,
-            None: False,
+        "together": {"comes when every input has been read again,": True, None: False},
+        "carries": {
+            "with the last reading of every input and the time of the last of these readings.": "the last",
+            "with the first reading of every input and the time of the last of these readings.": "the first",
         },
         "holds_all": {"still carries the last settled values of all inputs": True, None: False},
         "hides": {"the verdict stays NO_EVAL until that frame.": True, None: False},
@@ -336,8 +337,8 @@ SAID = said(
             "shows at the first frame after it.": False,
         },
         "clock_first": {
-            "This goes before the clock condition.": False,
-            "This goes after the clock condition.": True,
+            "All of this goes before the clock condition.": False,
+            "All of this goes after the clock condition.": True,
         },
         "command": {
             "stamped at the command belongs to it": True,
@@ -360,7 +361,14 @@ GOES_OUT = said(
             "included": "from the reference",
             "has stood for a window, the time in the stop included": "from the last move",
         },
-        "late": {"one that falls due in that time, or whose flat window ends in it, can fail": True},
+        # The late alarms that can fail to show, by what ends in the stop or goes on over it.
+        "late": {
+            "one that has not shown yet can fail to show": ("falls due", "the window ends", "the delay"),
+            "one that falls due in that time, or whose flat window ends in it, can fail to show": (
+                "falls due",
+                "the window ends",
+            ),
+        },
         "instant": {"on a sample instant before the first frame for a reading": True, None: False},
         "within": {"if the new reading still lies within that tolerance": True, None: False},
         "on_instant": {"the frame falls on a sample instant.": True, None: False},
@@ -368,10 +376,12 @@ GOES_OUT = said(
             "has moved away from the reference by its tolerance or more.": "from the reference",
             "has moved by its tolerance or more.": "from the held value",
         },
-        "finding": {
-            "the finding of an alarm that stood stays 'not judged since'.": "not judged since",
-            "the finding of an alarm that stood is cleared.": "cleared",
+        "delays": {"If the fault lasts, the alarm comes back, or shows, about one alarm delay after": 1},
+        "whose": {
+            "finding of an alarm that the host showed before the stop": "shown",
+            "finding of an alarm that stood": "risen",
         },
+        "finding": {"stays 'not judged since'.": "not judged since", "is cleared.": "cleared"},
     },
 )
 
@@ -464,11 +474,15 @@ class StopHost:
             # Outside a stop, the last reading of every input, also one from the stop.
             source = "all" if does["used"] and not self.within(t, stops) else source
             rows.append(by_time[source][i])
+            if does["carries"] == "the first" and t in (read for *_, read in waits):
+                [until] = [until for _, until, read in waits if read == t]
+                since = [bisect_left(r, until, key=lambda reading: reading[0]) for r in settled]
+                rows[-1] = tuple(r[k][1] for r, k in zip(settled, since, strict=True))
         frames = Frames(zip(times, rows, strict=True))
         frames.hidden = [(begin, read if does["hides"] else until) for begin, until, read in waits]
         frames.hidden = frames.hidden if does["together"] else stops
         right = does["together"] and does["holds_all"] and does["goes_on"]
-        right = right and does["stands_until"] == "its reading"
+        right = right and does["stands_until"] == "its reading" and does["carries"] == "the last"
         if right and not (does["used"] or does["each_reading"]):
             assert frames == self.again(settled, waits, end)
         return frames
@@ -894,38 +908,82 @@ class Stops(unittest.TestCase):
                     self.assertEqual(self.shown(rule, frames), out if goes else [whole])
 
     def test_a_late_alarm_while_the_other_input_is_even(self):
-        """The alarm falls due in the stop, or the flat window ends in it. The other input was even for a
-        window when both are read again. With a new reading within the tolerance no alarm shows, however
-        long the input stays there: only a day after it has moved, ten hours after the stop. A reading
-        exactly at the tolerance has moved. With an input that varies the alarm shows as on CHW-0003."""
+        """The alarm falls due in the stop, or the flat window ends in it, or the window ends before it and
+        the delay after it. The other input was even for a window when both are read again. With a new
+        reading within the tolerance no alarm shows, however long the input stays there: only a day after
+        it has moved, ten hours after the stop. A reading exactly at the tolerance has moved. With an
+        input that varies the alarm shows as on CHW-0003. Until it shows there is no finding."""
         cases = {  # the fault begins, the stop, the other input is even from here on
             self.WINDOW: {
                 "falls due": (800005, (1490000, 1545600), 915600),
                 "the window ends": (920405, (1495600, 1545600), 920400),
+                "the delay": (-math.inf, (640000, 680000), 60000),
             },
             self.OTHER_WINDOW: {
                 "falls due": (255005, (600000, 680000), 390600),
                 "the window ends": (402005, (631600, 681600), 402000),
+                "the delay": (-math.inf, (300000, 330000), 60000),
             },
         }
         for rule in self.judged():
             for case, (since, stop, even) in cases[rule.step].items():
                 read, moves = stop[1] + 5, stop[1] // 600 * 600 + 36000
-                waits = 0 if case == "falls due" else DAY
+                on_time = {"falls due": read, "the window ends": read + DAY}
+                on_time = on_time.get(case, rule.step + DAY + 5)
+                back = moves + 5 + GOES_OUT["delays"] * DAY
                 for share in (None, 0, 0.5, -0.5, 0.99, -0.99, 1, -1, 2, -2):
-                    fails = share is not None and abs(share) < 1
+                    fails = share is not None and abs(share) < 1 and case in GOES_OUT["late"]
                     points = [(even, 0), (stop[1], share), (moves, 2), (moves + 7200, None)]
                     live = self.follows(rule, points if share is not None else [], since)
                     with self.subTest(rule.fid, case=case, share=share):
                         end = moves + 2 * DAY
                         frames = self.frames(rule, live, [stop], end, at=(5, 5))
-                        first = (moves + 5 if fails else read) + (DAY if fails else waits)
+                        first = back if fails else on_time
                         self.assertEqual([a for a, _ in self.shown(rule, frames)], [first])
+                        before = [f for f in self.verdicts(rule, frames) if f[0] < first]
+                        self.assertEqual(self.finding(rule, before), "none")
                         self.assertEqual(dict(rule.run(frames))[read] == "NO_EVAL", fails)
                         if share == 0:  # and it never moves
                             live = self.follows(rule, [(even, 0)], since)
                             frames = self.frames(rule, live, [stop], end + 2 * DAY, at=(5, 5))
                             self.assertEqual(self.shown(rule, frames), [])
+
+    def test_an_alarm_that_rises_while_the_verdict_is_hidden(self):
+        """It is there on a sample instant in the stop and gone at the first frame for a reading, because the
+        other input is even. The host never showed it, so there is no finding."""
+        cases = {self.WINDOW: (680000, 1300000, 640000), self.OTHER_WINDOW: (340000, 600000, 300000)}
+        for rule in self.judged():
+            begin, until, even = cases[rule.step]
+            with self.subTest(rule.fid):
+                live = self.follows(rule, [(even, 0)])
+                frames = self.frames(rule, live, [(begin, until)], until + DAY, at=(5, 5))
+                verdicts = {"risen": rule.run(frames), "shown": self.verdicts(rule, frames)}
+                self.assertEqual(alarms(verdicts["risen"]), [2 * rule.step])
+                self.assertEqual(self.finding(rule, verdicts[GOES_OUT["whose"]]), "none")
+
+    def test_the_first_frame_carries_the_last_reading_of_each_input(self):
+        """The other input was even for a window. It is read when the plant has settled and once more ten
+        minutes later, and the setpoint answers after half an hour. Only the last of the two readings
+        counts. A host that takes the first one loses an alarm that stands, or keeps one that goes out."""
+        cases = {
+            self.WINDOW: ((1495600, 1710000), 1100000),
+            self.OTHER_WINDOW: ((600000, 690000), 420000),
+        }
+        for rule in self.judged():
+            stop, even = cases[rule.step]
+            read, end, due = stop[1] + 1800, stop[1] + 3 * DAY, rule.step + DAY
+            whole = [(due, end)]
+            out = [(due, stop[0] - 400 if rule.step == self.WINDOW else stop[0] - 600)]
+            back = [*out, (read + 600 + DAY, end)]
+            for first, last, card, other in ((0.5, 2, whole, back), (2, 0.5, out, whole)):
+                live = self.follows(rule, [(even, 0), (stop[1], first), (stop[1] + 600, last)])
+                args = {"at": (None, 0), "again": (1800, 0)}
+                for wrong, expected in (({}, card), ({"carries": "the first"}, other)):
+                    with self.subTest(rule.fid, first=first, last=last, **wrong):
+                        frames = self.frames(rule, live, [stop], end, **args, **wrong)
+                        carried = live(stop[1] if wrong else read)
+                        self.assertEqual((frames.hidden[0][1], dict(frames)[read]), (read, carried))
+                        self.assertEqual(self.shown(rule, frames), expected)
 
     def test_a_first_frame_on_a_sample_instant(self):
         """The other input was even for a window. Both are read on the instant itself, or one second before
@@ -948,7 +1006,8 @@ class Stops(unittest.TestCase):
                     frames = self.frames(rule, live, [stop], end, at=(5, 5))
                     self.assertEqual(frames.hidden[0][1], instant - early)
                     [(_, last), *later] = self.shown(rule, frames)
-                    self.assertEqual([a for a, _ in later], [moves + 5 + DAY] if out else [])
+                    back = moves + 5 + GOES_OUT["delays"] * DAY
+                    self.assertEqual([a for a, _ in later], [back] if out else [])
                     self.assertEqual(last < stop[0], out)
 
     def test_the_time_that_counts_is_the_one_within_the_tolerance(self):
@@ -1021,26 +1080,36 @@ class Stops(unittest.TestCase):
         return alarms, ways
 
     def test_the_sentences_on_an_alarm_against_the_engine(self):
-        """240 random stops with a fixed seed. The alarm stands, or it falls due in the stop, or the flat
-        window ends in it. The other input varies, or it is even from about a window before the stop on,
+        """288 random stops with a fixed seed. The alarm stands, or it falls due in the stop, or the flat
+        window ends in it, or the window ends before it and the delay after it. The other input varies, or it is even from about a window before the stop on,
         with another value before that. Its new reading is on either side of the tolerance or exactly at
         it, the readings come in each order, and the first frame for one can fall on an instant."""
         random, seen = Random(547), []
+        kinds = ("stands", "falls due", "the window ends", "the delay")
         for rule in self.judged():
             window, instant = rule.step, 2 * rule.step
-            for number in range(80):
+            for number in range(96):
                 begin = random.randrange(instant - 60000, instant + 60000)
                 until = begin + random.randrange(3600, window // 2)
                 again = random.choice([(5, 5), (305, 5), (5, 305), (5, 6)])
                 if number % 3 == 0:
                     begin = random.randrange(instant - 60000, instant - 3600)
                     until = instant - max(again)
-                stop, kind = (begin, until), ("stands", "falls due", "the window ends")[number // 3 % 3]
+                last = random.randrange(begin - window - 40000, begin - window + 60000) // 600 * 600
+                if number % 3 == 1:  # even for a window on an instant in the stop
+                    begin = random.randrange(instant - 60000, instant - 3600)
+                    until = instant + random.randrange(600, DAY // 4)
+                    last = random.randrange(begin - window - 40000, instant - window - 1200) // 600 * 600
+                kind = kinds[number // 3 % 4]
+                if kind == "the delay":  # shorter than a day, so that the delay can go on over it
+                    begin = max(begin, until - DAY + 7200)
                 late = random.randrange(begin, until) - window - DAY * (kind == "falls due")
+                if kind == "the delay":
+                    late = random.randrange(until + 600 - DAY, begin - 3000) - window
+                stop = (begin, until)
                 since = (late if kind != "stands" else window // 3) // 600 * 600 + 5
                 if abs(since - window) < 1200:  # its last move would be the reference
                     since += 2400
-                last = random.randrange(begin - window - 40000, begin - window + 60000) // 600 * 600
                 shares = (0, 0.6, -0.6, 1, -1, 1.4, -1.4)
                 first, new = random.choice(shares), random.choice(shares)
                 points = [(last - random.randrange(3600, window // 2), first), (last, 0), (until, new)]
@@ -1054,7 +1123,7 @@ class Stops(unittest.TestCase):
                     found = [t for t, v in self.verdicts(rule, frames) if v == "alarm"]
                     self.assertEqual(found, alarms)
                     seen += [(kind, way) for way in ways or {"none"}]
-        for kind in ("stands", "falls due", "the window ends"):
+        for kind in kinds:
             for way in ("instant", "within", "on_instant", "none"):
                 self.assertGreater(seen.count((kind, way)), 2, (kind, way))
 
@@ -1151,16 +1220,22 @@ class Stops(unittest.TestCase):
     def test_two_stops_against_one(self):
         """200 random pairs of stops with a fixed seed. If the second begins before every input was read
         again, the frames and the verdict are those of one stop from the first command to the time when
-        the plant has settled at last. If not, the two hosts are the same."""
+        the plant has settled at last. If not, the two hosts are the same. A third of the pairs is made so
+        that the hosts differ: one input is read between the stops, and an instant falls in the second."""
         random, joined, differ = Random(547), 0, 0
         for rule, window, value, away, other in self.rules():
-            for _ in range(50):
+            for number in range(50):
                 begin = random.randrange(2 * window - 60000, 2 * window)
                 settled = begin + random.randrange(600, 30000)
                 second = settled + random.randrange(1, 900)
                 until = second + random.randrange(600, 60000)
                 again = random.choice([(5, 5), (305, 5), (5, 305), (5, 6)])
                 at = random.choice([(5, 5), (5, 305), (305, 5)])
+                if number % 3 == 0:  # no other reading falls between the two of `again`
+                    settled = 2 * window - 600 * random.randrange(1, 20) + random.randrange(6, 290)
+                    begin, second = settled - 30000, settled + random.randrange(6, 306)
+                    until = max(second, 2 * window) + random.randrange(600, 60000)
+                    at, again = (5, 5), random.choice([(305, 5), (5, 305)])
 
                 def live(t, between=(settled, second), value=value, away=away, other=other):
                     return (away, 1.0) if between[0] <= t < between[1] else (value, other(t))
@@ -1178,7 +1253,8 @@ class Stops(unittest.TestCase):
                     differ += whole != other_host
                     one = self.frames(rule, live, [(begin, until)], end, at, 600, again)
                     self.assertEqual((whole, whole.hidden), (one, one.hidden))
-        self.assertGreater(min(joined, 200 - joined, differ), 10)
+        self.assertGreater(min(joined, 200 - joined), 10)
+        self.assertGreaterEqual(differ, 4 * 17)  # the third that is made for it
 
     def test_the_settled_value_on_an_instant_in_a_stop(self):
         """The setpoint goes to another value in the stop, and the stop falls on an instant. With the
