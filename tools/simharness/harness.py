@@ -1545,9 +1545,9 @@ def pump_points(output: Output, pump: str) -> dict:
         # per-pump run-status proxy. A 100 W cutoff is invalid here:
         # this variable-speed pump legitimately draws single-digit W.
         "Pump_On_Off_Status": [v > PMP_ON_W for v in watts],
-        # Native pump mass flow is a nonnegative branch magnitude. The
-        # density conversion supports PMP-0005 yFault FPR only, not its
-        # signed direction outputs or a reverse-flow TPR claim.
+        # Native pump mass flow is a nonnegative branch magnitude, so the
+        # replay of PMP-0005 is no evidence: not about false alarms, not
+        # about the signed direction and not about reverse flow.
         "Water_Flow_Sensor": [round(v * 1000.0 / WATER_DENSITY_KG_M3, ROUND) for v in mass_flow],
         "Active_Power_Sensor": [round(v / 1000.0, ROUND) for v in watts],
     }

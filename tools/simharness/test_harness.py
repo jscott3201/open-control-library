@@ -1848,10 +1848,11 @@ mkdir -p "$folder"
         ]:
             with self.subTest(case):
                 options = [b"--leave-out-loop=" + (name if isinstance(name, bytes) else name.encode()) for name in names]
+                # The time limit is that of Python: some `timeout` programs refuse a name that is not UTF-8.
                 ended = subprocess.run(
-                    ["bash", "-c", 'ulimit -v 4000000; exec timeout 120 "$@"', "bash", sys.executable, "-c", program,
+                    ["bash", "-c", 'ulimit -v 4000000; exec "$@"', "bash", sys.executable, "-c", program,
                      "run", "--mode", "plant", "--building", str(self.building), "--out", str(self.folder / "out"), *options],
-                    cwd=harness.REPO, capture_output=True)
+                    cwd=harness.REPO, capture_output=True, timeout=120)
                 self.assertEqual((ended.returncode, ended.stdout), (2, b""), ended.stderr[-600:])
                 self.assertRegex(ended.stderr, rb"^simharness: --leave-out-loop [ -~]{1,300}\n$")
                 self.assertIn(reason, ended.stderr)
