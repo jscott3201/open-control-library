@@ -1880,7 +1880,7 @@ def run_plant(b: dict, bdir: Path, out: Path, epw: Path, begin, end, reuse: bool
     all_pump_rules = without_excluded(eligible_rules(families=("pmp",), mapped=PMP_MAPPED), skipped) \
         if of_family["hw"] else {}
     for (kind, name), held in unread.items():
-        for rid in {**of_family[kind], **(chiller_rules if kind == "chw" else all_pump_rules)}:
+        for rid in {**of_family[kind], **(all_pump_rules if kind == "hw" else {})}:
             skipped.add(UNREAD, rid, f"not read, it holds {equipment_names(held)}, and {UNREAD_REASONS[kind]}",
                         f"the loop {shown(name)}")
     rules = {rid: rule for fam in ("chw", "hw") if of_kind[fam] for rid, rule in of_family[fam].items()

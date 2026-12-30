@@ -1769,7 +1769,8 @@ mkdir -p "$folder"
         # A program that imports the harness gets the error itself.
         ended = subprocess.run([sys.executable, "-c", "import tools.simharness.harness"], cwd=harness.REPO,
                                capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(self.folder)})
-        self.assertIn("SyntaxError", ended.stderr.splitlines()[-1])
+        self.assertRegex(ended.stderr, r"^Traceback[\s\S]*\nSyntaxError: ")
+        self.assertNotIn("simharness: cannot start", ended.stderr)
 
     def test_the_states_of_a_card_that_are_not_understood_are_an_error(self):
         card = self.folder / "card.md"
