@@ -1,6 +1,8 @@
 import copy
 import json
+import os
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -12,7 +14,7 @@ from tools.book import addresses
 FRAME = '<input id="menu"><div id="search"></div>'
 
 
-UNREADABLE = ("{", "[" * 100_000, '{"removed": ["\\ud800"]}', '{"removed": ' + "9" * 5_000 + "}")
+UNREADABLE = ('{"removed": [], "removed": []}', '{"pages": {"a.html": 1, "a.html": 2}}', "{", "[" * 100_000, '{"removed": ["\\ud800"]}', '{"removed": ' + "9" * 5_000 + "}")
 
 
 class SmallBook(unittest.TestCase):
@@ -36,7 +38,8 @@ class SmallBook(unittest.TestCase):
                    '<a href="rules/a.html#notes">N</a><a href="rules/b.html">B</a>')
         self.write("print.html", FRAME + (
             '<h1 id="start">Start</h1><h1 id="rule-a">A</h1><h2 id="notes">Notes</h2>'
-            '<h2 id="notes-1">Notes</h2><h2 id="δt--5-k-why">ΔT</h2><h1 id="rule-b">B</h1>'
+            '<h2 id="notes-1">Notes</h2><h2 id="δt--5-k-why">ΔT &gt; 5 K: why?</h2>'
+            '<h3 id="">?</h3><h3>none</h3><h1 id="rule-b">B</h1>'
             '<h2 id="notes-2">Notes</h2>'))
         self.write("rules/old.html", '<body>Now <a href="a.html">A</a>.</body>')
         self.write("404.html", FRAME + '<h1 id="not-found">Not found</h1>')
@@ -122,7 +125,7 @@ class RecordTests(SmallBook):
             "notes-2": "rules/b.html#notes"})
 
     def test_a_print_page_in_another_order_is_refused(self):
-        self.edit("print.html", '<h1 id="rule-b">B</h1>', '<h1 id="rule-c">B</h1>')
+        self.edit("print.html", '<h1 id="rule-b">B</h1>', '<h1 id="rule-b">C</h1>')
         with self.assertRaisesRegex(addresses.AddressError, "does not repeat the headings"):
             addresses.describe(self.book, self.source)
 
@@ -135,6 +138,94 @@ class RecordTests(SmallBook):
         (self.book / "link.html").symlink_to(self.root / "outside.html")
         with self.assertRaisesRegex(addresses.AddressError, "link.html is a symbolic link"):
             addresses.read_book(self.book)
+
+    def test_a_file_that_cannot_be_read_as_a_page_is_named(self):
+        page = self.book / "rules/bad.html"
+        page.write_bytes(b"<p>caf\xe9</p>")
+        with self.assertRaisesRegex(addresses.AddressError, "rules/bad.html is not UTF-8"):
+            addresses.read_book(self.book)
+        page.unlink()
+        for name in ("rules/bad.html", "rules/bad.json"):
+            os.mkfifo(self.book / name)     # Reading it would wait for a writer for ever.
+            with self.subTest(name=name), self.assertRaisesRegex(
+                    addresses.AddressError, f"{name} is not a regular file"):
+                addresses.read_book(self.book)
+            (self.book / name).unlink()
+
+    def test_a_definition_list_is_refused_because_its_terms_take_the_names_of_headings(self):
+        self.edit("rules/a.html", '<h2 id="notes">', '<dl><dt id="notes">Notes</dt><dd>x</dd></dl><h2 id="notes">')
+        with self.assertRaisesRegex(addresses.AddressError, "rules/a.html has a definition list, with the term #notes"):
+            addresses.read_book(self.book)
+
+    def test_a_heading_whose_name_an_old_link_has_is_found_by_the_link_before_it(self):
+        """The heading Notes gets a new text and keeps its link, so the next Notes cannot have that name."""
+        self.edit("rules/a.html", '<h2 id="notes">Notes</h2><h2 id="notes-1">Notes</h2>',
+                  '<a id="notes"></a><h2 id="remarks">Remarks</h2><a id="notes-1"></a><h2 id="notes">Notes</h2>')
+        self.edit("print.html", '<h2 id="notes">Notes</h2><h2 id="notes-1">Notes</h2>',
+                  '<a id="notes"></a><h2 id="remarks">Remarks</h2><a id="notes-1"></a><h2 id="notes-2">Notes</h2>')
+        self.edit("print.html", '<h1 id="rule-b">B</h1><h2 id="notes-2">',
+                  '<h1 id="rule-b">B</h1><h2 id="notes-3">')
+        self.assertEqual(self.lost(), [])
+        self.record_again("v1.3.0")
+        page, printed = (self.recorded["pages"][name] for name in ("rules/a.html", "print.html"))
+        self.assertEqual(page["headings"]["notes-1"], [2, "Notes"])
+        self.assertEqual(page["other"], ["notes", "old-name"])
+        self.assertEqual(printed["headings"]["notes-2"], "rules/a.html#notes-1")
+        self.assertEqual(printed["headings"]["notes-3"], "rules/b.html#notes")
+        self.assertEqual(self.lost(), [])
+        # Without its old link the name goes over to the other heading, which is no removal.
+        self.edit("rules/a.html", '<a id="notes"></a>', "")
+        self.assertEqual(self.lost(), ["name rules/a.html#notes was put there by hand, and is now the one that "
+                                       "mdBook gives to the heading 'Notes'"])
+        self.assertEqual(self.lost(self.printed("rules/a.html#remarks")), [])
+
+    def test_a_heading_without_any_name_stands_on_its_page(self):
+        for page in ("rules/b.html", "print.html"):
+            count = "-2" if page == "print.html" else ""
+            self.edit(page, f'<h2 id="notes{count}">Notes</h2>', '<a id="notes{0}"></a><h2 id="laws">Laws</h2>'
+                      '<h2 id="notes{0}">Notes</h2><h3 id="below">Below</h3>'.format(count))
+        self.record_again("v1.3.0")
+        self.assertEqual(self.recorded["pages"]["rules/b.html"], {
+            "frame": True, "headings": {"rule-b": [1, "B"], "laws": [2, "Laws"], "below": [3, "Below"]},
+            "other": ["notes"]})
+        self.assertEqual(self.lost(), [])
+        # On the page that prints all, it can have a name of its own.
+        self.edit("print.html", '<h2 id="notes-2">Notes</h2>', '<h2 id="notes-4">Notes</h2>')
+        self.record_again("v1.3.0")
+        self.assertEqual(self.recorded["pages"]["print.html"]["headings"]["notes-4"], "rules/b.html")
+        self.assertEqual(self.lost(), [])
+
+    def test_a_heading_with_a_number_in_its_text_does_not_disturb_the_print_page(self):
+        """`Step 1` on one page makes mdBook call the second `Step` of another one `step-1-1` there."""
+        steps = '<h2 id="step">Step</h2><h2 id="step-1{}">Step</h2>'
+        self.edit("rules/a.html", '<h2 id="notes">Notes</h2>', '<h2 id="step-1">Step 1</h2><h2 id="notes">Notes</h2>')
+        self.edit("print.html", '<h2 id="notes">Notes</h2>', '<h2 id="step-1">Step 1</h2><h2 id="notes">Notes</h2>')
+        self.edit("rules/b.html", '<h2 id="notes">', steps.format("") + '<h2 id="notes">')
+        self.edit("print.html", '<h2 id="notes-2">', steps.format("-1") + '<h2 id="notes-2">')
+        self.record_again("v1.3.0")
+        self.assertEqual(self.recorded["pages"]["print.html"]["headings"]["step-1-1"], "rules/b.html#step-1")
+
+    def test_what_the_released_book_never_had_is_left_out_and_named(self):
+        """The text stands in the tag, so no later build could make such a link good."""
+        links = ["", "faults/", "rules/a", "rules/a.html#none", "rules/a.html#menu", "rules/a.html#old-name",
+                 "rules/b.html#notes", "data.json#x", "//[x", "404.html", "toc.html#menu"]
+        texts = {"README.md": links, "other.md": ["none.html"]}
+        self.recorded["given"] = {"a/b": {"commit": "0" * 40, "texts": texts}}
+        self.assertEqual(addresses.leave_out(self.recorded), [
+            f"a/b: README.md gives {link!r}" for link in (
+                "faults/", "rules/a.html#none", "data.json#x", "//[x", "toc.html#menu")
+        ] + ["a/b: other.md gives 'none.html'"])
+        self.assertEqual(self.recorded["given"]["a/b"]["texts"], {"README.md": [
+            "", "rules/a", "rules/a.html#menu", "rules/a.html#old-name", "rules/b.html#notes", "404.html"]})
+        self.assertEqual(self.lost(), [])
+
+    def test_the_command_prints_what_it_leaves_out(self):
+        out, listed = StringIO(), self.root / "list.json"
+        with (mock.patch.object(addresses, "record", return_value=(self.recorded, ["a/b: README.md gives 'x'"])),
+              redirect_stdout(out)):
+            self.assertEqual(addresses.main(["record", "v1.2.3", "--output", str(listed)]), 0)
+        self.assertIn("left out: a/b: README.md gives 'x', which the book of v1.2.3 does not have\n", out.getvalue())
+        self.assertEqual(addresses.read_list(listed), self.recorded)
 
     def test_what_is_read_has_a_bound(self):
         with mock.patch.object(addresses, "MAX_FILES", 3), self.assertRaisesRegex(
@@ -191,6 +282,50 @@ class CheckoutTests(unittest.TestCase):
                     addresses.AddressError, "not a repository on GitHub"):
                 self.git("remote", "set-url", "origin", origin)
                 addresses.given_by(self.root, "HEAD")
+
+    def test_only_the_top_of_a_checkout_is_searched(self):
+        self.git("remote", "add", "origin", "https://github.com/a-b/c.d")
+        (self.root / "docs").mkdir()
+        with self.assertRaisesRegex(addresses.AddressError, "docs is a folder in a checkout. Give the top"):
+            addresses.given_by(self.root / "docs", "HEAD")
+        (self.root.parent / "link").symlink_to(self.root)
+        self.assertEqual(addresses.given_by(self.root.parent / "link", "HEAD")[0], "a-b/c.d")
+
+    def test_a_text_that_is_not_utf_8_is_named(self):
+        self.git("remote", "add", "origin", "https://github.com/a-b/c.d")
+        (self.root / "old.md").write_bytes(b"caf\xe9 " + addresses.BASE.encode())
+        self.git("add", "old.md")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "--quiet", "-m", "x")
+        with self.assertRaisesRegex(addresses.AddressError, "a-b/c.d: old.md links into the book and is not UTF-8"):
+            addresses.given_by(self.root, "HEAD")
+
+    def test_a_program_that_does_not_run_and_a_folder_that_is_not_there_are_one_line(self):
+        program = self.root / "mdbook"
+        program.write_text("x")
+        with self.assertRaisesRegex(addresses.AddressError, "cannot run .*mdbook: Permission denied"):
+            addresses.run([str(program), "--version"], self.root)
+        said = StringIO()
+        with redirect_stderr(said):
+            self.assertEqual(addresses.main(["record", "v0.4.1", "--output", str(self.root / "no/list.json")]), 1)
+        self.assertRegex(said.getvalue(), r"\AFAIL: --output: there is no folder .*/no\n\Z")
+
+    def test_a_tag_without_a_book_and_an_mdbook_that_says_nothing_are_one_line(self):
+        self.git("remote", "add", "origin", "https://github.com/a-b/c.d")
+        self.git("tag", "v0.1.0")
+        silent = self.root / "mdbook"
+        silent.write_text("#!/bin/sh\n")
+        silent.chmod(0o755)
+        with mock.patch.object(addresses, "REPO", self.root):
+            with self.assertRaisesRegex(addresses.AddressError, r"\Av0.1.0 has no book that this command can build\Z"):
+                addresses.record("v0.1.0", [], silent)
+            (self.root / "tools/book").mkdir(parents=True)
+            (self.root / "tools/book/mdbook-version").write_text("v0.5.4\n")
+            (self.root / "tools/book/generate.py").write_text("")
+            self.git("add", "tools")
+            self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "--quiet", "-m", "x")
+            self.git("tag", "v0.2.0")
+            with self.assertRaisesRegex(addresses.AddressError, "built with mdBook v0.5.4, and another program is here"):
+                addresses.record("v0.2.0", [], silent)
 
     def test_a_repository_of_the_list_before_has_to_be_given_again_and_once(self):
         givers = [("a/library", {"n": 1}), ("a/docs", {"n": 2})]
@@ -298,6 +433,14 @@ class CheckTests(SmallBook):
                       out.getvalue())
         self.assertIn("holds no built book", err.getvalue())
 
+    def test_a_book_that_could_not_be_recorded_fails_before_its_release(self):
+        listed, said = self.root / "list.json", StringIO()
+        listed.write_text(addresses.as_text(self.recorded), encoding="utf-8")
+        self.edit("print.html", '<h1 id="rule-b">B</h1>', '<h1 id="rule-b">B</h1><h2 id="new">New</h2>')
+        with mock.patch.object(addresses, "LIST", listed), redirect_stdout(StringIO()), redirect_stderr(said):
+            self.assertEqual(addresses.main(["check", str(self.book)]), 1)
+        self.assertIn("FAIL: print.html does not repeat the headings of the chapters", said.getvalue())
+
     def test_a_link_from_outside_that_the_list_does_not_have_is_no_removal(self):
         self.recorded["given"] = {"a/b": {"commit": "0" * 40, "texts": {"README.md": ["none.html"]}}}
         self.assertEqual(addresses.to_record(addresses.missing(self.recorded, self.book)), [])
@@ -373,6 +516,34 @@ class RemovalTests(SmallBook):
         self.record_again("v1.2.3")
         self.assertEqual(self.lost(old), [])
 
+    def test_the_successor_of_a_retired_rule_can_be_retired_in_a_later_release(self):
+        self.write("rules/c.html", FRAME + '<h1 id="rule-c">C</h1>')
+        self.write("toc.html", '<a href="index.html">Start</a><a href="rules/a.html">A</a>'
+                   '<a href="rules/b.html">B</a><a href="rules/c.html">C</a>')
+        self.edit("print.html", '<h2 id="notes-2">Notes</h2>', '<h2 id="notes-2">Notes</h2><h1 id="rule-c">C</h1>')
+        self.record_again("v1.2.3")
+        printed = '<h1 id="start">Start</h1>{}<h1 id="rule-c">C</h1>'
+        # A goes to B, and that is released.
+        self.write("rules/a.html", '<body>Retired. Now <a href="b.html">B</a>.</body>')
+        self.write("toc.html", '<a href="index.html">Start</a><a href="rules/b.html">B</a><a href="rules/c.html">C</a>')
+        self.write("print.html", FRAME + printed.format('<h1 id="rule-b">B</h1><h2 id="notes">Notes</h2>'))
+        first = self.printed("rules/a.html")
+        self.assertEqual(self.lost(first), [])
+        self.record_again("v1.3.0")
+        # B goes to C, and A has to follow it.
+        for old in ("a", "b"):
+            self.write(f"rules/{old}.html", '<body>Retired. Now <a href="c.html">C</a>.</body>')
+        self.write("rules/old.html", 'Now <a href="a.html">A</a>.')
+        self.write("toc.html", '<a href="index.html">Start</a><a href="rules/c.html">C</a>')
+        self.write("print.html", FRAME + printed.format(""))
+        second = self.printed("rules/c.html")
+        self.assertEqual((second["last_in"], second["gone"]), ("v1.3.0", ["rules/a.html", "rules/b.html"]))
+        path = self.root / "removed.json"
+        path.write_text(json.dumps({"removed": [first, second]}))
+        self.assertEqual(self.lost(*addresses.read_removed(path)[0]), [])
+        self.record_again("v1.4.0")
+        self.assertEqual(self.lost(*addresses.read_removed(path)[0]), [])
+
     def test_a_removal_that_the_recorded_release_did_not_have_yet_needs_its_last_in(self):
         self.retire()
         self.refused("data.json was still in the book of v1.2.3. Write that release",
@@ -427,8 +598,7 @@ class RemovalTests(SmallBook):
             ({"removed": [{**good, "gone": "a.html"}]}, "gone is a list"),
             ({"removed": [{**good, "last_in": "0.4.1"}]}, "last_in is"),
             ({"removed": [{**good, "readers_go_to": ""}]}, "readers_go_to is"),
-            ({"removed": [good, good]}, "entry 2: a.html stands twice"),
-            ({"removed": [good, {**good, "last_in": "v1.3.0"}]}, "entry 2: a.html stands twice"),
+            ({"removed": [good, good]}, "entry 2: a.html stands twice for v1.2.3"),
             ({"removed": [{**good, "gone": ["a.html#b", "a.html#b"]}]}, "a.html#b stands twice"),
             ({"removed": [{**good, "last_in": "v1.0." + "9" * 5_000}]}, "last_in is"),
             ({"removed": [], "frame_gone": "menu"}, "has to be"),
@@ -444,10 +614,11 @@ class RemovalTests(SmallBook):
                 addresses.read_removed(path)
         path.write_text(json.dumps({"removed": [good], "frame_gone": ["menu"]}))
         self.assertEqual(addresses.read_removed(path), ([good], ["menu"]))
-        # The name of a heading can come back and go again, and then each release has its entry.
-        heading = {**good, "gone": ["a.html#b"]}
-        path.write_text(json.dumps({"removed": [heading, {**heading, "last_in": "v1.3.0"}]}))
-        self.assertEqual(len(addresses.read_removed(path)[0]), 2)
+        # A page can lead to another successor later, and a name can come back and go again.
+        for one in ("a.html", "a.html#b"):
+            first = {**good, "gone": [one]}
+            path.write_text(json.dumps({"removed": [first, {**first, "last_in": "v1.3.0"}]}))
+            self.assertEqual(len(addresses.read_removed(path)[0]), 2)
         self.assertIsInstance(addresses.read_removed(addresses.REMOVED)[0], list)
 
 
@@ -572,6 +743,47 @@ class RepeatedHeadingTests(unittest.TestCase):
         new = ('<h1 id="t">T</h1><h2 id="a">A</h2><h3 id="notes">Notes</h3><h2 id="b">B</h2>'
                '<h3 id="notes-1">Notes</h3>')
         self.assertEqual(len(self.moved(new, old)), 1)
+
+    UNIQUE = ('<h1 id="t">T</h1><h2 id="graph">Graph</h2><h3 id="stance">Stance</h3><h4 id="why">Why</h4>'
+              '<h2 id="card">Card</h2><h2 id="last">Last</h2>')
+
+    def test_a_name_that_stands_once_has_to_stay_below_its_heading(self):
+        new = self.UNIQUE.replace('<h3 id="stance">Stance</h3><h4 id="why">Why</h4>', "")
+        new = new.replace('<h2 id="last">', '<h3 id="stance">Stance</h3><h4 id="why">Why</h4><h2 id="last">')
+        both = ["heading link p.html#stance led to 'Stance' below 'Graph', and leads to 'Stance' below 'Card' now",
+                "heading link p.html#why led to 'Why' below 'Stance', and leads to 'Why' below 'Stance' now, "
+                "which may be another one"]
+        self.assertEqual(self.moved(new, self.UNIQUE), both)
+        # The section did move: its entry sends its readers to its own name, and what stands in it went along.
+        self.assertEqual(self.moved(new, self.UNIQUE, stance="stance"), both[:1])
+        self.assertEqual(self.moved(new, self.UNIQUE, stance="graph"), both)
+        # The section above is gone too.
+        self.assertEqual(self.moved(new.replace('<h2 id="graph">Graph</h2>', ""), self.UNIQUE), both)
+        self.assertEqual(self.moved(new.replace('<h2 id="graph">Graph</h2>', ""), self.UNIQUE, graph="last"), both)
+
+    def test_the_title_of_a_page_can_change_without_a_word_about_its_sections(self):
+        self.assertEqual(self.moved(self.UNIQUE.replace('<h1 id="t">T</h1>', '<h1 id="u">U</h1>'), self.UNIQUE), [])
+        # Two headings of the first level are two sections, and the first of them is no title.
+        old = self.UNIQUE + '<h1 id="more">More</h1>'
+        self.assertEqual(len(self.moved(old.replace('<h1 id="t">T</h1>', '<h1 id="u">U</h1>'), old)), 5)
+
+    def test_a_number_in_a_text_is_not_the_number_of_mdbook(self):
+        old = '<h1 id="t">T</h1><h2 id="step">Step</h2><h2 id="step-1">Step 1</h2>'
+        new = ('<h1 id="t">T</h1><h2 id="step">Step</h2><h2 id="other">Other</h2><h3 id="step-1">Step</h3>'
+               '<h2 id="step-1-1">Step 1</h2>')
+        self.assertEqual(self.moved(new, old), [
+            "heading link p.html#step-1 led to 'Step 1' below 'T', and leads to 'Step' below 'Other' now"])
+        self.assertEqual(self.moved(old, old), [])
+
+    def test_a_name_that_a_person_gave_to_a_heading_can_go_to_another_text(self):
+        old = self.UNIQUE.replace('<h2 id="card">Card</h2>', '<h2 id="c-1">Card</h2>')
+        self.assertEqual(self.moved(old.replace(">Card<", ">Cards<"), old), [])
+
+    def test_many_headings_of_one_text_are_compared_in_one_pass(self):
+        page = '<h1 id="t">T</h1><h2 id="n">N</h2>' + "".join(f'<h2 id="n-{i}">N</h2>' for i in range(1, 20_000))
+        start = time.process_time()
+        self.assertEqual(self.moved(page, page), [])
+        self.assertLess(time.process_time() - start, 20)
 
     def test_two_below_one_heading_keep_their_number(self):
         old = '<h1 id="t">T</h1><h2 id="n">N</h2><h2 id="n-1">N</h2>'

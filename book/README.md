@@ -43,13 +43,20 @@ python3 tools/book/addresses.py check
 
 - **A page or a file** keeps its name.
 - **A heading with a new text** keeps its old link when `<a id="old-name"></a>` stands
-  before it.
-- **Two headings with one text** on a page get a number from mdBook, in their order: a
-  new `### Rules` before two others takes `#rules` and moves both. Such a link has to
-  lead to its text below the same heading as before. Give the new heading another text.
+  before it. When a later heading has the old text, its own link is taken then. Put an
+  `<a id="…"></a>` before that one too, with the link that it had.
+- **Every heading link** has to lead to the same words below the same heading as before.
+  mdBook numbers the headings of one text on a page in their order: a new `### Rules`
+  before two others takes `#rules` and moves both. Give the new heading another text. A
+  link that a person put there, with `<a id="…"></a>` or `{#…}`, is not compared.
+- **A definition list** is refused. mdBook gives its terms a name too, and a term takes the
+  name of a heading below it. Write a table or a list.
 - **On `print.html`** mdBook numbers a name that it had before, so `#test-vectors-47`
   moves to another rule with each new heading. The list says which heading of which
   page such a name led to, and the check looks for that one.
+
+The check cannot see that one section took the place of another with the same heading text
+below the same heading.
 
 ### When an address goes on purpose
 
@@ -73,8 +80,9 @@ can use it:
 - **`last_in`** is the release of the list, the last one that had the addresses.
 - **`gone`** has pages, files, and names on a page as `page.html#name`: a heading, an
   `<a id="name"></a>` or a footnote. A page stands for its names too, and only a page that is
-  gone or only forwards now can stand there. What `print.html` loses with them needs no
-  entry.
+  gone or only forwards now can stand there. A heading that `print.html` loses with them
+  needs no entry. A footnote has a name of its own there, such as
+  `print.html#footnote-1-1`, and that one belongs in `gone` too.
 - **`readers_go_to`** is one address that is in the book: the page that forwards, the
   successor, or another heading.
 
@@ -83,9 +91,19 @@ entry for an address that is not gone. A removed section can hand its names on: 
 first of two `### Rules`, `#rules` leads to the second one. The check prints such a name
 too, and it belongs in `gone`.
 
+**A section that moves below another heading** needs an entry too, because the check cannot
+know that it is the same one. Its readers go to its own address: `gone` has
+`schema.html#design-stance`, and `readers_go_to` is `schema.html#design-stance`. The headings
+in it may stand in the same entry.
+
 Entries stay after the next release, for the readers of the older one. A page or a file of
 such an entry cannot come back. A heading can, because mdBook gives a free name to the next
 heading with that text, so the check does not look for the headings of an older entry.
+
+**When a successor is retired in a later release,** the page of the first rule stays and
+forwards to the new successor (`SCHEMA.md`). The check prints an entry with both pages. Add
+it as it is and leave the older entry alone: a page can stand in one entry for each release.
+When the place that an older entry sends its readers to is gone, change that `readers_go_to`.
 
 **A removal that merges between a tag and the pull request that records it** has the release
 before as its `last_in`, and the book of the new release still had the address. The check
@@ -101,8 +119,11 @@ Record the list again after each release, from its tag. The release after it can
 before that: `release-pin.yml` compares the list with the last release tag. `record` needs
 no network, so fetch the tag first. It builds the book of the tag with the generator of that
 release, and `--texts` names a checkout of another project whose texts may link into the
-book. Each checkout needs its GitHub address as `origin`, and every project that the list
-has already has to be given again.
+book. Each path is the top of a checkout, which needs its GitHub address as `origin`, and
+every project that the list has already has to be given again. The generator needs PyYAML.
+
+`record` leaves out an address that a text gives and the book of the release does not have,
+and prints it as `left out: …`. Such a link leads nowhere: correct the text.
 
 `record` reads a checkout at its `HEAD`, whatever that is, and writes the commit into the
 list. Put the engine on its newest release tag and `open-control-docs` on the tip of `main`.
