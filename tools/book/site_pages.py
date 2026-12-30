@@ -743,6 +743,8 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
         # An address that stands alone takes these with it, and what they mean elsewhere is lost.
         if after in ("`", "[", "\\") or after == ">" and (before.startswith("\\") or not before.endswith("<")):
             mistakes.append((line, f"put a space between {found[0]} and what follows"))
+        if re.search(r"&#?\w+;", found[0]):
+            mistakes.append((line, f"write the character itself in {found[0]}, or a link with a text"))
     times = Counter(names_on(text))
     mistakes += [(line, f"the name #{name} is there twice") for line, name in tags.ids if times[name] > 1]
 

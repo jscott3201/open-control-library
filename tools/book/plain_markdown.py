@@ -196,7 +196,7 @@ def pieces(lines: list[tuple[int, str, bool]]):
                 yield start + place, cell[0]
         elif line.strip():
             piece.append((start, line))
-            if alone and heading_in(line):
+            if alone and (heading_in(line) or COMMENT_ALONE.fullmatch(line)):
                 yield start, line
                 piece = []
     if piece:
@@ -274,7 +274,7 @@ def read(text: str) -> Reading:
         lines.append((start, line, bool(marks or heading or inner.startswith(("|", "<!--")) or TAG_ALONE.fullmatch(inner))))
         row = inner.startswith("|")
         # Behind these, too, a line far from the start is code and not the rest of a paragraph.
-        after_blank = bool(row or heading or re.fullmatch(r"(?:[-_*] *){3,}", inner))
+        after_blank = bool(row or heading or not inner or re.fullmatch(r"(?:[-_*] *){3,}", inner))
     if opened:
         blocks.append((opened[0], opened[3], "\n".join(opened[4])))
         refused.append((opened[0], "this block of code has no end"))
@@ -318,9 +318,9 @@ def shown(text: str) -> str:
     gone = set()
     for link in links_in(hidden)[0]:
         gone |= {*range(link.start, link.text[0]), *range(link.text[1], link.end)}
-    for tag in re.finditer(r"<[^<>]*>", hidden):
-        address = re.match(r"<https?://", tag[0])
-        gone |= {tag.start(), tag.end() - 1} if address else {*range(*tag.span())}
+    for tag in re.finditer(r"(?<!\\)(?:\\\\)*(</?[A-Za-z][^<>]*>)", hidden):
+        address = re.match(r"<https?://", tag[1])
+        gone |= {tag.start(1), tag.end() - 1} if address else {*range(*tag.span(1))}
     # A mark is a letter unless two of them stand around words. Beside a letter, _ is always one.
     for mark, beside in (("*", r"(?!)"), ("_", r"\w")):
         waiting = []
@@ -333,7 +333,7 @@ def shown(text: str) -> str:
     result, place = [], 0
     for start, end in [*code, (len(text), len(text))]:
         plain = "".join(c for i, c in enumerate(text[place:start], place) if i not in gone)
-        result.append(unescape(re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", plain)))
+        result.append(re.sub(r"\\([!-/:-@\[-`{-~])|&#?\w+;", lambda found: found[1] or unescape(found[0]), plain))
         ticks = len(text[start:end]) - len(text[start:end].lstrip("`"))
         inside = text[start + ticks:end - ticks]
         if inside.strip(" ") and inside.startswith(" ") and inside.endswith(" "):

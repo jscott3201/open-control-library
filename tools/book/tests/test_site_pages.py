@@ -560,7 +560,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_a_heading_is_read_as_a_reader_sees_it(self):
         for line, seen in (("## A `b_c` *d* __e__ #", "A b_c d e"), ("## f_g_h \\*i\\*", "f_g_h *i*"),
-                           ("## [j](k.md) <br>&amp; l", "j & l"), ("## 2 * 3 * 4", "2 * 3 * 4"), ("## a#", "a#")):
+                           ("## [j](k.md) <br>&amp; l", "j & l"), ("## 2 * 3 * 4", "2 * 3 * 4"), ("## a#", "a#"), ("## \\&lt; &lt;", "&lt; <"), (r"## \<a> b <c", "<a> b <c"), (r"## a\\<br>", "a\\")):
             with self.subTest(line=line):
                 self.assertEqual(plain_markdown.shown(plain_markdown.heading_in(line)[1]), seen)
 
@@ -800,10 +800,10 @@ class RuleTests(unittest.TestCase):
             "a line of = or - cannot stand in a list": ["- a\n- ---", "> a\n> ==="],
             "far to the right": ["- a\n    ```sh\n    x\n    ```", "a\n     # b"],
             "instead of a tab": ["-\ta", "\ta"],
-            "code between lines of ```": ["a\n\n    b", "- a\n\n        b", ">     b", "-\n\n    b"],
+            "code between lines of ```": ["a\n\n    b", "- a\n\n        b", ">     b", "-\n\n    b", ">\n    b"],
             "has no end": ["```sh\nx", "~~~\nx\n```"],
             "left of its block": ["  ```sh\nx\n  ```"],
-            "has no partner": ["a ` b", "a `` b ` c", "| ` | ` |\n|---|---|", "| a | b |\n|---|---|\n| `x|y` | 1 |", "- a `\n- b `"],
+            "has no partner": ["a ` b", "a `` b ` c", "| ` | ` |\n|---|---|", "| a | b |\n|---|---|\n| `x|y` | 1 |", "- a `\n- b `", "<!-- ` -->\n:a[b] `"],
             "&lt; for the first character": ["<![CDATA[x]]>", "<?php x ?>", "<!DOCTYPE html>"],
             "a comment has to stand alone": ["a `b\n<!-- c\nd`", "<!-- ` --> `", "a <!-- b -->", "<!-- a\nb -->", "<!-- a --> <!-- b -->", "<!-- a"],
             "between HTML and": ["<kbd>\n`a`\n</kbd>", "<br>\n## A", "<br>\n```sh\nx\n```"],
@@ -811,6 +811,7 @@ class RuleTests(unittest.TestCase):
             "an empty line behind a table": ["| a |\n|---|\nb"],
             "write a link as [text](address)": ['[a](other.md "t")', "[a]( none.md )", "[a](<other.md>)", "[a](b c)"],
             "a space between": ["https://example.org/a`b`", "https://example.org/a[b](other.md)", "https://example.org/a>b"],
+            "write the character itself": ["https://example.org/a&lt;", "## https://example.org/?a=b&amp;c"],
             "the site uses the name #_top itself": ["## _top", "## `_top`"],
             "at most 500 characters": ["## " + "a" * 500],
             "does not know the name": ["{{version}}", "{{file:SCHEMA.md}}", "a {{ b"],

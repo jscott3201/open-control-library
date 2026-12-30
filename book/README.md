@@ -126,7 +126,8 @@ certain it refuses too, although the site could take it:
 - a table row that does not begin with `|`, and text on the line behind a table;
 - HTML and Markdown without an empty line between them, and a comment that does not stand
   alone on one line;
-- a web address that a backtick, a bracket, a backslash or `>` follows without a space.
+- a web address that a backtick, a bracket, a backslash or `>` follows without a space,
+  or with a character reference such as `&amp;` in it.
 
 Only the build of the site reads a page as its reader will get it. So only there is checked:
 
