@@ -10,8 +10,9 @@ the book in memory, and this module turns it into pages for the site. What the t
   turns into its address on GitHub at the commit that it builds;
 * a heading has no {#name}, which only mdBook reads.
 
-It reads only the repository and writes only the output folder, uses no network, takes nothing from
-the clock but its time limit, and gives the same bytes for the same commit.
+It reads only the repository and writes only the output folder and, while it runs, one beside it. It
+uses no network, takes nothing from the clock but its time limit, and gives the same bytes for the
+same commit.
 """
 
 import contextlib
@@ -33,7 +34,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-from tools.book.plain_markdown import Heading, Lines, blank, read, row_of_marks, shown
+from tools.book.plain_markdown import Heading, Lines, blank, empty, read, row_of_marks, shown
 
 LIST = "site.json"
 SITE = "https://jscott3201.github.io/open-control-docs/"
@@ -53,6 +54,12 @@ MAX_OTHER_SOURCE_BYTES = 1_000_000
 MAX_DEPTH = 50
 MAX_CELLS = 5_000
 MAX_COLOURED = 5_000
+MAX_MISTAKES = 100          # shown for one page
+MAX_MESSAGE = 300
+# In a drawing. Today the most are 10 styles with 467 characters, and one class.
+MAX_STYLES = 100
+MAX_STYLE_CHARACTERS = 10_000
+MAX_CLASSES = 20
 
 # The languages that the site draws with colours, and those that it leaves plain.
 COLOURED = set("bash console diff js json markdown md python rust sh sparql toml ts turtle xml yaml".split())
@@ -117,8 +124,24 @@ class Unreadable(SiteError):
         self.mistakes = mistakes
 
 
+def mistakes_on(page: str, mistakes: list[tuple[int, str]], text: str) -> list[str]:
+    """Each mistake with the start of its line, because a page with a mistake is not written."""
+    lines, said = text.split("\n"), []
+    for line, message in mistakes[:MAX_MISTAKES]:
+        words = lines[line - 1].strip()[:60]
+        said.append(f"{page}:{line}: {message[:MAX_MESSAGE]}" + (f" | {words}" if words else ""))
+    if (more := len(mistakes) - MAX_MISTAKES) > 0:
+        said.append(f"{page}: {more} more mistakes")
+    return said
+
+
 class TimeIsUp(BaseException):
     """Not an Exception, so that nothing on the way takes it for a mistake in a page."""
+
+
+class Now:
+    """The file that a run is at, for the message of the time limit."""
+    at = ""
 
 
 @contextlib.contextmanager
@@ -126,27 +149,47 @@ def time_limit(seconds: float):
     """Stop a run that takes longer, also inside of one call that does not come back.
 
     The alarm ends the run with a message, and Python looks for it while it matches a pattern. If it
-    cannot, a thread of the interpreter ends the process at the limit. Only the main thread of a
+    cannot, a thread of the interpreter ends the process at the limit, or a little later when the limit
+    is a few seconds, so that a busy computer does not take the message away. Only the main thread of a
     program can have an alarm.
     """
     def stop(*_):
         raise TimeIsUp
 
+    Now.at = ""
     before = signal.signal(signal.SIGALRM, stop)
     signal.setitimer(signal.ITIMER_REAL, seconds * 0.9)
-    faulthandler.dump_traceback_later(seconds, exit=True, file=sys.__stderr__)
+    faulthandler.dump_traceback_later(max(seconds, seconds * 0.9 + 3), exit=True, file=sys.__stderr__)
     try:
         yield
     except TimeIsUp:
-        raise SiteError(f"the run did not end within {seconds} seconds") from None
+        raise SiteError(f"the run did not end within {seconds} seconds" + (f". It was at {Now.at}" if Now.at else "")) from None
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         faulthandler.cancel_dump_traceback_later()
         signal.signal(signal.SIGALRM, before)
 
 
+def check_source(path: Path) -> str | None:
+    """Can this file be read as text, and as JSON if its name says so?"""
+    try:
+        text = path.read_text(encoding="utf-8")
+        if path.suffix in (".json", ".jsonld"):
+            json.loads(text)
+    except UnicodeDecodeError:
+        return "is not UTF-8"
+    except json.JSONDecodeError as error:
+        return f"is not JSON: {error}"
+    except RecursionError:
+        return "has too many values in each other"
+    except ValueError:
+        return "has a number with too many digits"
+    return None
+
+
 def check_sources(repo: Path):
-    """Refuse a source that is a symbolic link, stands behind one, or is too large to read."""
+    """Refuse a source that is a symbolic link, stands behind one, is no file, is too large or cannot
+    be read. Every later step can then read it."""
     mistakes = []
 
     def look(path: str, link: bool, folder: bool, size: int):
@@ -159,8 +202,14 @@ def check_sources(repo: Path):
                     known = not one.is_symlink()
                     look(f"{path}/{one.name}", not known, known and one.is_dir(),
                          one.stat().st_size if known else 0)
+        elif not (repo / path).is_file():
+            mistakes.append(f"{path} is no file and no folder")
         elif size > most:
             mistakes.append(f"{path} has {size} bytes. At most {most} are possible")
+        else:
+            Now.at = path
+            if mistake := check_source(repo / path):
+                mistakes.append(f"{path} {mistake}")
 
     for source in SOURCES:
         parts = source.split("/")
@@ -170,8 +219,18 @@ def check_sources(repo: Path):
         elif (repo / source).is_symlink() or (repo / source).exists():
             path = repo / source
             look(source, path.is_symlink(), path.is_dir(), 0 if path.is_symlink() else path.stat().st_size)
+    Now.at = ""
     if mistakes:
         raise SiteError("\n".join(dict.fromkeys(mistakes)))
+
+
+def deeper_than(value, most: int) -> bool:
+    """Do more than this many lists and maps stand in each other?"""
+    level = [value]
+    for _ in range(most + 1):
+        level = [inner for one in level if isinstance(one, (dict, list))
+                 for inner in (one.values() if isinstance(one, dict) else one)]
+    return bool(level)
 
 
 def for_readers(text: str) -> str:
@@ -243,6 +302,8 @@ def site_names(headings: list[Heading]) -> list[str]:
 def styles_of(css: str) -> list[tuple[str, dict[str, str]]]:
     """The rules of a <style> as attributes. Only the plain form of our drawings is read."""
     rules, rest, end = [], [], 0
+    if len(css) > MAX_STYLE_CHARACTERS:
+        raise SiteError(f"a drawing has a style with {len(css)} characters. At most {MAX_STYLE_CHARACTERS} are possible")
     css = " ".join(css.split())
     for rule in re.finditer(r"\.([\w-]+) ?\{([^{}]*)\}", css):
         rest.append(css[end:rule.start()])
@@ -273,9 +334,13 @@ def site_drawing(source: str) -> str:
     except ElementTree.ParseError as error:
         raise SiteError(f"a drawing is not XML: {error}") from error
     styles = [rule for style in root.iter(f"{{{SVG}}}style") for rule in styles_of(style.text or "")]
+    if len(styles) > MAX_STYLES:
+        raise SiteError(f"a drawing has {len(styles)} styles. At most {MAX_STYLES} are possible")
     pointed = set(re.findall(r"url\(#([\w-]+)\)", source))
+    size = 0
 
     def write(element, depth=1) -> str:
+        nonlocal size
         if depth > MAX_DEPTH:
             raise SiteError(f"a drawing has more than {MAX_DEPTH} elements in each other")
         space, _, tag = element.tag.rpartition("}")
@@ -285,6 +350,8 @@ def site_drawing(source: str) -> str:
             raise SiteError(f"a drawing cannot have the element <{tag}>")
         attributes = dict(element.attrib)
         classes = attributes.pop("class", "").split()
+        if len(classes) > MAX_CLASSES:
+            raise SiteError(f"a drawing has <{tag}> with {len(classes)} classes. At most {MAX_CLASSES} are possible")
         for name, style in styles:
             if name in classes:
                 attributes |= style
@@ -303,6 +370,9 @@ def site_drawing(source: str) -> str:
             if not good:
                 raise SiteError(f'a drawing cannot have {name}="{value}" on <{tag}>')
         written = "".join(f' {name}="{escape(value)}"' for name, value in attributes.items())
+        size += len(f"<{tag}{written}/>\n")
+        if size > MAX_PAGE_BYTES:   # A short class can stand for a long style, in every element.
+            raise SiteError(f"a drawing has more than {MAX_PAGE_BYTES} characters, and no page can have it")
         if tag == "svg":
             written = f' xmlns="{SVG}"{written}'
         inner = []
@@ -356,21 +426,28 @@ class Site:
             elif page.startswith("guides/"):
                 self.sources[page] = f"book/{page}"
         self.page_of = {source: page for page, source in self.sources.items() if page in self.pages}
-        self.headings = {page: headings_of(text) for page, text in self.pages.items()}
+        self.headings = {}
+        for page, text in self.pages.items():
+            Now.at = page
+            self.headings[page] = headings_of(text)
         # The name in the book, with the heading and its name on the site.
         self.names = {page: dict(reversed([*zip(book_names(found), zip(found, site_names(found)))]))
                       for page, found in self.headings.items()}
         self.drawings: dict[str, str] = {}
+        self.bad_drawings: dict[str, str] = {}
 
     def drawing(self, path: str) -> str:
-        if path not in self.drawings:
+        if path not in self.drawings and path not in self.bad_drawings:
             source = self.files.get(path)
             if source is None or not in_repository(self.repo, source):
-                raise SiteError(f"there is no drawing {path}")
-            try:
-                self.drawings[path] = site_drawing((self.repo / source).read_text(encoding="utf-8"))
-            except SiteError as error:
-                raise SiteError(f"{source}: {error}") from error
+                self.bad_drawings[path] = f"there is no drawing {path}"
+            else:
+                try:
+                    self.drawings[path] = site_drawing((self.repo / source).read_text(encoding="utf-8"))
+                except SiteError as error:
+                    self.bad_drawings[path] = f"{source}: {error}"
+        if path in self.bad_drawings:
+            raise SiteError(self.bad_drawings[path])
         return self.drawings[path]
 
     def fragment(self, page: str, name: str) -> str:
@@ -431,7 +508,7 @@ class Site:
         if page_read.refused:
             raise Unreadable(page_read.refused)
         line_of = Lines(text)
-        changes, mistakes = [], []
+        changes, mistakes, drawn_size = [], [], 0
         # A picture that links to itself, which is how the book shows each diagram.
         for picture in DRAWING.finditer(page_read.prose):
             path = posixpath.normpath(posixpath.join(posixpath.dirname(page), picture[2]))
@@ -440,19 +517,29 @@ class Site:
             except SiteError as error:
                 mistakes.append((line_of(picture.start()), str(error)))
                 continue
+            drawn_size += len(svg)
+            if drawn_size > MAX_PAGE_BYTES:
+                raise Unreadable([(line_of(picture.start()), f"with this drawing, the page has more than {MAX_PAGE_BYTES} bytes")])
             label = escape(text[picture.start(1):picture.end(1)])
             svg = svg.replace("<svg ", f'<svg role="img" aria-label="{label}" ', 1)
             changes.append((*picture.span(), f'<a href="{picture[2]}">\n{svg}\n</a>'))
         drawn = {start for start, _, _ in changes}
+        leads: dict[str, tuple[str, str]] = {}  # an address: where it leads, or what is wrong with it
         for link in page_read.links:
             href = text[slice(*link.address)]
             # The picture stands one place behind the link that is made of it.
             if link.start in drawn or link.image and link.start - 1 in drawn or NAMED_FILE.match(href):
                 continue
-            try:
-                changes.append((*link.address, self.link(page, href)))
-            except SiteError as error:
-                mistakes.append((line_of(link.start), str(error)))
+            if href not in leads:
+                try:
+                    leads[href] = self.link(page, href), ""
+                except SiteError as error:
+                    leads[href] = "", str(error)
+            new, mistake = leads[href]
+            if mistake:
+                mistakes.append((line_of(link.start), mistake))
+            else:
+                changes.append((*link.address, new))
         if mistakes:
             raise Unreadable(mistakes)
         # Outside a block of code, the site reads two braces as one of its names.
@@ -670,7 +757,7 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
     if not re.match(r"# +\S", text):
         mistakes.append((1, "a page has to start with its title: # Title"))
     mistakes += [(heading.line, "a page has only one title") for heading in headings[1:] if heading.level == 1]
-    mistakes += [(line, "write a heading with #") for line, _ in lines(r"(?<=\S)[ \t]*\n[ >]*(?:=+|-+)[ \t]*$", fenceless)]
+    mistakes += [(line, "write a heading with #") for line, _ in lines(r"(?<=[^ \t\n])[ \t]*\n[ >]*(?:=+|-+)[ \t]*$", fenceless)]
     for heading, name in zip(headings, site_names(headings)):
         if heading.name:
             mistakes.append((heading.line, "the site does not read {#name}"))
@@ -708,7 +795,7 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
         if line.lstrip().startswith("|") and row_of_marks(line):
             columns = len(line.strip().strip("|").split("|"))
             cells += columns
-        elif columns and line.strip():
+        elif columns and not empty(line):
             cells += columns
         else:
             columns = 0
@@ -720,11 +807,14 @@ def check_page(page: str, text: str, pages: dict[str, str], files: set[str], rep
     directives = [*lines(r"(?<![:\\])(?:\\\\)*:[A-Za-z][\w-]*[\[{]"), *lines(r"^[ >]*::+[A-Za-z]", fenceless)]
     for line, _ in directives:
         mistakes.append((line, "a word behind a colon begins a directive here. Put a backslash before the colon"))
+    files_there: dict[str, bool] = {}
     for line, found in lines(r"(?<!\\)\{\{(?:[^{}\n]*\}\})?", fenceless):
         named = NAMED_FILE.fullmatch(found[0])
+        if named and named[1] not in files_there:
+            files_there[named[1]] = in_repository(repo, named[1])
         if not named:
             mistakes.append((line, f"the site does not know the name {found[0]}"))
-        elif not in_repository(repo, named[1]):
+        elif not files_there[named[1]]:
             mistakes.append((line, f"there is no file {named[1]} in the repository"))
     for line, found in lines(r"(?<![\w/\"(])www\.[^\s<>)]+|(?<=[\w.+-])@[\w-]+\.\w[\w.-]*"):
         mistakes.append((line, f"{found[0]} becomes a link that does not start with https://"))
@@ -815,30 +905,67 @@ def check_list(listed: dict, pages: dict[str, str], drawings: dict[str, str]) ->
 def write_site(repo: Path, out: Path, make_book: Callable[[], "tuple[dict[str, str], str]"]) -> str:
     """Write the pages and the list into `out`, or raise SiteError with every mistake.
 
-    `make_book` gives the Markdown of the book and says what is in it. Nothing is written before
-    everything is checked, and the list last, so a folder without one holds no finished pages.
+    `make_book` gives the Markdown of the book and says what is in it.
     """
-    with time_limit(MAX_SECONDS):
-        try:
-            if out.is_symlink():
-                raise SiteError(f"{out.name} is a symbolic link. Remove it")
-            if out.exists():
-                shutil.rmtree(out)
-            contents, said = make_site(repo, make_book)
+    def make():
+        contents, said = make_site(repo, make_book)
+
+        def save(folder: Path):
             for path, content in contents.items():
-                (out / path).parent.mkdir(parents=True, exist_ok=True)
-                (out / path).write_text(content, encoding="utf-8", newline="\n")
-        except OSError as error:
-            at = Path(error.filename or out)
-            where = at.relative_to(repo) if at.is_relative_to(repo) else at.name
-            raise SiteError(f"{where}: {error.strerror or error}") from error
+                (folder / path).parent.mkdir(parents=True, exist_ok=True)
+                (folder / path).write_text(content, encoding="utf-8", newline="\n")
+        return save, said
+
+    return replace_output(repo, out, make)
+
+
+def replace_output(repo: Path, out: Path, make: Callable[[], "tuple[Callable[[Path], None], str]"]) -> str:
+    """Put a new output in the place of an old one, all of it or nothing.
+
+    `make` checks and makes everything in memory, and gives what saves it into a folder and what to
+    say. That folder stands beside `out`, so a stop while it is written leaves the old output as it
+    was. Two renames then put it in place. If the process ends between them, `out` is missing and
+    never half of an output. The next run removes what such an end has left.
+    """
+    new, old = out.with_name(f"{out.name}.new"), out.with_name(f"{out.name}.old")
+
+    def name(path: Path):
+        return path.relative_to(repo) if path.is_relative_to(repo) else path.name
+
+    try:
+        # Behind a link, what is removed here could be a folder of somebody else.
+        for folder in (*reversed(Path(os.path.abspath(out)).parents), out, new, old):
+            if folder.is_symlink():
+                raise SiteError(f"{name(folder)} is a symbolic link. Remove it")
+            if folder.exists() and not folder.is_dir():
+                raise SiteError(f"{name(folder)} is not a folder. Remove it")
+        try:
+            with time_limit(MAX_SECONDS):
+                save, said = make()
+                for left in (new, old):
+                    remove(left)
+                new.mkdir(parents=True)
+                save(new)
+            # No alarm can come between these.
+            if out.exists():
+                out.rename(old)
+            try:
+                new.rename(out)
+            except OSError:
+                if old.exists():
+                    old.rename(out)
+                raise
+        finally:
+            remove(new)
+        remove(old)
+    except OSError as error:
+        raise SiteError(f"{name(Path(error.filename or out))}: {error.strerror or error}") from error
     return said
 
 
-def in_words(page: str, line: int, message: str, text: str) -> str:
-    """A mistake with the start of its line, because a page with a mistake is not written."""
-    words = text.split("\n")[line - 1].strip()
-    return f"{page}:{line}: {message}" + (f" | {words[:60]}" if words else "")
+def remove(folder: Path):
+    if folder.exists():
+        shutil.rmtree(folder)
 
 
 def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
@@ -848,9 +975,10 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
     mistakes, pages = [], {}
     for page in site.pages:
         try:
+            Now.at = page
             pages[page] = site.convert(page)
         except Unreadable as error:
-            mistakes += [in_words(page, line, message, site.pages[page]) for line, message in error.mistakes]
+            mistakes += mistakes_on(page, error.mistakes, site.pages[page])
         except SiteError as error:
             mistakes.append(f"{page}: {error}")
     if mistakes:
@@ -859,8 +987,12 @@ def make_site(repo: Path, make_book) -> tuple[dict[str, str], str]:
     text = list_text(listed)
     mistakes = check_list(listed, pages, site.drawings)
     for page, content in pages.items():
-        mistakes += [in_words(page, line, message, content)
-                     for line, message in check_page(page, content, pages, set(site.drawings), repo)]
+        Now.at = page
+        names_on(content)       # Here, and not when another page links to one of them.
+    for page, content in pages.items():
+        Now.at = page
+        mistakes += mistakes_on(page, check_page(page, content, pages, set(site.drawings), repo), content)
+    Now.at = ""
     if len(text.encode()) > MAX_LIST_BYTES:
         mistakes.append(f"{LIST} has {len(text.encode())} bytes. At most {MAX_LIST_BYTES} are possible")
     contents = {**pages, **site.drawings, LIST: text}

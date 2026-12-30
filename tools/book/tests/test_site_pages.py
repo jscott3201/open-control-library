@@ -1,4 +1,5 @@
 import contextlib
+import errno
 import json
 import os
 import posixpath
@@ -173,6 +174,15 @@ NAMES = (
 )
 
 
+# Headings with two or more -, each with the name that mdBook 0.5.4 wrote for it on 2026-12-30.
+DASHES = (
+    ("a -- b", "a--b"), ("a--c", "ac"), ("a --- d", "a--d"), ("a ----- e", "a--e"), (r"a \-- f", "a----f"),
+    (r"a \--- g", "a---g"), (r"a \\-- h", "a--h"), ("`a -- i` j", "a----i-j"), ("a <br>-- k", "a--k"),
+    ("x [a -- l](https://example.org/a--l)", "x-a--l"), ("*a*--*m*", "am"), ("q `--` -- n", "q-----n"),
+    ("a -", "a--"), ("a -- `b--c` -- o", "a--b--c--o"),
+)
+
+
 class OutputTests(unittest.TestCase):
     """Both outputs of this repository."""
 
@@ -320,6 +330,14 @@ class OutputTests(unittest.TestCase):
                 heading, name = names[page][old]
                 self.assertEqual((heading.text, name), (text, new))
 
+    def test_two_hyphens_in_a_heading_are_a_dash_and_not_in_its_name(self):
+        headings = site_pages.headings_of("".join(f"## {text}\n\n" for text, _ in DASHES))
+        names = [name for _, name in DASHES]
+        self.assertEqual(site_pages.book_names(headings), names)
+        self.assertEqual(site_pages.site_names(headings), names)
+        self.assertEqual([site_pages.shown(text) for text in ("a -- b", "a --- b", r"a \-- b", "`a--b`")],
+                         ["a – b", "a — b", "a -- b", "a--b"])
+
     def test_the_command_names_the_pages_that_the_site_cannot_take_yet(self):
         large = [path for path, content in self.files.items() if len(content) > 50_000]
         self.assertIn("schema.md", large)
@@ -393,7 +411,9 @@ class RunTests(unittest.TestCase):
                 said, wrong = run.communicate(timeout=site_pages.MAX_SECONDS)
                 self.assertEqual(run.returncode, 0, wrong[-2000:] + said[-2000:])
                 report = json.loads(said.splitlines()[-1])
-                self.assertEqual([path for path in report["changed"] if not Path(path).is_relative_to(out)], [])
+                self.assertEqual([path for path in report["changed"] if not any(
+                    Path(path).is_relative_to(out.with_name(name)) for name in ("site", "site.new", "site.old"))], [])
+                self.assertEqual([path.name for path in out.parent.iterdir()], ["site"])
                 read = [Path(path) for path in report["read"]]
                 ours = [path.relative_to(PRODUCT_ROOT).as_posix() for path in read
                         if path.is_relative_to(PRODUCT_ROOT) and "gate-venv" not in path.parts]
@@ -404,7 +424,7 @@ class RunTests(unittest.TestCase):
                 self.assertEqual([path for path in data if not any(
                     Path(path).is_relative_to(source) for source in site_pages.SOURCES)], [])
                 self.assertEqual([str(path) for path in read if not path.is_relative_to(PRODUCT_ROOT)
-                                  and not path.is_relative_to(out)
+                                  and not path.is_relative_to(out.parent)
                                   and not any(path.is_relative_to(place) for place in python)], [])
             self.assertEqual(tree(runs[0][0]), tree(runs[1][0]))
 
@@ -533,6 +553,16 @@ class DrawingTests(unittest.TestCase):
         self.assertNotIn("node1", drawn)
         self.assertIn('<marker id="end"/>', drawn)
 
+    def test_a_drawing_cannot_grow_beyond_a_page(self):
+        long, many = "b" * 9_000, '<rect class="a"/>' * 1_000
+        for inner, message in ((f"<style>.a{{font-family:{long}}}</style>{many}", "more than 200000 characters"),
+                               ("<g/>" * 90_000, "more than 200000 characters"),
+                               ("<style>" + ".a{fill:red}" * 101 + "</style>", "has 101 styles. At most 100"),
+                               (f"<style>.a{{x:{long}{long}}}</style>", "a style with 18006 characters. At most 10000"),
+                               ('<rect class="' + "a " * 21 + '"/>', "<rect> with 21 classes. At most 20")):
+            with self.subTest(message=message), self.assertRaisesRegex(site_pages.SiteError, message):
+                self.draw(inner)
+
     def test_what_the_site_refuses_in_a_drawing_is_refused(self):
         for inner in ("<script>x</script>", '<image href="x.png"/>', "<a><text>x</text></a>", '<rect onclick="x"/>',
                       '<rect style="fill:red"/>', '<rect fill="url(https://example.org/x)"/>', "<foreignObject/>",
@@ -594,30 +624,65 @@ class LargeInputTests(SmallSite):
         "addresses": "# T\n\n" + "https://a.example/ " * (size // 19) + "\n",
         "letters before an @": "# T\n\n" + "a" * size + "\n",
         "vectors that do not end": "# T\n" + site_pages.VECTORS[0] * (size // 53) + "\n",
+        "names without an end": "# T\n\n" + "[a\n" * (size // 3) + "\n",
+        "asterisks in a list": "# T\n\n- ***" + " " * size + "a\n",
+    }
+    # And these have many mistakes, which are all found and not all shown.
+    mistakes = {
+        "tabs": "# T\n" + "\n\ta" * (size // 3),
+        "backticks without a partner": "# T\n" + "\n\na `" * (size // 5),
+        "links in another form": "# T\n\n" + "[a](b c)\n" * (size // 9),
+        "links to nothing": "# T\n\n" + "[a](n)\n" * (size // 7),
+        "unknown languages": "# T\n" + "\n```q\n```\n" * (size // 10),
+        "pictures of nothing": "# T\n" + "\n\n[![a](x.svg)](x.svg)" * (size // 23),
     }
 
     def test_no_shape_of_a_page_takes_long(self):
-        for name, text in self.shapes.items():
+        page = "faults/ahu/AHU-0001.md"
+        for name, text in (self.shapes | self.mistakes).items():
             with self.subTest(shape=name):
                 self.assertLess(len(text.encode()), site_pages.MAX_PAGE_BYTES)
-                page = "faults/ahu/AHU-0001.md"
-                start = time.monotonic()
-                with site_pages.time_limit(10):
-                    site_pages.check_page(page, text, {page: text}, set(), self.repo)
-                    with contextlib.suppress(site_pages.SiteError):
+                start = time.process_time()
+                with site_pages.time_limit(60):
+                    found = site_pages.check_page(page, text, {page: text}, set(), self.repo)
+                    said = [site_pages.mistakes_on(page, found, text)]
+                    try:
                         self.convert(page, **{page: text})
-                self.assertLess(time.monotonic() - start, 5)
+                    except site_pages.Unreadable as error:
+                        said.append(site_pages.mistakes_on(page, error.mistakes, text))
+                self.assertLess(time.process_time() - start, 5)
+                self.assertLessEqual(max(map(len, said)), 101)
+                if name in self.mistakes:
+                    self.assertRegex(said[-1][-1], rf"^{page}: \d{{4,}} more mistakes$")
+
+    def test_a_page_says_at_most_a_hundred_mistakes_and_how_many_more_there_are(self):
+        text = "a\n" * 200
+        for count, last in ((100, "p.md:100: wrong | a"), (101, "p.md: 1 more mistakes")):
+            said = site_pages.mistakes_on("p.md", [(i, "wrong") for i in range(1, count + 1)], text)
+            self.assertEqual(said[-1], last)
+        self.assertLess(len(site_pages.mistakes_on("p.md", [(1, "w" * 9_000)], "x" * 9_000)[0]), 400)
+
+    def test_a_drawing_that_a_page_has_many_times_has_a_bound(self):
+        self.write(self.repo, "faults/ahu/AHU-0001/diagram.svg",
+                   f'<svg xmlns="http://www.w3.org/2000/svg"><text>{"a" * 99_000}</text></svg>')
+        page = "faults/ahu/AHU-0001.md"
+        picture = "[![a](AHU-0001.svg)](AHU-0001.svg)\n\n"
+        self.assertGreater(len(self.convert(page, **{page: "# T\n\n" + picture * 2})), 198_000)
+        with self.assertRaisesRegex(site_pages.SiteError, "^7: with this drawing, the page has more than 200000 bytes"):
+            self.convert(page, **{page: "# T\n\n" + picture * 3})
 
     def test_no_shape_of_a_drawing_takes_long(self):
         head = '<svg xmlns="http://www.w3.org/2000/svg">'
         for name, inner in {"groups": "<g>" * 300 + "</g>" * 300, "a style": "<style>" + ".a{" * 60_000 + "</style>",
                             "a colour": f'<rect fill="{"a " * 90_000}!"/>', "words": f"<text>{' ' * 190_000}a</text>",
-                            "a place": f'<rect transform="{"scale(1) " * 20_000}!"/>'}.items():
+                            "a place": f'<rect transform="{"scale(1) " * 20_000}!"/>',
+                            "styles": "<style>" + ".a{fill:red}" * 12_000 + f'</style><rect class="{"a " * 100_000}"/>',
+                            }.items():
             with self.subTest(shape=name):
-                start = time.monotonic()
-                with site_pages.time_limit(10), contextlib.suppress(site_pages.SiteError):
+                start = time.process_time()
+                with site_pages.time_limit(60), contextlib.suppress(site_pages.SiteError):
                     site_pages.site_drawing(f"{head}{inner}</svg>")
-                self.assertLess(time.monotonic() - start, 5)
+                self.assertLess(time.process_time() - start, 5)
 
 
 class TimeLimitTests(unittest.TestCase):
@@ -629,6 +694,22 @@ class TimeLimitTests(unittest.TestCase):
             with site_pages.time_limit(0.3):
                 re.match("(a+)+$", "a" * 60 + "b")
         self.assertLess(time.monotonic() - start, 10)
+
+    def test_the_message_names_the_page_that_the_run_was_at(self):
+        pages = {"index.md": "# Start\n\n[a](clusters.md#a)\n", "clusters.md": "# Clusters\n\n## A\n",
+                 "SUMMARY.md": "- [Start](index.md)\n- [Clusters](clusters.md)\n"}
+
+        def slow(page, *_):
+            time.sleep(5 if page == "clusters.md" else 0)
+            return []
+
+        for name in ("check_page", "tags_on"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(site_pages, "MAX_SECONDS", 2), mock.patch.object(site_pages, name) as step:
+                step.side_effect = slow if name == "check_page" else lambda text: slow(
+                    "clusters.md" if "# Clusters" in text else "") or mock.Mock(ids=[])
+                with self.assertRaisesRegex(site_pages.SiteError, "within 2 seconds. It was at clusters.md$"):
+                    site_pages.write_site(PRODUCT_ROOT, Path(folder).resolve() / "site", lambda: (dict(pages), ""))
 
     def test_a_call_that_hears_no_alarm_ends_with_the_process(self):
         code = ("import re, signal\nfrom tools.book import site_pages\nwith site_pages.time_limit(0.5):\n"
@@ -642,12 +723,84 @@ class TimeLimitTests(unittest.TestCase):
             re.match("(a+)+$", "a" * 28 + "b")      # Some seconds, so that the test ends without a limit too.
             return {}, ""
 
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(site_pages, "MAX_SECONDS", 0.3), \
-                mock.patch.object(generate, "SITE", Path(folder) / "site"), \
-                mock.patch.object(generate, "book_pages", slow), redirect_stderr(StringIO()) as said:
-            self.assertEqual(generate.main(["--site"]), 1)
-            self.assertEqual(list(Path(folder).iterdir()), [])
-        self.assertEqual(said.getvalue(), "FAIL: the run did not end within 0.3 seconds\n")
+        for options in ((), ("--site",)):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(site_pages, "MAX_SECONDS", 0.3), \
+                    mock.patch.multiple(generate, SITE=Path(folder).resolve() / "site", SRC=Path(folder).resolve() / "src",
+                                        book_pages=slow, make_book=slow), redirect_stderr(StringIO()) as said:
+                self.assertEqual(generate.main(list(options)), 1)
+                self.assertEqual(list(Path(folder).iterdir()), [])
+                self.assertEqual(said.getvalue(), "FAIL: the run did not end within 0.3 seconds\n")
+
+
+class ReplaceTests(unittest.TestCase):
+    """The old output stays as it is until a new one is complete."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.repo = Path(folder.name).resolve()
+        self.out = self.repo / "site"
+        self.put(self.out)
+        (self.out / "old.md").write_text("old", encoding="utf-8")
+
+    @staticmethod
+    def put(folder):
+        (folder / "a").mkdir(parents=True, exist_ok=True)
+        (folder / "a/b.md").write_text("new", encoding="utf-8")
+
+    def replace(self, save):
+        return site_pages.replace_output(self.repo, self.out, lambda: (save, "said"))
+
+    def assert_old(self):
+        self.assertEqual(tree(self.repo), {"site/a/b.md": b"new", "site/old.md": b"old"})
+        self.assertEqual([path.name for path in self.repo.iterdir()], ["site"])
+
+    def test_a_new_output_takes_the_place_of_the_old_one_and_of_what_a_stopped_run_left(self):
+        for left in ("site.new", "site.old"):
+            (self.repo / left / "x").mkdir(parents=True)
+        self.assertEqual(self.replace(self.put), "said")
+        self.assertEqual(tree(self.repo), {"site/a/b.md": b"new"})
+        self.assertEqual([path.name for path in self.repo.iterdir()], ["site"])
+
+    def test_a_stop_while_the_new_output_is_written_leaves_the_old_one(self):
+        def full(folder):
+            self.put(folder)
+            raise OSError(errno.ENOSPC, "No space left on device", str(folder / "c.md"))
+
+        def slow(folder):
+            self.put(folder)
+            time.sleep(5)
+
+        with self.assertRaisesRegex(site_pages.SiteError, "^site.new/c.md: No space left on device$"):
+            self.replace(full)
+        self.assert_old()
+        with mock.patch.object(site_pages, "MAX_SECONDS", 0.2), self.assertRaisesRegex(site_pages.SiteError, "did not end"):
+            self.replace(slow)
+        self.assert_old()
+
+    def test_the_old_output_comes_back_when_the_new_one_cannot_take_its_place(self):
+        rename = Path.rename
+
+        def refuse(path, to):
+            if path.name == "site.new":
+                raise OSError(errno.EACCES, "Permission denied", str(path))
+            return rename(path, to)
+
+        with mock.patch.object(Path, "rename", refuse), self.assertRaisesRegex(site_pages.SiteError, "Permission denied"):
+            self.replace(self.put)
+        self.assert_old()
+
+    def test_a_folder_beside_it_that_is_a_link_is_refused(self):
+        with tempfile.TemporaryDirectory() as other:
+            self.put(Path(other))
+            for name in ("site.new", "site.old"):
+                (self.repo / name).symlink_to(other)
+                with self.assertRaisesRegex(site_pages.SiteError, f"^{name} is a symbolic link. Remove it$"):
+                    self.replace(self.put)
+                (self.repo / name).unlink()
+            self.assertEqual(tree(Path(other)), {"a/b.md": b"new"})
+        self.assert_old()
 
 
 class ChangedRepositoryTests(unittest.TestCase):
@@ -681,11 +834,12 @@ class ChangedRepositoryTests(unittest.TestCase):
             make(self.repo / path, kept)
             yield
         finally:
-            for made in (self.repo / path, self.repo / "book/site", self.repo / "book/src"):
-                if made.is_symlink() or made.is_file():
-                    made.unlink()
-                elif made.exists():
+            for made in (self.repo / path, *(self.repo / "book" / f"{name}{end}" for name in ("site", "src")
+                                             for end in ("", ".new", ".old"))):
+                if made.is_dir() and not made.is_symlink():
                     shutil.rmtree(made)
+                else:
+                    made.unlink(missing_ok=True)
             if there:
                 kept.rename(self.repo / path)
 
@@ -703,6 +857,75 @@ class ChangedRepositoryTests(unittest.TestCase):
                         self.assertEqual(code, 1)
                         self.assertIn(f"{path} is a symbolic link", said)
                         self.assertFalse((self.repo / "book/site").exists() or (self.repo / "book/src").exists())
+
+    def test_an_output_behind_a_link_leaves_what_stands_there(self):
+        elsewhere = self.outside / "elsewhere"
+        for name in ("site/keep.txt", "src/keep.txt"):
+            SmallSite.write(elsewhere, name, "keep")
+        self.addCleanup(shutil.rmtree, elsewhere)
+        before = tree(elsewhere)
+        for options in ((), ("--site",)):
+            with self.subTest(options=options), self.changed("book", lambda at, _: at.symlink_to(elsewhere)):
+                self.assertEqual(self.run_command(*options), (1, "FAIL: book is a symbolic link. Remove it\n"))
+                self.assertEqual(tree(elsewhere), before)
+                self.assertEqual(sorted(path.name for path in elsewhere.iterdir()), ["site", "src"])
+
+    def test_every_failure_leaves_the_output_of_the_run_before(self):
+        card = "faults/ahu/AHU-0016/card.md"
+        text = (self.repo / card).read_text(encoding="utf-8")
+        for name, path, make, both in (
+                ("a link that leads nowhere", card, lambda at, _: at.write_text(f"{text}\n[a](none.md)\n", encoding="utf-8"), False),
+                ("a source that is too large", card, lambda at, _: at.write_text(" " * 200_001, encoding="utf-8"), True),
+                ("a source that is a link", "SCHEMA.md", lambda at, kept: at.symlink_to(kept), True)):
+            for options in ((), ("--site",)) if both else (("--site",),):
+                with self.subTest(name=name, options=options), self.changed(path, make):
+                    old = {"site.json": "{}", "faults/ahu/AHU-0016.md": "# Old\n"}
+                    for file, content in old.items():
+                        SmallSite.write(self.repo / "book/site", file, content)
+                        SmallSite.write(self.repo / "book/src", file, content)
+                    before = tree(self.repo / "book")
+                    code, said = self.run_command(*options)
+                    self.assertEqual((code, said[:6]), (1, "FAIL: "))
+                    self.assertEqual(tree(self.repo / "book"), before)
+                    self.assertFalse(list((self.repo / "book").glob("*.new")) + list((self.repo / "book").glob("*.old")))
+
+    def test_a_source_that_cannot_be_read_is_said_in_one_line(self):
+        card, vectors = "faults/ahu/AHU-0016/card.md", "faults/ahu/AHU-0016/vectors.json"
+        front, body = (self.repo / card).read_text(encoding="utf-8").split("\n---\n", 1)
+        line = front.count("\n") + 2
+        aliases = "\n".join(["a0: &a0 [x]", *(f"a{i}: &a{i} [{', '.join([f'*a{i - 1}'] * 10)}]" for i in range(1, 12))])
+        plain = "a card cannot have an anchor, an alias or a tag"
+
+        def front_with(more):
+            return f"{front}\n{more}\n---\n{body}"
+
+        for name, path, content, message in (
+                ("not text", card, b"---\n\xff\n---\n", f"{card} is not UTF-8"),
+                ("a playbook that is not text", "playbooks/simultaneous-hc.md", b"\xff", "playbooks/simultaneous-hc.md is not UTF-8"),
+                ("broken JSON", vectors, "{", f"{vectors} is not JSON: Expecting property name"),
+                ("deep JSON", vectors, "[" * 400_000, f"{vectors} has too many values in each other"),
+                ("deep JSON that can be read", vectors, "[" * 60 + "]" * 60, f"{vectors}: more than 50 values stand in each other"),
+                ("a long number", "registry.json", '{"a": ' + "9" * 5_000 + "}", "registry.json has a number with too many digits"),
+                ("aliases", card, front_with(aliases), f"{card}:{line}: {plain}"),
+                ("an alias", card, front_with("q: *a"), f"{card}:{line}: {plain}"),
+                ("a tag", card, front_with('q: !!int ""'), f"{card}:{line}: {plain}"),
+                ("broken YAML", card, front_with("q: ]"), f"{card}:{line}: expected the node content"),
+                ("deep YAML", card, front_with("q: " + "[" * 90_000), f"{card}: the front matter has too many values in each other"),
+                ("a long number in YAML", card, front_with("q: 1" + ":1" * 9_000), f"{card}: the front matter cannot be read: Exceeds"),
+                ("a date that is none", card, front_with("q: 2026-99-99"), f"{card}: the front matter cannot be read: month"),
+                ("a list", card, f"---\n- a\n---\n{body}", f"{card}: the front matter is not a map"),
+                ("nothing", card, "# A\n", f"{card}: no YAML frontmatter"),
+                ("a pipe", card, None, f"{card} is no file and no folder")):
+            def make(at, _, content=content):
+                if content is None:
+                    os.mkfifo(at)
+                else:
+                    at.write_bytes(content if isinstance(content, bytes) else content.encode())
+            for options in ((), ("--site",)):
+                with self.subTest(name=name, options=options), self.changed(path, make):
+                    code, said = self.run_command(*options)
+                    self.assertEqual((code, said.count("\n")), (1, 1), said[-500:])
+                    self.assertTrue(said.startswith(f"FAIL: {message}"), said[-500:])
 
     def test_a_source_that_is_too_large_is_refused_before_it_is_read(self):
         for path, size, message in (("faults/ahu/AHU-0016/card.md", 200_001, "At most 200000"),
@@ -734,9 +957,9 @@ class ChangedRepositoryTests(unittest.TestCase):
 
     def test_an_output_folder_that_cannot_be_written_is_said_in_one_line(self):
         for name, make, message in (
-                ("a link", lambda at, _: at.symlink_to(self.outside), "site is a symbolic link. Remove it"),
-                ("a link to nothing", lambda at, _: at.symlink_to(self.outside / "none"), "site is a symbolic link. Remove it"),
-                ("a file", lambda at, _: at.write_text(""), "book/site: Not a directory")):
+                ("a link", lambda at, _: at.symlink_to(self.outside), "book/site is a symbolic link. Remove it"),
+                ("a link to nothing", lambda at, _: at.symlink_to(self.outside / "none"), "book/site is a symbolic link. Remove it"),
+                ("a file", lambda at, _: at.write_text(""), "book/site is not a folder. Remove it")):
             with self.subTest(name=name), self.changed("book/site", make):
                 self.assertEqual(self.run_command("--site"), (1, f"FAIL: {message}\n"))
         self.assertTrue((self.outside / "secret.md").is_file())
@@ -759,7 +982,7 @@ class RuleTests(unittest.TestCase):
                      '<svg role="img" aria-label="A: b" viewBox="0 0 9 9"><g transform="scale(2)"><path d="M0 0"/></g></svg>',
                      "`<x>` and `a\n<b>` and a < b, 5 <6, `{{` no", "oce:canon1, brick:Chiller / brick:Loop, 12:30",
                      "```json\n{}\n```\n\n```\n<script>\n```\n\n~~~txt\n![x](y)\n~~~", "- [x] done\n- [ ] open",
-                     "| a | b |\n|---|:-:|\n| `x\\|y` | 1 |", "text\n\n---\n\nmore", "<!-- a comment -->", "`<!-- a -->` and `<?x ?>`"):
+                     "| a | b |\n|---|:-:|\n| `x\\|y` | 1 |", "text\n\n---\n\nmore", "a\n***\n`b`", "`a\n\u00a0\nb`", "[a\nb] c: d", "[a\nb](other.md)", "<!-- a comment -->", "`<!-- a -->` and `<?x ?>`"):
             with self.subTest(text=text):
                 expected = ["4: the site does not know the name {{"] if "`{{`" in text else []
                 self.assertEqual(self.mistakes(text), expected)
@@ -791,24 +1014,24 @@ class RuleTests(unittest.TestCase):
                                             "[a](https://jscott3201.github.io//open-control%2Ddocs/x)"],
             "has to start with https:// ": ["see http://example.org/a", "[a](javascript:x)"],
             "does not start with https://": [ "see www.example.org", "write to a@example.org"],
-            "beside its text": ["[a]: https://example.org", "- [a]: other.md", "> [a]:\n> other.md"],
+            "beside its text": ["[a]: https://example.org", "- [a]: other.md", "> [a]:\n> other.md", "[a\nb]: none.md", "> [a\n> b]: none.md", "[\na\n]:\nnone.md"],
             "begins a directive": [":::note\nx\n:::", "::x", "a :b[c]", "a :b{c=d}", "\\\\:b[c]", "`a\n::x b`"],
             "a directive cannot stand in a list": ["> :::tip\n> x\n> :::", "- ::x", "1. a\n\n       :::tip"],
             "a block of code cannot stand in a list": ["> ```mermaid\n> x\n> ```", "- ```sh\n  x\n  ```", "> - ~~~\n"],
             "a heading cannot stand in a list": ["- # Second title", "> ## A", "1. > # A"],
             "a table cannot stand in a list": ["> | a |\n> |---|"],
-            "a line of = or - cannot stand in a list": ["- a\n- ---", "> a\n> ==="],
+            "a line of =, -, * or _ cannot stand in a list": ["- a\n- ---", "> a\n> ===", "> ***", "- a `\n    ***\n  b `"],
             "far to the right": ["- a\n    ```sh\n    x\n    ```", "a\n     # b"],
             "instead of a tab": ["-\ta", "\ta"],
             "code between lines of ```": ["a\n\n    b", "- a\n\n        b", ">     b", "-\n\n    b", ">\n    b"],
             "has no end": ["```sh\nx", "~~~\nx\n```"],
             "left of its block": ["  ```sh\nx\n  ```"],
-            "has no partner": ["a ` b", "a `` b ` c", "| ` | ` |\n|---|---|", "| a | b |\n|---|---|\n| `x|y` | 1 |", "- a `\n- b `", "<!-- ` -->\n:a[b] `"],
+            "has no partner": ["a ` b", "a `` b ` c", "| ` | ` |\n|---|---|", "| a | b |\n|---|---|\n| `x|y` | 1 |", "- a `\n- b `", "a `\n***\n[x](none.md) `", "a `\n_ _ _\nb `", "<!-- ` -->\n:a[b] `"],
             "&lt; for the first character": ["<![CDATA[x]]>", "<?php x ?>", "<!DOCTYPE html>"],
             "a comment has to stand alone": ["a `b\n<!-- c\nd`", "<!-- ` --> `", "a <!-- b -->", "<!-- a\nb -->", "<!-- a --> <!-- b -->", "<!-- a"],
-            "between HTML and": ["<kbd>\n`a`\n</kbd>", "<br>\n## A", "<br>\n```sh\nx\n```"],
+            "between HTML and": ["<kbd>\n`a`\n</kbd>", "<br>\n[a](other.md)", "<br>\n## A", "<br>\n```sh\nx\n```"],
             "begin each row of a table with |": ["a | b\n---|---"],
-            "an empty line behind a table": ["| a |\n|---|\nb"],
+            "an empty line behind a table": ["| a |\n|---|\nb", "| a |\n|---|\n\u00a0\n\nb"],
             "write a link as [text](address)": ['[a](other.md "t")', "[a]( none.md )", "[a](<other.md>)", "[a](b c)"],
             "a space between": ["https://example.org/a`b`", "https://example.org/a[b](other.md)", "https://example.org/a>b"],
             "write the character itself": ["https://example.org/a&lt;", "## https://example.org/?a=b&amp;c"],

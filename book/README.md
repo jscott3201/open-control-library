@@ -59,15 +59,26 @@ The content is that of the book, page by page, and a test compares the two. Only
 is on the site and not in the book. A part of it between `<!-- repository-only -->` and
 `<!-- /repository-only -->` is not handed over.
 
+**Go by the exit code.** After a failure the output of an earlier run is still there, whole and
+as it was. So a build that uses these pages has to stop when the command fails, and not look
+whether `book/site/` exists.
+
 The command uses no network and no other program, and no clock but for its time limit. It
-gives the same bytes for the same commit, and these bounds hold for each run:
+gives the same bytes for the same commit, and these bounds hold for each run. The first three
+hold for the mdBook output too:
 
 - It reads files of the repository only. A source that is a symbolic link, or stands behind
-  one, is refused, for the mdBook output too. So is a Markdown file over 200,000 bytes and
-  any other source over 1,000,000.
-- It stops after 60 seconds, also inside of one step that does not end. Today it takes 3.
-- It writes only `book/site/`, at most 1,000 files with 10 MB, and only after every check
-  has passed. Today it is 358 files with 5 MB.
+  one, is refused, and so are a Markdown file over 200,000 bytes, any other source over
+  1,000,000, a file that is not UTF-8 or not JSON, and front matter with an anchor, an alias
+  or a tag.
+- It stops after 60 seconds and names the file or page that it was at. Today it takes 3. As a last
+  resort, for a step that does not hear the alarm, the process ends without such a message:
+  Python prints where it was.
+- It writes a new output beside the old one, as `book/site.new/`, and then puts it in its place
+  with two renames. So a stop while it writes leaves the old output. A process that is killed
+  between the two leaves no output, and never half of one.
+- It writes at most 1,000 files with 10 MB, and only after every check has passed. Today it is
+  358 files with 5 MB. A page shows at most 100 of its mistakes and says how many more it has.
 
 ### Addresses
 
@@ -116,8 +127,8 @@ page, not in its source.
 It reads Markdown line by line and not with the parser of the site. What it cannot read for
 certain it refuses too, although the site could take it:
 
-- a heading, a block of code, a table or a directive in a list or a quote, or more than
-  three spaces from the start of the line;
+- a heading, a block of code, a table, a directive or a line of `***` in a list or a quote, or
+  more than three spaces from the start of the line;
 - a link in another form than `[text](address)`: with a title, a space, `<>` or a backslash
   in the address, or with its address in another place;
 - a backtick without a partner, unless a backslash stands before it;
@@ -134,8 +145,17 @@ Only the build of the site reads a page as its reader will get it. So only there
 - how deep lists and quotes stand in each other, and how many elements a page has;
 - HTML that a browser would move or repair, such as a link in the text of a link, and an
   element that begins in one paragraph and ends in another;
-- the name of a heading with a mark that this reader does not know, such as `~~`;
+- the name of a heading with a mark that this reader does not know, such as `~~`, or with
+  runs of `*` or `_` that have different lengths;
 - the finished page with the parts that the site adds.
+
+This command accepts these too, and the site refuses each with a message:
+
+- in a text, a character reference for a character that cannot be seen, such as `&#x202e;`;
+- in code, a few rare characters that cannot be seen, such as U+17B4 and U+180B;
+- an address that begins with `WWW.` in capitals, without `https://`;
+- a link to a port above 65535, or to a host that is no valid name or a number in brackets;
+- a file under `.git/`, or one that Git does not track, in a link.
 
 The site takes 50,000 bytes for a page. The schema and a few rules are larger, up to
 162,000 bytes. The command names them and allows 200,000; the site has to allow that

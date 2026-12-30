@@ -8,7 +8,8 @@ With --site it writes the same content for the common documentation site instead
 book/site/: plain Markdown pages and one list of them (tools/book/site_pages.py).
 
 Both are made in memory first (class Book), and only from files of the repository: a source that is
-a symbolic link is refused.
+a symbolic link is refused. The old output stays until a new one is complete, also after a failure, so
+go by the exit code.
 
 Usage: python3 tools/book/generate.py [--site]   (from the repo root or anywhere)
 """
@@ -74,17 +75,42 @@ class Book:
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
+class CardLoader(yaml.SafeLoader):
+    """YAML without anchors, aliases and tags. A few lines of aliases can stand for gigabytes."""
+
+    def compose_node(self, parent, index):
+        event = self.peek_event()
+        if event.anchor is not None or getattr(event, "tag", None) is not None:
+            raise yaml.composer.ComposerError(
+                None, None, "a card cannot have an anchor, an alias or a tag", event.start_mark)
+        return super().compose_node(parent, index)
+
+
 def read_card(card_path: Path):
+    where = card_path.relative_to(REPO) if card_path.is_relative_to(REPO) else card_path.name
+    site_pages.Now.at = str(where)
     text = card_path.read_text(encoding="utf-8")
     m = FRONTMATTER_RE.match(text)
     if not m:
-        sys.exit(f"{card_path}: no YAML frontmatter")
-    fm = yaml.safe_load(m.group(1))
-    body = text[m.end():]
-    return fm, body
+        raise site_pages.SiteError(f"{where}: no YAML frontmatter")
+    try:
+        fm = yaml.load(m.group(1), Loader=CardLoader)
+        repr(fm)    # Refuses a number that has too many digits to be written.
+    except yaml.MarkedYAMLError as error:
+        # The front matter begins in the second line of the card.
+        line = f":{error.problem_mark.line + 2}" if error.problem_mark else ""
+        raise site_pages.SiteError(f"{where}{line}: {error.problem}") from error
+    except RecursionError as error:
+        raise site_pages.SiteError(f"{where}: the front matter has too many values in each other") from error
+    except (yaml.YAMLError, ValueError, OverflowError) as error:
+        raise site_pages.SiteError(f"{where}: the front matter cannot be read: {error}") from error
+    if not isinstance(fm, dict):
+        raise site_pages.SiteError(f"{where}: the front matter is not a map")
+    return fm, text[m.end():]
 
 
-SVG_ROOT_RE = re.compile(r"<svg\b[^>]*>")
+# An attribute cannot have a <, so a tag that does not end is left at the next one.
+SVG_ROOT_RE = re.compile(r"<svg\b[^<>]*>")
 SVG_VIEWBOX_RE = re.compile(
     r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"'
 )
@@ -221,6 +247,9 @@ def render_fault_page(
     vectors_path = fdir / "vectors.json"
     if vectors_path.is_file():
         vec = json.loads(vectors_path.read_text(encoding="utf-8"))
+        if site_pages.deeper_than(vec, site_pages.MAX_DEPTH):     # Each level is written further to the right.
+            raise site_pages.SiteError(f"faults/{fdir.parent.name}/{fid}/vectors.json: more than "
+                                       f"{site_pages.MAX_DEPTH} values stand in each other")
         scenarios = vec.get("scenarios", [])
         clock = vec.get("clock", {})
         out.append(
@@ -640,11 +669,11 @@ def make_book() -> tuple[Book, str]:
 
 def write_book(folder: Path) -> str:
     """Write the source tree of the book and say what is in it."""
-    book, said = make_book()
-    if folder.exists() or folder.is_symlink():
-        shutil.rmtree(folder)
-    book.save(folder)
-    return said
+    def make():
+        book, said = make_book()
+        return book.save, said
+
+    return site_pages.replace_output(REPO, folder, make)
 
 
 def book_pages() -> tuple[dict[str, str], str]:

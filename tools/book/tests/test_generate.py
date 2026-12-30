@@ -1,4 +1,5 @@
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -19,6 +20,18 @@ class FaultAliasTests(unittest.TestCase):
                 ValueError, "duplicate object key 'SYS-FC-100'"
             ):
                 generate.read_fault_aliases(root)
+
+
+class DrawingSizeTests(unittest.TestCase):
+    def test_a_drawing_gets_its_size_and_open_tags_take_no_time(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "diagram.svg"
+            path.write_text('<svg viewBox="0 0 9 8" role="img"><g/></svg>', encoding="utf-8")
+            self.assertEqual(generate.sized_svg(path), '<svg viewBox="0 0 9 8" role="img" width="9" height="8"><g/></svg>')
+            path.write_text("<svg " * 60_000, encoding="utf-8")     # Many seconds, if each looks for its end in all of the text.
+            start = time.process_time()
+            generate.sized_svg(path)
+            self.assertLess(time.process_time() - start, 1)
 
 
 class RetiredIdTests(unittest.TestCase):

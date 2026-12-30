@@ -29,8 +29,12 @@ STARTS = (
     (re.compile(r"#{1,6}(?:[ \t]|$)"), "a heading"),
     (re.compile(r":::?"), "a directive"),
     (re.compile(r"\|"), "a table"),
-    (re.compile(r"(?:=+|-+)[ \t]*$"), "a line of = or -"),
+    (re.compile(r"(?:(?:=+|-+)[ \t]*|([*_])[ \t]*(?:\1[ \t]*){2,})$"), "a line of =, -, * or _"),
 )
+# Three or more of one mark alone in a line, which ends a paragraph. The site takes --- there too.
+RULE = re.compile(r"([*_-])[ \t]*(?:\1[ \t]*){2,}")
+# The name of a link in brackets with a colon behind it, also over more than one line of a paragraph.
+DEFINITION = re.compile(r"\[(?!\^)(?:[^\\\[\]\n]|\\.|\\?\n(?![ \t]*\n))*\]:")
 TAG_ALONE = re.compile(r"</?[A-Za-z][^<>]*>[ \t]*")
 COMMENT_ALONE = re.compile(r" {0,3}<!--(?!-?>)(?:[^-]|-(?!-))*-->[ \t]*")
 INLINE = re.compile(r"\\[\s\S]|!?\[|\]")
@@ -63,6 +67,11 @@ class Reading(NamedTuple):
     headings: list[Heading]
     links: list[Link]
     refused: list[tuple[int, str]]          # what this reader cannot read, with the line
+
+
+def empty(line: str) -> bool:
+    """Markdown ends a paragraph only at a line of spaces and tabs, not at one with another space."""
+    return not line.strip(" \t")
 
 
 def blank(text: str) -> str:
@@ -186,7 +195,7 @@ def pieces(lines: list[tuple[int, str, bool]]):
     """The parts of a text that code and links cannot leave: a paragraph, a heading, a cell."""
     piece = []
     for start, line, alone in lines:
-        if piece and (alone or not line.strip()):
+        if piece and (alone or empty(line)):
             yield piece[0][0], "\n".join(text for _, text in piece)
             piece = []
         if line.lstrip().startswith("|"):
@@ -194,7 +203,7 @@ def pieces(lines: list[tuple[int, str, bool]]):
             for cell in re.finditer(r"(?:\\.|[^\\|])+|\\$", line):
                 place = cell.start()
                 yield start + place, cell[0]
-        elif line.strip():
+        elif not empty(line):
             piece.append((start, line))
             if alone and (heading_in(line) or COMMENT_ALONE.fullmatch(line)):
                 yield start, line
@@ -216,11 +225,11 @@ def read(text: str) -> Reading:
         start, place = place, place + len(line) + 1
         if opened:
             first, indent, mark, options, content = opened
-            if fence and fence[2].startswith(mark) and not fence[3].strip():
+            if fence and fence[2].startswith(mark) and empty(fence[3]):
                 blocks.append((first, options, "\n".join(content)))
                 opened, after_blank, row = None, True, False
             else:
-                if line.strip() and not line.startswith(indent):
+                if not empty(line) and not line.startswith(indent):
                     refused.append((number, "a line of code begins left of its block"))
                 content.append(line)
             lines.append((start, blank(line), True))
@@ -237,9 +246,10 @@ def read(text: str) -> Reading:
         rest = line[marks.end():] if marks else line
         inner = rest.lstrip(" \t")
         indent = len(rest) - len(inner)
-        if "\t" in line[:len(line) - len(line.lstrip())] or marks and "\t" in marks[0] + rest[:indent]:
+        first_indent = len(line) - len(line.lstrip(" \t"))
+        if "\t" in line[:first_indent] or marks and "\t" in marks[0] + rest[:indent]:
             refused.append((number, "write spaces instead of a tab at the start of a line"))
-        if not line.strip():
+        if empty(line):
             after_blank, markup, row = True, False, False
             lines.append((start, line, True))
             continue
@@ -248,7 +258,6 @@ def read(text: str) -> Reading:
                 refused.append((number, f"{what} cannot stand in a list or a quote, or so far to the right"))
         if row and not (inner.startswith("|") or marks or heading_in(line)):
             refused.append((number, "put an empty line behind a table"))
-        first_indent = len(line) - len(line.lstrip())
         if (marks and (indent > 4 or re.search(r"\S {5}", marks[0]))
                 or after_blank and first_indent > 3 and (item is None or first_indent >= item + 4)):
             refused.append((number, "write code between lines of ```"))
@@ -265,16 +274,17 @@ def read(text: str) -> Reading:
             headings.append(Heading(number, *heading))
         if TAG_ALONE.fullmatch(inner):
             markup = True
-        if markup and ("`" in line or heading_in(line)):
+        if markup and ("`" in line or "](" in line or heading_in(line)):
             refused.append((number, "put an empty line between HTML and Markdown"))
         if not inner.startswith("|") and "|" in line and row_of_marks(inner):
             refused.append((number, "begin each row of a table with |"))
-        if re.match(r"\[(?!\^)", inner) and re.search(r"\]:", line):
+        if re.match(r"\[(?!\^)", inner) and "]:" in line or DEFINITION.match(text, start + len(line) - len(inner)):
             refused.append((number, "write the address of a link beside its text"))
-        lines.append((start, line, bool(marks or heading or inner.startswith(("|", "<!--")) or TAG_ALONE.fullmatch(inner))))
+        lines.append((start, line, bool(marks or heading or inner.startswith(("|", "<!--")) or TAG_ALONE.fullmatch(inner)
+                                       or RULE.fullmatch(inner))))
         row = inner.startswith("|")
         # Behind these, too, a line far from the start is code and not the rest of a paragraph.
-        after_blank = bool(row or heading or not inner or re.fullmatch(r"(?:[-_*] *){3,}", inner))
+        after_blank = bool(row or heading or not inner or RULE.fullmatch(inner))
     if opened:
         blocks.append((opened[0], opened[3], "\n".join(opened[4])))
         refused.append((opened[0], "this block of code has no end"))
@@ -310,7 +320,7 @@ def row_of_marks(line: str) -> bool:
 
 
 def shown(text: str) -> str:
-    """What a reader sees of one line of Markdown."""
+    """What a reader sees of one line of Markdown. Two and more - outside of code are drawn as a dash."""
     text = text[:MAX_HEADING]
     code, _ = code_in(text)
     # Code takes no part in the rest. It gets a letter that stands for no other.
@@ -330,9 +340,16 @@ def shown(text: str) -> str:
                 gone |= {*range(*waiting.pop().span()), *range(*line.span())}
             elif after.strip() and not re.match(beside, before):
                 waiting.append(line)
+    dashes = {}
+    for run in re.finditer(r"(\\*)(-{2,})", hidden):
+        # The last of an odd number of backslashes takes the first - out.
+        start = run.start(2) + len(run[1]) % 2
+        if run.end() - start > 1 and start not in gone:
+            dashes[start] = "–" if run.end() - start == 2 else "—"
+            gone |= {*range(start, run.end())}
     result, place = [], 0
     for start, end in [*code, (len(text), len(text))]:
-        plain = "".join(c for i, c in enumerate(text[place:start], place) if i not in gone)
+        plain = "".join(dashes.get(i, "" if i in gone else c) for i, c in enumerate(text[place:start], place))
         result.append(re.sub(r"\\([!-/:-@\[-`{-~])|&#?\w+;", lambda found: found[1] or unescape(found[0]), plain))
         ticks = len(text[start:end]) - len(text[start:end].lstrip("`"))
         inside = text[start + ticks:end - ticks]
