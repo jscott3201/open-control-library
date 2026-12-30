@@ -19,7 +19,8 @@ class Site:
     answered: str = "read"  # the time of an answer: when the device "read" the value, or when it
     # had "taken up" the question
     cut: bool = False  # the time of an answer is cut to whole seconds
-    rounded: bool = False  # that of a notification is rounded to them; reads come at parts of one
+    rounded: str = ""  # that of a notification is rounded to them, "up", "down" or to the "nearest";
+    # reads come at parts of a second
     ahead: int = 0  # how far the clock of the notifications is ahead of that of the answers
     notices_late: int = 0  # up to so long after a change comes the time of its notification
     one_for_both: bool = False  # a renewal's notification stands for the one change not sent yet
@@ -66,7 +67,13 @@ class Site:
         if self.stamps:
             return change(arrived, new)
         time += self.ahead
-        return change(math.floor(time + 0.5) if self.rounded else time, new, arrived, device=True)
+        if self.rounded:
+            time = {
+                "up": math.ceil(time),
+                "down": math.floor(time),
+                "nearest": math.floor(time + 0.5),
+            }[self.rounded]
+        return change(time, new, arrived, device=True)
 
     def renewals(self, value, sent, answers, end, seed) -> list[Message]:
         """The notifications of the renewals. The host runs through what arrives, and renews."""

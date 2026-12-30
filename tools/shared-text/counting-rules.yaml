@@ -106,6 +106,13 @@ texts:
         - &renewal >-
             After an answer that differs from the held value, the host does not renew the
             subscription until the delivery delay after the arrival of that answer is over.
+        - &renewal_wait >-
+            Each answer that differs starts the wait again, so a renewal can go out later than one
+            delivery delay after it was planned.
+        - &renewal_order >-
+            The notification that answers a periodic renewal and the answer to a read can arrive in
+            the wrong order, and a sound {thing} can then be counted high, also when the host waits
+            and nothing is lost. The host renews no more often than the subscription needs.
         - >-
             Of two readings with the same time, the one that arrived later stands. A read and a
             notification with the same time are the exception: the host takes the read first and
@@ -165,6 +172,18 @@ texts:
             A change can then stay hidden where a third mode comes between: the notification of the
             change to 5 is lost, the answer shows 5, and the notifications of 4, of 5 and of 3
             follow.
+        - &clock_behind >-
+            Where the clock of the notifications runs behind that of the answers, or the time of a
+            notification is cut or rounded down, the readings can come into a wrong order, and a
+            sound {thing} can alarm, whatever difference the site confirms.
+        - &answer_late >-
+            An answer whose time is later than the moment at which the device read the value, also
+            by rounding up, can make a sound {thing} alarm and can hide a real change.
+        - cleaned: &coarse_times >-
+            Times cut to steps can lengthen a dropout by up to one step, and a sound {thing} can
+            alarm where it is then longer than the set time. No difference covers either.
+        - raw: &late_only >-
+            No difference covers this.
         - flag: &hidden_flag >-
             A stop whose notification is lost can stay hidden also where the host renewed the
             subscription shortly before the answer, where the device repeats the value by itself and
@@ -465,10 +484,16 @@ texts:
         - >-
             The device answers a renewal with a notification of its value, and one that comes
             before that can explain an answer for which the notification of the change was lost.
+        - *renewal_wait
+        - *renewal_order
       - - >-
             **Times of device clocks.**
         - *clocks
         - mode: *third
+        - *clock_behind
+        - *answer_late
+        - cleaned: *coarse_times
+        - raw: *late_only
       - - >-
             **What can stay hidden.**
         - flag: *hidden_flag

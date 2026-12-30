@@ -68,6 +68,18 @@ class Host:
         begin = answer.time if self.wrong == "waits from the time of the answer" else answer.arrived
         return begin + self.delay + 1
 
+    def renewal_goes_out(self, planned: float, messages: list[Message]) -> float:
+        """When a renewal that is planned for `planned` goes out. Each answer that differs from the
+        held value starts the wait again."""
+        held, out = None, planned
+        for m in sorted(messages, key=lambda m: m.arrived):
+            if m.arrived > out:
+                break
+            if not m.change and held is not None and m.value != held:
+                out = max(planned, self.renews_at(m))
+            held = m.value
+        return out
+
     def in_time(self, m: Message) -> bool:
         kept = self.wrong in ("as merged", "a slow answer is never late")
         return m.arrived <= (m.time if kept else self.since(m)) + self.delay
