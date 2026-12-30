@@ -125,6 +125,21 @@ forward or reverted before the next change merges.
 
 ### Release
 
+A release is cut only with `ENGINE_PIN` on the commit of a released engine tag
+(`vMAJOR.MINOR.PATCH`), so that a host can reproduce with a released engine every result that the
+release states. Between releases the pin may be any engine commit. Check it before anything else:
+
+```bash
+python3 .github/scripts/release_engine_pin.py --release
+```
+
+It names the engine tag, or fails and names the tags nearest to the pin. When the engine change
+that the library wants is in no released engine yet, there are two ways: release the engine first
+and move the pin to the commit of its new tag, or release the library with the pin on the commit of
+the last engine tag, without that change. Either move of the pin is a pull request of its own under
+its own issue (rule 6), merged before the preparation starts. `release-gate.yml` runs the same check
+on the release pull request and on the push to `main`.
+
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
 without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
 Run `python3 tools/lint/content_id_moves.py`: take the table of content ids for the release
@@ -147,10 +162,22 @@ merge commit itself). When it fails, bring `main` back into `development` first:
 `development`'s history, so the check keeps failing. It is the one pull request into `development`
 that is not squash-merged.
 
-On the release commit, check for remaining fragments before tagging. Use the generated
-title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+Before merging the release pull request, open the `release-gate` run on its head whose event is
+`pull_request`, and confirm this line in its output:
+
+```text
+release engine pin: ok: ENGINE_PIN <commit> is the commit of engine vX.Y.Z
+```
+
+A green `CI OK` alone does not show it: the head is the tip of `development`, and a `release-gate`
+run for another event on the same commit (a push, the daily run, a dispatch) reports `CI OK` too,
+without checking the pin.
+
+On the release commit, check the engine pin and look for remaining fragments before tagging. Use
+the generated title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
 
 ```bash
+python3 .github/scripts/release_engine_pin.py --release
 python3 scripts/changelog.py check --no-fragments
 python3 scripts/release/changelog_notes.py --version "$version" --title
 python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
@@ -224,15 +251,27 @@ CI is GitHub Actions on hosted Linux runners, from three workflows in `.github/w
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | `pr-gate.yml` | every pull request into `development`; manual dispatch | The per-PR gate: workflow rules and their fixtures, the tracked-file scan, lints and unit tests, engine verification, the book build. Ends in `CI OK`, the required status on `development`. Never runs on a push. |
-| `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. Ends in its own `CI OK`, the required status on `main`. A push run in progress is never cancelled. |
+| `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. For a release, first checks that `ENGINE_PIN` is on a released engine tag (see below). Ends in its own `CI OK`, the required status on `main`. A push run in progress is never cancelled. |
 | `book-pages.yml` | pull requests into `development` that touch the book's inputs; every push to `main`; manual dispatch | Builds the book; on `main` it also publishes it to GitHub Pages. Path-filtered, so it is not a required status. |
 
-Today the per-PR gate is the whole gate (about five minutes), so a green `CI OK` on a pull request
-does mean every check ran. The release gate's value is the re-run: on the merged tree, and daily,
+Today the per-PR gate is the whole gate (about five minutes) but for one check that holds for a
+release only, so a green `CI OK` on a pull request does mean every other check ran. The release
+gate's value is the re-run: on the merged tree, and daily,
 which is where a changed runner image or toolchain shows up under an unchanged tree. A check that
 outgrows the per-PR budget moves to the release gate by editing both workflows and the gate script
 together. `CI OK` requires `success` from every job in its workflow: a skipped or cancelled job is
 a failure.
+
+**The engine pin of a release.** `release-gate.yml` runs `.github/scripts/release_engine_pin.py` on
+every event, and the script decides from the event:
+
+| Run | `ENGINE_PIN` on a released engine tag |
+| --- | --- |
+| pull request into `main`; push to `main`; dispatch on `main` | checked, and the run fails without it |
+| push to `development`; daily run; dispatch on another ref | not checked, and the step says so |
+| any other event, or an event or ref that is missing | the run fails |
+
+The per-PR gate and `.agents/gate.sh` run only the tests of that script, in both modes.
 
 **The local gate.** `bash .agents/gate.sh` mirrors `pr-gate.yml`. `bash .agents/gate.sh full` is
 what `release-gate.yml` executes: the same steps from a clean build and a fresh Python
