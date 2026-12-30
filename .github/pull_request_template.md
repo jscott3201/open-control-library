@@ -25,4 +25,4 @@ Closes #
 - [ ] Routine `status` stays `reference`; `routines/generated-registry.json` stays empty; `ENGINE_PIN` is unchanged — or the issue says otherwise
 - [ ] No new format revision; no code that loads, replays, compiles or authors control graphs
 - [ ] No absolute paths or UUID-shaped strings; documents that named what changed are updated here
-- [ ] `CI OK` reported green on this head (not merely nothing red), and `book-pages` too if it ran
+- [ ] `CI OK` (for a pull request into `main`: `Release OK` and `Release pin OK`) reported green on this head (not merely nothing red), and `book-pages` too if it ran

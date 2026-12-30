@@ -1,4 +1,4 @@
-"""Tests of release_engine_pin.py: which runs it checks, and what it accepts as a release's pin.
+"""Tests of release_engine_pin.py: that every run checks, and what it accepts as a release's pin.
 
 No case touches the network: the engine is a throwaway local repository, or a stub `git` that
 fails in one chosen command. Each refusal is matched on its message, so that a case that fails for
@@ -15,65 +15,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import release_engine_pin as release_pin  # noqa: E402
-from test_gate_scripts import REPO, SCRIPTS, git, run  # noqa: E402
+from test_gate_scripts import SCRIPTS, git, run  # noqa: E402
 
 ABSENT = "0123456789abcdef0123456789abcdef01234567"
 # A pre-release, a word, a tag of two parts, one with no `v`, one with a leading zero in each of its
 # parts in turn, and one with digits that are not ASCII.
 NO_RELEASE_TAGS = ("v0.10.0-rc.1", "vendored", "v7.7", "0.9.1", "v00.9.1", "v0.014.0", "v0.9.01",
                    "v0.\u0661\u0660.1")
-NOT_CHECKED = "NOT CHECKED: this run is no release"
-UNKNOWN = "cannot tell whether this run is a release"
-
-
-def event(name, ref, base=""):
-    """The variables GitHub sets for a run; GITHUB_BASE_REF is empty but for a pull request."""
-    return {"GITHUB_EVENT_NAME": name, "GITHUB_REF": ref, "GITHUB_BASE_REF": base}
-
-
-# The rows of the trigger table: what each run is, its event, and whether the pin is checked.
-TRIGGERS = [
-    ("a release pull request", event("pull_request", "refs/pull/7/merge", "main"), True),
-    ("a push to main", event("push", "refs/heads/main"), True),
-    ("a dispatch on main", event("workflow_dispatch", "refs/heads/main"), True),
-    ("a push to development", event("push", "refs/heads/development"), False),
-    ("the daily run", event("schedule", "refs/heads/development"), False),
-    ("the daily run, with main as the default branch", event("schedule", "refs/heads/main"), False),
-    ("a dispatch on development", event("workflow_dispatch", "refs/heads/development"), False),
-    ("a dispatch on a branch", event("workflow_dispatch", "refs/heads/ci/main"), False),
-    ("a dispatch on a tag", event("workflow_dispatch", "refs/tags/main"), False),
-]
-UNKNOWN_EVENTS = [
-    ("an event with no rule", event("merge_group", "refs/heads/main")),
-    ("a pull request into development", event("pull_request", "refs/pull/7/merge", "development")),
-    ("a pull request with no base", event("pull_request", "refs/pull/7/merge")),
-    ("a pull request on a branch ref", event("pull_request", "refs/heads/main", "main")),
-    ("a pull_request_target run", event("pull_request_target", "refs/heads/main", "main")),
-    ("a push to another branch", event("push", "refs/heads/main-copy")),
-    ("a push of a tag", event("push", "refs/tags/v1.0.0")),
-    ("an empty event name", event("", "refs/heads/development")),
-    ("an empty ref", event("push", "")),
-    ("an empty ref of a dispatch", event("workflow_dispatch", "")),
-    ("an empty ref of the daily run", event("schedule", "")),
-    ("a short ref", event("push", "development")),
-    ("a daily run on a tag", event("schedule", "refs/tags/v1.0.0")),
-    ("a daily run on a pull request", event("schedule", "refs/pull/7/merge")),
-    ("a dispatch on a pull request", event("workflow_dispatch", "refs/pull/7/merge")),
-    ("an event name in another case", event("Push", "refs/heads/development")),
-    ("an event name with a blank after it", event("push ", "refs/heads/development")),
-    ("an empty event name on main", event("", "refs/heads/main")),
-    ("a branch ref with no name", event("workflow_dispatch", "refs/heads/")),
-    ("no variables at all", {}),
-    ("no ref", {"GITHUB_EVENT_NAME": "push"}),
-    ("no event name", {"GITHUB_REF": "refs/heads/development"}),
-    ("a pull request without the base variable",
-     {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_REF": "refs/pull/7/merge"}),
-]
 
 
 class Fixture(unittest.TestCase):
@@ -83,13 +34,13 @@ class Fixture(unittest.TestCase):
         self.folder = Path(folder.name)
         self.pin_file = self.folder / "ENGINE_PIN"
 
-    def call(self, arguments=("--release",), environment=None, pin=None, engine="no-engine"):
+    def call(self, arguments=("--release",), pin=None, engine="no-engine"):
         """The check's exit status, output and errors, on this pin and this engine."""
         if pin is not None:
             self.pin_file.write_bytes(pin.encode("utf-8"))
         output, errors = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-            status = release_pin.main(arguments, environment or {}, self.pin_file, str(engine))
+            status = release_pin.main(arguments, self.pin_file, str(engine))
         return status, output.getvalue(), errors.getvalue()
 
     def refused(self, *messages, **call):
@@ -101,53 +52,21 @@ class Fixture(unittest.TestCase):
         return errors
 
 
-class EventDecision(Fixture):
-    def test_each_row_of_the_trigger_table(self):
-        for name, environment, checked in TRIGGERS:
-            with self.subTest(name):
-                # The pin is malformed, so a run that checks it fails, before it needs the engine.
-                status, output, errors = self.call((), environment, pin="malformed\n")
-                if checked:
-                    self.assertEqual(status, 1)
-                    self.assertIn("checking a release", output)
-                    self.assertIn("ENGINE_PIN does not hold", errors)
-                else:
-                    self.assertEqual((status, errors), (0, ""))
-                    self.assertIn(NOT_CHECKED, output)
-
-    def test_an_unknown_or_incomplete_event_fails(self):
-        for name, environment in UNKNOWN_EVENTS:
-            with self.subTest(name):
-                self.refused(UNKNOWN, arguments=(), environment=environment, pin=ABSENT + "\n")
-
-    def test_the_release_flag_checks_whatever_the_event(self):
-        for environment in ({}, event("push", "refs/heads/development")):
-            with self.subTest(environment=environment):
-                self.refused("ENGINE_PIN does not hold", environment=environment, pin="malformed\n")
+class Command(Fixture):
+    def test_every_run_checks_the_pin_whatever_started_it(self):
+        """No event, and no missing flag, makes the check pass over a pin it did not look at."""
+        for arguments in ((), ("--release",)):
+            for event, ref in (("push", "refs/heads/development"), ("schedule", "refs/heads/main"),
+                               ("pull_request", "refs/pull/7/merge"), ("", "")):
+                with self.subTest(arguments=arguments, event=event), mock.patch.dict(
+                    os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF=ref
+                ):
+                    self.refused("ENGINE_PIN does not hold", arguments=arguments, pin="malformed\n")
 
     def test_another_argument_is_refused(self):
         for arguments in (["--relase"], ["--release", "--release"], ["main"]):
             with self.subTest(arguments=arguments):
                 self.assertEqual(self.call(arguments)[0], 2)
-
-    def test_every_trigger_of_the_release_gate_has_a_rule(self):
-        """A trigger that is added to the workflow needs a row in the script and in TRIGGERS."""
-        path = REPO / ".github" / "workflows" / "release-gate.yml"
-        on = yaml.safe_load(path.read_text(encoding="utf-8"))[True]
-        self.assertEqual({row["GITHUB_EVENT_NAME"] for _, row, _ in TRIGGERS}, set(on))
-        pushed = {row["GITHUB_REF"].removeprefix("refs/heads/") for _, row, _ in TRIGGERS
-                  if row["GITHUB_EVENT_NAME"] == "push"}
-        self.assertEqual(pushed, set(on["push"]["branches"]))
-        self.assertEqual(on["pull_request"]["branches"], ["main"])
-
-    def test_the_command_reads_the_event_of_its_environment(self):
-        script = [sys.executable, str(SCRIPTS / "release_engine_pin.py")]
-        passed = run(script, self.folder, **event("push", "refs/heads/development"))
-        unknown = run(script, self.folder, **event("merge_group", "refs/heads/main"))
-        self.assertEqual(passed.returncode, 0, passed.stderr)
-        self.assertIn(NOT_CHECKED, passed.stdout)
-        self.assertEqual(unknown.returncode, 1)
-        self.assertIn(UNKNOWN, unknown.stderr)
 
 
 class PinOfARelease(Fixture):
@@ -193,11 +112,8 @@ class PinOfARelease(Fixture):
         self.assertEqual((status, errors), (0, ""))
         self.assertIn(f"ok: ENGINE_PIN {self.commits[0]} is the commit of engine v0.9.0\n", output)
 
-    def test_the_commit_of_a_lightweight_tag_passes_on_a_release_event(self):
-        status, output, errors = self.call(
-            (), event("pull_request", "refs/pull/7/merge", "main"), self.commits[3] + "\n",
-            self.engine,
-        )
+    def test_the_commit_of_a_lightweight_tag_passes(self):
+        status, output, errors = self.call(pin=self.commits[3] + "\n", engine=self.engine)
         self.assertEqual((status, errors), (0, ""))
         self.assertIn(f"ok: ENGINE_PIN {self.commits[3]} is the commit of engine v0.10.0\n", output)
 
@@ -281,6 +197,15 @@ class PinOfARelease(Fixture):
         self.failing_git("ls-remote")
         self.refused("cannot list the engine's tags", "error: 429", pin=self.commits[0] + "\n",
                      engine=self.engine)
+
+    def test_the_command_reports_a_failed_check_in_its_exit_status(self):
+        self.failing_git("ls-remote")
+        for arguments in ((), ("--release",)):
+            with self.subTest(arguments=arguments):
+                script = [sys.executable, str(SCRIPTS / "release_engine_pin.py"), *arguments]
+                result = run(script, self.folder)
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertIn("cannot list the engine's tags", result.stderr)
 
     def test_a_tagged_pin_whose_type_cannot_be_read_fails(self):
         self.failing_git("fetch")

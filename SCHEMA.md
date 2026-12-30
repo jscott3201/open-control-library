@@ -402,7 +402,7 @@ as described under [The content id](#the-content-id). The pin advances only unde
 | E-1 | `ENGINE_PIN` holds exactly one lower-case 40-digit hexadecimal commit and a line feed. | `bash .github/scripts/pinned-sources.sh check` checks the hexadecimal commit after removing whitespace; the exact trailing line feed is `reader` |
 | E-2 | Every stamp's `engine_version` is the version of the engine at `ENGINE_PIN`. | V-4 implies it |
 | E-3 | A pull request that changes `ENGINE_PIN` leaves no generated file stale. | V-2 and V-4 on every bundle the gate covers |
-| E-4 | In a release, `ENGINE_PIN` is the commit that a released engine tag (`vMAJOR.MINOR.PATCH`) points to. Between releases it may be any engine commit. | `python3 .github/scripts/release_engine_pin.py`, in the release gate and the release steps, not in the per-PR gate |
+| E-4 | In a release, `ENGINE_PIN` is the commit that a released engine tag (`vMAJOR.MINOR.PATCH`) points to. Between releases it may be any engine commit. | `python3 .github/scripts/release_engine_pin.py --release`, in `release-pin.yml` and the release steps, not in the per-PR gate or the release gate |
 
 ## The graph: `graph.oce` and `graph.cxf.jsonld`
 
