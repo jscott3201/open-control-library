@@ -156,10 +156,10 @@ texts:
             changed, and by how much these clocks can differ at most, a notification whose time is
             later than that of the answer by more than this difference explains nothing. The host's
             own stamp is never such a time. The time of an answer has to be the time at which the
-            device read the value. If it can be earlier, or if a time is cut to whole seconds, that
-            counts as part of the difference. The confirmation has to hold for every notification
-            that can report a change, also for one that the device sends for a renewal, where no
-            other one reports the change. Without it such a notification can explain the answer.
+            device read the value. If it can be earlier, or if a time is cut or rounded, that is
+            added to the difference. The confirmation has to hold for every notification that can
+            report a change, also for one that the device sends for a renewal, where no other one
+            reports the change. Without it such a notification can explain the answer.
         - mode: &third >-
             A change can then stay hidden where a third mode comes between: the notification of the
             change to 5 is lost, the answer shows 5, and the notifications of 4, of 5 and of 3

@@ -16,8 +16,10 @@ from tools.lint.tests.counting_rules_host import Host, Message, change, read
 class Site:
     host: Host
     stamps: bool = True  # the host stamps what arrives; else answers and notifications have a time
-    answered: str = "read"  # the time of an answer: when the device "read" the value, when it had
-    # "taken up" the question, or when it read it, "cut" to whole seconds
+    answered: str = "read"  # the time of an answer: when the device "read" the value, or when it
+    # had "taken up" the question
+    cut: bool = False  # the time of an answer is cut to whole seconds
+    rounded: bool = False  # that of a notification is rounded to them; reads come at parts of one
     ahead: int = 0  # how far the clock of the notifications is ahead of that of the answers
     notices_late: int = 0  # up to so long after a change comes the time of its notification
     one_for_both: bool = False  # a renewal's notification stands for the one change not sent yet
@@ -45,12 +47,15 @@ class Site:
         answers = []
         for asked in sorted(asks):
             taken = asked + rng.randint(0, delay // 4)
+            if self.rounded:
+                taken += round(random.Random(asked).random(), 3)
             arrived = taken + rng.randint(0, delay // 4)
             if self.stamps:
                 answers.append(read(arrived, value(taken), asked=asked))
             else:
-                times = {"read": taken, "taken up": asked, "cut": math.floor(taken)}
-                answers.append(read(times[self.answered], value(taken), arrived, question=asked))
+                time = asked if self.answered == "taken up" else taken
+                time = math.floor(time) if self.cut else time
+                answers.append(read(time, value(taken), arrived, question=asked))
         out = answers + self.renewals(value, sent, answers, end, rng.random())
         for place, (_, new, arrived, noticed) in enumerate(sent):
             if place != self.lost and arrived not in self.reported:
@@ -60,7 +65,8 @@ class Site:
     def notification(self, time, new, arrived) -> Message:
         if self.stamps:
             return change(arrived, new)
-        return change(time + self.ahead, new, arrived, device=True)
+        time += self.ahead
+        return change(math.floor(time + 0.5) if self.rounded else time, new, arrived, device=True)
 
     def renewals(self, value, sent, answers, end, seed) -> list[Message]:
         """The notifications of the renewals. The host runs through what arrives, and renews."""

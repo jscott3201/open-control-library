@@ -1400,32 +1400,40 @@ class RenewalsAndDeviceTimes(Replayed):
                 self.assertEqual(found, expected, name)
 
     def test_the_time_of_an_answer(self):
-        """The same sound fan on one device clock. The device puts a time on the answer that is
-        earlier than the reading, or cuts it to whole seconds, and the change comes between. The
-        site has to count that as part of the difference, and add it to that of the clocks."""
+        """The same sound fan. The device puts a time on the answer that is earlier than the
+        reading, or cuts it, or rounds that of the notification up, and the change comes between.
+        The site has to add all that to the difference of the clocks. Each case has differences
+        that are too small, and one that is enough."""
         self.on_the_cards(
             "The time of an answer has to be the time at which the device read the value. If it can "
-            "be earlier, or if a time is cut to whole seconds, that counts as part of the "
-            "difference."
+            "be earlier, or if a time is cut or rounded, that is added to the difference."
         )
-        device = {"device": True}
-        early = [read(19.5, False, 21), change(20, False, 22, **device)]
-        early.append(change(23, True, 24, **device))
-        cut = [read(20, False, 21), change(20.4, False, 22, **device)]
-        cut.append(change(23.4, True, 24, **device))
-        for events, enough in ((early, 0.5), (cut, 1)):
-            for apart, expected in ((None, None), (0, 4620), (enough, None)):
-                host = self.cleaning(self.ON_FAN, 5, apart=apart)
+        # The times of the answer, of "off" and of "on", then the differences.
+        cases = {
+            "0.5 s early": ((19.5, 20, 23), (0, 0.4), 0.5),
+            "cut, read at 20.5 after the change at 20.4": ((20, 20.4, 23.4), (0, 0.3), 1),
+            "exact, the change at 20.5 rounded up": ((20.6, 21, 24), (0, 0.3), 0.4),
+            "5 s early, the other clock 3 s ahead": ((15, 23, 26), (3, 5, 7.9), 8),
+            "2.5 s early, then cut, and 3 s ahead": ((17, 23.3, 26.3), (3, 3.5, 5.5), 6.5),
+        }
+        for name, ((answer, off, on), too_small, enough) in cases.items():
+            events = [read(answer, False, 21), change(off, False, 22, device=True)]
+            events.append(change(on, True, 24, device=True))
+            for apart in (None, *too_small, enough):
+                host = self.cleaning(self.ON_FAN, 8, apart=apart)
                 found = self.alarm_on(self.ON_FAN, host, events, 50, stamped=False)
-                self.assertEqual(found, expected, (events, apart))
-        # The time is up to 5 s early, or up to 1 s, on random lists with nothing lost.
-        for answered, early in (("taken up", 5), ("cut", 1)):
+                self.assertEqual(found, 4620 if apart in too_small else None, (name, apart))
+        # Random lists with nothing lost, and by how much the times can be wrong.
+        for wrong, times in (
+            (5, {"answered": "taken up"}),
+            (1, {"cut": True, "parts": True}),
+            (0.5, {"rounded": True, "parts": True}),
+        ):
             for ahead in (0, 3):
-                site = {"stamps": False, "answered": answered, "ahead": ahead}
-                before = self.count(400, parts=answered == "cut", **site)
-                enough = self.count(400, parts=answered == "cut", apart=ahead + early, **site)
-                self.assertEqual(enough, before)
-                high = self.count(400, parts=answered == "cut", apart=ahead, **site)
+                site = {"stamps": False, "ahead": ahead, **times}
+                before = self.count(400, **site)
+                self.assertEqual(self.count(400, apart=ahead + wrong, **site), before)
+                high = self.count(400, apart=ahead, **site)
                 self.assertTrue(high["flag"] > before["flag"] and high["mode"] > before["mode"])
 
     def test_clocks_that_differ_on_random_lists(self):
