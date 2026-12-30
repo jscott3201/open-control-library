@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0008 (pdf pp. 146-148) — both conditions, misalignment_duration 30 min, AlarmDelay 15 min, severity 3 (warning), the five diagnoses, the published 4-row test-vector table, and the whole impact profile"
   - "The reference's own provenance line for that card: PNNL RetuningOpps S08 (~35% prevalence); PNNL-25985"
@@ -53,10 +53,10 @@ energy_impact:
   affected_subsystem: Exhaust fan + building pressurization
   savings_range: "100% of the misaligned fan energy; pressurization adds 1-3% site energy (EEM-07, RetuningOpps S08); ~35% prevalence"
   climate_sensitivity: both
-  runtime_estimation: "exhaust-only fan waste_kw = ef_rated_kw × (ef_speed/100)³; supply without exhaust has no exhaust fan power term"
+  runtime_estimation: "exhaust-only fan waste_kw = metered fan power; without a meter, ef_rated_kw × (ef_speed/100)³ is only an estimate: a cube of speed along a fixed system curve. Supply without exhaust has no exhaust fan power term"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:ce7aa124470483495ff7a66b2d66a0ea7d52577994d3ab0d255d6961c84fc10d"
   engine_version: "0.14.0"
@@ -139,19 +139,25 @@ exhaust-only in the evening; the flags do not by themselves identify the cause.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-The fan term is direct: `waste_kw = ef_rated_kw × (ef_speed/100)³` for every
-hour the exhaust runs alone. The pressurization term is the larger and looser
-one, which the reference puts at 1-3% of site energy: infiltration through an
-unbalanced envelope, conditioned in whichever direction the season demands,
-which is why climate sensitivity is "both" rather than heating-dominant like
-SYS-0004. The supply-without-exhaust half wastes little fan energy and is
-mostly a ventilation-compliance and comfort finding; it shares the card and the
-severity because the reference put it there and the fix is the same work order.
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except
+for the method (see Deviations). The fan term is the metered fan power for every
+hour the exhaust runs alone. The rule reads two fan statuses and the hours of use,
+so the host supplies that power. Without a meter, `waste_kw = ef_rated_kw ×
+(ef_speed/100)³` is only an estimate: a cube of speed along a fixed system curve.
+The pressurization term is the larger and looser one, which the reference puts at
+1-3% of site energy: infiltration through an unbalanced envelope, conditioned in
+whichever direction the season demands, which is why climate sensitivity is "both"
+rather than heating-dominant like SYS-0004. The supply-without-exhaust half wastes
+little fan energy and is mostly a ventilation-compliance and comfort finding; it
+shares the card and the severity because the reference put it there and the fix is
+the same work order.
+
+Confidence is MEDIUM because a planned flush, purge or run-on of the exhaust fan with the
+supply fan off gives the alarm after 45 minutes. The rule cannot see that it is planned.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
+Scope 2, PROXY_EMISSIONS; the reference's range is 200-2,000
 kg CO₂e/yr for the fan plus the pressurization penalty. Avoided-emissions basis
 MOER (marginal). Where the infiltration penalty is met by a fuel-fired heating
 plant the honest scope is 1 + 2; the reference assigns the card Scope 2 and this
@@ -159,6 +165,11 @@ transcribes that assignment rather than splitting it.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads two fan statuses and the hours of use, so this card says
+  PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **Two delays in series, not one.** The reference lists `misalignment_duration`
   (30 min) and a separate `AlarmDelay` (15 min) for one rule and does not say how
   they compose. Both are kept and chained — the SYS-0005 and VFD-0001 shape
@@ -216,9 +227,10 @@ changes what the work order costs. The cheapest test is to command it off and
 watch `ef_status`. A fan on a local timeclock or a janitor's wall switch does not
 answer, and the
 [exhaust-fan-schedule-misalignment](../../../playbooks/exhaust-fan-schedule-misalignment.md)
-playbook files reprogramming that timer under Step 2 "Remote fix" — which it is
-not. Its own better answer is in the same step: an interlock relay that makes the
-exhaust follow supply status, a small capital job worth naming in the work order.
+playbook files reprogramming that timer under Step 2 "Remote fix", item 3 "For exhaust
+fans controlled by standalone timers" — which it is not. Its own better answer is in the
+same step: an interlock relay that makes the exhaust follow supply status, a small
+capital job worth naming in the work order.
 
 Where this rule and SYS-0004 both fire on the same fan they are one problem
 with two views — SYS-0004 says the fan runs when the building is empty, this

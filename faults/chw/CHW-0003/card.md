@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 ch.13, CHW-0003 (pdf pp. 121-122)"
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0002, CHW-0004, AHU-0024]
 playbooks: [missing-reset]
 operating_states: "CHW distribution running (variable-speed secondary or primary pumps enabled) with coils served, for 5 h or more on at least 2 of the last 4 calendar days"
-preconditions: "dp_sp must be the setpoint the pumps actually control to, on the same loop as the coils feeding chw_valve_max. chw_valve_max is host-derived — the maximum across the CHW coil valves the loop serves — and the aggregate must span every coil on the loop: a maximum taken over a subset can sit at 55% while an unmonitored coil is wide open and starving, which is exactly the case the fault claims to have excluded. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy; there is no in-rule evaluability output to catch it, because a stale feed is indistinguishable from a genuine low reading at the boundary. Where the reset follows the valves or requests from them, bind the same valve signal that it or the request reads, even if that is the command, because high_valve_threshold is a position of that signal (Host requirements). Where the design has no reset, prefer valve position feedback over valve command if both exist — a command reads low on a valve that is stuck open. The rule assumes modulating two-way valves; a loop on two-position valves or with three-way bypasses has no meaningful maximum position and must not be bound at all. The plant must have run for 5 h or more on at least 2 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only by a quiet verdict that the host shows after 4 days that were judged for 5 h or more each without an alarm, and more than 4 × 24 h after the last fresh start. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the lowest pressure that the reset may reach, and the position of the most open valve at which the reset stops lowering the pressure; with a reset that follows requests, that is the position below which a coil withdraws its request, not the one at which it sends it. They are never read from the controller, and without them the verdict is NO_EVAL. A design without any reset is a case of its own (Host requirements). high_valve_threshold must not lie above that valve position. The verdict is also NO_EVAL while dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it (Host requirements)."
+preconditions: "dp_sp must be the setpoint the pumps actually control to, on the same loop as the coils feeding chw_valve_max. chw_valve_max is host-derived — the maximum across the CHW coil valves the loop serves — and the aggregate must span every coil on the loop: a maximum taken over a subset can sit at 55% while an unmonitored coil is wide open and starving, which is exactly the case the fault claims to have excluded. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy; there is no in-rule evaluability output to catch it, because a stale feed is indistinguishable from a genuine low reading at the boundary. Where the reset follows the valves or requests from them, bind the same valve signal that it or the request reads, even if that is the command, because high_valve_threshold is a position of that signal (Host requirements). If the host cannot see that signal, or does not know which one it is, the verdict is NO_EVAL at all times. Where the design has no reset, prefer valve position feedback over valve command if both exist — a command reads low on a valve that is stuck open. The rule assumes modulating two-way valves; a loop on two-position valves or with three-way bypasses has no meaningful maximum position and must not be bound at all. The plant must have run for 5 h or more on at least 2 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. In the frames of all that time both inputs carry their last settled values from before the stop, because with live values a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only by a quiet verdict that the host shows after 4 days that were judged for 5 h or more each without an alarm, and more than 4 × 24 h after the last fresh start. The first frame comes when every input of this rule has a reading made since the rule was started, from a plant that runs and has settled. Until then the verdict is NO_EVAL. This holds after every fresh start, such as the very first one. The first frame gives the reference for the whole window, so its values must never come from a stopped plant. The site enters from the design the lowest pressure that the reset may reach, and the position of the most open valve at which the reset stops lowering the pressure; with a reset that follows requests, that is the position below which a coil withdraws its request, not the one at which it sends it. They are never read from the controller, and without them the verdict is NO_EVAL. A design without any reset is a case of its own (Host requirements). high_valve_threshold must not lie above that valve position. The verdict is also NO_EVAL while dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it (Host requirements). The host must make a frame on every 259200 s sample instant, with the last reading of every input of this rule at or before that instant, and one frame for each reading of any input of this rule, with the time of that reading and the last reading of every other input. Where both fall together, that is one frame (the clock condition). It makes no other frame: one that only repeats the last reading can end a delay between two readings and change the verdict. A host that needs frames closer together reads the value again, and that is a reading. A host that makes one set of frames for all its rules gives this rule only those that belong to it: a frame for a sample instant of another rule, or for a reading that this rule does not take, only repeats the last reading here. The sample instants are the whole multiples of 259200 s of the time that the frames carry. A host whose frame times count from a zero that is not a whole number of 259200 s away has other sample instants and can reach another verdict. A frame made only for the instant is not a new reading, so it does not shorten a gap between readings. A common zero of time is needed only for hosts that are compared with each other or with a replay, and zeros that are a whole number of sample periods apart, for every rule compared, are enough. During a stop, and until the plant has settled again, the host makes a frame on the sample instants only, with the last settled values. That time begins with the stop command and ends when the plant has settled: a reading stamped at the command belongs to it, a reading stamped at its end does not. A reading in that time makes no frame and is never used: the last settled value of an input stands until its first reading after that time. When that time ends, the host reads every input again, also one that it otherwise receives only on a change. The first frame for a reading after that time comes when every input has been read again, with the last reading of every input and the time of the last of these readings. A sample instant before it still carries the last settled values of all inputs, and the verdict stays NO_EVAL until that frame. A stop that begins before that frame goes on with the one before: no reading between the two is used, and the values from before the first one stand. While a plant stops again and again within the time that the readings need, the verdict stays NO_EVAL. All of this goes before the clock condition. An alarm that falls due in that time shows at the first frame for a reading after it. If the flat window ends in that time, the alarm delay starts only at the next frame. The sample period is the parameter evaluation_window, 259200 s as shipped. Where the site sets another value, the sample instants are the whole multiples of that value."
 points:
   - Chilled_Water_Differential_Pressure_Setpoint
   - Max_Chilled_Water_Coil_Valve_Position
@@ -52,10 +52,10 @@ params:
     description: Fault persistence before alarm (24 h)
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: CHW pump energy (cubic relationship)
-  savings_range: 0.5-2% site energy; pump power ∝ pressure³ (PNNL-25985 EEM-10)
+  affected_subsystem: CHW pump energy
+  savings_range: "0.5-2% site energy for the whole measure (PNNL-25985 EEM-10, as the reference quotes it). No percentage from a change of the pressure setpoint."
   climate_sensitivity: neutral
-  runtime_estimation: "pump_waste_kw = chw_pump_kw × [1 − (1 − DP_reduction/100)³] — the reference's formula verbatim. The cube is what makes this worth chasing: a 20% setpoint reduction is roughly half the pump energy. Both inputs come from the host (measured pump kW, and the reduction a commissioned reset would have achieved)"
+  runtime_estimation: "Preferred: matched measured pump kW for a commissioned reset — metered pump input power before/after at comparable flow, served load and staging; the saving is the measured difference. No estimate from a pressure setpoint alone. A speed-cube form, pump_waste_kw ≈ measured_chw_pump_kw × [1 − (target_speed/actual_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same served valves/resistance and pump staging, flow proportional to speed, site-calibrated pump model); commissioning a reset changes valve positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and not at simultaneously-fixed flow conditions that the reset itself changes. Cubing a DP-setpoint reduction is never valid."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -71,14 +71,13 @@ verified:
 The chilled water loop differential-pressure setpoint never moves while every
 coil valve on the loop is throttling. The pumps hold a design-day pressure
 against a building that is not asking for one, and the valves burn the
-difference across their seats. Pump power goes with the cube of pressure, so
-this is the cheapest large number in the plant: a 20% setpoint reduction is
-about half the pump energy, and the reset that achieves it is a sequence, not a
-purchase. The valve conjunct is what makes the finding safe to act on — a flat
-setpoint alone is also what a working reset looks like when a starving coil has
-pinned it at its upper limit. Found in more than 30% of buildings (PNNL
-151-building study), usually alongside its supply-temperature twin CHW-0002
-and for the same reason.
+difference across their seats. What a lower setpoint saves is what the pump
+draws less at comparable flow, and only a measurement of its power before and
+after shows that. What buys it is a sequence, not a pump. The valve conjunct is
+what makes the finding safe to act on — a flat setpoint alone is also what a
+working reset looks like when a starving coil has pinned it at its upper limit.
+Found in more than 30% of buildings (PNNL 151-building study), usually alongside
+its supply-temperature twin CHW-0002 and for the same reason.
 
 ## Detection Logic
 
@@ -120,18 +119,26 @@ the earliest possible alarm from cold start is after `evaluation_window + alarm_
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-10, PNNL-25985).
-Savings 0.5–2% of site energy, climate-neutral, through the cubic pump law:
-`pump_waste_kw = chw_pump_kw × [1 − (1 − DP_reduction/100)³]`. Prevalence above
-30% of buildings. Diagnosis 4 changes the economics — moving a DP sensor to the
-hydraulically most remote coil is a pipe-fitting job rather than a desk job, and
-the reference lists it because a sensor at the pump discharge makes a correct
-reset impossible rather than merely absent.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-10, PNNL-25985). Savings 0.5–2% of site
+energy for the whole measure, climate-neutral. The preferred estimate for a
+commissioned reset is matched measured pump kW: metered power before and after at
+comparable flow, served load and staging. A speed cube (`measured_chw_pump_kw × [1 −
+(target_speed/actual_speed)³]`) holds only along a fixed system curve. A reset
+changes the valve positions and with them the system resistance, so no cube is
+applied, and cubing a reduction of the pressure setpoint is never valid. The rule
+reads a setpoint and a valve position, and neither says how much slower the pump can
+run. Confidence is MEDIUM because another fault can give the alarm: valve feedback
+that is not connected can read as a low maximum (diagnosis 3). Prevalence above 30%
+of buildings. Diagnosis 4 changes the economics — moving a DP sensor to the
+hydraulically most remote coil is a pipe-fitting job rather than a desk job, and the
+reference lists it because a sensor at the pump discharge makes a correct reset
+impossible rather than merely absent.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 300–3,000 kg CO₂e/yr of
-excess pump energy. Avoided-emissions basis: MOER (marginal).
+Scope 2, PROXY_EMISSIONS. No annual figure is claimed, because the reference's range
+rests on the pressure cube. Convert only the measured change in kWh.
+Avoided-emissions basis: MOER (marginal).
 
 ## Deviations
 
@@ -146,9 +153,10 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   though its full range is below 15 kPa. The valve chain tests low demand
   directly at evaluator ticks.
 - **Sampling limits.** The pressure test uses deviation from a sampled
-  reference, not a moving average. The sampler-and-dwell test has no lower bound on tick
-  period; its upper bound is what you need to see, since an excursion shorter
-  than one tick is invisible to the dwells. Trend at 5–15 min.
+  reference, not a moving average. The readings can be as close together as the
+  host likes, each with its own frame (preconditions). How far apart they lie is
+  what to watch: an excursion between two readings is invisible to the dwells.
+  Read every 5–15 min.
 - **`high_valve_threshold` is adopted, not transcribed.** The chapter names it
   in the equation but its tunables line lists only `evaluation_window`,
   `min_expected_sp_range` and `AlarmDelay`. The shipped 90% is deliberately
@@ -164,6 +172,12 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   carrying `chw_valve_max < high_valve_threshold` would only echo one boundary
   input through a threshold, so the rule ships `yFault` alone and the staleness
   question stays in `preconditions`.
+- **The reference's formula is not used.** It takes the cube of the pressure.
+  Pump power goes with the cube of speed along a fixed system curve, and a reset
+  opens the valves while the flow stays, so the pump's head decides. The reference's
+  emissions range rests on that formula, so this card states no range.
+- **MEDIUM confidence, where the reference has HIGH.** Diagnosis 3 gives the same
+  alarm, and the rule cannot tell it from a missing reset (Blind spots).
 - **`AlarmDelay` = 24 h implemented as `TrueDelay` on the fault conjunction**;
   the evaluation window itself is enforced by the two dwells. `delayOnInit =
   true` on every `TrueDelay` (startup conservatism per AHU-0016).
@@ -187,7 +201,7 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
 ## Notes
 
 Fix path is the [missing-reset](../../../playbooks/missing-reset.md) playbook.
-Its worked examples are the AHU-side pair; the plant-side procedure is the same
+Its programming steps cover the AHU-side pair only; the plant-side procedure is the same
 shape one system upstream — plot `dp_sp` against the most-open coil valve over
 the window, confirm the DP sensor is at the hydraulically most remote coil, then
 program the reset.
@@ -218,11 +232,12 @@ as small as `sp_flat_tolerance`, the rule can hardly judge.
 
 **`high_valve_threshold`** must not lie above that valve position, or the rule takes a reset at rest
 for one that is missing. Both are positions of the valve signal that the reset reads or, with a
-reset that follows requests, that the request reads. With an even load and a feedback 2 points below
-the command that the reset reads, a healthy loop alarmed in 70 of 84 replays. With the shipped 90%
-on a reset that stops at 85%, a healthy loop with an even load alarmed in 91 of 105 replays, with
-85% in none. Do not set it much lower than that position: the rule then misses faults on days with
-more load.
+reset that follows requests, that the request reads. If the host cannot see that signal, or does not
+know which one it is, the verdict is NO_EVAL at all times. With an even load and a feedback 2 points
+below the command that the reset reads, a healthy loop alarmed in 70 of 84 replays. With the shipped
+90% on a reset that stops at 85%, a healthy loop with an even load alarmed in 91 of 105 replays,
+with 85% in none. Do not set it much lower than that position: the rule then misses faults on days
+with more load.
 
 **At the lowest pressure.** NO_EVAL while `dp_sp` lies no more than `sp_flat_tolerance` above it, or
 anywhere below it. A setpoint that is stuck there is not found. At the highest pressure the rule

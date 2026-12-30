@@ -149,23 +149,23 @@ compare supply air with return air.
 
 ## Energy Impact
 
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The reference gives 20–50%
-of mode energy and the estimator `waste_kw = hp_capacity_kw × (1 + 1/COP)`,
-counting both the misdirected thermal output and the electricity that produced
-it. PROXY because the rule sees a command and a temperature, not capacity or
-power — `hp_capacity_kw` and `COP` come from the nameplate or from HP-0001's
-fitted baseline. MEDIUM because the fault is unambiguous once detected but its
-cost depends on how long it ran and what else was compensating. Both climates: a
-heat pump has two ways to be in the wrong mode and this rule watches both.
+CRITICAL_WASTE, PROXY_ESTIMATION. The reference gives 20–50% of mode energy and the
+estimator `waste_kw = hp_capacity_kw × (1 + 1/COP)`, counting both the misdirected
+thermal output and the electricity that produced it. PROXY because the rule sees a
+command and a temperature, not capacity or power — `hp_capacity_kw` and `COP` come
+from the nameplate or from HP-0001's fitted baseline. The cost depends on how long
+the fault ran and what else was compensating. Confidence is MEDIUM because a
+discharge sensor that reads far too low gives the alarm in heating on a healthy
+unit, and nothing in the rule cross-checks it (preconditions). Both climates: a heat
+pump has two ways to be in the wrong mode and this rule watches both.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 1,000–6,000 kg CO₂e/yr
-while a unit runs in the wrong mode — the largest single-fault range in the heat
-pump chapter. An all-electric heat pump puts the whole impact in scope 2, and
-the avoided-emissions basis is the marginal operating emissions rate (MOER): a
-valve stuck in heating on a hot afternoon draws its worst power at the hour the
-grid is dirtiest.
+Scope 2, PROXY_EMISSIONS; typically 1,000–6,000 kg CO₂e/yr while a unit runs in the
+wrong mode — the largest single-fault range in the heat pump chapter. An
+all-electric heat pump puts the whole impact in scope 2, and the avoided-emissions
+basis is the marginal operating emissions rate (MOER): a valve stuck in heating on a
+hot afternoon draws its worst power at the hour the grid is dirtiest.
 
 ## Deviations
 
@@ -228,11 +228,11 @@ grid is dirtiest.
 ## Notes
 
 The [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders
-the service. Step 1, item 5 is the manual version of this rule — command a mode
-change, wait ten minutes, compare the discharge against return air. Step 3, item 4 is
-the diagnosis: listen for the solenoid click first, because no click is a
-$100–$300 solenoid rather than a $500–$2,000 valve body; then the wiring; then
-the charge. Expect company — a valve failing to shift cleanly usually degrades
-COP first, so HP-0001 may be reporting on the same unit, and a unit short
-enough of charge to stall the valve is short enough to lose its COP. Fix the
-charge before replacing anything.
+the service. Step 1 "Verify the fault", item 5 "Reversing valve", is the manual version
+of this rule — command a mode change, wait ten minutes, compare the discharge against
+return air. Step 3 "On-site service", item 4 "Reversing valve", is the diagnosis: listen
+for the solenoid click first, because no click is a $100–$300 solenoid rather than a
+$500–$2,000 valve body; then the wiring; then the charge. Expect company — a valve
+failing to shift cleanly usually degrades COP first, so HP-0001 may be reporting on the
+same unit, and a unit short enough of charge to stall the valve is short enough to lose
+its COP. Fix the charge before replacing anything.

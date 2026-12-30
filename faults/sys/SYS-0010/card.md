@@ -29,7 +29,7 @@ adjudicates:
 related: [SYS-0009, SYS-0005, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all — a step larger than the measured process can produce is implausible whether the equipment is running, idling, or off, and the rule takes no run-state conjunct (see Deviations)"
-preconditions: "Delivery quality is resolved host-side before this rule runs, and this rule is unusually exposed to it: a value re-served from cache after a comms outage, a gap the host interpolated badly, and a poll interval that slipped all present as a sample-to-sample step that no graph reading one point can tell from a failing transmitter. The reference's ch.4 gap handling runs first and this rule sits on top of it — it is right about the number it was given and says nothing about how the number arrived. sample_period MUST equal the host's tick interval: the rule is written for, pinned at, and only means what it looks like it means at one sample of lookback (see Deviations). history_warmup MUST be set to exactly twice sample_period and re-set with it; it is not an independent tunable. max_step_per_sample is a per-binding number in the bound point's units, and the shipped default is a worked example for sensor_value := sat at a 60 s tick, not a site value — deployed unretuned on a pressure, flow, humidity or CO2 point it is comparing against an arbitrary number. Read yHistoryOk before yFault: while it is false the delay line still holds its y_start seed, and the verdict is NO_EVAL rather than a healthy sensor."
+preconditions: "Delivery quality is resolved host-side before this rule runs, and this rule is unusually exposed to it: a value re-served from cache after a comms outage, a gap the host interpolated badly, and a poll interval that slipped all present as a sample-to-sample step that no graph reading one point can tell from a failing transmitter. The reference's ch.4 gap handling runs first and this rule sits on top of it — it is right about the number it was given and says nothing about how the number arrived. The host must make one frame on every whole multiple of 60 s of the time that the frames carry (the sample instants), with the last reading of every input at or before that instant, and none in between. A new reading in between would be compared with the one from up to two periods before, so a sound ramp could alarm between two sample instants. A common zero of time is needed only for hosts that are compared with each other or with a replay, and zeros that are a whole number of sample periods apart, for every rule compared, are enough. The sample period is the parameter sample_period, 60 s as shipped. Where the site sets another value, the sample instants are the whole multiples of that value. The rule only means what it looks like it means at one sample of lookback (see Deviations). history_warmup MUST be set to exactly twice sample_period and re-set with it; it is not an independent tunable. max_step_per_sample is a per-binding number in the bound point's units, and the shipped default is a worked example for sensor_value := sat at a 60 s tick, not a site value — deployed unretuned on a pressure, flow, humidity or CO2 point it is comparing against an arbitrary number. Read yHistoryOk before yFault: while it is false the delay line still holds its y_start seed, and the verdict is NO_EVAL rather than a healthy sensor."
 points:
   - Sensor__subject
 outputs:
@@ -225,16 +225,18 @@ Avoided-emissions basis: N/A.
   host that retunes the sample period and forgets the gate gets a rule that
   fabricates a spike on some fraction of its restarts. Same class of
   coupled-parameter hazard as HP-0001's slope and intercept.
-- **`sample_period` must equal the host's tick interval.** `UnitDelay`'s grid is
+- **`sample_period` must equal the host's tick interval,** and each tick lies on
+  a sample instant (preconditions). `UnitDelay`'s grid is
   anchored to absolute model time and it holds between instants, so the emitted
   value is between one and two periods old — the lookback age runs over
   `[P, 2P)`. When `P` equals the tick that collapses to exactly one tick and the
   rule means what the equation looks like; when it does not, the rule means "an
   excursion exceeding the bound somewhere within one to two sample periods", a
   defensible test but a different one, with a per-window magnitude for a
-  threshold and a warmup gate `2P/tick` ticks wide. The arithmetic is read from
-  the engine at the pin and deliberately not vector-pinned, since pinning it
-  would require shipping the configuration this card tells hosts not to use.
+  threshold and a warmup gate `2P/tick` ticks wide. No vector pins this, since
+  that would require shipping the configuration this card tells hosts not to
+  use. A gated replay shows it: with readings every 10 s, a ramp of 6 K a minute
+  is compared over up to 110 s, so it reads as 11 K and alarms.
 - **`Reals.Derivative` is not used, and could not be.** It is the block the
   equation suggests and it is wrong on the engine's own arithmetic: its `k` and
   `T` are `RealInput` connectors rather than parameters, its filter discretizes
@@ -288,10 +290,11 @@ Avoided-emissions basis: N/A.
 - **Sensor integrity cluster.** CLU-09 names SYS-0005 as its trigger and
   lists SYS-0010 and AHU-0028 among its members.
 - **[`sensor-drift`](../../../playbooks/sensor-drift.md) is the right playbook
-  and names this rule.** Its Applies-To row lists both SYS-0009 and SYS-0010. Step 1's portable-reference
-  comparison and step 3's recalibrate-or-replace both transfer. Step 2's BAS
-  offset does not: an offset corrects a bias and does nothing for a sensor that
-  jumps.
+  and names this rule.** Its Applies-To row lists both SYS-0009 and SYS-0010. The
+  portable-reference comparison of Step 1 "Verify the fault" and the
+  recalibrate-or-replace of Step 3 "On-site service" both transfer. The BAS offset of
+  Step 2 "Remote fix (temporary)" does not: an offset corrects a bias and does nothing
+  for a sensor that jumps.
 - **Role-point binding breaks the library's canonical-name convention, on
   purpose.** The host's instance configuration records which real point
   `sensor_value` is, and that same record resolves `adjudicates.points`, so the

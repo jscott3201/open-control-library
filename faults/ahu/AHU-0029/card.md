@@ -237,7 +237,8 @@ exactly like a programming error. AHU-0028's envelope test is built from
 `oat`, so an outdoor sensor bad enough to select the wrong mode often shows up
 there too. Within CLU-01, clear the trigger (AHU-0016) first — a valve held
 open by a fighting control loop also contradicts whichever mode is active
-(playbook `simultaneous-hc`, steps 2.1–2.2).
+(playbook `simultaneous-hc`, Step 2 "Remote fix (BAS changes, no site visit)",
+item 2 "Check the ordinary control sequence" and item 3 "Check for a deadband").
 
 ### Host requirements
 

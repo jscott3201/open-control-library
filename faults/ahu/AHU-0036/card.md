@@ -113,23 +113,23 @@ output. `persist` requires 15 minutes of continuous violation and
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. There is no savings term
-to publish, and the reference declines to claim one: raising the setpoint can require more fan power. The rule measures neither
-fan speed nor power, and the affinity law does not cube pressure. The recoverable energy is second-order — fan hours extended to
-chase zone temperatures, a supply air setpoint dropped to compensate for
-airflow that never arrives, and overrides layered on to quiet complaints.
-Confidence is MEDIUM rather than HIGH because the thresholds are published and
-the mechanism is well described, but nothing quantifies the impact and the test
-is only as good as the host's zone list.
+COMFORT_ENERGY, QUALITATIVE_ONLY. There is no savings term to publish, and the
+reference declines to claim one: raising the setpoint can require more fan power.
+The rule measures neither fan speed nor power, and the affinity law does not cube
+pressure. The recoverable energy is second-order — fan hours extended to chase zone
+temperatures, a supply air setpoint dropped to compensate for airflow that never
+arrives, and overrides layered on to quiet complaints. The thresholds are published
+and the mechanism is well described. Confidence is MEDIUM rather than HIGH because
+oversized minimum airflow setpoints in the zones can give the same alarm (diagnosis
+5), and because the test is only as good as the host's zone list.
 
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, MEDIUM confidence. No direct term, and the sign
-is not guaranteed: correcting the setpoint spends fan energy to buy back
-airflow. Any net credit comes from the compensating measures the starved
-condition provoked — extended fan schedules and a depressed SAT setpoint — both
-electric at the common site. Avoided-emissions basis: marginal operating
-emissions rate (MOER).
+Scope 2, QUALITATIVE_EMISSIONS. No direct term, and the sign is not guaranteed:
+correcting the setpoint spends fan energy to buy back airflow. Any net credit comes
+from the compensating measures the starved condition provoked — extended fan
+schedules and a depressed SAT setpoint — both electric at the common site.
+Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
@@ -141,7 +141,7 @@ emissions rate (MOER).
   parameter.
 - **The sort is across zones, not across time.** PNNL-27338 §2.6.2 describes
   `zn_dmpr_arr` as a per-timestep average across the terminal boxes, which
-  would make §2.6.3 step 3 a sort of the time series; step 3's own wording
+  would make §2.6.3 step 3 a sort of the time series; its own wording
   ("the largest 50% of the zone terminal box damper commands") and the Figure
   2.14/2.15 discussion read it across the zone population. This card takes the
   across-zones reading — it is the one that makes a two-threshold test a
@@ -172,7 +172,9 @@ emissions rate (MOER).
 - **`missing-reset` is the playbook, where AHU-0001 binds none.** AHU-0001's
   diagnoses are all mechanical repairs with no desk step. Here the first fix is
   a setpoint change and the second is trim-and-respond configuration, which is
-  that playbook's step 1.2 and step 2.3-2.4 verbatim.
+  that playbook verbatim: Step 1 "Verify the fault", item 2 "Read AHU-0024's
+  completed-day verdict"; Step 2 "Remote fix", item 3 "If no DSP reset exists" and
+  item 4 "If trim-and-respond is active but ineffective".
 - **Severity 3, `category: COMFORT_ENERGY`, `estimation_method:
   QUALITATIVE_ONLY`** are library-authored, following AHU-0001's treatment of a
   fault with no computable waste term. The reference's own statement that the

@@ -10,13 +10,13 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2021 addendum u, §5.16.13.2 — the supply fan alarm of a multiple-zone VAV air handler: 15 s of status against command; the off side is judged once the fan has been commanded off for 60 s and is a Level 4 alarm. §5.17.3.2 (heating fan of a dual-fan dual-duct air handler) and §5.18.12.2 (single-zone VAV air handler) say the same"
   - "ASHRAE Guideline 36-2018 §5.1.6 — what proven means: the status point agrees with the state its command point set"
   - "points/ahu.points.json sf_cmd and sf_status — the command and status pair, with the note that sf_cmd is a run enable and not a speed reference"
-  - "SYS-0008 — the fan energy formula, rated power times the cube of speed"
+  - "SYS-0008 — the fan energy estimate, rated power times the cube of speed along a fixed system curve"
   - "Buildings.Controls.OBC.CDL.Logical.Proof (Hu & Wetter, March 2023), read at engine pin e2ff2f8 — the packaged command and status check, deliberately not used; see Deviations"
 g36: null
 clusters: []
@@ -47,7 +47,7 @@ energy_impact:
   affected_subsystem: "Supply fan motor, and the conditioning of the air it moves"
   savings_range: "100% of the supply fan's electrical energy while it runs without a command, plus the conditioning that this air carries"
   climate_sensitivity: both
-  runtime_estimation: "waste_kw = sf_rated_kw × (sf_speed/100)³ while yFault is active — SYS-0008's form. The host supplies both terms: this rule reads two booleans and no nameplate, speed or power"
+  runtime_estimation: "waste_kw = metered fan power while yFault is active. Without a meter, sf_rated_kw × (sf_speed/100)³ — SYS-0008's form — is only an estimate: a cube of speed along a fixed system curve. The host supplies all terms: this rule reads two booleans and no nameplate, speed or power"
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
@@ -117,12 +117,17 @@ too short or too long fails.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The whole fan is waste:
-`waste_kw = sf_rated_kw × (sf_speed/100)³`, SYS-0008's formula, for as long as the alarm
-is active. A fan in HAND at the starter, or in bypass, runs at full speed, so do not use
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The whole fan is waste
+for as long as the alarm is active: take its metered power. Without a meter,
+`waste_kw = sf_rated_kw × (sf_speed/100)³`, SYS-0008's formula, is only an estimate: a
+cube of speed along a fixed system curve. A fan in HAND at the starter,
+or in bypass, runs at full speed, so do not use
 the speed the BAS commands. The conditioning of air that nobody scheduled comes on top
 and is often the larger term after hours. PROXY, because the rule reads two booleans and
-takes both terms from the host.
+takes every term from the host.
+
+Confidence is MEDIUM because wind or stack pressure through an open outdoor air damper
+can hold a differential pressure switch on while the fan stands still (diagnosis 5).
 
 ## Emissions Impact
 

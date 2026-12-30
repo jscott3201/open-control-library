@@ -29,7 +29,7 @@ suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0009]
 playbooks: [vav-min-flow-reheat]
 operating_states: "occupied, gated in-graph rather than host-side. While occ_scheduled is false — and for exclusion_time after it goes true — both accumulators are forced to zero, which is what CUSUM semantics require and what the source specifies. yArmedOk publishes that state."
-preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy. A working loop holds the reading in the band and hides a drift from this rule, but where the box cannot hold it, an offset raises this alarm with the box in good order. VAV-0010 (neighbor-comparison drift) can point at the sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
+preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy. A working loop holds the reading in the band and hides a drift from this rule, but where the box cannot hold it, an offset raises this alarm with the box in good order. VAV-0010 (neighbor-comparison drift) can point at the sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side. (4) The host must make one frame on every whole multiple of 300 s of the time that the frames carry (the sample instants), with the last reading of every input at or before that instant, and none in between. A new reading in between would take the place of the last one in the sum for that moment, so the alarm could come or go between two sample instants. The first frame comes when every input of this rule has a reading made since the rule was started. Until then the verdict is NO_EVAL. A common zero of time is needed only for hosts that are compared with each other or with a replay, and zeros that are a whole number of sample periods apart, for every rule compared, are enough. The sample period is the parameter sample_period, 300 s as shipped. Where the site sets another value, the sample instants are the whole multiples of that value. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
 points:
   - Zone_Air_Temperature_Sensor
   - Heating_Zone_Air_Temperature_Setpoint
@@ -179,23 +179,20 @@ temperature sensor faults (§5.1.3); the direction flags split them.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. The rule reports that a
+COMFORT_ENERGY, QUALITATIVE_ONLY. The rule reports that a
 zone spent hours outside its band and in which direction; it cannot say what
 that cost, because the cost depends entirely on which of the five diagnoses is
 true. A starved zone wastes almost nothing directly and delivers the discomfort
 the whole system exists to prevent; a zone held above its cooling setpoint by a
 leaking reheat coil is burning heat and then paying to remove it, which is
-VAV-0009's finding. Confidence is MEDIUM rather than LOW because the method
-is not speculative — the source validated VPACC against physically injected
-faults on instrumented boxes at the Iowa Energy Center (§5.2) — and not HIGH
-because the shipped slack and alarm limits are an illustration, so the
-false-positive rate of *this parameterization* is uncharacterized. Climate-
-neutral: a zone out of band is out of band in every climate.
+VAV-0009's finding. Confidence is MEDIUM because, where a box cannot
+hold the reading in its band, a zone sensor that has drifted or sits in a poor
+place raises the alarm with the box in good order (diagnosis 3). Climate-neutral: a zone out of band is out of band in every climate.
 
 ## Emissions Impact
 
 Scope 1 or 2 depending on which side trips and what serves the box,
-QUALITATIVE_EMISSIONS, MEDIUM confidence, avoided-emissions basis N/A. A `yLow`
+QUALITATIVE_EMISSIONS, avoided-emissions basis N/A. A `yLow`
 finding on a hydronic box points at heating energy, Scope 1 where the boiler
 burns gas; a `yHigh` finding points at cooling and fan energy, Scope 2. The
 split is real and this card does not collapse it, because the direction flag
@@ -257,10 +254,10 @@ that decides it is one of the two things the rule actually knows.
   exclusion hour rather than arming empty accumulators into a running zone. The occupancy
   vectors assert `yArmedOk` on the 3600 s expiry tick.
 - **`sample_period` binds two CXF paths and couples the rule to the host's
-  tick.** `Discrete.UnitDelay` advances on a grid derived from the first tick
-  time; between instants it holds, so a host ticking faster than the period sees
-  the accumulator recompute from an un-advanced history rather than climb. Ticks
-  slower than the period degrade gracefully to a one-tick delay. Set both paths
+  tick.** `Discrete.UnitDelay` advances on the whole multiples of the period;
+  between instants it holds, so a host ticking faster than the period sees
+  the accumulator recompute from an un-advanced history rather than climb. A
+  tick that skips an instant loses the increment of that sample. Set both paths
   together, and set them to the tick.
 - **`UnitDelay` seeds from `y_start` for up to two sample periods when the run
   starts off-grid** (engine-verified: the block samples on `when sampleTrigger`

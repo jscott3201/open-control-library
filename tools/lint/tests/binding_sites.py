@@ -16,7 +16,7 @@ from tools.lint.tests.binding_literals import (
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
 # The frozen bytes, with their empty `provided` table.
-REQUESTS_SHA256 = "ab73ea4a7163be57138d6bfdc82a6c25f33f69ffecc60a0bd05086ced27036ed"
+REQUESTS_SHA256 = "d245b00e901d41265e56446582b5e9d25556f110a408a08af4a5ae686bb39150"
 
 
 def check_requests(requests):
@@ -30,7 +30,9 @@ def check_requests(requests):
         if raw != encoded(req):
             raise ValueError("noncanonical request bytes")
     if digest(b"".join(requests[k] for k in sorted(requests))) != REQUESTS_SHA256:
-        raise ValueError("frozen request digest mismatch")
+        raise ValueError(
+            "frozen request digest mismatch; run python3 tools/update_digests.py --write"
+        )
 
 
 def frozen_requests(index_bytes):

@@ -135,15 +135,20 @@ sees that compressor after 60 minutes.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. Nothing here is directly
+COMFORT_ENERGY, QUALITATIVE_ONLY. Nothing here is directly
 computable: a mis-read temperature burns no fuel by itself. PNNL EEM-01 (sensor
 recalibration) covers it at 0–5% of site energy across a whole sensor population.
 The value of the rule is the accuracy it restores to RTU-0002, which reads the same
 two sensors.
 
+Confidence is LOW because the rule cannot tell a wrong sensor from a wrong status point
+or from a compressor that runs and does not cool. On site, compare both sensors with a
+reference reading first, then check the status points, before the refrigerant circuit is
+opened.
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence. Scope is recorded as `1|2` because it
+QUALITATIVE_EMISSIONS. Scope is recorded as `1|2` because it
 depends on what the wrong reading misdirects: a heating-branch violation on a
 gas-fired RTU points at scope 1 combustion, a cooling-branch violation at scope
 2 electricity, and an idle violation at whichever subsystem the bad reading

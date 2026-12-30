@@ -39,7 +39,8 @@ the plant-level [low-delta-t](low-delta-t.md) guide can only see their sum.
    on one chilled-water branch creeping together is consistent with a common
    branch/plant condition (and also with a common load or source change);
    one coil creeping alone can still be branch-local. Either pattern still
-   needs coil-level measurements (Step 3) before a cause is named.
+   needs coil-level measurements (Step 3 "On-site service: discriminate the four
+   physical causes") before a cause is named.
 
 ## Step 2 — Remote fix (only proven configuration causes)
 
@@ -47,9 +48,11 @@ the plant-level [low-delta-t](low-delta-t.md) guide can only see their sum.
    since the fit — refit on a disjoint known-good interval and record the new
    fit period and version. Never refit on the fault episode.
 2. If low chilled-water differential pressure at the coil is *proven by
-   measurement* (Step 3.4), correct the commissioned chilled-water DP reset —
+   measurement* (Step 3 "On-site service: discriminate the four physical causes",
+   item 4 "Low chilled-water differential pressure at the coil", of this guide), correct
+   the commissioned chilled-water DP reset —
    CHW-0003, worked in [missing-reset](missing-reset.md) and
-   [low-delta-t](low-delta-t.md) Step 2 — rather than cleaning every coil on
+   [low-delta-t](low-delta-t.md) Step 2 "Remote fix" — rather than cleaning every coil on
    the branch. The hot-water guide does not govern this circuit.
 3. Release proven overrides on the coil command and re-observe before
    scheduling mechanical work.
@@ -105,7 +108,9 @@ the plant-level [low-delta-t](low-delta-t.md) guide can only see their sum.
 - [sat-tracking-tuning](sat-tracking-tuning.md) — a loop out of its
   in-control band, where this rule is NO_EVAL by design.
 - [missing-reset](missing-reset.md) — CHW-0003, the commissioned
-  chilled-water DP reset, when Step 3.4 measurement proves the branch,
-  not the coil, is starved.
-- [stuck-actuator](stuck-actuator.md) — when Step 3.3 proves travel or
-  linkage failure.
+  chilled-water DP reset, when the measurement of Step 3 "On-site service:
+  discriminate the four physical causes", item 4 "Low chilled-water differential
+  pressure at the coil", of this guide proves the branch, not the coil, is starved.
+- [stuck-actuator](stuck-actuator.md) — when Step 3 "On-site service: discriminate
+  the four physical causes", item 3 "Valve authority degradation", of this guide proves
+  travel or linkage failure.

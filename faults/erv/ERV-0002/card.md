@@ -22,7 +22,7 @@ suppressed_by: []
 related: [ERV-0001]
 playbooks: [erv-effectiveness]
 operating_states: "ERV enabled, heating season — the rule cannot fire above frost_threshold"
-preconditions: "oat must be a live, sane outdoor-air reading. This rule trusts it completely, which makes diagnosis 2 (a sensor reading warmer than actual) invisible from inside the rule: a sun-struck or failed-high sensor produces silence, not an alarm. erv_frost_prot must be bound to the frost sequence's *active* state — the preheat stage, wheel speed reduction, or bypass modulation the unit actually uses — and not to an enable or permissive flag, which reads true all winter and silences the rule permanently. Both supply and exhaust fans must be running: the enable half of the operating state is in the graph as erv_enabled, the fan half is not, and a unit enabled with stopped fans is not moving the air that would frost the core. The rule fits a frost control that turns on at an outdoor temperature and stays on for as long as it is colder, such as preheat, a slower wheel or a modulated bypass. Commissioning records the kind of control and that temperature; until both are known the verdict is NO_EVAL. Enter the temperature, less the error of the sensor, as frost_threshold: the default -10 °C alarms after 5 minutes on a healthy unit whose control turns on at -20 °C, and misses a dead one that should turn on at -5 °C while it is warmer than -10 °C. Do not bind the rule to a control that reads the exhaust air leaving the core or the pressure drop across it, because it is rightly off in cold, dry weather. A timed defrost, which runs for a few minutes in each cycle, does not fit the default alarm_delay either: with 5 minutes in every 30, a healthy unit alarms after 10 minutes. It fits only with an alarm_delay longer than the longest pause between two defrosts; if that pause is not known, do not bind the rule. Units with no frost-protection sequence at all must be excluded host-side — they hold this fault true for the entire heating season, which is a design finding rather than an operating one."
+preconditions: "oat must be a live, sane outdoor-air reading. This rule trusts it completely, so it cannot see that this sensor reads warmer than the air, which is diagnosis 2 where the frost sequence shares it: a sun-struck or failed-high sensor produces silence, not an alarm. erv_frost_prot must be bound to the frost sequence's *active* state — the preheat stage, wheel speed reduction, or bypass modulation the unit actually uses — and not to an enable or permissive flag, which reads true all winter and silences the rule permanently. Both supply and exhaust fans must be running: the enable half of the operating state is in the graph as erv_enabled, the fan half is not, and a unit enabled with stopped fans is not moving the air that would frost the core. The rule fits a frost control that turns on at an outdoor temperature and stays on for as long as it is colder, such as preheat, a slower wheel or a modulated bypass. Commissioning records the kind of control and that temperature; until both are known the verdict is NO_EVAL. Enter the temperature, less the error of the sensor, as frost_threshold: the default -10 °C alarms after 5 minutes on a healthy unit whose control turns on at -20 °C, and misses a dead one that should turn on at -5 °C while it is warmer than -10 °C. Do not bind the rule to a control that reads the exhaust air leaving the core or the pressure drop across it, because it is rightly off in cold, dry weather. A timed defrost, which runs for a few minutes in each cycle, does not fit the default alarm_delay either: with 5 minutes in every 30, a healthy unit alarms after 10 minutes. It fits only with an alarm_delay longer than the longest pause between two defrosts; if that pause is not known, do not bind the rule. Units with no frost-protection sequence at all must be excluded host-side — they hold this fault true for the entire heating season, which is a design finding rather than an operating one."
 points:
   - Outside_Air_Temperature_Sensor
   - Frost_Protection_Status
@@ -48,7 +48,7 @@ energy_impact:
   runtime_estimation: "Qualitative — the reference gives no per-fault model and points to Energy Impact Reference §4.4. The loss is avoided damage, not metered energy"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:3b02a1a44be71dddd563a9ddae9451002162d9bc813ee8c40056dafa68f2b695"
   engine_version: "0.14.0"
@@ -102,9 +102,9 @@ however brief, drops the timer and discards the accumulated time.
 
 1. Frost protection control sequence disabled — switched off during
    troubleshooting, or never enabled at commissioning
-2. OAT sensor error, reading warmer than actual — the sequence is working and
-   has simply not been told it is cold; the rule cannot distinguish that from a
-   dead sequence, since its own cold term reads the same sensor
+2. The outdoor sensor of the frost sequence reads warmer than the air. This gives
+   the alarm only where the sequence has a sensor of its own. Where it shares the
+   rule's sensor, the rule stays silent as well
 3. Frost protection damper or valve actuator failure — the sequence commands,
    nothing moves, and the status point may or may not admit it
 4. Preheat coil not functioning: no hot water, a closed isolation valve, or a
@@ -112,36 +112,42 @@ however brief, drops the timer and discards the accumulated time.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, QUALITATIVE_ONLY. There is no energy model here
-and the reference does not attempt one — it points to the Energy Impact
-Reference §4.4 and stops. The value is avoided equipment damage: frozen plate
-cores crack, iced wheels stall their drive motors, and both end in replacement
-rather than repair (the `erv-effectiveness` playbook prices a core at
-$2,000-$5,000). Heating-dominant by construction — the rule is unreachable above
--10 °C. The second-order energy cost is unmodelled but ordered: a partially iced
-core is a degraded core, so a unit that runs unprotected through a cold snap
-shows up in ERV-0001's effectiveness test afterwards, as a consequence rather
-than a coincidence.
+PROTECTIVE, QUALITATIVE_ONLY. There is no energy model here and the reference does
+not attempt one — it points to the Energy Impact Reference §4.4 and stops. The value
+is avoided equipment damage: frozen plate cores crack, iced wheels stall their drive
+motors, and both end in replacement rather than repair (the `erv-effectiveness`
+playbook prices a core at $2,000-$5,000). Heating-dominant by construction — the
+rule is unreachable above -10 °C. The second-order energy cost is unmodelled but
+ordered: a partially iced core is a degraded core, so a unit that runs unprotected
+through a cold snap shows up in ERV-0001's effectiveness test afterwards, as a
+consequence rather than a coincidence. Confidence is MEDIUM because the rule cannot
+check the `frost_threshold` that the site enters: where it lies above the
+temperature at which the frost control turns on, a healthy unit alarms
+(preconditions).
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence (the reference rates emissions
-confidence above energy confidence here, and the frontmatter's single
-`confidence` field carries the MEDIUM from the energy profile). The reference's
-typical range is "protective; pump energy minor; equipment damage primary" with
-no avoided-emissions basis — the consequence is the embodied carbon of a
-replacement core plus the conditioning energy spent while the recovery device is
-out of service, neither of which this rule can meter.
+Scope 2, QUALITATIVE_EMISSIONS. The reference's typical range is "protective; pump
+energy minor; equipment damage primary" with no avoided-emissions basis — the
+consequence is the embodied carbon of a replacement core plus the conditioning
+energy spent while the recovery device is out of service, neither of which this rule
+can meter.
 
 ## Deviations
 
+- **The emissions are qualitative
+  ([#515](https://github.com/jscott3201/open-control-library/issues/515)).** The
+  card said DIRECT_EMISSIONS before. This rule can meter neither part of the
+  consequence, so there is no figure to convert. The reference rates the confidence
+  of the emissions above that of the energy; `confidence` rates the finding, so this
+  card does not carry that.
 - **The threshold parameter is negative, deliberately.** The library normally
   expresses negatives as a `Sources.Constant` plus a `Subtract` so every literal
   reads as a magnitude, but a sub-zero temperature threshold is the documented
-  exception: -10 °C is a point on a scale with a fixed zero, not a negated
-  quantity, and `0 − 10` would invent arithmetic the physics does not have.
-  `coldOat.t = -10.0` is what an operator types into the BAS, and a host retuning
-  for a milder climate sets -7.0, not 7.0.
+  exception: -10 °C is a point on a scale with a fixed zero, not a negated quantity,
+  and `0 − 10` would invent arithmetic the physics does not have. `coldOat.t =
+  -10.0` is what an operator types into the BAS, and a host retuning for a milder
+  climate sets -7.0, not 7.0.
 - **`erv_enabled` is a conjunct in the graph, not a host-side operating-state
   gate.** The library keeps operating-state gating in frontmatter, but the
   reference writes the enable into the equation itself, so the graph implements
@@ -157,7 +163,7 @@ out of service, neither of which this rule can meter.
   `oat` entry names this frost test as a consumer. On most units the two are the
   same sensor; where they are not, a well-sited inlet sensor is arguably the
   better measure of what the core sees, but a rooftop `oat` in direct sun reads
-  warm, which is diagnosis 2 and silences the rule.
+  warm, which silences the rule (diagnosis 2 where the frost sequence shares it).
 - **Fan status stays a host precondition.** The reference's ERV operating state
   is "ERV enabled, both supply and exhaust fans running". The enable is in the
   graph because the equation names it; fan status is not in this rule's required

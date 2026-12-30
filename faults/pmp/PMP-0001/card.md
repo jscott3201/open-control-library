@@ -11,7 +11,7 @@ method: rule
 severity: 2
 category: PROTECTIVE
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §15 (ch. 'Pumps', pdf pp. 133-134), PMP-0001"
   - "G36 alarm patterns (the reference's citation; no clause identified — see Deviations)"
@@ -53,10 +53,10 @@ energy_impact:
   affected_subsystem: Pump energy (no useful work)
   savings_range: "100% of pump energy while active, plus avoided motor and seal damage (HVAC FDD Reference §15)"
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kw = pump_rated_kw × (pump_speed/100)³ — the reference's formula verbatim. Both of its terms are outside this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. On a constant-speed pump the cube term is 1 and the whole draw is the waste; on a drive at 60% speed it is about a fifth of nameplate"
+  runtime_estimation: "waste_kw = metered pump power over the hours of the alarm. Without a meter, pump_rated_kw × (pump_speed/100)³ — the reference's formula — is only an estimate: the cube is one of speed along a fixed system curve, and a radial pump that moves no water usually draws less than its rated power, so it reads high. All terms are outside this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. On a constant-speed pump the cube term is 1"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:9e522b1f96a867ac920da325c3f86aa74384f9a96f9172e63827f2fe82b3fece"
   engine_version: "0.14.0"
@@ -74,9 +74,9 @@ not hold temperature, a heating branch that never warms — but by then the
 finding is a comfort complaint being chased at the air handler, a subsystem away
 from the pump that caused it. The rule is the direct test: the pump says it is
 on, the starter says it is running, the flow meter says nothing is moving. Its
-value is coverage — impeller damage, a closed isolation valve, an air lock, a
-sheared coupling and a failed flow meter all fire it, which is also why the
-confidence rating is MEDIUM rather than HIGH.
+value is coverage — impeller damage, a closed isolation valve, an air lock and a
+sheared coupling all fire it. So can a failed flow meter on a pump that delivers,
+which is why the confidence rating is MEDIUM rather than HIGH.
 
 ## Detection Logic
 
@@ -119,7 +119,9 @@ Transcribed from the reference's PMP-0001 card:
 1. Pump impeller failure — eroded, corroded, or spun loose on the shaft; the
    pump turns, the head collapses, and the loop gets nothing
 2. Isolation valve closed — the cheapest cause and the most common one, and what
-   the playbook's first on-site step (2.3) goes looking for
+   the first on-site check of the `vfd-pump-faults` playbook goes looking for
+   (Step 6 "Separate pump delivery signatures", item 7 "On-site: check for closed
+   isolation valves")
 3. Air lock in the pump — a bubble the pump cannot push through, often
    self-clearing and then recurring
 4. Broken coupling between motor and pump — near no-load motor current with a
@@ -134,27 +136,33 @@ low DP with no flow is a pump that has stopped making head.
 
 ## Energy Impact
 
-PROTECTIVE, MEDIUM confidence, DIRECT_MEASUREMENT. The savings line is the whole
-pump — 100% of its energy while the condition lasts, because none of it is doing
-work — and climate sensitivity is neutral. DIRECT_MEASUREMENT is the reference's
-rating, defensible with one caveat: the measurement it refers to is the pump's
-own power, which this rule does not read, so `waste_kw = pump_rated_kw ×
-(pump_speed/100)³` is only as good as the nameplate and speed feedback behind
-it. The larger cost is usually not energy at all — a pump running dry runs its
-mechanical seal without the water that lubricates and cools it, and that damage
-is measured in thousands rather than kilowatt-hours.
+PROTECTIVE, PROXY_ESTIMATION. The savings line is the whole pump — 100% of its
+energy while the condition lasts, because none of it is doing work — and climate
+sensitivity is neutral. The rule reads a command, a status and a flow, not the
+pump's power, so the host supplies it: metered where there is a meter. Without a
+meter, `waste_kw = pump_rated_kw × (pump_speed/100)³` is only an estimate, and a
+high one: the cube is one of speed along a fixed system curve, and a radial pump
+that moves no water usually draws less than its rated power. The larger cost is
+usually not energy at all — a pump running dry runs its mechanical seal without the
+water that lubricates and cools it, and that damage is measured in thousands rather
+than kilowatt-hours.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, MEDIUM confidence; the reference's typical range is
-100–500 kg CO₂e/yr for pump energy doing no useful work, on a marginal operating
-emissions rate (MOER) basis. Pumps are electric everywhere, so the scope
-assignment is not site-dependent the way a heating fault's is. The avoided motor
-and seal damage is real and deliberately not in the range — the reference counts
-it as protective value rather than as CO₂e, and so does this card.
+Scope 2, PROXY_EMISSIONS; the reference's typical range is 100–500 kg CO₂e/yr for
+pump energy doing no useful work, on a marginal operating emissions rate (MOER)
+basis. Pumps are electric everywhere, so the scope assignment is not site-dependent
+the way a heating fault's is. The avoided motor and seal damage is real and
+deliberately not in the range — the reference counts it as protective value rather
+than as CO₂e, and so does this card.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a command, a status and a flow, so this card says PROXY_ESTIMATION,
+  and PROXY_EMISSIONS to match.
 - **`no_flow_threshold` ships an absolute placeholder, not the reference's
   percentage.** The reference gives 5% of design flow; the rule carries L/s
   because CDL parameters carry units and this library does no unit conversion in
@@ -215,7 +223,8 @@ it as protective value rather than as CO₂e, and so does this card.
   pump_rated_kw × (pump_speed/100)³` needs nameplate power and drive speed, and
   the pump dictionary carries neither. The host supplies them — speed is the VFD
   family's `vfd_speed` where a drive exists, and the term is 1 where one does
-  not. Transcribed unchanged otherwise.
+  not. The card uses it only where the pump has no power meter, and calls it an
+  estimate.
 - **Persistence stands in for averaging.** The rule consumes instantaneous
   points; the reference specifies no averaging and G36's AHU set would have used
   a 5-minute rolling mean. The two are not equivalent — flow alternating between
@@ -250,11 +259,10 @@ Read `yRunOk` before reading `yFault`. On a lead/lag pair the standby pump's
 `yRunOk` is false for weeks at a time, and every `yFault = false` under it means
 "not evaluated", not "no problem". The
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook owns the
-service procedure — its step 2 takes this fault and PMP-0002 together in the
-order that costs least: DP setpoint and reset sequence remotely, then closed
-isolation valves and a blocked strainer on site, then the impeller. Step 2.6 is
-worth reading before deploying on a variable-primary chilled water plant, where
-a missing minimum-flow bypass deadheads the lead pump whenever the last AHU
-valve closes and presents as a fleet of these alarms. That playbook's header and
-the chapter README both still list the pump family as future work; both belong
-to other owners to correct.
+service procedure — Step 6 "Separate pump delivery signatures" takes this fault and
+PMP-0002 together in the order that costs least: DP setpoint and reset sequence
+remotely, then closed isolation valves and a blocked strainer on site, then the
+impeller. Step 6 "Separate pump delivery signatures", item 9 "For variable-primary CHW
+systems", is worth reading before deploying on a variable-primary chilled water plant,
+where a missing minimum-flow bypass deadheads the lead pump whenever the last AHU valve
+closes and presents as a fleet of these alarms.

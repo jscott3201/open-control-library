@@ -29,6 +29,7 @@ from tools.lint.tests.binding_literals import (
     root,
     unique,
 )
+from tools.lint.tests.binding_locks import dictionary_files, listing
 from tools.lint.tests.binding_private import ANSWERS, result
 from tools.lint.tests.binding_private_sites import (
     SITE_RESULTS,
@@ -42,6 +43,30 @@ from tools.lint.tests.binding_sites import (
     fan_site,
     frozen_requests,
     other_sites,
+)
+
+# `tools/update_digests.py --write` writes these when a card, a graph or a dictionary moves.
+STALE = "stale digest: run python3 tools/update_digests.py --write"
+AHU_0031_REQUEST_SHA256 = (
+    "826ac0b4edc79534602e4ed2bacadd85aabc3aa615763b332b1d6a70d17e942f"
+)
+SITE_REQUESTS_SHA256 = (
+    "0b09e123b85cad4f4fd1ba7217e4f6bd9447447002bcfbc746ab52ea9cca855b"
+)
+BASELINE_REQUESTS_SHA256 = (
+    "6b5a8c6949860582adf5cb1cfb4dd1e7507481de16c27028cd90a638ef4b9179"
+)
+REGISTRY_SHA256 = "fd8f56b919c52064e535568c51344e13410393adbb6844b2e2e0505f07c0a2b8"
+DICTIONARY_LISTING_SHA256 = (
+    "ce3c107a57769adf37d68c8f68298bd9cf4b15b89cbeba25e16b2fc9a202f621"
+)
+# Frozen: a person enters these under the fixture README's "Re-freezes". No command writes them.
+BASELINE_ANSWERS_SHA256 = (
+    "91f12e390225ac7a25c0bd369616347ad8a7c55b8b245f51a912f35cdfff11e0"
+)
+SITE_ANSWERS_SHA256 = "40c4e17e836adc29dde0d04a764bbd22080877b27a069ef98841a46b677584d4"
+DAMPER_COMMISSIONING_SHA256 = (
+    "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae"
 )
 
 
@@ -138,7 +163,8 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 165)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "9f941940ebdc081a4bb1e00045e4cc698abddd49afb5b986bfdb5603b613de47",
+            AHU_0031_REQUEST_SHA256,
+            STALE,
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -194,14 +220,8 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(
             set(unique((s["scenario"], s) for s in sites)), set(SITE_RESULTS)
         )
-        self.assertEqual(
-            digest(encoded(sites)),
-            "db6ada13614956ffef66cebb31e0027042602dc1d24b804503935a4598853ae3",
-        )
-        self.assertEqual(
-            digest(encoded(SITE_RESULTS)),
-            "40c4e17e836adc29dde0d04a764bbd22080877b27a069ef98841a46b677584d4",
-        )
+        self.assertEqual(digest(encoded(sites)), SITE_REQUESTS_SHA256, STALE)
+        self.assertEqual(digest(encoded(SITE_RESULTS)), SITE_ANSWERS_SHA256)
         counts = Counter()
         for site in sites:
             check_references(site)
@@ -254,7 +274,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest((DATA / "damper-commissioning.txt").read_bytes()),
-            "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae",
+            DAMPER_COMMISSIONING_SHA256,
         )
         baseline = request("VAV-0005")
         self.assertEqual([s[0] for s in baseline["sources"]], ["c", "d", "g"])
@@ -311,30 +331,22 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "8bc44e8c3724d962b6921cd2628f052fed523fdd228c39abbb7c5b19b8c62d1e",
+            BASELINE_REQUESTS_SHA256,
+            STALE,
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "91f12e390225ac7a25c0bd369616347ad8a7c55b8b245f51a912f35cdfff11e0",
+            BASELINE_ANSWERS_SHA256,
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
-            digest((ROOT / "registry.json").read_bytes()),
-            "3ed5022d614e16a5fbb7266b899a6d4615145495fc043c0be280ea635fe82ead",
-        )
-        paths = sorted(
-            [
-                *ROOT.glob("points/*.points.json"),
-                *ROOT.glob("routines/g36/**/interface.json"),
-            ]
-        )
-        listing = "".join(
-            f"{digest(p.read_bytes())}  {p.relative_to(ROOT)}\n" for p in paths
+            digest((ROOT / "registry.json").read_bytes()), REGISTRY_SHA256, STALE
         )
         self.assertEqual(
-            digest(listing.encode()),
-            "bf25ddbd9e0ba883c65e69e5b9b737c615b0e77ab71f6d955692275b916c59d9",
+            digest(listing(ROOT, dictionary_files(ROOT))),
+            DICTIONARY_LISTING_SHA256,
+            STALE,
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:

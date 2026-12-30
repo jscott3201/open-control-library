@@ -101,7 +101,8 @@ a new issue, not a drive-by.
 run `bash .agents/gate.sh full` first-hand on the final head and **paste the tail of the real
 output** into the pull request: the step list, the observed totals and the closing line. A summary
 of a gate is a claim about a gate. A fix round re-runs it; the tail in the description always
-names the head commit that is being merged.
+names the head commit that is being merged. After an edit of a card, a graph or a dictionary, run
+`python3 tools/update_digests.py --write` and paste its table into the pull request.
 
 **Pull request.** Title `type(scope): what it does` in the imperative (`fix(verify): …`, `ci: …`,
 `docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
@@ -109,7 +110,8 @@ paragraphs, the gate tail, the fragment you added, and the documents you updated
 Every change to a rule, a vector, a format, a tool or a published claim gets a
 `changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, citing `(#N)`.
 Name changed rules by ID. For bulk changes split the IDs by equipment family across
-fragments, or give the count and an absolute link to the issue's rule table. Every
+fragments, or give the count and an absolute link to the issue's rule table. A
+content id that moves is always named by ID, or by the form for an engine pin. Every
 breaking marker needs a `-migration.md` fragment. Leave `CHANGELOG.md` to release
 preparation. A fix round pushes to the **same branch**; never a second pull request
 for the same work.
@@ -123,34 +125,84 @@ forward or reverted before the next change merges.
 
 ### Release
 
+A release is cut only with `ENGINE_PIN` on the commit of a released engine tag
+(`vMAJOR.MINOR.PATCH`), so that a host can reproduce with a released engine every result that the
+release states. Between releases the pin may be any engine commit. Check it before anything else:
+
+```bash
+python3 .github/scripts/release_engine_pin.py --release
+```
+
+It names the engine tag, or fails and names the tags nearest to the pin. When the engine change
+that the library wants is in no released engine yet, there are two ways: release the engine first
+and move the pin to the commit of its new tag, or release the library with the pin on the commit of
+the last engine tag, without that change. Either move of the pin is a pull request of its own under
+its own issue (rule 6), merged before the preparation starts. `release-pin.yml` runs the same check
+on the release pull request and on the push to `main`, and with it a second one: that the list of
+the book's addresses is of the last release (the last step below).
+
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
 without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
+Run `python3 tools/lint/content_id_moves.py`: take the table of content ids for the release
+notes from its second part, and correct every entry that it lists there.
 Run `python3 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
 for a rehearsal). Write `### Release highlights` by hand immediately below the new
 `## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
 and the fragment deletions, run the full gate and merge the preparation PR into `development`.
 
-A release is a pull request from `development` into `main` through
-`release-gate.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. `main` requires
-`CI OK` on a branch that is up to date with it, so a release pull request can merge only while
-`main` is an ancestor of `development`. Check before opening one:
-`git merge-base --is-ancestor origin/main origin/development`. It fails after any release that was
-merged through a pull request, because the merge leaves a commit on `main` that `development` does
-not contain (a merge commit or a squash; rebase merging is off). When it fails, bring `main` back
-into `development` first: branch from `development`, `git merge origin/main`, open a pull request
-into `development`, and merge it with a **merge commit, not a squash**. A squash copies the
-content and leaves `main`'s commit outside `development`'s history, so the check keeps failing. It
-is the one pull request into `development` that is not squash-merged.
+A release is a pull request from `development` into `main` through `release-gate.yml` and
+`release-pin.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. Merge a release pull
+request with a merge commit, not a squash: after a squash, the run on `main` can fail over the
+entries for the engine pin. `main` requires `Release OK` and `Release pin OK` on a branch that is up
+to date with it, so a release pull request can
+merge only while `main` is an ancestor of `development`. Check before opening one: `git merge-base
+--is-ancestor origin/main origin/development`. It fails after any release that was merged through a
+pull request, because the merge leaves a commit on `main` that `development` does not contain (the
+merge commit itself). When it fails, bring `main` back into `development` first: branch from
+`development`, `git merge origin/main`, open a pull request into `development`, and merge it with a
+**merge commit, not a squash**. A squash copies the content and leaves `main`'s commit outside
+`development`'s history, so the check keeps failing. It is the one pull request into `development`
+that is not squash-merged.
 
-On the release commit, check for remaining fragments before tagging. Use the generated
-title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+Before merging the release pull request, check that `Release OK` and `Release pin OK` are both there
+and green, and that both come from the run of that pull request (event `pull_request`):
 
 ```bash
+gh pr checks <number> --json name,state,event,workflow
+```
+
+On the release commit, check the engine pin and look for remaining fragments before tagging. Use
+the generated title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+
+```bash
+python3 .github/scripts/release_engine_pin.py --release
 python3 scripts/changelog.py check --no-fragments
 python3 scripts/release/changelog_notes.py --version "$version" --title
 python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
   --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
 ```
+
+Right after the tag, record the addresses of the book that the release published. This is a pull
+request of its own into `development`, because the command needs the tag. Merge it before the next
+change to the book; no check enforces that order. Fetch the tag first. The command also reads a
+checkout of the engine and one of `open-control-docs`, each at whatever `HEAD` it is on, and writes
+those commits into the list. Put the engine on its newest release tag and `open-control-docs` on the
+tip of `main`;
+`book/README.md`, "After a release", does it with fresh clones:
+
+```bash
+git fetch origin --tags
+bash tools/book/install-mdbook.sh
+# needs PyYAML, as the book generator does
+python3 tools/book/addresses.py record "v$version" \
+  --texts <engine at its newest release tag> --texts <open-control-docs at the tip of main>
+```
+
+Until it is merged the gate still holds the book to the release before, so an address that is new
+in this release can be lost with a green gate. On the commit of the tag,
+`python3 .github/scripts/release_book_addresses.py` passes and says that the list of that tag is
+still to be recorded. On any later commit it fails until the list is merged, and so
+`release-pin.yml` fails on the next release pull request.
 
 ---
 
@@ -163,7 +215,9 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
    rule change. Use `**Breaking (identity):**` instead of `**Rule behaviour:**` for
    that edit, separately from any `**Engine pin:**` advance. Use `**Rule behaviour:**`
    only for behaviour or host-contract changes with unchanged IDs. Vector or mutant
-   additions proving unchanged behaviour need no marker. See the [marker rules](changelog.d/README.md#markers).
+   additions proving unchanged behaviour need no marker. The gate fails when a content id moves or
+   is removed and no new entry names it. That proves that the move was named, not that it was
+   right: the review of the change itself stays. See the [marker rules](changelog.d/README.md#markers).
 3. **Routine `status` stays `reference`, and `routines/generated-registry.json` stays empty.** Do
    not promote a reference bundle, rename a graph to imply deployment, or treat the empty
    deployment check as an execution test.
@@ -212,20 +266,26 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
 
 ## CI and the gate
 
-CI is GitHub Actions on hosted Linux runners, from three workflows in `.github/workflows/`.
+CI is GitHub Actions on hosted Linux runners, from four workflows in `.github/workflows/`.
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | `pr-gate.yml` | every pull request into `development`; manual dispatch | The per-PR gate: workflow rules and their fixtures, the tracked-file scan, lints and unit tests, engine verification, the book build. Ends in `CI OK`, the required status on `development`. Never runs on a push. |
-| `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. Ends in its own `CI OK`, the required status on `main`. A push run in progress is never cancelled. |
+| `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. Ends in `Release OK`, a required status on `main`. A push run in progress is never cancelled. |
+| `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag, and that the list of the book's addresses is of the last release. Ends in `Release pin OK`, a required status on `main`. |
 | `book-pages.yml` | pull requests into `development` that touch the book's inputs; every push to `main`; manual dispatch | Builds the book; on `main` it also publishes it to GitHub Pages. Path-filtered, so it is not a required status. |
 
-Today the per-PR gate is the whole gate (about five minutes), so a green `CI OK` on a pull request
-does mean every check ran. The release gate's value is the re-run: on the merged tree, and daily,
+Today the per-PR gate is the whole gate (seven to ten minutes) but for two checks that hold for a
+release only, so a green `CI OK` on a pull request does mean every other check ran. The release
+gate's value is the re-run: on the merged tree, and daily,
 which is where a changed runner image or toolchain shows up under an unchanged tree. A check that
 outgrows the per-PR budget moves to the release gate by editing both workflows and the gate script
-together. `CI OK` requires `success` from every job in its workflow: a skipped or cancelled job is
-a failure.
+together. `CI OK`, `Release OK` and `Release pin OK` each require `success` from every job in their
+workflow: a skipped or cancelled job is a failure.
+
+**The engine pin of a release.** Only `release-pin.yml` runs `.github/scripts/release_engine_pin.py`,
+and for a release only, so a green `Release pin OK` always means that the pin was checked. The per-PR
+gate and `.agents/gate.sh` run only the tests of that script, in both modes.
 
 **The local gate.** `bash .agents/gate.sh` mirrors `pr-gate.yml`. `bash .agents/gate.sh full` is
 what `release-gate.yml` executes: the same steps from a clean build and a fresh Python
@@ -251,17 +311,19 @@ line with its tag in a trailing comment; each checkout without the job token; a 
 an hour on every job; the hosted `ubuntu-latest` runner, with no container and no services; the
 `bash` default shell for every `run:` block; no job and no step allowed to fail without failing
 its workflow; no `${{ }}` expression inside a `run:` block; a read-only token, widened only by the
-Pages deploy job, which runs only for a push or a dispatch on `main`; exactly these three workflow
+Pages deploy job, which runs only for a push or a dispatch on `main`; exactly these four workflow
 files. In the gate workflows: exactly the triggers in the table above; no job or step condition
-except `CI OK`'s `always()`; every job listed in its `CI OK`, which runs exactly the result check;
-every checkout with exactly its pinned inputs, which in `pr-gate.yml` name no `ref` and no
-`repository`, so each job checks out the pull request itself, and in the release gate name the one
-commit resolved for the run (`github.sha`; `development` for the scheduled run); no cache in the
-release gate.
+except the `always()` of its status job (`CI OK`, `Release OK` or `Release pin OK`, a name that no
+other job takes, in any case or spacing or through an expression); every job listed in that job,
+which runs exactly the result check;
+every checkout with exactly its pinned inputs, which in `pr-gate.yml` and `release-pin.yml` name no
+`ref` and no `repository`, so each job checks out the pull request itself (or the commit pushed to
+`main`), and in the release gate name the one commit resolved for the run (`github.sha`;
+`development` for the scheduled run); no cache in the release gate.
 
-**The gate commands are pinned** in the check. Each job of `pr-gate.yml` and `release-gate.yml`
-must run exactly the pinned command lines, in order, so a command cannot leave a gate workflow,
-lose a flag or gain `|| true` under a green `CI OK`. The lines are compared, not what surrounds
+**The gate commands are pinned** in the check. Each job of `pr-gate.yml`, `release-gate.yml` and
+`release-pin.yml` must run exactly the pinned command lines, in order, so a command cannot leave a
+gate workflow, lose a flag or gain `|| true` under a green status. The lines are compared, not what surrounds
 them: a workflow or job `env`, a `working-directory` or an added action step can still change what
 a pinned line does. Of `.agents/gate.sh` the check proves this: its first command is
 `set -euo pipefail`, and no later line changes the shell options; every `step` and `engine_step`
@@ -286,11 +348,11 @@ that shadows a command all pass.
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
 | `tools/` | The lints, verification loop, offline harnesses, book generator and the authoring-text generator rule 5 allows (`sampled_counter.py`). |
-| `book/` | mdBook configuration and tracked worked examples in `book/guides/`; `book/src/` and `book/book/` are generated and untracked. |
+| `book/` | mdBook configuration and tracked worked examples in `book/guides/`; `book/src/`, `book/book/` and `book/site/` are generated and untracked. |
 | `ENGINE_PIN` | The engine commit every `verified` stamp refers to. |
-| `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/lint/package.py --write`. It is data only and is not engine-shaped code. |
+| `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/update_digests.py --write`, which brings every digest up to date after an edit. It is data only and is not engine-shaped code. |
 | `.agents/gate.sh` | The gate. |
-| `.github/scripts/` | The workflow rules check, the `CI OK` result check, the tracked-file scan, the pinned-sources script and their fixtures. |
+| `.github/scripts/` | The workflow rules check, the result check of the required statuses, the tracked-file scan, the pinned-sources script and their fixtures. |
 
 GitHub is the host: branches, pull requests and CI live there, and its Issues mirror Linear; use `gh`. Pull
 requests merged on the retired Forgejo host share numbers with GitHub's, so cite a pull request or

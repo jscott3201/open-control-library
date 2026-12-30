@@ -257,7 +257,8 @@ emits nothing. The quantity is entirely cascade, which is why
 - **`clusters: [CLU-09]` is a declaration, not an edit.** CLU-09 already lists
   SYS-0006 as a member with SYS-0005 as trigger, and
   `playbooks/sensor-drift.md` already names this rule in its Applies-To row and
-  in step 1.2. Both files predate this card and neither needs an edit.
+  in Step 1 "Verify the fault", item 2 "If the FDD system's virtual sensor model".
+  Both files predate this card and neither needs an edit.
 - **`category: COMFORT_ENERGY` transcribed, not argued.** SYS-0009 departs to
   `PROTECTIVE` on the grounds that a sensor gate delivers avoided false alarms
   rather than energy, and the argument applies word for word here; it is not

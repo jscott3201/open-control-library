@@ -11,6 +11,7 @@ from unittest.mock import call, patch
 import yaml
 
 from tools.lint import verification_coverage as coverage
+from tools.lint.tests.test_vector_receipt import REQUIRED_NAMES, reader_knows, renamed
 
 
 class CoverageTests(unittest.TestCase):
@@ -266,7 +267,8 @@ class VerifyBundleTests(unittest.TestCase):
         self.bundle = Path(temporary.name) / self.original.name
         shutil.copytree(self.original, self.bundle)
         self.card, self.body = coverage.read_card(self.bundle)
-        self.receipt = json.loads((self.original / "receipt.json").read_bytes())
+        self.fresh = (self.original / "receipt.json").read_bytes()
+        self.receipt = json.loads(self.fresh)
         self.commands = []
         self.refused_command = None
         run = patch.object(coverage.subprocess, "run", side_effect=self.run_oce)
@@ -295,9 +297,7 @@ class VerifyBundleTests(unittest.TestCase):
             shutil.copyfile(self.original / source.with_suffix(".cxf.jsonld"), output)
         elif verb == "verify":
             self.assertEqual(operands[-2], "--out")
-            shutil.copyfile(
-                self.original / "receipt.json", operands[-1] / "receipt.json"
-            )
+            (operands[-1] / "receipt.json").write_bytes(self.fresh)
         elif verb not in ("fmt", "validate"):
             self.fail(f"Unexpected oce command: {verb}")
 
@@ -380,7 +380,8 @@ class VerifyBundleTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as failed:
                     coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(
-                    str(failed.exception), f"{name}: differs from oce {operation}"
+                    str(failed.exception),
+                    f"{name}: differs from oce {operation}; {coverage.UPDATE}",
                 )
                 path.write_bytes(original)
 
@@ -412,6 +413,28 @@ class VerifyBundleTests(unittest.TestCase):
                 with self.assertRaises(subprocess.CalledProcessError) as failed:
                     coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(failed.exception.cmd[1], verb)
+
+    def test_a_renamed_member_is_changed_in_the_reader_alone(self):
+        for status in ("verified", "draft"):
+            if status == "draft":
+                self.card["status"] = status
+                del self.card["verified"]
+                self.write_card()
+            for name in REQUIRED_NAMES:
+                with self.subTest(status=status, name=name):
+                    self.fresh = json.dumps(renamed(self.receipt, name)).encode()
+                    (self.bundle / "receipt.json").write_bytes(self.fresh)
+                    with self.assertRaises(ValueError) as refused:
+                        coverage.verify_bundle(self.oce, self.bundle, status, None)
+                    self.assertEqual(
+                        str(refused.exception),
+                        "the receipt of oce verify does not have the shape of an oce/receipt/v1"
+                        f" vector receipt: no member {name!r}",
+                    )
+                    with reader_knows(name):
+                        self.assertEqual(
+                            coverage.verify_bundle(self.oce, self.bundle, status, None), (7, 3)
+                        )
 
     def test_remaining_stamp_fields_must_match_the_receipt(self):
         self.card["verified"]["spec_id"] += "x"

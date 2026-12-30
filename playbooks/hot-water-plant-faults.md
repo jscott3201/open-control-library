@@ -37,7 +37,9 @@ treat one rule's shipped threshold as a universal boiler setting.
 ### Warm-weather operation — HW-0003
 
 1. Verify that OAT represents the plant and that DHW, freeze, process, or other
-   legitimate heat modes are excluded.
+   legitimate heat modes are excluded. Compare the sensor that the rule reads with
+   the one that the plant's lockout reads: the first in the sun makes a false alarm,
+   the second reading low keeps the plant on.
 2. Compare the site's lockout and hysteresis with its design criteria and active
    sequence. Do not copy a generic lockout temperature into another plant.
 3. If the sequence is correct but the plant operates, trace the final enable,
@@ -45,12 +47,12 @@ treat one rule's shipped threshold as a universal boiler setting.
 
 ### Command/proof mismatch — HW-0009
 
-1. Read `yFailToStart` versus `yUnexpectedRun` first.
-2. For failure to start, prove the boiler is actually called to fire rather than
+4. Read `yFailToStart` versus `yUnexpectedRun` first.
+5. For failure to start, prove the boiler is actually called to fire rather than
    enabled-and-satisfied, then read the burner lockout and permissive chain.
-3. For unexpected run, inspect Hand/Off/Auto state, local aquastat authority,
+6. For unexpected run, inspect Hand/Off/Auto state, local aquastat authority,
    relays/contacts, and the status source.
-4. Never increase proof timers to hide an ignition or safety trip; commission
+7. Never increase proof timers to hide an ignition or safety trip; commission
    them only against the listed burner sequence. Work the mismatch itself in
    the [proof-of-operation](proof-of-operation.md) guide, which binds
    HW-0009 directly alongside this guide.
@@ -68,35 +70,43 @@ all four, and there is no cluster for the group.
 1. Confirm supply/return direction and that flow, pump speed, DP, and setpoint
    belong to the same distribution loop.
 2. Inspect bypasses, decouplers, three-way valves, valve authority, sensor taps,
-   minimum-flow paths, and simultaneous pump operation before retuning DP.
+   minimum-flow paths, and simultaneous pump operation before retuning DP. On a loop
+   with constant flow by design, or at its minimum flow, a delta-T that falls with
+   the load is normal and HW-0004 does not judge. It does not judge a loop with a
+   constant-speed pump either.
 3. Compare actual reset behavior with the final active DP target. Adjust reset
    only after proving the served valve/flow feedback is representative.
 
 ### HWS reset and high temperature — HW-0007, HW-0008
 
-1. Confirm that distribution-side HWS—not a boiler-primary outlet—is compared
+4. Confirm that distribution-side HWS—not a boiler-primary outlet—is compared
    with the intended reset sequence.
-2. Review reset endpoints against emitter requirements, boiler minimum-return
+5. Review reset endpoints against emitter requirements, boiler minimum-return
    constraints, mixing/buffer topology, and current design conditions.
-3. High supply temperature can be appropriate during warm-up or for legacy
+6. High supply temperature can be appropriate during warm-up or for legacy
    emitters; establish the operating state before lowering a target.
 
 ### HWS tracking — HW-0010
 
-1. Read `yTooCold` versus `yTooHot`, and verify firing plus circulation were
+7. Read `yTooCold` versus `yTooHot`, and verify firing plus circulation were
    continuous after all excluded transitions settled.
-2. Compare the final plant/header target, measured header, each active boiler's
+8. Compare the final plant/header target, measured header, each active boiler's
    local target/outlet, and mixing-valve position. This separates plant control
    authority from capacity and mixing problems.
-3. Investigate sensor/proof/flow issues in parallel with capacity, fouling,
+9. Investigate sensor/proof/flow issues in parallel with capacity, fouling,
    fuel, and application limits; do not assume control tuning is first.
 
 ## Step 4 — Investigate cycling, hunting, and staging
 
 ### Boiler starts — HW-0001
 
-1. Verify the start count reads one boiler's firing proof, framed at every
-   300 s sample instant or more often.
+1. Verify the start count reads one boiler's firing proof, with a frame on
+   every 300 s sample instant and one for each reading, and with no more time between
+   two readings than the burner's shortest time on or off. Slow readings miss starts and invent
+   none: a quiet result says nothing, also not in the first 80 minutes after the last
+   gap that was too long. An alarm counts, unless the readings paused for longer
+   than the alarm delay (15 minutes as shipped). Then it says nothing either, until 80
+   minutes after the pause, because a start during the pause is counted late.
 2. Trend demand, firing rate, stage requests, minimum on/off timers, flow, and
    HWS together. Look for oversizing, narrow differential, minimum-fire/load
    mismatch, lost flow, or a sequence that repeatedly transfers load.
@@ -105,24 +115,24 @@ all four, and there is no cluster for the group.
 
 ### Regulation hunting — HW-0011
 
-1. If only `yFiringRateHunting` is true, inspect modulation feedback, minimum
+4. If only `yFiringRateHunting` is true, inspect modulation feedback, minimum
    fire, signal quantization, and staging continuity before changing PI gains.
-2. If only `yTemperatureUnstable` is true, inspect the sensor, flow, load, final
+5. If only `yTemperatureUnstable` is true, inspect the sensor, flow, load, final
    setpoint, mixing loop, and competing controllers.
-3. If both are true, first exclude a real transition. Then compare phase and
+6. If both are true, first exclude a real transition. Then compare phase and
    timing to distinguish load/sensor motion from controller-driven motion.
-4. Change PID or lead/lag tuning only with qualified controls/burner staff and a
+7. Change PID or lead/lag tuning only with qualified controls/burner staff and a
    rollback plan; observe several plant response times after each change.
 
 ### Excess stages at low load — HW-0012
 
-1. Stop if `yLoadOk` is false. Audit the useful-load numerator, commissioned
+8. Stop if `yLoadOk` is false. Audit the useful-load numerator, commissioned
    eligible-fleet capacity, fleet membership, and timestamps.
-2. Prove the count represents firing comparable units—not enabled/available
+9. Prove the count represents firing comparable units—not enabled/available
    equipment—and that rotation, overlap, redundancy, or exercise is not active.
-3. Compare the finding with the commissioned staging map, boiler sizes,
+10. Compare the finding with the commissioned staging map, boiler sizes,
    turndown, minimum flow, venting, emissions, and minimum run-time constraints.
-4. Stage fewer boilers only after those obligations are satisfied. Unequal or
+11. Stage fewer boilers only after those obligations are satisfied. Unequal or
    modular fleets may need a capacity-weighted state model instead of a count.
 
 These findings are related but do not form a causal cluster. Over-staging can

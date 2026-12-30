@@ -50,9 +50,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Supply fan power and zone comfort; secondarily the chilled-water plant, whose load moves the other way once the setpoint comes down
-  savings_range: 1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05); the fan share follows the cube law as zone flows fall
+  savings_range: "1-4.4% of site energy for a working SAT reset, 2.5% national median (PNNL-25985 EEM-05): a population estimate, not a prediction for this site"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "no direct waste term — the cost is airflow the zones would not need at a lower SAT. Proxy: excess_fan_kw ≈ ahu_fan_kw × (1 − (V_corrected/V_now)³), with V_corrected the flow the zones would draw once the setpoint is lowered"
+  runtime_estimation: "no direct waste term — the cost is airflow the zones would not need at a lower SAT. Preferred: matched measured fan kW — metered fan power before/after the setpoint is lowered, at comparable cooling load, zone setpoints and outdoor conditions; the fan saving is the measured difference, and the extra chiller power is counted against it. No estimate from an airflow, and no cube of one: fan power goes with the cube of speed only along a FIXED system curve, and a lower SAT lets the zone dampers close, which changes the system resistance. This rule reads no airflow, speed or power"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -104,7 +104,7 @@ serves that window in full after a fresh start.
 1. **SAT setpoint parked too high** — set for a load profile that no longer
    exists, or a reset whose upper bound is above what the zones can absorb. The
    [missing-reset](../../../playbooks/missing-reset.md) playbook carries this
-   heuristic verbatim at step 2.5.
+   heuristic verbatim at Step 2 "Remote fix", item 5 "High-SAT heuristics (PNNL-27338)".
 2. **The AHU cannot make its setpoint** — chilled-water valve not modulating,
    chiller off, CHW pumps failing (PNNL-27338 §2.3 names all three). Identical
    population signature, entirely different work order; AHU-0013 and AHU-0012
@@ -119,11 +119,14 @@ serves that window in full after a fresh start.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. There is no waste integral
-to compute here — nothing is being simultaneously added and removed, as it is on
-the cold side. The cost is airflow: every zone that has to open further to
-compensate for warm supply air buys fan power on the cube law, and the comfort
-it buys is negative, because the zones are losing the space while they do it.
+COMFORT_ENERGY, PROXY_ESTIMATION. There is no waste integral:
+nothing is added and removed at once, as on the cold side. The cost is airflow:
+zones that open further to make up for warm supply air cost fan power and still
+lose the space. The preferred estimate is fan power metered before and after the
+setpoint is lowered, at comparable cooling load, zone setpoints and outdoor
+conditions. Do not match the airflow, because less of it is what the correction
+brings. No cube is applied: it is one of speed along a fixed system curve, and a
+lower supply temperature lets the zone dampers close, which changes that curve.
 Correcting the setpoint recovers 1–4.4% of site energy on the EEM-05 basis
 (2.5% national median), partly offset by the extra chiller load colder air
 implies — PNNL-27338 §2.3 names that trade explicitly. Cooling-dominant, and the
@@ -131,9 +134,9 @@ latent benefit of drier supply air grows with humidity.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typical 500–3,000 kg CO₂e/yr, net
-of the chiller load the correction adds back. Avoided-emissions basis: marginal
-operating emissions rate (MOER).
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed.
+Convert only the measured change in kWh, net of the chiller power the correction
+adds. Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
@@ -170,7 +173,7 @@ operating emissions rate (MOER).
   zones that are not reheating, so the more of them the unit serves, the lower the
   share. When fewer than a quarter of the boxes have a coil, the share stays below
   0.25 with all of them at full reheat, and the test no longer holds an alarm back.
-- **`confidence: MEDIUM`, against AHU-0019's HIGH.** The population evidence is
+- **`confidence: MEDIUM`.** The population evidence is
   unambiguous about the symptom and the source publishes every threshold, but
   three unrelated causes produce it (diagnoses 2–4) and the graph cannot rank
   them. `severity: 3` and `category: COMFORT_ENERGY` follow the mirror
@@ -186,12 +189,13 @@ operating emissions rate (MOER).
 
 ## Notes
 
-Bound to `missing-reset` rather than a playbook of its own: step 2.5 of that
-playbook already carries both PNNL heuristics, this one included, and the fix is
-the same trim-and-respond programming AHU-0023 asks for — from the other end of
-the reset band. Run the pair. AHU-0019 firing on the same unit at a different
-hour is not a contradiction; it is a reset whose band is wrong in both
-directions, and CLU-02's trigger is the rule to fix. CLU-02 lists this card alongside AHU-0019 in `clusters/clusters.json`.
+Bound to `missing-reset` rather than a playbook of its own: Step 2 "Remote
+fix", item 5 "High-SAT heuristics (PNNL-27338)", already carries both PNNL heuristics,
+this one included, and the fix is the same trim-and-respond programming AHU-0023 asks
+for — from the other end of the reset band. Run the pair. AHU-0019 firing on the same
+unit at a different hour is not a contradiction; it is a reset whose band is wrong in
+both directions, and CLU-02's trigger is the rule to fix. CLU-02 lists this card
+alongside AHU-0019 in `clusters/clusters.json`.
 
 ### Host requirements
 

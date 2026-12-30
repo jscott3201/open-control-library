@@ -58,8 +58,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.lint import bounded_json  # noqa: E402
+from tools.lint.bounded_json import UnreadableJson  # noqa: E402
 from tools.lint.fault_bundle import NAMESPACE, conditional_line, read_graph  # noqa: E402
 from tools.lint.registry import read_rows  # noqa: E402
+from tools.lint.vector_receipt import (  # noqa: E402
+    MAX_RECEIPT_BYTES,
+    RECEIPT_SCHEMA,
+    ReceiptShape,
+    UnreadableReceipt,
+    read_vector_receipt,
+)
 from tools.sampled_counter import (  # noqa: E402
     NO_SKIP,
     NO_SKIP_HELD,
@@ -68,7 +77,6 @@ from tools.sampled_counter import (  # noqa: E402
 )
 
 VECTORS_SCHEMA = "oce/vectors/v1"
-RECEIPT_SCHEMA = "oce/receipt/v1"
 DEFERRALS_SCHEMA = "ocl/witness-deferrals/v1"
 REPLAY_SCHEMA = "ocl/replay-witness/v1"
 COMMISSIONING_SCHEMA = "oce/commissioning-spec/v1"
@@ -84,19 +92,15 @@ WINDOW_VALID = "yWindowValid"
 STATED_OUTPUTS = ("yFault", WINDOW_VALID)
 # The engine's bounds at ENGINE_PIN (docs/design/vectors.md, "CLI", "Clock" and "Bounds"): a
 # vector file is read up to 4 MiB, a CXF document up to 8 MiB, the text form up to 4 MiB, a clock
-# has at most 2^24 ticks, and a set lists at most 256 mutants. The receipt of a set inside those
-# bounds is far below the receipt bound here. The card and deferral bounds are the library's.
+# has at most 2^24 ticks, and a set lists at most 256 mutants. The card and deferral bounds are the
+# library's.
 MAX_VECTOR_BYTES = 4 * 1024 * 1024
 MAX_TEXT_BYTES = 4 * 1024 * 1024
 MAX_CXF_BYTES = 8 * 1024 * 1024
-MAX_RECEIPT_BYTES = 64 * 1024 * 1024
 MAX_CARD_BYTES = 1024 * 1024
 MAX_DEFERRAL_BYTES = 64 * 1024
 MAX_TICKS = 16_777_216
 MAX_MUTANTS = 256
-# An integer of more digits than this is past binary64's finite range (about 1.8e308); it is
-# refused before Python converts it.
-MAX_INTEGER_DIGITS = 309
 # The walk of `evidence/` and of each witness folder stops, refused, past this many entries.
 MAX_ENTRIES = 65_536
 # A replay witness lists at most this many inputs and frames (W-13, W-14): far below what
@@ -147,11 +151,6 @@ OCE_TIMEOUT_S = 900
 
 class WitnessError(ValueError):
     """A file is refused; the message names it and the rule."""
-
-
-class Refused(Exception):
-    """A strict-JSON refusal raised inside the decoder's hooks. It is not a ValueError, so it
-    reaches `read_document` as itself."""
 
 
 @dataclass(frozen=True)
@@ -259,74 +258,19 @@ def mutant_name(path: str) -> str:
 
 def read_bounded(path: Path, limit: int, what: str, rule: str) -> bytes:
     """The bytes of a regular file of at most `limit` bytes; never follows a symbolic link."""
-    if path.is_symlink() or not path.is_file():
-        raise WitnessError(f"{what}: not a regular file ({rule})")
     try:
-        if path.stat().st_size > limit:
-            raise WitnessError(f"{what}: larger than {limit} bytes ({rule})")
-        with path.open("rb") as handle:
-            data = handle.read(limit + 1)
-    except OSError as error:
-        raise WitnessError(f"{what}: cannot be read: {error.strerror or error} ({rule})") from None
-    if len(data) > limit:
-        raise WitnessError(f"{what}: larger than {limit} bytes ({rule})")
-    return data
-
-
-def object_without_duplicates(pairs: list) -> dict:
-    seen = set()
-    for key, _ in pairs:
-        if key in seen:
-            raise Refused(f"repeated key {key[:64]!r}")
-        seen.add(key)
-    return dict(pairs)
-
-
-def non_finite(token: str):
-    raise Refused(f"non-finite number {token}")
-
-
-def finite_float(token: str) -> float:
-    value = float(token)
-    if not math.isfinite(value):
-        raise Refused(f"the number {token[:32]} is beyond binary64's finite range")
-    return value
-
-
-def finite_int(token: str) -> int:
-    if len(token.lstrip("-")) > MAX_INTEGER_DIGITS:
-        raise Refused(f"the number {token[:32]}... is beyond binary64's finite range")
-    value = int(token)
-    try:
-        float(value)
-    except OverflowError:
-        raise Refused(f"the number {token[:32]}... is beyond binary64's finite range") from None
-    return value
+        return bounded_json.read_bounded(path, limit)
+    except UnreadableJson as error:
+        raise WitnessError(f"{what}: {error} ({rule})") from None
 
 
 def read_document(path: Path, limit: int, what: str, rule: str) -> dict:
     """One strict UTF-8 JSON object: no repeated key, and every number a finite binary64 (W-3).
     Every refusal names `what` and `rule`."""
-    data = read_bounded(path, limit, what, rule)
     try:
-        value = json.loads(
-            data.decode("utf-8"),
-            object_pairs_hook=object_without_duplicates,
-            parse_constant=non_finite,
-            parse_float=finite_float,
-            parse_int=finite_int,
-        )
-    except UnicodeDecodeError:
-        raise WitnessError(f"{what}: not UTF-8 ({rule})") from None
-    except Refused as error:
+        return bounded_json.load_object(path, limit)
+    except UnreadableJson as error:
         raise WitnessError(f"{what}: {error} ({rule})") from None
-    except RecursionError:
-        raise WitnessError(f"{what}: nested too deeply ({rule})") from None
-    except ValueError as error:
-        raise WitnessError(f"{what}: not JSON: {error} ({rule})") from None
-    if not isinstance(value, dict):
-        raise WitnessError(f"{what}: not a JSON object ({rule})")
-    return value
 
 
 def number(value: object, what: str, rule: str) -> float:
@@ -1171,53 +1115,53 @@ def describe(failure: object) -> str:
     return f"{code} at t = {failure.get('t')!r}"
 
 
-def check_receipt(receipt: dict, listed: tuple[str, ...]) -> list[str]:
+def check_receipt(document: dict, listed: tuple[str, ...]) -> list[str]:
     """W-9 on the receipt `oce verify` wrote: an exact pass with every listed mutant caught by
     an expectation. Each finding is one sentence."""
-    findings = []
     try:
-        body = receipt["body"]
-        if receipt["schema"] != RECEIPT_SCHEMA or receipt["kind"] != "vectors":
-            return [f"the receipt is not an {RECEIPT_SCHEMA} vector receipt (W-9)"]
-        if receipt["comparison"]["mode"] != "exact":
-            findings.append("the receipt's comparison is not exact (W-9)")
-        if body["load_warnings_total"] != 0:
+        receipt = read_vector_receipt(document)
+    except UnreadableReceipt as error:
+        return [unreadable_receipt(error, "W-9")]
+    findings = []
+    if receipt.comparison != "exact":
+        findings.append("the receipt's comparison is not exact (W-9)")
+    if receipt.load_warnings_total != 0:
+        findings.append(f"the graph loaded with {receipt.load_warnings_total} warning(s) (W-9)")
+    for scenario in receipt.scenarios:
+        if scenario.status != "pass":
+            failures = scenario.failures
+            detail = describe(failures[0]) if failures else "nothing checked"
             findings.append(
-                f"the graph loaded with {body['load_warnings_total']} warning(s) (W-9)"
+                f"scenario {scenario.name!r} {scenario.status}s on the graph: {detail} (W-9)"
             )
-        for scenario in body["scenarios"]:
-            if scenario["status"] != "pass":
-                failures = scenario["failures"]
-                detail = describe(failures[0]) if failures else "nothing checked"
-                findings.append(
-                    f"scenario {scenario['name']!r} {scenario['status']}s on the graph: {detail}"
-                    " (W-9)"
-                )
-        if receipt["passed"] is not True or body["status"] != "pass":
-            if not findings:
-                findings.append(f"the run did not pass: status {body['status']!r} (W-9)")
-            return findings
-        score = body.get("mutants")
-        if not isinstance(score, dict) or score["status"] != "scored":
-            return [*findings, "the mutants were not scored (W-9)"]
-        if tuple(entry["path"] for entry in score["entries"]) != listed:
-            findings.append("the receipt's mutants differ from the witness's list (W-9)")
-        for entry in score["entries"]:
-            if entry["status"] == "survived":
-                findings.append(f"{entry['path']} survived: no scenario rejects it (W-9)")
-            elif entry["status"] != "caught":
-                findings.append(f"{entry['path']} was {entry['status']} (W-9)")
-            elif entry["failure"]["code"] not in CAUGHT_BY_EXPECTATION:
-                findings.append(
-                    f"{entry['path']} was caught by {entry['failure']['code']}, not by an"
-                    " expectation (W-9)"
-                )
-        if not (score["total"] == score["caught"] == len(listed) and score["survived"] == 0):
-            if not findings:
-                findings.append("the mutant score does not cover every listed mutant (W-9)")
-    except (KeyError, TypeError, IndexError, AttributeError):
-        return [*findings, "the receipt does not have the oce/receipt/v1 vector shape (W-9)"]
+    if receipt.passed is not True or receipt.status != "pass":
+        return findings or [f"the run did not pass: status {receipt.status!r} (W-9)"]
+    score = receipt.mutants
+    if score is None or score.status != "scored":
+        return [*findings, "the mutants were not scored (W-9)"]
+    if tuple(mutant.path for mutant in score.entries) != listed:
+        findings.append("the receipt's mutants differ from the witness's list (W-9)")
+    for mutant in score.entries:
+        if mutant.status == "survived":
+            findings.append(f"{mutant.path} survived: no scenario rejects it (W-9)")
+        elif mutant.status != "caught":
+            findings.append(f"{mutant.path} was {mutant.status} (W-9)")
+        elif mutant.code not in CAUGHT_BY_EXPECTATION:
+            findings.append(
+                f"{mutant.path} was caught by {mutant.code}, not by an expectation (W-9)"
+            )
+    if not (score.total == score.caught == len(listed) and score.survived == 0):
+        if not findings:
+            findings.append("the mutant score does not cover every listed mutant (W-9)")
     return findings
+
+
+def unreadable_receipt(error: UnreadableReceipt, rule: str) -> str:
+    """The finding on a receipt that `read_vector_receipt` refuses."""
+    if isinstance(error, ReceiptShape):
+        shape = f"{RECEIPT_SCHEMA} vector shape{error.detail}"
+        return f"the receipt does not have the {shape} ({rule})"
+    return f"the receipt {error} ({rule})"
 
 
 def check_mutant(oce: Path, root: Path, folder: Folder, name: str, scratch: Path) -> None:
@@ -1275,17 +1219,19 @@ def check_equivalent(oce: Path, root: Path, folder: Folder, name: str, scratch: 
             f"{what}: oce verify of {label(root, vectors)} with it as the subject was refused"
             f" (exit {result.returncode}): {refusal_codes(result.stdout)} (W-12)"
         )
-    receipt = read_document(
+    document = read_document(
         out / "receipt.json", MAX_RECEIPT_BYTES, f"{what}: the bundle receipt", "W-12"
     )
     try:
-        failed = [s for s in receipt["body"]["scenarios"] if s["status"] != "pass"]
-        detail = f"scenario {failed[0]['name']!r}: {describe(failed[0]['failures'][0])}"
-    except (KeyError, TypeError, IndexError, AttributeError):
+        failed = read_vector_receipt(document).failed_scenarios()
+    except UnreadableReceipt as error:
+        raise WitnessError(f"{what}: {unreadable_receipt(error, 'W-12')}") from None
+    if not failed or not failed[0].failures:
         raise WitnessError(
             f"{what}: {label(root, vectors)} checked nothing with it as the subject, so it is"
             " not shown equivalent at the bundle's clock (W-12)"
-        ) from None
+        )
+    detail = f"scenario {failed[0].name!r}: {describe(failed[0].failures[0])}"
     raise WitnessError(
         f"{what}: {label(root, vectors)} kills it at the bundle's own clock ({detail}); a"
         " mutant the bundle's vectors catch belongs in vectors.json (W-12)"
@@ -1314,16 +1260,16 @@ def run_witness(
             f"{what}: oce verify refused it (exit {result.returncode}):"
             f" {refusal_codes(result.stdout)} (W-9)"
         )
-    receipt = read_document(
+    document = read_document(
         out / "receipt.json", MAX_RECEIPT_BYTES, f"{what}: the receipt", "W-9"
     )
-    findings = check_receipt(receipt, witness.mutants)
+    findings = check_receipt(document, witness.mutants)
     if result.returncode != 0 and not findings:
         findings.append(f"oce verify exited {result.returncode} (W-9)")
     if findings:
         raise WitnessError("\n".join(f"{what}: {finding}" for finding in findings))
-    body = receipt["body"]
-    return body["totals"]["scenarios"]["pass"], body["mutants"]["caught"]
+    receipt = read_vector_receipt(document)
+    return receipt.scenarios_passed, receipt.score().caught
 
 
 def cell_text(value: object, kind: str) -> str:
@@ -1628,42 +1574,40 @@ def check_replay_only(
         raise WitnessError("\n".join(f"{what}: {finding}" for finding in findings))
 
 
-def replay_only_findings(receipt: dict, listed: tuple[str, ...]) -> list[str]:
+def replay_only_findings(document: dict, listed: tuple[str, ...]) -> list[str]:
     """W-17 on the receipt of a clock witness run with the replay-only mutants `listed` instead
     of its own: its scenarios passed on the graph, it scored exactly those mutants, and each
     survived. The receipt is the judge, whatever `oce verify` exited with: a scenario that fails
     leaves the receipt not passed. Each finding is one sentence."""
     try:
-        if receipt["schema"] != RECEIPT_SCHEMA or receipt["kind"] != "vectors":
-            return [f"the receipt is not an {RECEIPT_SCHEMA} vector receipt (W-17)"]
-        body = receipt["body"]
-        if receipt["passed"] is not True or body["status"] != "pass":
+        receipt = read_vector_receipt(document)
+        if receipt.passed is not True or receipt.status != "pass":
             return [
-                f"its scenarios did not pass on the graph (status {body['status']!r}), so it shows"
+                f"its scenarios did not pass on the graph (status {receipt.status!r}), so it shows"
                 " nothing of the replay-only mutants (W-17)"
             ]
-        entries = body["mutants"]["entries"]
-        findings = []
-        if tuple(entry["path"] for entry in entries) != listed:
+        mutants = receipt.score().entries
+    except UnreadableReceipt as error:
+        return [unreadable_receipt(error, "W-17")]
+    findings = []
+    if tuple(mutant.path for mutant in mutants) != listed:
+        findings.append(
+            f"the receipt's mutants are not the {len(listed)} replay-only mutants it ran with,"
+            " in their order (W-17)"
+        )
+    for mutant in mutants:
+        if mutant.status == "survived":
+            continue
+        if mutant.status == "caught":
             findings.append(
-                f"the receipt's mutants are not the {len(listed)} replay-only mutants it ran with,"
-                " in their order (W-17)"
+                f"kills {mutant.path}, which only replay witnesses name"
+                f" ({describe(mutant.failure)}); a mutant a clock witness kills is named by it"
+                " (W-17)"
             )
-        for entry in entries:
-            if entry["status"] == "survived":
-                continue
-            if entry["status"] == "caught":
-                findings.append(
-                    f"kills {entry['path']}, which only replay witnesses name"
-                    f" ({describe(entry.get('failure'))}); a mutant a clock witness kills is named"
-                    " by it (W-17)"
-                )
-            else:
-                findings.append(
-                    f"{entry['path']} was {entry['status']!r}, not shown to survive it (W-17)"
-                )
-    except (KeyError, TypeError):
-        return ["the receipt does not have the oce/receipt/v1 vector shape (W-17)"]
+        else:
+            findings.append(
+                f"{mutant.path} was {mutant.status!r}, not shown to survive it (W-17)"
+            )
     return findings
 
 

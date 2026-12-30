@@ -1,0 +1,34 @@
+# When the first frame of a start comes, on the rules with sample instants that have more than one input.
+# SCHEMA.md, "Shared text", says how this file fills the cards, and SCHEMA.md, "Rules", says the same
+# for every rule. HP-0002 also holds the texts of counting-rules.yaml, and the others those that
+# sampled-rules.yaml names.
+#
+# Group `stop`: the host feeds the rule the last settled values during a stop, so the first ones come from
+# a settled plant too. `tools/lint/tests/sampled_rules_replay.py` replays these sentences.
+texts:
+  first_frame:
+    from: The first frame comes when every input of this rule
+    to: Until then the verdict is NO_EVAL.
+    paragraphs:
+      - - >-
+          The first frame comes when every input of this rule has a reading made since the rule was
+          started
+        - stop: ", from a plant that runs and has settled"
+        - ". Until then the verdict is NO_EVAL."
+  first_reference:
+    from: This holds after every fresh start,
+    to: must never come from a stopped plant.
+    paragraphs:
+      - - >-
+          This holds after every fresh start, such as the very first one. The first frame gives the
+          reference for the whole window, so its values must never come from a stopped plant.
+cards:
+  HP-0002: {texts: [first_frame], groups: []}
+  CHW-0002: {texts: [first_frame, first_reference], groups: [stop]}
+  CHW-0003: {texts: [first_frame, first_reference], groups: [stop]}
+  HW-0006: {texts: [first_frame, first_reference], groups: [stop]}
+  HW-0008: {texts: [first_frame, first_reference], groups: [stop]}
+  SYS-0009: {texts: [first_frame], groups: []}
+  VAV-0007: {texts: [first_frame], groups: []}
+  VAV-0008: {texts: [first_frame], groups: []}
+  VAV-0009: {texts: [first_frame], groups: []}

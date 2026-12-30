@@ -13,6 +13,9 @@
 # is the state a CI runner starts in. A check that outgrows the per-PR budget is added under
 # `full` here, to release-gate.yml and removed from pr-gate.yml in one change.
 #
+# Neither mode checks that ENGINE_PIN is on a released engine tag: that holds for a release only.
+# release-pin.yml checks it for a release, and the release steps in AGENTS.md give the command.
+#
 # Commands are kept in CI's exact form, flags included: `--locked`, the pinned Python
 # requirements, the checksum-pinned mdBook. Change a command by changing pr-gate.yml first, then
 # this file, then the pinned list in .github/scripts/check_workflow_gates.py: the workflow rules
@@ -135,6 +138,7 @@ step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts
 
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
 step 'changelog fragments' python3 scripts/changelog.py check
+step 'every content id that moves is named in a new changelog entry' python3 tools/lint/content_id_moves.py
 step 'changelog assembly and commit pins' python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
 step 'release notes' python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
@@ -199,6 +203,9 @@ engine_step 'synthetic FPU dataset fixture replayed with pinned oce' python3 -m 
 engine_step 'sampled-counter writer output replayed with pinned oce' python3 -m unittest tools.lint.tests.sampled_counter_replay -v
 engine_step 'clock witness fixture run with pinned oce' python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v
 engine_step 'replay witness fixtures run with pinned oce' python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
+engine_step 'oce verify fails a bundle that only Checked execution refuses' python3 -m unittest tools.lint.tests.pinned_checked_refusal -v
+engine_step 'two hosts of the counting rules replayed with pinned oce' python3 -m unittest tools.lint.tests.counting_rules_replay -v
+engine_step 'two hosts of the other sampled rules replayed with pinned oce' python3 -m unittest tools.lint.tests.sampled_rules_replay -v
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo
@@ -207,6 +214,7 @@ engine_step 'data package ships exactly its files (cargo package --list)' \
 step 'checksum-pinned mdBook' bash tools/book/install-mdbook.sh "$MDBOOK_DIR"
 step 'book source generated from the repository' python3 tools/book/generate.py
 step 'book build' "$MDBOOK_DIR/mdbook" build book
+step 'the built book has every address of the last release' python3 tools/book/addresses.py check
 
 # ── Report ───────────────────────────────────────────────────────────────────
 observed_totals() {
@@ -274,9 +282,17 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
     release-gate.yml, after a merge and daily: for a pull request that
     changes this script, a script under .github/scripts or a workflow, this
     run is the only one before the merge.
-  · the workflows themselves: triggers, concurrency, the required CI OK
-    status and branch protection are GitHub's to evaluate. The workflow
+  · the workflows themselves: triggers, concurrency, the required
+    statuses and branch protection are GitHub's to evaluate. The workflow
     rules step reads the files; it does not run them.
+  · a release's engine pin. A release needs ENGINE_PIN on the commit of a
+    released engine tag. release-pin.yml checks that; this run did not:
+    python3 .github/scripts/release_engine_pin.py --release
+  · the list of the book's addresses against the last release, which
+    release-pin.yml checks for a release too:
+    python3 .github/scripts/release_book_addresses.py
+  · content ids against the newest development. This run compared them with
+    origin/development as this clone last fetched it; CI fetches it first.
   · publication of the book to GitHub Pages (book-pages.yml, on main).
   · field datasets beyond the synthetic FPU fixture, or a full EnergyPlus simulation.
 COVERAGE

@@ -128,7 +128,7 @@ this rule stays silent.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. A mis-read MAT costs nothing
+COMFORT_ENERGY, QUALITATIVE_ONLY. A mis-read MAT costs nothing
 by itself; its cost is indirect and can be large, since a biased mixed-air
 reading drives the economizer to the wrong damper position and can hold a coil
 open against outdoor air that would have done the job for free. PNNL EEM-01
@@ -136,9 +136,13 @@ open against outdoor air that would have done the job for free. PNNL EEM-01
 an entire sensor population, sensor-dependent and climate-neutral. This rule's
 value is the accuracy it restores to the rules it gates, not savings of its own.
 
+Confidence is LOW because three sensors contradict each other and the rule cannot say
+which one is wrong. Before a repair, compare each of them with a reference reading on
+site, and look for sun or a warm surface at the MAT sensor.
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence; no direct emissions — a sensor reading
+QUALITATIVE_EMISSIONS; no direct emissions — a sensor reading
 neither burns fuel nor draws power. Scope is recorded as `1|2` because it
 follows the subsystem the bad reading distorts: unnecessary preheat lands in
 scope 1, disabled economizing or extra mechanical cooling in scope 2, and the
@@ -183,7 +187,8 @@ true the host must silence all eleven rules in `suppresses` *and* report every
 verdict that judges something else from MAT as NO_EVAL rather than healthy —
 silence is not a clean bill of health. Both halves are necessary: a rule that
 fires on garbage sensor data erodes operator trust, and a rule that reports "no
-fault" from the same garbage hides real problems. Hence Step 1.3 of the
+fault" from the same garbage hides real problems. Hence Step 1 "Verify the
+fault", item 3 "A drifted sensor may be triggering false alarms", of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).

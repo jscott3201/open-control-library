@@ -141,7 +141,7 @@
     },
     {
       "name": "delta_t_collapses_mid_run",
-      "description": "A loop running at a healthy 12 K delta-T loses it at t = 1800 s - a zone valve failing open, or a bypass opening as the building unloads. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
+      "description": "A loop running at a healthy 12 K delta-T loses it at t = 1800 s - a zone valve failing open, or a three-way valve opening its bypass on a loop designed for a flow that falls with the load. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
         "Leaving_Hot_Water_Temperature_Sensor": 70.0,
         "Entering_Hot_Water_Temperature_Sensor": [
@@ -195,7 +195,7 @@
     },
     {
       "name": "intermittent_low_delta_never_alarms",
-      "description": "Delta-T alternating between 4 K and 12 K every 1200 s - a hunting mixing valve, or zones opening and closing against each other. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a loop spending half its day at 4 K is a real finding this rule cannot make.",
+      "description": "Delta-T alternating between 4 K and 12 K every 1200 s. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a loop spending half its day at 4 K is a real finding this rule cannot make.",
       "inputs": {
         "Leaving_Hot_Water_Temperature_Sensor": 70.0,
         "Entering_Hot_Water_Temperature_Sensor": [

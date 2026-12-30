@@ -6,7 +6,7 @@ from tools.lint.tests.binding_literals import SITE, TERMS, digest, encoded, rows
 from tools.lint.tests.binding_private import ANSWERS, result
 from tools.lint.tests.binding_sites import check_requests
 
-ENVELOPES_SHA256 = "c3b7c77b005e9b228c8dec5abaac6f15ba2785e547d30e951e9f503bc61b6acd"
+ENVELOPES_SHA256 = "b1324c1354a290c0da7c0d5ff0d1ab702e2bddee27e573fed78f8ccbd77dbcdb"
 
 
 def replacement(report, key, candidates, decision, winner, reasons, facts):
@@ -134,7 +134,9 @@ def check_answers(requests, envelopes):
         if envelope["request_sha256"] != digest(requests[key]):
             raise ValueError("answer request digest mismatch")
     if digest(b"".join(envelopes[k] for k in sorted(envelopes))) != ENVELOPES_SHA256:
-        raise ValueError("frozen envelope digest mismatch")
+        raise ValueError(
+            "frozen envelope digest mismatch; run python3 tools/update_digests.py --write"
+        )
 
 
 def frozen_answers(requests):

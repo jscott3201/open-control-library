@@ -19,14 +19,33 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
    different library defaults; verify the deployed parameters before triage.
 3. Check data quality flags — rule out bad sensor readings before acting.
 4. Check for intentional cooling-plus-reheat/dehumidification, freeze
-   protection, valve exercise, commissioning, or mode transition. These states
-   are NO_EVAL for FCU-0007 unless the deployed sequence explicitly says otherwise.
+   protection, valve exercise, commissioning, or mode transition. All of them but the
+   mode transition are NO_EVAL for FCU-0007 unless the deployed sequence explicitly says
+   otherwise; a commissioning test that nobody logged is still judged. So is a mode
+   transition: FCU-0007 alarms when it leaves both commands above their thresholds for
+   the configured duration.
    The cards of AHU-0016 and AHU-0025 say how the host leaves out all of them but the
    mode transition, and which it can miss, such as a test that nobody logged.
 5. If position feedback sensors exist, compare command vs. actual position to
    determine whether the problem is the control sequence (software) or a
    physical issue (stuck valve).
-6. Do not price command overlap alone. Quantify only from verified valve
+6. For AHU-0004, count the changes of the operating state per hour; more than 7
+   is excessive. Slow readings miss changes: a quiet result says nothing while
+   two readings lie further apart than the shortest time that the unit stays in
+   one state, nor in the first 125 minutes after the last such gap. An alarm
+   counts, also after a pause in the readings.
+   Before a visit, look at the number of dropouts that the host took out of the
+   mode. Many of them point to the signal itself. A low number does not rule
+   flicker out. Where every gap between polled readings is longer than half the
+   time that the site set for this (15 s with the 30 s to start with), the host
+   takes nothing out, and an alarm there can be flicker. A dropout is sure to go only
+   when its length plus twice the longest gap between readings is at most that
+   time. With 30 s, a dropout of 10 s needs readings never more than 10 s apart,
+   one of 20 s never more than 5 s. Between the two, it depends on where the
+   readings fall: some dropouts go, some stay, and at one site it can be all or
+   none. So look at the mode with readings a few seconds apart before you change
+   the sequence.
+7. Do not price command overlap alone. Quantify only from verified valve
    position/flow and delivered heating/cooling energy during the overlap.
 
 ## Step 2 — Remote fix (BAS changes, no site visit)
@@ -74,7 +93,9 @@ or electrical safeties to clear an FDD finding.
 
 ## Step 4 — Confirm resolution
 
-1. Monitor both valve commands for 48 hours after the fix.
+1. Monitor both valve commands for 48 hours after the fix. For AHU-0004, monitor
+   the operating state too, with readings no further apart than the shortest time
+   that the unit stays in one state.
 2. Verify both commands do not overlap above their configured thresholds during
    applicable modes; separately confirm intentional dehumidification still works.
 3. The fault should clear automatically. FCU-0004/0005 may remain if physical

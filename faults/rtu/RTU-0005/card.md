@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §11, RTU-0005"
   - "PNNL-23790 (RTU AFDD4/AFDD5)"
@@ -64,7 +64,7 @@ energy_impact:
   runtime_estimation: "excess_oa_kw = (actual_oaf − design_min_oa_fraction) × airflow × cp × |oat − rat|"
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:e02aae26742f6098f3d4dcb97d30ad8c4307206566336a444922871eccfc8d84"
   engine_version: "0.14.0"
@@ -127,20 +127,25 @@ minutes if excess is present at initialization.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is computable
-from live data: `excess_oa_kw = (actual_oaf − design_min_oa_fraction) × airflow
-× cp × |oat − rat|`, with the excess fraction already on the wire as
-`oaf − designConst.k`. Correcting minimum ventilation is worth 2–10% of the
-unit's thermal energy, the upper half of that range in heating-dominant climates
-where the outdoor-to-return difference is largest for months at a time. The
-reference maps the fault to PNNL EEM-17 (demand control ventilation) and EEM-23
-(RTU advanced controls); this rule screens both, since a unit that cannot hold
-its design fraction will not benefit from either until the mechanical problem is
-fixed.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The rule reads three
+temperatures and infers the outdoor air fraction from them. It measures no airflow
+and no heat, so `excess_oa_kw = (actual_oaf − design_min_oa_fraction) × airflow × cp
+× |oat − rat|` is an estimate with an airflow that the host supplies. The graph
+computes the excess fraction, as `oaf − designConst.k`. Correcting minimum
+ventilation is worth 2–10% of the unit's thermal energy, the upper half of that
+range in heating-dominant climates where the outdoor-to-return difference is largest
+for months at a time. The reference maps the fault to PNNL EEM-17 (demand control
+ventilation) and EEM-23 (RTU advanced controls); this rule screens both, since a
+unit that cannot hold its design fraction will not benefit from either until the
+mechanical problem is fixed.
+
+Confidence is MEDIUM because an error of ordinary size in the mixed air sensor gives the
+alarm on a healthy unit: 2 °C is enough when outdoor and return air are 10 °C apart (see
+Notes).
 
 ## Emissions Impact
 
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typically 300–2,500 kg CO₂e/yr
+Scope 1 + 2, PROXY_EMISSIONS; typically 300–2,500 kg CO₂e/yr
 for the excess ventilation load. The split follows the season and the unit:
 winter excess burns scope 1 gas at the furnace section, summer excess draws
 scope 2 electricity at the compressors, and on an all-electric packaged unit the
@@ -149,6 +154,11 @@ emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads three air temperatures, so it now says PROXY_ESTIMATION and
+  PROXY_EMISSIONS.
 - **The design fraction belongs to the unit, and it moves with the supply airflow.** A
   unit that holds its outdoor airflow while the fan slows down has a higher fraction at
   low speed. Replayed on a unit with 0.15 at full flow and 0.35 at its lowest, the rule
@@ -220,10 +230,10 @@ deliberately asymmetric — excess air costs money, deficient air costs air
 quality — and neither can fire while the other does. If the fraction is
 genuinely high, command the OA damper to minimum and watch mixed air: it should
 climb toward return temperature within minutes, and if it does not the problem
-is mechanical (the [economizer-failure](../../../playbooks/economizer-failure.md)
-playbook's on-site steps). Check the minimum position setpoint first — the most
-common cause is a number dialled up during a ventilation complaint, and that is
-a $0 fix.
+is mechanical (Step 3 "On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook). Check the
+minimum position setpoint first — the most common cause is a number dialled up during a
+ventilation complaint, and that is a $0 fix.
 
 ### Host requirements
 

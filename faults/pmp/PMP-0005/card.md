@@ -53,14 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-validation:
-  - kind: simulation_fpr
-    harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July + one January week, one individual HW pump, plant mode at 60 s"
-    scenarios: 2
-    failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and native mass-flow magnitude is converted at 997 kg/m3. Validates healthy yFault only, not signed direction or realistic reverse leakage"
 verified:
   content_id: "oce:canon1:c302824da8a1a01f647bedce99f7cfc2a23ce0798ec69afab4049e1c163b7b26"
   engine_version: "0.14.0"
@@ -132,6 +124,24 @@ site-specific and require pressure, temperature, and active-equipment context.
 - **PMP-0003 suppression is host-side and same-pump only.** A proof mismatch
   invalidates the stopped premise; the raw graph still alarms, preserving the
   evidence and avoiding command/status inputs that do not belong here.
+- **Not the flow alarms of Guideline 36.** ASHRAE Guideline 36-2018 addendum x,
+  §5.20.18.6, FC#2 and FC#3, look at the meter of the whole primary or secondary
+  loop while all chilled water pumps are off. They compare a 5-minute average,
+  sampled every minute, with a meter error of 20 gpm (1.3 L/s) for 30 min, and the
+  only cause that they name is the flow meter. Addendum y, §5.21.11.6, has the same
+  two for hot water. This rule reads the branch of one pump whenever that pump is
+  stopped, so also while another one runs. That is when a check valve that passes
+  shows, because a pump then pushes water back through it. It judges both
+  directions, waits 5 min instead of 30, and takes no average. A quiet FC#2 or FC#3
+  says nothing about this rule, and the other way round. This is as of these
+  addenda; the later editions have not been read for this card.
 - **No Pump Delivery Failure cluster is added.** Running-with-no-flow,
   deadheading, proof mismatch, and stopped-with-flow have incompatible premises
   and no shared trigger whose correction reliably clears all members.
+
+## Notes
+
+The record of two simulated weeks was taken off this card because the rule could not alarm in
+either: the simulated flow is exactly 0 whenever the pump is stopped, so no
+`stopped_flow_threshold` of 0 or more could give an alarm
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).

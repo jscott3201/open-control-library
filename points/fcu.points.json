@@ -54,7 +54,7 @@
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition."
+      "notes": "This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition. FCU-0001 counts its changes: readings further apart than the shortest time in one state can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Start_Stop_Command__Fan",

@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 2
 category: PROTECTIVE
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "ASHRAE Guideline 36-2018 addendum x, §5.20.17.6 (chilled water plant pumps and tower fans), and addendum y, §5.21.10.5 (hot water plant pumps) — the pump command/status alarm this card instantiates: commanded on with status off is Level 2 after 15 s; commanded off with status on is Level 4, not evaluated until the command has been off for 60 s. Both proof-time defaults are the guideline's own numbers"
@@ -52,7 +52,7 @@ energy_impact:
   affected_subsystem: Pump energy, and the loop the pump was supposed to circulate
   savings_range: "yUnexpectedRun: 100% of the pump's draw for every hour nobody asked for — a 10 kW pump left in HAND from Friday evening to Monday morning is 60 h x 10 kW = 600 kWh, about 31 MWh/yr if the weekend repeats. yFailToStart: no pump energy at all; the cost is the loop that did not circulate"
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kwh = pump_rated_kw x (pump_speed/100)^3 x uncommanded_run_hours — PMP-0001 and PMP-0002's cube-law formula with the hours this rule measures directly (the time yUnexpectedRun is true). One correction the siblings do not need: a pump in HAND is not running at the BAS's commanded speed. A starter or bypass contactor in HAND runs it across the line, so the cube term is 1 and the draw is full nameplate whatever the drive's speed trend says"
+  runtime_estimation: "waste_kwh = metered pump power x uncommanded_run_hours, with the hours this rule measures directly (the time yUnexpectedRun is true). Without a meter, pump_rated_kw x (pump_speed/100)^3 is only an estimate of the power, as on PMP-0001 and PMP-0002: a cube of speed, along a fixed system curve. One correction the siblings do not need: a pump in HAND is not running at the BAS's commanded speed. A starter or bypass contactor in HAND runs it across the line, so the cube term is 1 and the draw is full nameplate whatever the drive's speed trend says"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -114,7 +114,8 @@ proven, never NO_EVAL.
 1. Tripped motor overload, or a starter that never pulled in. The first thing to
    look at and the one visible without tools
 2. VFD locked out on a fault — overcurrent, ground fault, phase loss. The drive
-   display carries the code, and `vfd-pump-faults` step 1.4 already looks for it
+   display carries the code, and `vfd-pump-faults` looks for it in Step 2 "Compare
+   speed command and feedback", item 3 "Check the drive display"
 3. Broken coupling or snapped belt: the motor turns, the pump does not. A
    current switch set above no-load current catches this; one set below it does
    not, and reports the pump as running
@@ -135,10 +136,13 @@ proven, never NO_EVAL.
 9. A second controller commanding the same pump: a boiler's own pump control, a
    chiller interlock, a packaged plant sequencer. The pump is obeying somebody
    this rule cannot see
+10. Another pump on the same header, and a check valve on this one that does not
+    close. The header pressure then holds a differential-pressure switch on across a
+    pump that stands still. Measure the motor current; PMP-0005 finds the valve
 
 ## Energy Impact
 
-PROTECTIVE, HIGH confidence, PROXY_ESTIMATION. Only one direction spends
+PROTECTIVE, PROXY_ESTIMATION. Only one direction spends
 electricity, and it is exactly calculable. Take a 10 kW pump — an ordinary
 mid-size building's secondary chilled-water pump — left in HAND when a service
 call ends Friday afternoon and found Monday morning: 60 h x 10 kW = 600 kWh,
@@ -147,9 +151,13 @@ and $3,000-$4,700, and on a hot-water loop the pump's own kW is the floor rather
 than the total, because a circulating loop bleeds heat and the boiler answers.
 `yFailToStart` spends no pump energy at all; its cost is the loop that did not
 circulate — a chiller tripping on low evaporator flow, a heating coil with no
-water in freezing weather. HIGH confidence because there is nothing to
-calibrate; PROXY because the hours are measured and the kilowatts are a
-nameplate.
+water in freezing weather. PROXY because the hours are measured and the
+kilowatts come from the host: metered, or else from the nameplate.
+
+Confidence is MEDIUM because another fault can give the unexpected-run alarm. With
+another pump running on the same header, a check valve that does not close lets the
+header pressure hold a differential-pressure switch on across the stopped pump
+(diagnosis 10).
 
 ## Emissions Impact
 
@@ -158,8 +166,8 @@ varies with the plant the way a heating fault's does. The weekend above is about
 240 kg CO₂e on a 0.4 kg/kWh marginal operating emissions rate (MOER) and roughly
 12 t/yr if it repeats — the sibling pair's published 100-500 kg/yr band is for a
 fault that ends when somebody notices; this one's is driven by hours, not by
-hydraulics, and has no natural end. PROXY rather than the pair's DIRECT because
-this rule reads no meter and no flow.
+hydraulics, and has no natural end. PROXY, as on the pair, because this rule does not
+read the pump's power.
 
 ## Deviations
 
@@ -233,21 +241,15 @@ this rule reads no meter and no flow.
   `CDL.Logical.Proof` raises both of its alarms. An unstable point is a
   delivery-quality or sensor-health finding, and SCHEMA.md's design stance puts
   those outside the block graph.
-- **`estimation_method: PROXY_ESTIMATION` and `PROXY_EMISSIONS`, against the
-  sibling pair's DIRECT ratings.** They read a flow meter; this rule reads two
-  booleans. The run hours are exact — the rule measures them itself — and the
-  kilowatts are a nameplate the host supplies, which is what a proxy is.
 - **`g36: null` even though this card follows two clauses.** `SCHEMA.md` sets the
   field only for a fault condition that Guideline 36 itself numbers (FC#n). The pump
   alarm is not one, so §5.20.17.6 and §5.21.10.5 are in `source`. HW-0009 has the
   same null for another reason: the guideline does not judge a boiler by its status,
   so that card departs from it where this one follows it.
-- **Two playbooks are bound and only one names this rule.**
-  `proof-of-operation` is batch 23's purpose-built procedure and lists PMP-0003
-  in its Applies-To row; `vfd-pump-faults` is the pump family's service playbook
-  and its step 1 is where a drive lockout gets diagnosed, but its Applies-To row
-  still names only VFD-0001/0002 and PMP-0001/0002. That row belongs to the
-  playbook's owner; the binding is kept because the diagnosis list points at it.
+- **Two playbooks are bound, and both name this rule in their Applies-To row.**
+  `proof-of-operation` is batch 23's purpose-built procedure. `vfd-pump-faults` is
+  the pump family's service playbook, and its Step 2 "Compare speed command and
+  feedback", item 3 "Check the drive display", is where a drive lockout gets diagnosed.
 - **`related` carries one addition beyond the batch brief's list.** VFD-0001 is
   added because its own Deviations reserve exactly this check from the
   electrical side, and a pump whose proof fails on a drive fault trips both.

@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §10, VAV-0006"
   - "Torabi et al. 2022"
@@ -64,7 +64,7 @@ energy_impact:
   runtime_estimation: "waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw (reheat at minimum flow during cooling season)"
 emissions:
   scope: "1"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:5329f5159450d052a59eb87d58f888e833dc0e4b34b3de60fd649d0a422e5de5"
   engine_version: "0.14.0"
@@ -122,22 +122,30 @@ after a restart.
    holding it at the cold end, and this box is paying for it (VAV-0002)
 4. Zone has low internal loads but a high minimum flow requirement — a corner
    office or a perimeter zone sized for a load that never materialized
+5. A damper blade stuck open under a minimum-flow command, on a box without position
+   feedback. The minimum is right and the damper is the fault: stroke it before the
+   setpoint is changed
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is on the wire:
-`waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw` for every hour the condition
-holds, with no counterfactual to model — and the cooling energy spent making the
-air it undoes is waste on top. The reference gives 5–20% of zone thermal energy
-and PNNL-25985 maps the fix to EEM-15 (VAV minimum flow reduction) and EEM-16.
-Cooling-dominant by climate, though the multiplier is what matters: a building
-runs dozens to hundreds of these boxes, and EEM-15 is the highest-impact
-individual measure across all building types in the PNNL study at 5–16% of site
-energy, 7.7% nationally.
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads the valve command,
+not heat, so `waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw` is an estimate: it
+takes the heat to follow the command in proportion, up to the coil's rated capacity.
+It counts every hour the condition holds, with no counterfactual to model — and the
+cooling energy spent making the air it undoes is waste on top. The reference gives
+5–20% of zone thermal energy and PNNL-25985 maps the fix to EEM-15 (VAV minimum flow
+reduction) and EEM-16. Cooling-dominant by climate, though the multiplier is what
+matters: a building runs dozens to hundreds of these boxes, and EEM-15 is the
+highest-impact individual measure across all building types in the PNNL study at
+5–16% of site energy, 7.7% nationally.
+
+Confidence is MEDIUM because another fault can give the alarm. On a box without position
+feedback, a damper blade that is stuck open under a minimum-flow command reads as this
+fault (diagnosis 5).
 
 ## Emissions Impact
 
-Scope 1, DIRECT_EMISSIONS, HIGH confidence; typically 500–3,000 kg CO₂e/yr per
+Scope 1, PROXY_EMISSIONS; typically 500–3,000 kg CO₂e/yr per
 zone. The reference reports scope 1 because hot-water reheat is usually fed by a
 gas-fired boiler, so the waste is on-site combustion. Boxes with electric reheat
 coils, or hot water from a heat pump or district loop, move the same kilowatts
@@ -146,6 +154,11 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a valve command, the outdoor temperature and the damper
+  position, so it now says PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **`cooling_season` is implemented as the OAT comparison the reference puts in
   parentheses, not as a host-supplied season flag.** It is one comparison on a
   point the rule needs no help obtaining; consuming a host "cooling season"
@@ -192,9 +205,10 @@ temperature raised into its reset band clears this fault across every box at
 once, while lowering one box's minimum flow fixes one box; the
 [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook's
 counting rule discriminates — more than half the boxes flagged points at the air
-handler, one to three at zone configuration. Its step 2.3 (a summer reheat
-lockout) is the remote fix and step 2.1 (minimum airflow down to the ASHRAE 62.1
-requirement) is the durable one; both are $0 and batchable.
+handler, one to three at zone configuration. In Step 2 "Remote fix", item 3 "Enable a
+summer reheat lockout" is the quick fix. The durable one is Step 2 "Remote fix", item 1
+"Reduce the minimum airflow setpoint" (not below the highest of what the box needs); both
+are $0 and batchable.
 
 The rule reads `zone_dmpr_pos` as evidence of what the box is doing, not what it
 was told. On boxes exposing only the damper command, a blade stuck open while

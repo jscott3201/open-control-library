@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 2–4 h |
 | **Typical cost** | $200–$2,000 |
-| **Energy impact** | Pump energy follows the cube law: reducing pump speed by 20% reduces pump power by 49%. A pump deadheading (running against closed valves) wastes 100% of its energy as heat and risks mechanical damage. Differential pressure reset (EEM-10/11) saves 0.5–2% of site energy by allowing pumps to run slower. |
+| **Energy impact** | Size a saving from the pump's measured power before and after the repair, at comparable flow and load. Along a fixed system curve, pump power goes with the cube of speed: 20% less speed takes about 49% less power. A reset of the differential pressure changes the valve positions and so the system curve, so this figure does not hold for it, and a pressure change alone gives no percentage. The reference gives 0.5–2% of site energy for the whole measure (EEM-10/11). A pump that runs against closed valves turns all of its energy into heat and risks mechanical damage. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 167–168).
 
@@ -38,7 +38,9 @@ approved operating and electrical-safety procedure.
    Bypass available, ready, or commanded is not active bypass.
 4. Check whether maintenance, emergency, fire/smoke, commissioning, or a
    functional test explains the state. If approved, suppress the diagnostic
-   rather than defeating the safety sequence.
+   rather than defeating the safety sequence. VFD-0001 to VFD-0004 are NO_EVAL in an
+   approved bypass too, and start fresh when the drive is back in remote automatic
+   control.
 5. Restore authority only through approved procedures, then allow the loop and
    setpoint to settle before evaluating downstream faults.
 
@@ -48,7 +50,8 @@ approved operating and electrical-safety procedure.
    do not compare percent with Hz.
 2. Check command-source configuration and fieldbus communication.
 3. Check the drive display for current, torque, thermal derating, and fault
-   codes such as overcurrent, overvoltage, or ground fault.
+   codes such as overcurrent, overvoltage, or ground fault. Read the maximum speed
+   that is set in the drive, and compare it with the highest output of the loop.
 4. Check the cooling fan and heatsink — overheating can cause quiet derating
    before the drive trips.
 5. Compare drive-reported speed with a tachometer only after confirming what
@@ -58,13 +61,22 @@ approved operating and electrical-safety procedure.
 
 1. Confirm process value and setpoint are from the same loop, share units, and
    use a commissioned site-specific error threshold.
-2. At minimum speed, use the error direction to distinguish overdelivery/a
-   minimum set too high from underdelivery, obstruction, or bad sensing.
-3. At maximum speed, verify the configured maximum and inspect current, torque,
-   safety, demand, and application limits before calling the equipment
-   undersized.
-4. Inspect filters, coils, strainers, dampers, valves, belts, couplings,
-   impellers, and the distribution path for restrictions or degradation.
+2. At minimum speed (VFD-0002), read the direction of the error. Where more speed
+   would help, the loop has not asked for it. Check that the loop is on and in
+   automatic, that its output is not clamped or overridden, that it acts in the
+   right direction, and that the rule reads the same points as the loop. Do not
+   look for an obstruction here: it drives the loop to maximum speed. Where the
+   loop delivers too much, check the process sensor, then the minimum speed.
+3. At maximum speed (VFD-0003), check the highest output that is set in the loop, the
+   process sensor, and the direction of the loop before calling the equipment
+   undersized. A drive that a current, torque, or thermal limit, or a maximum set in
+   the drive, holds more than 5 points below its command is VFD-0001: go back to
+   Step 2 "Compare speed command and feedback". A maximum in the drive that is closer
+   (95 to 97% with the defaults) is not
+   seen by VFD-0001. Enter it as `max_speed` of VFD-0003.
+4. At maximum speed, inspect filters, coils, strainers, dampers, valves, belts,
+   couplings, impellers, and the distribution path for restrictions or
+   degradation.
 5. Confirm the setpoint was settled long enough for the application's time
    constant; a real reset/load step is not a capacity fault.
 
@@ -125,10 +137,14 @@ approved operating and electrical-safety procedure.
 
 ## Step 7 — Review starts and staging (PMP-0004)
 
-1. Use per-pump proof at a cadence that can resolve the shortest cycle. The
-   rule needs a frame at every 60-second sample instant or more often, and
-   its verdict is NO_EVAL while `yWindowValid` is false; COV loss can hide
-   starts.
+1. Use per-pump proof. The rule needs a frame on every 60-second sample
+   instant and one for each reading, and its verdict is NO_EVAL while
+   `yWindowValid` is false; COV loss can hide starts.
+   Slow readings miss starts, and the rule has no alarm delay, so with readings
+   further apart than 60 seconds the verdict is NO_EVAL altogether. A quiet
+   result also needs readings no further apart than the pump's shortest times on
+   and off, so for it the smaller of the two holds. After a longer gap this lasts
+   for 61 minutes.
 2. Compare each start with plant enable, lead/lag transfer, DP/temperature
    demand, minimum on/off timers, and any approved exercise sequence.
 3. Check whether VFD speed/process hunting (VFD-0004) is repeatedly crossing a
@@ -144,13 +160,17 @@ approved operating and electrical-safety procedure.
    the expected model is ready, fresh, in-domain, and fitted on known-good data.
 2. Compare power with speed, individual-branch flow, differential pressure,
    staging, and fluid condition. A model indexed on a different pump
-   configuration is not a degradation finding.
+   configuration is not a degradation finding. Note which inputs the model reads:
+   they decide what an excess can mean (table on the PMP-0006 card).
 3. Resolve same-drive VFD tracking or mode/bypass findings before trusting a
    baseline that uses those signals. Scope any suppression to this pump/drive.
 4. Check power-sensor scaling and phase coverage before mechanical work.
-5. After control and sensor checks, inspect strainers, impeller, coupling,
-   alignment, bearings, seals, motor, and drive. Refit the baseline only after
-   the equipment is known clean; never train the fault into normal.
+5. After control and sensor checks, inspect coupling, alignment, bearings, seals,
+   motor, and drive. With a model on speed, look for more flow than usual next, such
+   as an open bypass. A worn impeller or a blocked strainer lowers the power at a
+   given speed. So inspect the impeller only where the model reads the flow and not
+   the speed, and the strainer only where it reads the flow alone. Refit the baseline
+   only after the equipment is known clean; never train the fault into normal.
 
 ## Step 9 — Confirm resolution
 

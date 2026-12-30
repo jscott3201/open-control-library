@@ -1,6 +1,6 @@
 """Fixtures for check_workflow_gates.py: a passing fixture, and one refused edit per property.
 
-The positive fixture is three small workflows and a small gate script that satisfy every rule.
+The positive fixture is four small workflows and a small gate script that satisfy every rule.
 The gate workflows and the script are generated from the checker's pins, so the fixture holds no
 second copy of them. Each case in CASES applies one edit to the positive fixture and must be
 refused under exactly the rule it names, so a rule that stops firing, or an edit that trips a
@@ -22,6 +22,7 @@ import check_workflow_gates as gates
 
 REPO = Path(__file__).resolve().parents[2]
 PR, RELEASE, BOOK = "pr-gate.yml", "release-gate.yml", "book-pages.yml"
+RELEASE_PIN = "release-pin.yml"
 GATE_SCRIPT_NAME = "gate.sh"
 SHA = "0123456789abcdef0123456789abcdef01234567"
 USE_CHECKOUT = f"      - uses: actions/checkout@{SHA} # v6.1.0\n"
@@ -54,7 +55,7 @@ def checkout(name, job_id):
     inputs = dict(gates.CHECKOUT_INPUTS[name])
     if (name, job_id) in gates.CHECKOUT_PATH:
         inputs["path"] = gates.CHECKOUT_PATH[(name, job_id)]
-    if (name, job_id) in gates.CHANGELOG_JOBS:
+    if (name, job_id) in gates.HISTORY_JOBS:
         inputs["fetch-depth"] = 0
     written = {key: "false" if value is False else value for key, value in inputs.items()}
     return USE_CHECKOUT + "        with:\n" + "".join(
@@ -70,12 +71,13 @@ def gate_job(name, job_id, lines, timeout):
 
 
 def gate_workflow(name, on, pinned, timeout):
-    """A gate workflow that runs exactly `pinned`: one job per entry, then CI OK."""
+    """A gate workflow that runs exactly `pinned`: one job per entry, then its status."""
     jobs = [job_id for job_id in pinned if job_id != gates.CI_OK_JOB]
     return (
         f"on:\n{on}{HEADER}jobs:\n"
         + "".join(gate_job(name, job_id, pinned[job_id], timeout) for job_id in jobs)
-        + f"  ci-ok:\n    name: CI OK\n    if: always()\n    needs: [{', '.join(jobs)}]\n"
+        + f"  ci-ok:\n    name: {gates.STATUSES[name]}\n    if: always()\n"
+        f"    needs: [{', '.join(jobs)}]\n"
         f"    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n"
         f"{checkout(name, gates.CI_OK_JOB)}"
         "      - env:\n          NEEDS_JSON: ${{ toJSON(needs) }}\n"
@@ -95,6 +97,11 @@ def release_gate(pinned):
         f"env:\n  CHECKOUT_REF: {gates.CHECKOUT_REF}\n"
     )
     return gate_workflow(RELEASE, on, pinned, 45)
+
+
+def release_pin(pinned):
+    on = "  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n"
+    return gate_workflow(RELEASE_PIN, on, pinned, 10)
 
 
 def with_variables(line):
@@ -156,6 +163,7 @@ BOOK_PAGES = f"""on:
 POSITIVE = {
     PR: pr_gate(gates.PR_GATE),
     RELEASE: release_gate(gates.RELEASE_GATE),
+    RELEASE_PIN: release_pin(gates.RELEASE_PIN),
     BOOK: BOOK_PAGES,
     GATE_SCRIPT_NAME: gate_script(),
 }
@@ -168,6 +176,8 @@ LINT_JOB = "  lint:\n    runs-on: ubuntu-latest\n"
 LINT_CHECKOUT = LINT_JOB + "    timeout-minutes: 10\n    steps:\n" + CHECKOUT
 GATE_JOB = "  gate:\n    runs-on: ubuntu-latest\n"
 GATE_USE_CHECKOUT = GATE_JOB + "    timeout-minutes: 45\n    steps:\n" + USE_CHECKOUT
+PIN_JOB = "  pin:\n    runs-on: ubuntu-latest\n"
+PIN_CHECKOUT = PIN_JOB + "    timeout-minutes: 10\n    steps:\n" + CHECKOUT
 GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.CHECKOUT_REF }}\n"
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
@@ -199,8 +209,9 @@ SCRIPT_TOOLCHAIN_CHECK = '  if ! rustup run "$channel" rustc --version; then\n'
 # (rule, what the edit does, file, text to replace, replacement). A `None` text adds or removes the
 # whole file: the replacement is its content, or None to delete it.
 CASES = [
-    ("workflow-set", "a fourth workflow file appears", "ci.yml", None, POSITIVE[PR]),
+    ("workflow-set", "a fifth workflow file appears", "ci.yml", None, POSITIVE[PR]),
     ("workflow-set", "the book workflow is deleted", BOOK, None, None),
+    ("workflow-set", "the release pin workflow is deleted", RELEASE_PIN, None, None),
     ("action-pin", "an action is referenced by a movable tag", PR,
      LINT_CHECKOUT, LINT_CHECKOUT.replace(f"{SHA} # v6.1.0", "v6")),
     ("action-pin", "a pinned action loses its tag comment", BOOK,
@@ -268,6 +279,8 @@ CASES = [
     ("concurrency", "a push run in progress can be cancelled", RELEASE,
      "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
      "cancel-in-progress: true"),
+    ("concurrency", "the pin check shares the release gate's group", RELEASE_PIN,
+     "group: ${{ github.workflow }}-", "group: release-gate-"),
     ("concurrency", "every event shares one group", PR,
      "group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}",
      "group: ${{ github.workflow }}"),
@@ -293,6 +306,23 @@ CASES = [
     ("release-triggers", "a dispatched run takes inputs", RELEASE,
      "  workflow_dispatch:\n",
      "  workflow_dispatch:\n    inputs:\n      ref:\n        type: string\n"),
+    ("release-pin-triggers", "the release pin check gains a daily run", RELEASE_PIN,
+     HEADER, '  schedule:\n    - cron: "41 9 * * *"\n' + HEADER),
+    ("release-pin-triggers", "the release pin check can be dispatched", RELEASE_PIN,
+     HEADER, "  workflow_dispatch:\n" + HEADER),
+    ("release-pin-triggers", "the release pin check runs for a pull request into development",
+     RELEASE_PIN, "  pull_request:\n    branches: [main]\n",
+     "  pull_request:\n    branches: [main, development]\n"),
+    ("release-pin-triggers", "the release pin check runs for a push to development", RELEASE_PIN,
+     "  push:\n    branches: [main]\n", "  push:\n    branches: [main, development]\n"),
+    ("release-pin-triggers", "the release pin check runs for every push", RELEASE_PIN,
+     "  push:\n    branches: [main]\n", "  push:\n"),
+    ("release-pin-triggers", "the release pin check is filtered by path", RELEASE_PIN,
+     "  push:\n", "    paths: [ENGINE_PIN]\n  push:\n"),
+    ("release-pin-triggers", "a release pull request no longer runs the pin check", RELEASE_PIN,
+     "  pull_request:\n    branches: [main]\n", ""),
+    ("release-pin-triggers", "a push to main no longer runs the pin check", RELEASE_PIN,
+     "  push:\n    branches: [main]\n", ""),
     ("release-checkout", "the scheduled run checks out main", RELEASE,
      "'schedule' && 'development'", "'schedule' && 'main'"),
     ("release-checkout", "a run checks out a ref that can move, not the resolved commit", RELEASE,
@@ -305,9 +335,9 @@ CASES = [
      LINT_CHECKOUT, LINT_CHECKOUT + "          ref: development\n"),
     ("gate-checkout", "a per-PR checkout takes another repository", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          repository: octocat/hello\n"),
-    ("gate-checkout", "lint cannot validate changelog pins in a shallow checkout", PR,
+    ("gate-checkout", "lint cannot read the history in a shallow checkout", PR,
      "          fetch-depth: 0\n", "          fetch-depth: 1\n"),
-    ("gate-checkout", "the release gate loses changelog history", RELEASE,
+    ("gate-checkout", "the release gate loses the history", RELEASE,
      "          fetch-depth: 0\n", ""),
     ("gate-checkout", "a per-PR checkout is sparse", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          sparse-checkout: tools\n"),
@@ -315,9 +345,31 @@ CASES = [
      GATE_CHECKOUT_REF, GATE_CHECKOUT_REF + "          repository: octocat/fork\n"),
     ("gate-checkout", "a release-gate checkout takes the default ref", RELEASE,
      GATE_CHECKOUT_REF, GATE_USE_CHECKOUT + "        with:\n"),
+    ("gate-checkout", "the pin check reads the pin of the base branch", RELEASE_PIN,
+     PIN_CHECKOUT, PIN_CHECKOUT + "          ref: main\n"),
+    ("ci-ok-needs", "the release gate reports the per-PR gate's status", RELEASE,
+     "    name: Release OK\n", "    name: CI OK\n"),
+    ("ci-ok-needs", "the per-PR gate reports the release gate's status", PR,
+     "    name: CI OK\n", "    name: Release OK\n"),
+    ("ci-ok-needs", "the pin check reports the release gate's status", RELEASE_PIN,
+     "    name: Release pin OK\n", "    name: Release OK\n"),
+    ("ci-ok-needs", "a job of the release gate takes the pin check's status", RELEASE,
+     GATE_JOB, "  gate:\n    name: Release pin OK\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "a job of the book workflow takes the per-PR gate's status", BOOK,
+     BUILD_JOB, "  build:\n    name: CI OK\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "a job name is an expression that gives a required status", BOOK,
+     BUILD_JOB, "  build:\n    name: ${{ 'Release pin OK' }}\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "a job of a gate workflow is named by an expression", RELEASE,
+     GATE_JOB, "  gate:\n    name: gate ${{ github.ref_name }}\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "a job name differs from a required status only by case", BOOK,
+     BUILD_JOB, "  build:\n    name: release ok\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "a job name differs from a required status only by blanks", RELEASE,
+     GATE_JOB, "  gate:\n    name: ' Release  pin OK '\n    runs-on: ubuntu-latest\n"),
+    ("ci-ok-needs", "the pin check's status does not need the pin job", RELEASE_PIN,
+     "    needs: [pin]\n", ""),
     ("ci-ok-needs", "a job is missing from CI OK's needs", PR,
      f"    needs: [{PR_JOBS}]\n", "    needs: [workflow-rules, no-secret-scan, lint, verify]\n"),
-    ("ci-ok-needs", "CI OK no longer runs when a job fails", RELEASE, "    if: always()\n", ""),
+    ("ci-ok-needs", "Release OK no longer runs when a job fails", RELEASE, "    if: always()\n", ""),
     ("ci-ok-needs", "CI OK stops checking the results", PR,
      RESULT_CHECK, "        run: echo ok\n"),
     ("ci-ok-needs", "the result check is allowed to fail", PR,
@@ -370,6 +422,20 @@ CASES = [
      FULL_GATE, "      - run: |\n          bash .agents/gate.sh\n"),
     ("gate-commands", "the release gate's script run is allowed to fail", RELEASE,
      FULL_GATE, "      - run: |\n          bash .agents/gate.sh full || true\n"),
+    ("gate-commands", "the release gate checks a release's engine pin too", RELEASE,
+     FULL_GATE, run_step(gates.CHECK_RELEASE_PIN) + FULL_GATE),
+    ("gate-commands", "the pin workflow drops the check of a release's engine pin", RELEASE_PIN,
+     run_step(gates.CHECK_RELEASE_PIN), ""),
+    ("gate-commands", "the check of a release's engine pin is allowed to fail", RELEASE_PIN,
+     gates.CHECK_RELEASE_PIN, gates.CHECK_RELEASE_PIN + " || true"),
+    ("gate-commands", "the pin workflow drops the check of the book's address list", RELEASE_PIN,
+     run_step(gates.CHECK_BOOK_ADDRESSES), ""),
+    ("gate-commands", "the release gate checks the book's address list too", RELEASE,
+     FULL_GATE, run_step(gates.CHECK_BOOK_ADDRESSES) + FULL_GATE),
+    ("gate-if", "the check of a release's engine pin is conditional", RELEASE_PIN,
+     run_step(gates.CHECK_RELEASE_PIN),
+     ("      - if: github.event_name == 'pull_request'\n        run: |\n"
+      f"          {gates.CHECK_RELEASE_PIN}\n")),
     ("gate-commands", "the release gate restores a cache", RELEASE,
      FULL_GATE,
      f"      - uses: actions/setup-python@{SHA} # v5.6.0\n        with:\n          cache: pip\n"
@@ -615,7 +681,7 @@ class PinnedGateCommands(unittest.TestCase):
     """No pinned line can leave a gate workflow or the gate script, whichever line it is."""
 
     def test_a_gate_workflow_without_any_one_pinned_line_is_refused(self):
-        builders = {PR: pr_gate, RELEASE: release_gate}
+        builders = {PR: pr_gate, RELEASE: release_gate, RELEASE_PIN: release_pin}
         for name, pinned in gates.PINNED_GATES.items():
             for job_id, lines in pinned.items():
                 if job_id == gates.CI_OK_JOB:
@@ -666,6 +732,17 @@ class PinnedGateCommands(unittest.TestCase):
         # The release gate runs the gate script and nothing else that is not runner preparation.
         self.assertEqual(release_lines - set(gates.CI_ONLY) - set(gates.GATE_COMMANDS),
                          {"bash .agents/gate.sh full"})
+
+    def test_only_the_release_pin_workflow_makes_the_checks_of_a_release(self):
+        """Between releases the pin may be on no tag and the list one release behind."""
+        for check in (gates.CHECK_RELEASE_PIN, gates.CHECK_BOOK_ADDRESSES):
+            running = [name for name, pinned in gates.PINNED_GATES.items()
+                       if any(check in lines for lines in pinned.values())]
+            self.assertEqual(running, [RELEASE_PIN], check)
+
+    def test_every_gate_workflow_reports_a_status_of_its_own(self):
+        self.assertEqual(set(gates.STATUSES), set(gates.PINNED_GATES))
+        self.assertEqual(len(set(gates.STATUSES.values())), len(gates.STATUSES))
 
     def test_every_step_function_is_pinned_and_none_is_plumbing(self):
         self.assertLessEqual(set(gates.SCRIPT_STEP_FUNCTIONS), set(gates.SCRIPT_FUNCTIONS))

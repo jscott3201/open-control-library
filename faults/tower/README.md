@@ -10,9 +10,10 @@ labels adopted values and site/OEM adoption blockers explicitly.
 
 The first batch's quantitative grounding remains the committed 4-climate
 simulation study (`tools/simharness` README, "Tower groundwork"): healthy
-approach spans 1.6–13.3 °C un-gated purely on VFD fan modulation, which is why
-TOWER-0001 is fan-at-capacity gated, while range holds a stable healthy band.
-TOWER-0003's 4–5 starts/hour mechanism is literature-backed. TOWER-0005 and
+approach spans 1.6–13.3 °C un-gated, from fan speed, load and wet-bulb together,
+which the study does not separate. That is why TOWER-0001 judges only at full fan
+and at or above a wet-bulb temperature that the site enters. Range holds a stable
+healthy band. TOWER-0003's 4–5 starts/hour mechanism is literature-backed. TOWER-0005 and
 TOWER-0006 add loaded-fan overcooling and an explicitly site/OEM-governed
 wet-basin freeze watchdog. TOWER-0007 and TOWER-0008 are the fan alarms, one
 rule for each direction.
@@ -42,10 +43,21 @@ The ids that are no longer in use, with the rules that replace them, are in
 - **CLU-10 (Condenser-Side Degradation)**: TOWER-0001 is the trigger,
   TOWER-0002 and CHW-0005 (chiller condenser approach) the members;
   `playbooks/cooling-tower-performance.md` is the family playbook.
+  TOWER-0002 is a member for the order of the work, not as a symptom of a
+  degraded tower: a low range says that the flow is above design or the heat is
+  low, and that is settled before the tower is blamed.
   CHW-0005 is the tube-side vs fill-side discriminator: tower approach
   normal + condenser approach high → clean the tubes, not the fill.
 - **TOWER-0003** stays outside CLU-10 — a drive/control fault, not the
-  degradation syndrome; it shares the playbook's control-side steps.
+  degradation syndrome; it shares the `cooling-tower-performance` playbook, with
+  Step 2E "Fan short-cycling" of its own. It counts
+  fan starts: a quiet result needs readings no further apart than the fan's
+  shortest time on or off, and an alarm needs readings without a pause longer
+  than the alarm delay (see the card). The host cleans nothing until the site
+  enters a set time, so an alarm can come from a flickering contact. With a set
+  time it takes out a drop of the proof (on, off, on), by the cleaning rule on
+  the card, and never a short on. It shows a notice when the starts before the
+  cleaning are above the limit and those after it are not.
 - **TOWER-0005, TOWER-0007 and TOWER-0008** stay outside CLU-10. Proof
   disagreement and overcooling control waste do not share the cluster's
   degradation repair contract. TOWER-0007 takes away the running-fan premise of

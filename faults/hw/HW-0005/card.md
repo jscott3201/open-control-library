@@ -53,18 +53,10 @@ energy_impact:
   affected_subsystem: HW distribution pump energy
   savings_range: "0.5-2% site energy for a commissioned DP reset (PNNL-25985 EEM-10/11, carried through CHW-0003 and playbooks/vfd-pump-faults.md); PNNL-27338 §4.2 itself publishes no savings figure"
   climate_sensitivity: heating-dominant (the fault is only visible, and mostly costly, in the shoulder seasons)
-  runtime_estimation: "pump_waste_kw ≈ hw_pump_kw × [1 − (1 − speed_reduction/100)³] — CHW-0003's estimator on the heating loop's pumps. The cube is the whole argument: dropping the drives from 80% to 55% is roughly two thirds of the pump power. hw_pump_kw is not one of this rule's points and is not in the HW dictionary, so the host supplies it, along with the speed reduction a commissioned reset would have achieved"
+  runtime_estimation: "Preferred: matched measured pump kW — metered pump input power before/after the setpoint or the reset is changed, at comparable flow, served load and staging; the saving is the measured difference. No estimate from a pressure setpoint alone, and none from the speed that this rule reads: a lower setpoint opens the valves and changes the system resistance, so a cube of the speed does not hold across it. Pump power is not one of this rule's points, so the host supplies it"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-validation:
-  - kind: simulation_fpr
-    harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July + one January week, plant mode at 60 s"
-    scenarios: 2
-    failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
   content_id: "oce:canon1:0090e1488bf71e2cdc9923f8afbad325696ec2785073b4ecdb7a00759c0c2d60"
   engine_version: "0.14.0"
@@ -81,11 +73,10 @@ minimum; find it still turning at 80% and the loop is being pressurised to a
 number nobody chose for that day — almost always the design-day setpoint the
 balancer left behind. The evidence is the pump, not the pressure: the setpoint
 is being *tracked* perfectly in nearly every building carrying this fault, which
-is exactly why the waste is invisible on a DP trend. Pump power follows the cube
-of speed, so the economics are unusually good — the repair is a reset schedule
-and a lower base setpoint, both remote. This rule is a library extension; the
-reference's ch.14 stops at HW-0003 and both thresholds come from
-PNNL-27338 §4.2.
+is exactly why the waste is invisible on a DP trend. The repair is a reset
+schedule and a lower base setpoint, both remote, and the saving is read from the
+pump's power meter before and after. This rule is a library extension; the
+reference's ch.14 stops at HW-0003 and both thresholds come from PNNL-27338 §4.2.
 
 ## Detection Logic
 
@@ -143,15 +134,16 @@ Library-authored — PNNL-27338 §4.2 specifies a threshold test, not causes:
 ## Energy Impact
 
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste is pump
-electricity and the arithmetic is the affinity law:
-`pump_waste_kw ≈ hw_pump_kw × [1 − (1 − speed_reduction/100)³]`, CHW-0003's
-estimator on the heating loop's drives — a loop that could run at 55% instead of
-80% is giving away roughly two thirds of its pump power. §4.2 publishes no
-savings range, so `savings_range` carries the DP-reset figure this library uses
-on the chilled water side (0.5-2% of site energy, PNNL-25985 EEM-10/11); treat
-it as an order of magnitude. Confidence is MEDIUM because the evidence is one
-step removed — the rule does not measure the setpoint, and diagnoses 4 through 7
-fail the test honestly.
+electricity. The preferred estimate is matched measured pump kW: metered power
+before and after the change, at comparable flow, served load and staging. A cube
+of speed holds only along a fixed system curve. A lower pressure setpoint opens
+the valves and changes the system resistance, so no cube is applied here, and
+cubing a reduction of the pressure setpoint is never valid. §4.2 publishes no
+savings range, so `savings_range` carries the DP-reset figure this library uses on
+the chilled water side (0.5-2% of site energy for the whole measure, PNNL-25985
+EEM-10/11); treat it as an order of magnitude. Confidence is MEDIUM because the
+evidence is one step removed — the rule does not measure the setpoint, and
+diagnoses 4 through 7 fail the test honestly.
 
 ## Emissions Impact
 
@@ -225,7 +217,8 @@ delta-T, and that penalty belongs to HW-0004, which measures it directly.
   HW-0006's and passes this one. Where both fire they are associated
   findings worth investigating together; neither alarm by itself confirms
   the other's cause or any energy figure. `related`, not suppression.
-- The `hot-water-plant-faults` playbook lists HW-0005 in Step 3: confirm the
+- The `hot-water-plant-faults` playbook lists HW-0005 in Step 3
+  "Investigate distribution, setpoint, and tracking": confirm the
   loop and sensor taps, then compare the active DP target with reset behavior.
   This rule trends pump speed against outdoor air; HW-0006 checks the setpoint.
 - **`clusters: []`.** There is no hot-water reset cluster. HW-0005 is worked
@@ -264,3 +257,9 @@ Then find the DP sensor — diagnosis 5 survives every remote fix, because no
 reset schedule written against a sensor at the pump discharge can give back a
 distribution loss no coil ever sees. Re-check the loop's delta-T after the
 setpoint comes down; this fault and HW-0004 travel together.
+
+The record of two simulated weeks was taken off this card because the rule could not alarm in
+either: in July the pump never ran, and in January its speed was above 45% in only 12 minutes, none
+of them above 15.6 °C outdoors. The model gives no speed: the flow in percent of the highest flow of
+the week stood in for it
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).

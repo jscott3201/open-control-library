@@ -10,8 +10,8 @@ phase: 1
 method: rule
 severity: 2
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0016"
   - "PNNL-27338 retuning measures (EEM-38)"
@@ -52,7 +52,7 @@ energy_impact:
   runtime_estimation: "waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw + clg_vlv_cmd/100 × ahu_clg_capacity_kw"
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:6178acd87dbc5ff9e5df103dc8b20f95f96630020c857c31c65a3ae3713fd9dc"
   engine_version: "0.14.0"
@@ -97,6 +97,8 @@ on the first tick after a controller restart).
 2. Poorly tuned PID loops with overlapping deadbands
 3. An override that holds one valve command open while the other loop answers it
    (AHU-0027 finds the flag itself)
+4. A commissioning test that nobody logged. Nothing is wrong. Ask whether a test was
+   running before a repair is ordered
 
 A stuck valve and a wrongly wired one are not on this list. This rule reads the two
 commands, so a valve that passes water at a command of 0% is invisible here. AHU-0014
@@ -108,20 +110,31 @@ with position.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. Waste is directly
-computable from live points and design capacities:
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads two valve commands
+and no heat, so the waste is an estimate from the commands and the design capacities,
+which the host supplies:
 `waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw + clg_vlv_cmd/100 ×
-ahu_clg_capacity_kw`. Savings range 10–30% of AHU thermal energy (PNNL-27338,
+ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
+proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
+
+Confidence is MEDIUM because a commissioning test that nobody logged can hold both valves
+open on a healthy unit, and the rule judges it: a missing log does not block the rule
+(preconditions). So ask whether a test was running before a repair is ordered.
 
 ## Emissions Impact
 
-Scope 1 + 2 (gas heating waste + electric cooling waste), DIRECT_EMISSIONS,
-HIGH confidence. Typical range 2,000–15,000 kg CO₂e/yr. Avoided-emissions
+Scope 1 + 2 (gas heating waste + electric cooling waste), PROXY_EMISSIONS.
+Typical range 2,000–15,000 kg CO₂e/yr. Avoided-emissions
 basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads two valve commands, so it now says PROXY_ESTIMATION and
+  PROXY_EMISSIONS.
 - The `both_open` windows leave the 900 s expiry tick unasserted. A delay of
   930 s instead of 900 s therefore passes these vectors.
 - The excluded states (freeze protection, valve exercise, commissioning tests,

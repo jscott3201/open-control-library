@@ -71,7 +71,7 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 47
     failures: 31
-    notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
+    notes: "same events as AHU-0006, from ventilation set per floor area, without demand control (see its note); winter-dominant"
 verified:
   content_id: "oce:canon1:e012ec639d8b03218488a7b31f1cc116db7c5399383fc24aa476a19e12fe34a3"
   engine_version: "0.14.0"
@@ -136,8 +136,8 @@ starts the full window again at a restart.
    past the minimum position
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste estimate is
-a temperature-inferred mixing proxy, not measured airflow or metered energy:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The waste estimate is a temperature-inferred
+mixing proxy, not measured airflow or metered energy:
 
 ```
 delta_sensible_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × (oat − rat)
@@ -152,15 +152,14 @@ coil has to offset the load. Air that serves a cooling demand is not a
 cooling penalty. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-The split follows the season and the plant: excess outdoor air in winter
-usually burns Scope 1 fuel at the heating coil (static combustion factor), in
-summer it draws Scope 2 electricity at the chiller (MOER). Convert only the
-host-estimated fuel/kWh change above.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. The split follows the
+season and the plant: excess outdoor air in winter usually burns Scope 1 fuel at the
+heating coil (static combustion factor), in summer it draws Scope 2 electricity at
+the chiller (MOER). Convert only the host-estimated fuel/kWh change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed. The confidence, HIGH before, is MEDIUM because a healthy unit can alarm where the temperature sensors are in error by more than the margin allows, above all at a small difference between outdoor and return air (the bullet on the smallest `oaf_temp_threshold` below).
 
 - The reference's `AND NOT econ_favorable` term is not in the block graph.
   Economizer operation is an operating state, not a measurement, and this
@@ -204,15 +203,24 @@ host-estimated fuel/kWh change above.
 
 Check the minimum position setpoint before sending anyone to the roof — the
 most common cause is a minimum dialled up during a ventilation complaint or a
-commissioning shortcut, and it is a $0 desk fix. The
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook's damper
-and linkage steps come after that.
+commissioning shortcut, and it is a $0 desk fix. Step 3
+"On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook, with the
+damper and its linkage, comes after that.
 
 The rule is deliberately blind to why the fraction is high. A damper stuck at
 40% and a building held under negative pressure by an oversized exhaust fan
 produce the same number, and the second is invisible from the AHU's own points:
 if commanding the damper closed does not move the fraction, measure building
 pressure before replacing the actuator.
+
+The 31 failures in the `validation` record come from a run with `desired_oaf` at the shipped 0.15,
+which is not a setting of the models: they state no minimum fraction, only a ventilation flow per
+floor area, and a given flow is a larger share of a smaller supply flow. So the failures measure
+neither the rule nor a site setting. A constant ventilation flow alone, without demand control, can
+make these rules alarm at low supply flow; the run that measures it is planned in
+[#551](https://github.com/jscott3201/open-control-library/issues/551)
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements
 

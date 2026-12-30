@@ -138,30 +138,29 @@ ordered by what an ungated tracking test finds first:
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. The category follows the
-source: rule 25 is in APAR's comfort-requirements group, and what it establishes
-first is that the building is not getting the air it asked for. The runtime
-estimate is therefore an imbalance rather than a waste — `imbalance_kw =
-supply_airflow_m3s × 1.2 × 1.005 × |sat − sat_sp|`, host-supplied airflow — and
-the sign decides whether it is money: air colder than a cooling setpoint is
-over-cooling paid once at the coil and often again at terminal reheat, air
-warmer is under-delivery whose cost migrates downstream to boxes at maximum
-flow. Both invert in heating. No savings range is published; the reference's
-2–5% belongs to the saturated-coil siblings, so treat it as a ceiling. MEDIUM
-because the cause — which decides the cost and even its sign — is not in the
-rule's two inputs. Climate-neutral.
+COMFORT_ENERGY, PROXY_ESTIMATION. The category follows the source: rule 25 is in
+APAR's comfort-requirements group, and what it establishes first is that the
+building is not getting the air it asked for. The runtime estimate is therefore an
+imbalance rather than a waste — `imbalance_kw = supply_airflow_m3s × 1.2 × 1.005
+× |sat − sat_sp|`, host-supplied airflow — and the sign decides whether it is money:
+air colder than a cooling setpoint is over-cooling paid once at the coil and often
+again at terminal reheat, air warmer is under-delivery whose cost migrates
+downstream to boxes at maximum flow. Both invert in heating. No savings range is
+published; the reference's 2–5% belongs to the saturated-coil siblings, so treat it
+as a ceiling. The cause, which decides the cost and even its sign, is not in the
+rule's two inputs. Confidence is MEDIUM because an error of the SAT sensor gives the
+alarm with the air at setpoint (diagnosis 6). Climate-neutral.
 
 ## Emissions Impact
 
-PROXY_EMISSIONS, MEDIUM confidence. Scope is `1|2` because the rule spans every
-occupied mode and cannot tell which coil is involved: a heating-side miss made
-up by a gas boiler or steam coil is scope 1, while a cooling-side miss, electric
-heating, and the fan energy moving make-up air are scope 2. Basis: static
-combustion factor for the fuel half, MOER for the electric half. As on
-AHU-0013, fixing an under-delivery instance can raise site emissions — a loop
-that finally holds setpoint delivers conditioning the building was going
-without — so the claim that survives is the over-conditioning branch plus
-whatever downstream compensation stops.
+PROXY_EMISSIONS. Scope is `1|2` because the rule spans every occupied mode and
+cannot tell which coil is involved: a heating-side miss made up by a gas boiler or
+steam coil is scope 1, while a cooling-side miss, electric heating, and the fan
+energy moving make-up air are scope 2. Basis: static combustion factor for the fuel
+half, MOER for the electric half. As on AHU-0013, fixing an under-delivery instance
+can raise site emissions — a loop that finally holds setpoint delivers conditioning
+the building was going without — so the claim that survives is the over-conditioning
+branch plus whatever downstream compensation stops.
 
 ## Deviations
 

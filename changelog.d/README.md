@@ -6,7 +6,8 @@ Use lowercase letters, digits and hyphens. Give each change its own slug.
 Every library fragment needs an issue. Name changed rules by ID and tell
 consumers what changes for them. For bulk changes, split the list by
 equipment family across fragments, or give the count and link directly to
-the issue's table of rule IDs with an absolute URL.
+the issue's table of rule IDs with an absolute URL. A count does not do for
+content IDs that move: see [Content IDs](#content-ids).
 
 ```markdown
 ---
@@ -32,8 +33,10 @@ GitHub Releases.
 Use one marker per change so readers know what to update. Separate distinct
 changes in the same PR into their own fragments.
 
-- **Breaking (identity):** a rule's `verified.content_id` changes (PR #172,
-  daily reset graphs). This wins over **Rule behaviour:** for the same edit.
+- **Breaking (identity):** a rule's or routine's `verified.content_id` changes
+  (PR #172, daily reset graphs), or the rule is removed. This wins over
+  **Rule behaviour:** for the same edit. The gate checks these entries: see
+  [Content IDs](#content-ids).
 - **Breaking (format):** incompatible point dictionary, `registry.json`, card, vector or receipt
   schema changes (PR #188), or Cargo data package breaks (`Cargo.toml`,
   `src/lib.rs`; PR #179). Update readers.
@@ -57,6 +60,57 @@ to take. For identity changes, name the rules or families, say whether outputs
 or point bindings changed or only `verified.content_id`, and link to
 [`registry.json`](https://github.com/jscott3201/open-control-library/blob/main/registry.json)
 for the new IDs instead of pasting digests.
+
+## Content IDs
+
+The gate fails when a pull request moves or removes a content ID, of a fault
+rule or a routine, that no new `**Breaking (identity):**` entry names. It
+compares the merge base with the result, so an ID that moved and moved back
+needs no entry. An added ID is only listed. These two forms count:
+
+```markdown
+- **Breaking (identity):** AHU-0017, AHU-0022 and HW-0003 judge only while the
+  fan runs (#N).
+- **Breaking (identity):** Engine pin `0123abcd` to `4567cdef` moves 143 content
+  ids. No rule changes its logic (#N).
+```
+
+- **Start with the IDs,** each one in full, joined by commas and "and". The
+  marker says that content IDs move, and the entry counts for the IDs that it
+  starts with. Nothing after them is read: an ID later in the text does not
+  count, and no wording takes back an ID of the list. So leave out a rule whose
+  ID stays. A range ("AHU-0017 to AHU-0022") and a family do not count. Use more
+  fragments for a long list.
+- **For an engine pin, one entry covers every ID that moves with the engine
+  alone.** It gives the old pin, the new pin and the number of IDs that moved,
+  without those that were added or removed. When it is missing or wrong, the gate
+  prints the right line. A rule whose own graph or parameters changed too needs
+  an entry of its own: the gate compares the text of `graph.oce`, without records
+  and comments.
+- **The entry is new in the same pull request.** One that was there before does
+  not count for a second move, so leave it and add a fragment. When it is gone, an
+  entry in the same fragment, or else one that cites the same issue, is taken for
+  the old one after an edit. That counts only for the IDs that the edit adds.
+- **The release notes will have it.** An entry in a comment, in a code block, in a
+  fragment that `scripts/changelog.py` refuses or leaves out, or in the section
+  of a version that is released does not count.
+
+`python3 tools/lint/content_id_moves.py` lists what moved, in the gate's
+environment (`target/gate-venv/bin/python3`). Its second part compares with the
+last release tag, and the release notes take their table of content IDs from it.
+Every ID in that table needs an entry since the tag, in a fragment or in
+`CHANGELOG.md`:
+
+- Correct an entry that the second part lists because the ID did not move since
+  the tag.
+- Each pull request that moved IDs with the engine pin alone needs its own entry
+  for the pin, so do not merge two of them into one.
+- An edit of a graph can move no ID, such as another order of its lines. If the
+  engine pin moves that ID too, before or after the edit, the rule needs an entry
+  of its own. The gate asks for it in the later of the two pull requests.
+
+The gate proves that a move was named, not that it was right. The review judges
+the change.
 
 ## Check and preview
 

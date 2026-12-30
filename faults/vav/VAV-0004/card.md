@@ -132,26 +132,26 @@ or nothing. Both comparisons are strict, matching the reference. Both
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. The reference puts the loss
-at 2–5% of zone energy and names comfort as the primary impact. The waste term
-is computable only in the over-delivery direction —
-`waste_kw ≈ (zone_airflow − zone_airflow_sp) × cp × |sat − zone_temp|`, assembled
-host-side since neither temperature is a rule input; under-delivery costs unmet
-load and complaints instead. MEDIUM confidence: the mechanism is well
+COMFORT_ENERGY, PROXY_ESTIMATION. The reference puts the loss at 2–5% of zone energy
+and names comfort as the primary impact. The waste term is computable only in the
+over-delivery direction — `waste_kw ≈ (zone_airflow − zone_airflow_sp) × cp × |sat −
+zone_temp|`, assembled host-side since neither temperature is a rule input;
+under-delivery costs unmet load and complaints instead. The mechanism is well
 established (Schein et al. 2006's VPACC rules are the origin of this test, with
 ORNL's Im et al. 2025 dataset as ground truth for stuck boxes) but the per-zone
-figure depends on the direction of failure and on what the reheat coil does
-about it. Climate-neutral; no PNNL measure maps to this fault. The multiplier is
-the point — what matters is the fraction of a building's boxes doing this.
+figure depends on the direction of failure and on what the reheat coil does about
+it. Confidence is MEDIUM because a healthy box with a large inlet can give the alarm
+at a low setpoint where `min_evaluable_setpoint` is left below the figure for that
+inlet (Notes). Climate-neutral; no PNNL measure maps to this fault. The multiplier
+is the point — what matters is the fraction of a building's boxes doing this.
 
 ## Emissions Impact
 
-Scope 1 or 2, PROXY_EMISSIONS, MEDIUM confidence; typically 50–500 kg CO₂e/yr
-per zone. Which scope applies follows what the excess air is conditioned by: an
-over-delivering box on a hot-water reheat coil drives on-site combustion (scope
-1), while the fan moving the air and the chiller cooling it are purchased
-electricity (scope 2). Avoided-emissions basis: marginal operating emissions
-rate (MOER).
+Scope 1 or 2, PROXY_EMISSIONS; typically 50–500 kg CO₂e/yr per zone. Which scope
+applies follows what the excess air is conditioned by: an over-delivering box on a
+hot-water reheat coil drives on-site combustion (scope 1), while the fan moving the
+air and the chiller cooling it are purchased electricity (scope 2).
+Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
@@ -208,7 +208,8 @@ rate (MOER).
 This rule says the flow loop is failing, not which part. The cheapest split of
 diagnoses 1–3 is to plot `zone_dmpr_pos` alongside the two flow points for a
 day: a damper that never moves while the error persists is actuator or linkage
-([stuck-actuator](../../../playbooks/stuck-actuator.md) step 3), a damper that
+([stuck-actuator](../../../playbooks/stuck-actuator.md), Step 3 "On-site
+service"), a damper that
 strokes its full range while the measurement barely responds is a sensor, a
 plugged pickup, or an obstruction — check the sensor first, since a fouled
 pickup and a collapsed flex duct look identical from the BAS and one is a

@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0004 (pdf pp. 141-142) — equation, AlarmDelay 15 min, severity 3 (warning), the four diagnoses, and the whole impact profile"
   - "The reference's own provenance line for that card: Mazzetto 2025"
@@ -42,10 +42,10 @@ energy_impact:
   affected_subsystem: Exhaust fan energy + conditioning
   savings_range: "100% fan energy while active; 0.5-3% site energy (PNNL-25985, EEM-07); ~35% prevalence (PNNL RetuningOpps S08)"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = ef_rated_kw × (ef_speed/100)³ + conditioning penalty"
+  runtime_estimation: "waste_kw = metered fan power + conditioning penalty. Without a meter, ef_rated_kw × (ef_speed/100)³ is only an estimate of the fan power: a cube of speed along a fixed system curve"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:524869bde1ab7565836bb4d5b3561038fceb6a796333333a12c4eea28878f4d6"
   engine_version: "0.14.0"
@@ -112,20 +112,32 @@ The reference's four, in its order:
 4. Interlock with the AHU not configured — the fan has no relationship to the
    air handler it belongs with, which is SYS-0008's subject
 
+A fifth is the library's: wind or stack pressure, through an open damper, holds an airflow
+or pressure proof on while the fan stands still. Nothing is broken. Measure the motor
+current before the schedule or the relay is changed.
+
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-`waste_kw = ef_rated_kw × (ef_speed/100)³ + conditioning penalty`: the cube law
-on speed, plus the thermal cost of replacing what went out the roof. PNNL-25985
+CRITICAL_WASTE, PROXY_ESTIMATION — the reference's profile except for
+the method (see Deviations).
+The waste is the metered fan power plus the conditioning penalty, the thermal
+cost of replacing what went out the roof. The rule reads a fan status, the hours of use
+and an override flag, so the host supplies both terms. Without a meter,
+`ef_rated_kw × (ef_speed/100)³` is only an estimate of the fan power: a cube of
+speed along a fixed system curve. PNNL-25985
 puts EEM-07 at 0.5-3% of site energy, modest per fan and additive because
 buildings have many of them and roughly a third have the problem. Climate
 sensitivity is heating-dominant: the fan does not care about the weather, the
 makeup air does, and an unbalanced building in January pays for every cubic
 metre twice — once to heat it and once in perimeter complaints next morning.
 
+Confidence is MEDIUM because the rule takes the run status alone as the sign that the fan
+runs. Wind or stack pressure, through an open damper, can hold an airflow or pressure
+proof on while the fan stands still (Possible Diagnoses).
+
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
+Scope 2, PROXY_EMISSIONS; the reference's range is 200-2,000
 kg CO₂e/yr covering the fan plus the conditioning penalty. Avoided-emissions
 basis MOER (marginal) — the unoccupied schedule can include daylight hours, and
 marginal emissions depend on the region and actual operating hours. The conditioning half is Scope 1 wherever the makeup
@@ -134,6 +146,11 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a fan status, the hours of use and an override flag, so this card
+  says PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
   function over a calendar. The block graph has no clock, so the host evaluates
@@ -176,7 +193,7 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 - **The rule sees run status, never speed or power.** `ef_speed` and
   `ef_rated_kw` in `runtime_estimation` are host-side; no such point is bound,
   and a VFD-driven fan idling at 20% trips this rule exactly as hard as one at
-  full speed while wasting an eighth of the energy. Accumulation and ranking are
+  full speed, although its motor draws far less. Accumulation and ranking are
   the host's.
 - Operating states and preconditions are declared in frontmatter for host
   enforcement rather than encoded in the block graph. There is no NO_EVAL logic
@@ -193,6 +210,7 @@ override or a local switch. Only the first two are $0.
 Where the finding is a local timeclock or a wall switch outside the BAS, the fix
 is not a schedule edit. The
 [exhaust-fan-schedule-misalignment](../../../playbooks/exhaust-fan-schedule-misalignment.md)
-playbook files that case under Step 2 "Remote fix," and it is not one — someone
+playbook files that case under Step 2 "Remote fix", item 3 "For exhaust fans controlled by
+standalone timers", and it is not one — someone
 has to stand at the panel. Bringing the fan under BAS control is a small capital
 job, worth saying so in the work order rather than discovering it on site.

@@ -32,8 +32,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
    - SYS-0008 has no override input. It alarms when the exhaust fan runs alone for
      more than 45 minutes, also in a planned start, a run-on or a purge. A run-on
      that outlasts the supply fan by more than that is reported every day.
-3. Quantify the waste: exhaust fan energy = fan_rated_kW × (speed/100)³. Add
-   the conditioning penalty: for each CFM of exhausted air, the building must
+3. Quantify the waste: take the measured power of the exhaust fan. Without a meter,
+   fan_rated_kW × (speed/100)³ is only an estimate: a cube of speed along a fixed
+   system curve. Multiply by the hours. Add the conditioning penalty: for
+   each CFM of exhausted air, the building must
    condition the same volume of makeup air.
 
 ## Step 2 — Remote fix

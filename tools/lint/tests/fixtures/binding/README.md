@@ -276,14 +276,16 @@ three steps:
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
-3. In the same change, update every lock that moved: the two aggregates
-   below, also in `binding_sites.py` and `binding_private_sites.py`; the
-   provided controls' digests if one of their files moved; the
-   baseline request, AHU-0031 request, site request and `registry.json`
-   digests in `test_binding_evidence.py`; and, because this file changes, the
-   fixture listing digest in `binding_qualification.py` and the exchange note.
-   Then record an entry below, in merge order: the issue, the base, what moved
-   and what did not.
+3. In the same change, run `python3 tools/update_digests.py --write`. It
+   writes every lock that moved: the digests of the requests and of the
+   envelopes, here and in the test modules, the digests of `registry.json` and
+   of the dictionaries, and the fixture listing digest in
+   `binding_qualification.py` and the exchange note. It lists the requests that
+   moved since the merge base with `origin/development`, by field and source. It stops when an answer or
+   a cleared text moved, and never writes their digests
+   ([Re-freezes](#re-freezes)). Then record an entry below, in merge order: the
+   issue, the base, what moved and what did not. Run the command again after
+   that, because the entry changes this file.
 
 Until #284 each source also cited a 40-hex commit, and the entries before it
 describe requests in that form.
@@ -546,6 +548,152 @@ AHU-0031, which cite its card. The 51 envelopes and the registry digest moved wi
 request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
 answer digest is still `91f12e39`).
 
+For #470, which adds the command of step 3, no request, envelope or answer moved, and no bundle.
+This file changed, and with it the fixture listing digest. The answers of the provided controls
+have a digest of their own now, `RESULTS_SHA256`: the one they had also covers their requests. Their
+commissioning text has one too, `PROVIDED_COMMISSIONING_SHA256`.
+
+For #367 and #243, which correct gates, causes and the pump estimate on eight chilled water and tower
+cards, a reference on HW-0005 and two notes of the chw dictionary, the script reproduced every committed lock on base
+`c5318eb1`. On the branch the `base` requests of CHW-0003, CHW-0004, CHW-0005 and CHW-0006 moved on
+`c` and `d`, those of HW-0005, TOWER-0001, TOWER-0002, TOWER-0003 and TOWER-0006 on `c` alone, and
+those of CHW-0001, CHW-0002, CHW-0007, CHW-0008 and CHW-0009 on `d` alone. The 14 envelopes, the registry
+digest and the dictionary listing digest moved with them. Every other request is byte-identical, and
+so are all 165 answer bodies and the provided controls (the baseline answer digest is still
+`91f12e39`).
+
+For #367 and #243, which correct gates, causes and pump estimates on fifteen hot water, pump, drive
+and tower cards, say on five chilled water cards what motor current is worth as the load, and correct
+one note of the chw and two of the hw dictionary, the script reproduced every committed lock on base
+`7f557934`. On the branch the `base` requests of CHW-0002, CHW-0004, CHW-0005, CHW-0006, CHW-0007,
+HW-0001, HW-0003, HW-0004, HW-0005 and HW-0006 moved on `c` and `d`, and so did the four site
+scenarios on HW-0003, which cite its card. Those of CHW-0001, CHW-0003, CHW-0008, CHW-0009, HW-0002,
+HW-0007, HW-0008, HW-0009, HW-0010, HW-0011 and HW-0012 moved on `d` alone, and those of PMP-0001,
+PMP-0002, PMP-0003, PMP-0005, PMP-0006, TOWER-0001, VFD-0001, VFD-0002, VFD-0003 and VFD-0004 on `c`
+alone. The 35 envelopes, the registry digest and the dictionary listing digest moved with them. Every
+other request is byte-identical, and so are all 165 answer bodies and the provided controls (the
+baseline answer digest is still `91f12e39`).
+
+For #495, which says on the eight cards that count starts or changes how close the readings must be,
+and adds one sentence to the note of each counted status in the ahu, chw, fcu, hp, hw, pmp, rtu and
+tower dictionaries, the script reproduced every committed lock on base `66033859`. On the branch the
+`base` requests of AHU-0004, CHW-0009, FCU-0001, HP-0002, HW-0001, PMP-0004, RTU-0001 and TOWER-0003
+moved on `c` and `d`. Those of the other 93 rules of these eight families moved on `d` alone, and so
+did the 20 site scenarios on AHU-0031, AHU-0040 and HW-0003. The 121 envelopes, the registry digest
+and the dictionary listing digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #487 and #493, which correct scenario descriptions of eight rules and what seven cards say about
+fan and pump power, the script reproduced every committed lock on base `507bf5bc`. On the branch the
+`base` requests of 15 rules moved, on `c` alone. The cards of CHW-0005, CHW-0006, HW-0004, PMP-0002,
+TOWER-0001, TOWER-0002 and VFD-0002 changed only in the `spec_id` of their stamp. CHW-0004 changed in
+the `spec_id` and in the note on its simulation run. AHU-0018, AHU-0035, AHU-0041, CHW-0002, SYS-0004,
+SYS-0008 and VAV-0002 changed in their text. The 15 envelopes and the registry digest moved with
+them. Every other request is byte-identical, and so are all 165 answer bodies and the provided
+controls (the baseline answer digest is still `91f12e39`).
+
+For #489, which quotes the title of each step of a playbook that a card cites, corrects the wrong
+ones and corrects what eight cards say about their playbook, the script reproduced every committed
+lock on base `96c9e348`. On the branch the `base` requests of the 67 rules whose card changed moved,
+on `c` alone, and so did the 14 site scenarios on AHU-0031 and the two on VAV-0005, which cite their
+cards. The 83 envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
+digest is still `91f12e39`).
+
+For #500, which gives HP-0002 one shorter limit for the time between two readings, says on AHU-0004
+and FCU-0001 how a host cleans the mode and which time each frame carries, and corrects one sentence
+on AHU-0002 and AHU-0003, the script reproduced every committed lock on base `3fc11e79`. On the
+branch the `base` requests of these five rules moved, on `c` alone. The 5 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #504, which changes the estimation and emissions methods of 17 cards, 16 of them to a proxy and
+HX-0002 to qualitative, and corrects what PMP-0003 and AHU-0011 say about other cards, the script
+reproduced every committed lock on base `e52ba7a8`. On the branch the `base` requests of these 19
+rules moved, on `c` alone. Their 19 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
+For #509, which gives HP-0002 and TOWER-0003 a cleaning rule for a drop of the status flag, says on
+these two, AHU-0004 and FCU-0001 what a host does with the first reading, late readings and two of one time, and
+says on all eight rules that count when a value sent only on a change counts as read, the script
+reproduced every committed lock on base `e5a523be`. On the branch the `base` requests of these eight
+rules moved, on `c` alone. Their 8 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
+For #514 and #515, which correct on 39 cards what they say about their confidence, lower the
+confidence of HW-0002 and SYS-0003 to MEDIUM and change the emissions method of ERV-0002 to
+qualitative, the script reproduced every committed lock on base `1e271bcd`. On the branch the `base`
+requests of these 39 rules moved, on `c` alone, and so did the 14 site scenarios on AHU-0031, the
+four on HW-0003 and the two on VAV-0005, which cite their cards. The 59 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #505, which gives CHW-0004 the result of a new simulation run in place of the old one, the script
+reproduced every committed lock on base `3b1ed7a3`. On the branch the `base` request of this rule
+moved, on `c` alone. Its envelope and the registry digest moved with it. Every other request is
+byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
+digest is still `91f12e39`).
+
+For #513, which has the host make a frame on every sample instant and one for each reading on the
+eight rules that count, and says on all eight what a host does with late readings, readings of one
+time and values sent only on a change, the script reproduced every committed lock on base
+`7b6126ee`. On the branch the `base` requests of these eight rules moved, on `c` alone. Their 8
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #523, which changes the confidence of 18 cards to MEDIUM, gives 17 more a reason that is about
+the alarm, has ERV-0002 say when an outdoor sensor that reads too warm gives the alarm, and takes a
+comparison with AHU-0019 out of AHU-0035, the script reproduced every committed lock on base
+`95076e1a`. On the branch the `base` requests of these 37 rules moved, on `c` alone. Their 37
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #539, which changes the confidence of VAV-0001, AHU-0016 and FCU-0007 to MEDIUM, has FCU-0007
+say that a missing log of commissioning tests does not block the rule, and corrects how VAV-0006
+quotes a playbook step, the script reproduced every committed lock on base `2cb1263d`. On the branch
+the `base` requests of these four rules moved, on `c` alone. Their 4 envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
+the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #533, which says on the eight rules that count when a notification explains a read, which time an
+answer without a time takes and when it is late, the script reproduced every committed lock on base
+`81c989c2`. On the branch the `base` requests of these eight rules moved, on `c` alone. Their 8
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #542, which takes 20% of design airflow as Guideline 36's minimum out of the Deviations of
+VAV-0001 and names the codes that have it as an upper limit, the script reproduced every committed
+lock on base `66da24eb`. On the branch the `base` request of this rule moved, on `c` alone. Its
+envelope and the registry digest moved with it. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #529, which gives CHW-0004 and HW-0004 the results of new simulation runs and CHW-0004 a load
+floor for pumps that start in stages, the script reproduced every committed lock on base `b10add2a`.
+On the branch the `base` requests of these two rules moved, on `c` alone. Their 2 envelopes and the
+registry digest moved with them. Every other request is byte-identical, and so are all 165 answer
+bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #534, which says on CHW-0002, CHW-0003, HW-0006, HW-0008, SYS-0009, SYS-0010, VAV-0007, VAV-0008
+and VAV-0009 which frames a host makes, and on these and the eight rules that count when a common
+zero of time matters, `python3 tools/update_digests.py` compared the branch with base `b13e9943`. The
+`base` requests of these 17 rules moved, on `c` alone. Their 17 envelopes and the registry digest
+moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
+provided controls (the baseline answer digest is still `91f12e39`).
+
+For #541, which says on the eight rules that count when a host may renew a subscription, what the
+times of device clocks show and what can stay hidden, `python3 tools/update_digests.py` compared the
+branch with base `b53f0e18`. The `base` requests of these eight rules moved, on `c` alone. Their 8
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
+For #555, which takes the simulation records off HW-0004, HW-0005 and PMP-0005 and says on AHU-0006
+and AHU-0021 where the recorded failures come from, the script reproduced every committed lock on
+base `a47103d9`. On the branch the `base` requests of these five rules moved, on `c` alone. Their 5
+envelopes and the registry digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -553,7 +701,15 @@ A mapping review under
 moves answer bodies on purpose. Its author writes the new answers by hand,
 from the worksheet and the exchange contract, and runs nothing that binds. An
 independent reviewer clears the worksheet and the answers, and records their
-digests on the issue, before anyone runs the binder on them. The requests move
+digests on the issue, before anyone runs the binder on them.
+`python3 tools/update_digests.py` does no part of this check. It compares the
+answers with the digests that hold them alone, and stops when they differ. A
+person enters those by hand: `BASELINE_ANSWERS_SHA256` and `SITE_ANSWERS_SHA256`
+in `test_binding_evidence.py`, `RESULTS_SHA256` in `binding_private_provided.py`
+and `DETACHED_ANSWERS_SHA256` in `test_binding_synthetic.py`. The digests of the
+detached requests (`DETACHED_REQUESTS_SHA256`, there too) and of the three
+commissioning texts (`commissioning.txt`, `damper-commissioning.txt` and
+`provided-commissioning.txt`) are held the same way. The requests move
 too, and are recorded under [Re-pins](#re-pins). The table has one row per use
 whose form changed. #345 re-froze every request and moved no answer, so it has no row here.
 
@@ -650,8 +806,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `ab73ea4a7163be57138d6bfdc82a6c25f33f69ffecc60a0bd05086ced27036ed` |
-| 165 private answer envelopes | `c3b7c77b005e9b228c8dec5abaac6f15ba2785e547d30e951e9f503bc61b6acd` |
+| 165 complete requests, as frozen | `d245b00e901d41265e56446582b5e9d25556f110a408a08af4a5ae686bb39150` |
+| 165 private answer envelopes | `b1324c1354a290c0da7c0d5ff0d1ab702e2bddee27e573fed78f8ccbd77dbcdb` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

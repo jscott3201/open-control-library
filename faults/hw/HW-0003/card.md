@@ -22,7 +22,7 @@ suppressed_by: []
 related: [HW-0001, HW-0002, AHU-0018]
 playbooks: [hot-water-plant-faults]
 operating_states: all
-preconditions: "oat must be a trustworthy outdoor reading. The reference's own diagnosis 5 is an OAT sensor reading low, and this rule cannot tell that from a correctly-programmed lockout — a sensor in afternoon sun or above a warm roof fails the other way and hides the fault instead. Cross-check against a nearby weather station or a second outdoor sensor before dispatching on a fleet of these. The plant must not be serving a domestic hot water load: diagnosis 4 is DHW demand legitimately keeping a boiler firing in July, and nothing in three points distinguishes a boiler making 60 °C service water from a boiler heating an empty building. Sites with combined heating/DHW plants must exclude this rule, gate it on the DHW valve position host-side, or accept that the summer months are noise. boiler_status and hw_pump_status must belong to the same plant as oat; on a multi-boiler plant either may legitimately be bound to the OR across boilers, which is the one place in this library where that aggregation is correct (contrast HW-0001, where it destroys the measurement). Both status points should be proof of operation — a current switch or a flow proof — rather than the command echoed back from a relay."
+preconditions: "oat must be a trustworthy outdoor reading. A sensor in the afternoon sun or above a warm roof reads high, and the rule then alarms on a plant that is right to run in cool weather. A sensor that reads low hides the fault: the plant runs above the lockout temperature and the rule does not see it. Where the rule reads the same sensor as the plant's own lockout, a high reading raises no alarm, because the plant locks out on it too, but a low one still hides the fault. Cross-check against a nearby weather station or a second outdoor sensor before dispatching on a fleet of these. The plant must not be serving a domestic hot water load: diagnosis 4 is DHW demand legitimately keeping a boiler firing in July, and nothing in three points distinguishes a boiler making 60 °C service water from a boiler heating an empty building. Sites with combined heating/DHW plants must exclude this rule, gate it on the DHW valve position host-side, or accept that the summer months are noise. boiler_status and hw_pump_status must belong to the same plant as oat; on a multi-boiler plant either may legitimately be bound to the OR across boilers, which is the one place in this library where that aggregation is correct (contrast HW-0001, where it destroys the measurement). Both status points should be proof of operation — a current switch or a flow proof — rather than the command echoed back from a relay."
 points:
   - Run_Status
   - Pump_On_Off_Status__Hot_Water_Pump
@@ -109,7 +109,8 @@ The alarm falls the instant the plant stops, with no release delay.
 
 ## Possible Diagnoses
 
-Transcribed from the reference's HW-0003 card:
+From the reference's HW-0003 card. Diagnosis 5 is narrowed to the one case of a
+low sensor that raises this alarm:
 
 1. Boiler lockout sequence never programmed — the most common cause and a $0
    remote fix
@@ -119,16 +120,16 @@ Transcribed from the reference's HW-0003 card:
    no expiry on the override
 4. Domestic hot water demand keeping the boiler on — not a fault, and invisible
    to this rule; a host precondition rather than a diagnosis (see Deviations)
-5. OAT sensor reading incorrectly low — also not a plant fault, also invisible
-   here, and free to rule out against a weather station first
+5. The plant's own OAT sensor reading low, where this rule reads another one that
+   is right. The plant then does not know that it is warm outside. Free to rule
+   out: compare the two sensors with each other and with a weather station
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION — contingent on host
-metering this rule does not perform. The rule's inputs are two operation
-proofs and outdoor-air temperature; it has no fuel, thermal or electrical
-meter input, so hardware the plant may not have determines whether any
-number exists at all. Where the host independently meters both sums and no
-legitimate heating/DHW/freeze/process load is being served:
+CRITICAL_WASTE, PROXY_ESTIMATION — contingent on host metering this rule does not
+perform. The rule's inputs are two operation proofs and outdoor-air temperature; it
+has no fuel, thermal or electrical meter input, so hardware the plant may not have
+determines whether any number exists at all. Where the host independently meters
+both sums and no legitimate heating/DHW/freeze/process load is being served:
 
 ```
 waste_kw = Σ fuel_power over firing boilers + Σ pump_kw over running pumps
@@ -140,21 +141,21 @@ prices a multi-boiler plant. Where either sum is unmetered, the finding is
 qualitative only (plant proven running above lockout) and no kW figure is
 claimed. Climate sensitivity is "both": cost peaks in swing seasons, and in
 a cooling-dominant climate the shed pipe heat also loads the chillers.
-Confidence is MEDIUM because the classification rests on host metering and
-the OAT-sensor caveat that is diagnosis 5, not on rule inputs.
+Confidence is MEDIUM because a plant that is right to run can still give the alarm:
+one that serves a process load, which no precondition excludes, or one on a cool day
+that an outdoor sensor in the sun reads as warm.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence, contingent as in Energy
-Impact; no annual figure is claimed. Only where the host meters the fuel
-and pump sums above: boiler fuel is Scope 1 on a static combustion factor,
-pump electricity is Scope 2 on the marginal operating emissions rate
-(MOER). Where the sums are unmetered there is no emissions quantity to
-convert, only the qualitative finding that fuel/electricity are being spent
-above lockout.
+Scope 1 + 2, PROXY_EMISSIONS, contingent as in Energy Impact; no annual figure is
+claimed. Only where the host meters the fuel and pump sums above: boiler fuel is
+Scope 1 on a static combustion factor, pump electricity is Scope 2 on the marginal
+operating emissions rate (MOER). Where the sums are unmetered there is no emissions
+quantity to convert, only the qualitative finding that fuel/electricity are being
+spent above lockout.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The rule has no meter input — boiler_status, hw_pump_status and oat only — so its energy/emissions classification cannot be unconditional: reclassified from DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH to contingent PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, quantified only where the host independently meters fuel per firing boiler and power per running pump. The former >25% lockout-prevalence figure is deleted (unsupported: no primary page or denominator supplied).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The rule has no meter input — boiler_status, hw_pump_status and oat only — so its energy/emissions classification cannot be unconditional: reclassified from DIRECT_MEASUREMENT/DIRECT_EMISSIONS to contingent PROXY_ESTIMATION/PROXY_EMISSIONS, quantified only where the host independently meters fuel per firing boiler and power per running pump. The confidence, HIGH before, is MEDIUM for a reason of its own (Energy Impact). The former >25% lockout-prevalence figure is deleted (unsupported: no primary page or denominator supplied).
 
 - **There is one timer, and it is the reference's `lockout_check_duration`.**
   The tunables line ends at "`lockout_check_duration = 60 min,`" and no
@@ -163,13 +164,16 @@ above lockout.
   rule reads the duration as the persistence, which is what "sustained for
   lockout_check_duration" says in the equation. A host wanting a separate alarm
   persistence must add it downstream.
-- **Diagnoses 4 and 5 are host preconditions, not detections.** A boiler firing
-  in July for a DHW load and one firing because the lockout was never programmed
-  produce identical values on all three points, as do a correctly locked-out
-  plant and one whose OAT sensor reads 8 °C low. The DHW case generates false
-  positives at scale — combined heating/DHW plants are common in older buildings
-  — and the OAT case generates silent misses, which is worse and has no in-rule
-  remedy. Both are recorded in `preconditions` so a host can gate or cross-check.
+- **Diagnosis 4 and the rule's own outdoor sensor are host preconditions, not
+  detections.** A boiler firing in July for a DHW load and one firing because the
+  lockout was never programmed produce identical values on all three points. So do
+  a plant that runs on a cool day and one that runs on a warm day with a sensor
+  reading 8 °C low. The DHW case generates false positives at scale — combined
+  heating/DHW plants are common in older buildings. A low sensor generates silent
+  misses and a high one false alarms, and neither has an in-rule remedy. All are
+  recorded in `preconditions` so a host can gate or cross-check. The reference
+  lists a low sensor as a cause without saying whose. Where rule and plant share
+  it, it cannot raise this alarm.
 - **Strict `>` at the lockout temperature,** as the reference writes it; CDL
   `Reals` has no `GreaterEqual` in any case. A plant running at exactly 16.0 °C
   reads clear. The disagreement is measure-zero and errs toward silence, but a
@@ -218,11 +222,12 @@ the heating loop's isolation valve or the DHW valve position, or bind
 `boiler_status` to a boiler that does not serve DHW where the plant has a
 dedicated one. Widening the lockout converts a false positive into a real fault.
 
-Check the outdoor air sensor before dispatching anyone: it is diagnosis 5, it is
-free, and the same sensor feeds whatever reset schedules the building has, so
-finding it resolves more than this fault. AHU-0018 is the same finding at
-another scale; where both fire, fix the plant first, and expect one cause — a
-commissioning phase that got cut.
+Check the outdoor air sensors before dispatching anyone. The rule's sensor in the
+sun makes a false alarm, and the plant's own sensor reading low is diagnosis 5.
+The check is free, and the plant's sensor often feeds the reset schedules of the
+building too, so finding it resolves more than this fault. AHU-0018 is the same
+finding at another scale; where both fire, fix the plant first, and expect one
+cause — a commissioning phase that got cut.
 
 ### Host requirements
 
@@ -234,7 +239,7 @@ DHW summer firing; biased oat both ways; proof vs echo; plant-OR scope.
 **Evidence.** boiler_status/hw_pump_status are operation proof (current/flow),
 not relay echo. A multi-boiler OR is accepted here — lockout is a plant
 statement (contrast HW-0001). oat plant-local and quality-gated/cross-checked
-(diagnosis 5).
+(preconditions).
 
 **State.** DHW load is a named exclusion: combined heating/DHW plants gate on
 DHW valve/load host-side or are not bound. Invalid samples are not fed and

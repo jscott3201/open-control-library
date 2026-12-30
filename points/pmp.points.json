@@ -82,7 +82,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Pump_On_Off_Status checked in Brick 1.5.0 (pump-specific status class exists, unlike the compressor case). Reference Haystack markers: pump, run. Typical source is a current switch or VFD run feedback; PMP-0001 requires BOTH cmd and status true, so a failed status sensor reads as NO_EVAL at the host, not as a fault."
+      "notes": "brick:Pump_On_Off_Status checked in Brick 1.5.0 (pump-specific status class exists, unlike the compressor case). Reference Haystack markers: pump, run. Typical source is a current switch or VFD run feedback; PMP-0001 requires BOTH cmd and status true, so a failed status sensor reads as NO_EVAL at the host, not as a fault. PMP-0004 counts its starts: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Water_Flow_Sensor",

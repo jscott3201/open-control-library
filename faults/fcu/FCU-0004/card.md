@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §12, FCU-0004"
   - "G36 §5.22.6 FC#4 (the chapter's cited source; clause text not available — see Deviations)"
@@ -57,7 +57,7 @@ energy_impact:
   runtime_estimation: "waste_kw = ((rat − sat) + dTSF) × fcu_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K. The reference writes it as waste_kw = (entering_temp − leaving_temp) × fcu_airflow × cp_air; the air density and the addition of the fan's own rise are this card's. The fan sits between the two sensors and warms the air, so the measured drop is the coil's work *minus* the fan's — the mirror image of FCU-0005, where the same term is subtracted. At the shipped threshold that correction is a quarter of the answer. Design airflow stands in, since an FCU almost never has a flow station, and in the heating season the heating coil pays the same bill a second time to put the heat back"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:a8eddff8dbd9e20026492b0346a78ffd26687a8235f6b898d5fefc75dc2a3ed8"
   engine_version: "0.14.0"
@@ -130,13 +130,15 @@ own diagnosis order.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT, 3–10% of zone cooling
+CRITICAL_WASTE, PROXY_ESTIMATION, 3–10% of zone cooling
 energy, mapped by the reference to PNNL EEM-03 (fix leaking valves).
-DIRECT_MEASUREMENT is honest here: the two temperatures the rule reads *are* the
-measurement, and the runtime formula converts them to thermal power with one
-substitution — design airflow for measured, since an FCU has no flow station.
-HIGH confidence because a sustained drop across a coil commanded shut has no
-benign explanation other than a sensor or a stopped fan. Heating-dominant per
+The rule measures two air temperatures, not heat. The runtime formula turns their
+difference into thermal power with the design airflow, since an FCU almost never has a
+flow station, and with an allowance for the fan's own heat. That makes it an estimate.
+Confidence is HIGH because one sensor with an error of ordinary size cannot give the
+alarm. With the valve shut, the fan makes the supply air about 1 °C warmer than the
+return air. One sensor would have to be about 4 °C wrong to show a drop of 3.0 °C, far
+beyond its ±1.4 °C, and both at their limits show only 1.8 °C. Heating-dominant per
 the chapter, which reads oddly for a cooling fault until the operating state is
 taken into account: the hours a leaking chilled-water valve does the most damage
 are the hours a heating coil is fighting it, and those are the hours the cooling
@@ -145,7 +147,7 @@ leak hides behind legitimate calls for cooling.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typically 100–800 kg CO₂e/yr per unit
+Scope 2, PROXY_EMISSIONS; typically 100–800 kg CO₂e/yr per unit
 of parasitic cooling, MOER basis. The unwanted cooling is purchased electricity
 at the chiller and pumps, so the cooling half of the exchange is Scope 2 on every
 site. The heating that cancels it follows whatever the plant burns and is
@@ -154,6 +156,11 @@ fan there is nothing to attribute at all.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a valve command and two air temperatures, so it now says
+  PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **`inactive_coil_threshold` is adopted, not transcribed.** The reference names
   the parameter and publishes no tunables line for this card. 3.0 °C follows
   `sqrt(εSAT² + εRAT²) + ΔTSF`, the form Addendum u §5.17.4.5 FC#3 uses on the same
@@ -260,12 +267,15 @@ sensitivity, and the emissions scope differs because the plants differ.
 Everything else is identical, because nothing in the chapter distinguishes them.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service.
-Step 1.5 is the manual version of this rule — command the valve to 0% and
+Step 1 "Verify the fault", item 5 "Leaking valves", is the manual version of this
+rule — command the valve to 0% and
 measure across the coil, where *any* measurable change confirms the leak, a
 sharper test than this rule ships because a technician knows the fan is running
-and can put a calibrated probe on both sides. Step 2.3 is the remote workaround:
+and can put a calibrated probe on both sides. Step 2 "Remote fix", item 3
+"Leaking valves", is the remote workaround:
 lock the cooling valve out for the heating season while the unit waits for
-parts. Step 3.4 ranks a fleet by `|temp_change| × airflow × cp_air`, which is
+parts. Step 3 "On-site service", item 4 "Hotels and apartments with hundreds of
+FCUs", ranks a fleet by `|temp_change| × airflow × cp_air`, which is
 this card's runtime estimator. Expect FCU-0002 on the same unit in heating
 weather — if both are active, this one is the cause and that one the
 consequence.

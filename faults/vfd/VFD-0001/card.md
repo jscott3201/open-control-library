@@ -130,6 +130,10 @@ not a fault, a command of exactly 20.0% is not evaluable.
 5. Speed sensor or tachometer failure — the drive is fine and the measurement is
    wrong, which is why the point dictionary prefers the drive-reported speed
    where both are trended
+6. A maximum speed set in the drive that lies more than `speed_error_threshold`
+   below the highest output of the loop. The drive obeys its own limit, and only the
+   setting is wrong. This one is the library's. A closer maximum is not seen here:
+   the site enters it as `max_speed` of VFD-0003
 
 ## Energy Impact
 
@@ -214,9 +218,10 @@ the drive serves, neither of which this rule measures.
 Read `yFault` and `yCmdOk` together. An alarming drive can go quiet because the
 loop backed its command below the evaluation floor rather than because it
 recovered — both outputs fall on the same tick, and only the pair distinguishes
-that from a genuine recovery. Step 3.1 of the
+that from a genuine recovery. Step 9 "Confirm resolution", item 2 "Verify
+output tracks command", of the
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook, verifying that
-the VFD output tracks the command within 5%, is this rule's threshold read as an
-acceptance test: the same number that raises the alarm closes the work order.
+the output tracks the command within the commissioned tolerance, is this rule's
+threshold read as an acceptance test: the same number that raises the alarm closes the work order.
 VFD-0002 asks a different question of the same drive — not whether it follows
 its command, but whether the command has run out of room. Clear this one first.

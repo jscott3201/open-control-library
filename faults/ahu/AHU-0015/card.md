@@ -134,9 +134,9 @@ valve whose seat has eroded, or an actuator that has lost its close position,
 passes water at a command of 0% and no command-based rule will ever see it.
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads two
-temperatures, not airflow, coil load from a meter, or valve leakage directly.
-The host-side estimate is signed net sensible heating between MAT and SAT:
+CRITICAL_WASTE, PROXY_ESTIMATION. The rule reads two temperatures, not airflow, coil
+load from a meter, or valve leakage directly. The host-side estimate is signed net
+sensible heating between MAT and SAT:
 
 ```
 waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((sat − mat) − dTSF)
@@ -151,15 +151,15 @@ correction to PNNL EEM-03 at population level, but this finding is a
 temperature signature and does not by itself confirm a leaking valve.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-The unwanted heating is Scope 1 for gas or Scope 2 for electric heat, and the
-cooling that removes it again in OS#3–#4 is Scope 2 purchased electricity
-(MOER). On an all-electric site the exchange collapses to Scope 2. When the
-cause is a sensor error there is nothing to attribute.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. The unwanted heating is
+Scope 1 for gas or Scope 2 for electric heat, and the cooling that removes it again
+in OS#3–#4 is Scope 2 purchased electricity (MOER). On an all-electric site the
+exchange collapses to Scope 2. When the cause is a sensor error there is nothing to
+attribute.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The temperatures are measured but airflow and coil load are not, so the estimate is a proxy (was DIRECT_MEASUREMENT/HIGH); classified PROXY_ESTIMATION/MEDIUM with no generic savings percentage or annual emissions figure claimed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The temperatures are measured but airflow and coil load are not, so the estimate is a proxy (was DIRECT_MEASUREMENT); classified PROXY_ESTIMATION with no generic savings percentage or annual emissions figure claimed.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0015 only as a §5.8.1 index row — no equation,
@@ -216,11 +216,13 @@ cause is a sensor error there is nothing to attribute.
 - **The energy profile is no longer the index row's copied values.** The
   §5.8.1 row supplied the original energy profile (including its confidence,
   direct-measurement classification and EEM-03 percentage); under GitHub #165
-  those are replaced by this library's own classification (PROXY_ESTIMATION/
-  PROXY_EMISSIONS, MEDIUM, no generic percentage — see the catalog-correction
-  bullet above), because airflow and coil load are not measured. The runtime
-  formula, climate sensitivity and emissions block are the library's, reasoned
-  from the operating states the fault is evaluated in.
+  those are replaced by this library's own classification
+  (PROXY_ESTIMATION/PROXY_EMISSIONS, no generic percentage — see the
+  catalog-correction bullet above), because airflow and coil load are not measured.
+  The confidence, HIGH before, is MEDIUM because an error of the MAT or the SAT
+  sensor can give the alarm with the heating valve shut (diagnoses 1 and 2). The
+  runtime formula, climate sensitivity and emissions block are the library's,
+  reasoned from the operating states the fault is evaluated in.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.

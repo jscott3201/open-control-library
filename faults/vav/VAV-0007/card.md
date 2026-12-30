@@ -25,7 +25,7 @@ suppressed_by: []
 related: [VAV-0002, VAV-0004, VAV-0008, VAV-0009]
 playbooks: [stuck-actuator, vav-min-flow-reheat]
 operating_states: "all (fan running) — the box's flow loop is supposed to track its setpoint in every mode, and the rule gates itself on occupancy rather than on mode"
-preconditions: "AHU fan running: with no branch pressure the box cannot track anything and every zone accumulates at once. zone_airflow_sp must be the ACTIVE setpoint the damper loop is tracking (the dictionary's own contract) — a stale or wrongly-bound setpoint produces a real, sustained, entirely fictitious bias, and CUSUM is built to find exactly that. sigma_flow_error is a COMMISSIONING parameter in L/s and does not travel between boxes: it scales with box size, so a 2000 L/s box and a 200 L/s box differ by about 10× and the shipped default is one 280 L/s box's number (see Deviations). Commission it from normal-operation data that INCLUDES ordinary setpoint activity, per §5.1.5 — a sigma fitted on steady-state samples only makes every damper stroke look like a fault. sample_period MUST equal the host's tick interval, and the alarm limit is a per-sample quantity: halve the tick and the same bias alarms in half the wall-clock time. Pressure-dependent boxes and boxes commissioned with the flow sensor disabled must be excluded host-side — there is no setpoint to track. Read yOccupiedOk before yFault: while it is false the accumulators are held at zero and the verdict is NO_EVAL, not a healthy box."
+preconditions: "AHU fan running: with no branch pressure the box cannot track anything and every zone accumulates at once. zone_airflow_sp must be the ACTIVE setpoint the damper loop is tracking (the dictionary's own contract) — a stale or wrongly-bound setpoint produces a real, sustained, entirely fictitious bias, and CUSUM is built to find exactly that. sigma_flow_error is a COMMISSIONING parameter in L/s and does not travel between boxes: it scales with box size, so a 2000 L/s box and a 200 L/s box differ by about 10× and the shipped default is one 280 L/s box's number (see Deviations). Commission it from normal-operation data that INCLUDES ordinary setpoint activity, per §5.1.5 — a sigma fitted on steady-state samples only makes every damper stroke look like a fault. The host must make one frame on every whole multiple of 60 s of the time that the frames carry (the sample instants), with the last reading of every input at or before that instant, and none in between. A new reading in between would take the place of the last one in the sum for that moment, so the alarm could come or go between two sample instants. The first frame comes when every input of this rule has a reading made since the rule was started. Until then the verdict is NO_EVAL. A common zero of time is needed only for hosts that are compared with each other or with a replay, and zeros that are a whole number of sample periods apart, for every rule compared, are enough. The sample period is the parameter sample_period, 60 s as shipped. Where the site sets another value, the sample instants are the whole multiples of that value. The alarm limit is a per-sample quantity: halve the sample period and the same bias alarms in half the wall-clock time. Pressure-dependent boxes and boxes commissioned with the flow sensor disabled must be excluded host-side — there is no setpoint to track. Read yOccupiedOk before yFault: while it is false the accumulators are held at zero and the verdict is NO_EVAL, not a healthy box."
 points:
   - Supply_Air_Flow_Sensor
   - Supply_Air_Flow_Setpoint
@@ -159,20 +159,20 @@ sensor faults, and unstable airflow control.
 
 ## Energy Impact
 
-COMFORT_ENERGY, MEDIUM confidence, PROXY_ESTIMATION. The mechanism is
+COMFORT_ENERGY, PROXY_ESTIMATION. The mechanism is
 VAV-0004's and so is the waste term — over-delivered air costs
 `(zone_airflow − zone_airflow_sp) × cp × |sat − zone_temp|`, assembled host-side
 because neither temperature is an input here; under-delivery costs unmet load and
 complaints instead. What differs is scale: this rule fires on biases below the
 threshold rule's 30%, so each box's number is small and the case for the work
 order is the count of boxes and the months of drift caught early rather than the
-instantaneous kilowatts. Confidence is MEDIUM because the method is validated on
-real VAV boxes (the source detected all three of its injected faults with no
-false alarms) while every parameter is per-site. Climate-neutral.
+instantaneous kilowatts. Confidence is MEDIUM because a box that behaves
+correctly alarms where its branch pressure is short of what it needs (diagnosis 5).
+Climate-neutral.
 
 ## Emissions Impact
 
-Scope 1 or 2, PROXY_EMISSIONS, MEDIUM confidence. Which applies follows what
+Scope 1 or 2, PROXY_EMISSIONS. Which applies follows what
 conditions the excess air: a hot-water reheat coil working against an
 over-delivering box is on-site combustion, while the fan moving the air and the
 chiller cooling it are purchased electricity. Avoided-emissions basis: marginal

@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 3
 category: COMFORT_ENERGY
-confidence: LOW
+confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
@@ -132,7 +132,7 @@ with separate ones.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY — the reference's §5.8.1 index
+COMFORT_ENERGY, QUALITATIVE_ONLY — the reference's §5.8.1 index
 row, which maps the fault to PNNL-25985 EEM-06 (OA damper faults). The
 immediate symptom is lost cooling capacity: the unit cannot make setpoint,
 zones drift warm, and VAV boxes open chasing supply air that never gets cold
@@ -142,9 +142,13 @@ leaking cooling valve runs a chiller against a coil nobody commanded, while a
 delayed changeover mostly costs comfort until mechanical cooling engages.
 Cooling-dominant by construction.
 
+Confidence is MEDIUM because an outdoor sensor that reads a little high gives the alarm
+on a healthy unit, whether or not the controller reads the same sensor (Possible
+Diagnoses).
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence, Scope 2. Every path out of this fault
+QUALITATIVE_EMISSIONS, Scope 2. Every path out of this fault
 runs on purchased electricity — chiller or DX capacity engaging late, fan
 energy moving air that is not cold enough, and in the leaking-valve case
 compressor work nobody asked for. No on-site combustion is involved: OS#2 has
@@ -163,9 +167,10 @@ FC#15's finding, not this one's. Avoided-emissions basis: N/A.
   matches this chapter's scaffold row and every other G36 001-range card here.
   G36's own Level 3 alarm grading (§5.16.14.14) is a reporting priority rather
   than a ranking, but it points the same direction.
-- **Energy profile matches the §5.8.1 index row** (COMFORT_ENERGY / LOW / QUAL,
+- **Energy profile matches the §5.8.1 index row** (COMFORT_ENERGY / QUAL,
   EEM-06, savings "sensor-dependent"), mirroring AHU-0002 and AHU-0003; the
-  emissions block is library-assigned. Scope 2 is narrower than the `1|2` those
+  emissions block is library-assigned. The row's LOW grades the energy figure; the
+  card's `confidence` rates the alarm (Energy Impact). Scope 2 is narrower than the `1|2` those
   cards use, because unlike a mis-read MAT this fault cannot drive heating:
   OS#2 has the heating coil shut by definition.
 - **Combined-epsilon threshold.** G36 puts `eOAT` on the measured side and
@@ -210,7 +215,8 @@ too-warm test fires sooner and the too-cold test waits longer. A site on a
 global OAT sensor recomputes both — 3.0 °C here, 5.0 °C for AHU-0011 — and
 they do not scale together. Check OAT against an independent measurement before
 editing changeover logic. [Economizer Failure](../../../playbooks/economizer-failure.md)
-Step 1, items 2–3, covers the sensor check and an economizer staying open above lockout.
+Step 1 "Verify the fault", item 2 "Compare the OAT sensor" and item 3 "Check both
+failure modes", covers the sensor check and an economizer staying open above lockout.
 
 ### Host requirements
 

@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EFFICIENCY_LOSS
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: BASELINE_COMPARISON
 source:
   - "HVAC FDD Reference v1.0 §14 (ch. 'Hot Water Plants', pdf pp. 125-126), HW-0002"
@@ -147,25 +147,24 @@ Transcribed from the reference's HW-0002 card:
 
 ## Energy Impact
 
-EFFICIENCY_LOSS, HIGH confidence, BASELINE_COMPARISON. The estimator is the
-quotient the rule already computes:
-`waste_kw = fuel_power × (1 − measured_eff / expected_eff)` — a boiler burning
-1000 kW at 0.74 against an 0.81 baseline wastes about 86 kW of gas. The
-reference's range is 5–15% of fuel; PNNL-13890's case study puts $730/yr on a
-300-hp boiler. HIGH confidence holds because both terms are metered rather than
-inferred, with two caveats that do not change it: the baseline is the boiler's
-own recent behaviour, so degradation present when the line was fitted is
-invisible, and `thermal_power` is usually derived, so its accuracy is the flow
-meter's. Heating-dominant by construction.
+EFFICIENCY_LOSS, BASELINE_COMPARISON. The estimator is the quotient the rule already
+computes: `waste_kw = fuel_power × (1 − measured_eff / expected_eff)` — a boiler
+burning 1000 kW at 0.74 against an 0.81 baseline wastes about 86 kW of gas. The
+reference's range is 5–15% of fuel; PNNL-13890's case study puts $730/yr on a 300-hp
+boiler. Both terms are metered rather than inferred, with two caveats: the baseline
+is the boiler's own recent behaviour, so degradation present when the line was
+fitted is invisible, and `thermal_power` is usually derived, so its accuracy is the
+flow meter's. Confidence is MEDIUM because a sound condensing boiler can give the
+alarm: its efficiency also follows the return water temperature, which this rule
+does not read (Deviations). Heating-dominant by construction.
 
 ## Emissions Impact
 
-Scope 1, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
-1,000–10,000 kg CO₂e/yr against a static 0.181 kg CO₂e/kWh natural gas factor.
-This is combustion at the building, so there is no grid to hedge against: the
-avoided-emissions basis is the static Scope 1 factor and the saving is the same
-whatever hour the boiler runs, which makes the emissions arithmetic the energy
-arithmetic times a constant.
+Scope 1, PROXY_EMISSIONS; the reference's typical range is 1,000–10,000 kg CO₂e/yr
+against a static 0.181 kg CO₂e/kWh natural gas factor. This is combustion at the
+building, so there is no grid to hedge against: the avoided-emissions basis is the
+static Scope 1 factor and the saving is the same whatever hour the boiler runs,
+which makes the emissions arithmetic the energy arithmetic times a constant.
 
 ## Deviations
 
@@ -250,9 +249,14 @@ arithmetic times a constant.
   carries no HW return temperature and the reference's Required Points list has
   three entries; a second regressor would be a different card. Condensing sites
   should widen `efficiency_threshold` or restrict the evaluated operating states.
-- **`learning_period_days` (14 d) stays a host precondition.** It gates a
-  fitting run that happens offline, outside any tick, and nothing in the block
-  graph could observe it.
+- **MEDIUM confidence, where the reference has HIGH
+  ([#514](https://github.com/jscott3201/open-control-library/issues/514)).** A
+  condensing boiler loses several efficiency points when its return water gets too
+  warm to condense. The fitted line does not see that, so a sound boiler can read as
+  degraded.
+- **`learning_period_days` (14 d) stays a host precondition.** It gates a fitting
+  run that happens offline, outside any tick, and nothing in the block graph could
+  observe it.
 - **`method: statistical` describes the baseline's provenance, not the
   runtime.** The graph performs one division, one multiply-add, one subtraction
   and two comparisons; the classification is honest because the coefficients
@@ -267,9 +271,9 @@ arithmetic times a constant.
 - **No test vectors are transcribed, because the reference publishes none.** All
   fifteen scenarios in `vectors.json` are authored from the equation and
   replayed against the pinned engine rev.
-- Severity 3, phase 2, `method: statistical`, `confidence: HIGH` and the 5%
-  threshold are the reference's chapter 14 card. `g36: null` — research-derived
-  (Meng et al. 2021; Shohet et al. 2020), not a G36 clause.
+- Severity 3, phase 2, `method: statistical` and the 5% threshold are the
+  reference's chapter 14 card. `g36: null` — research-derived (Meng et al. 2021;
+  Shohet et al. 2020), not a G36 clause.
 
 ## Notes
 

@@ -34,6 +34,31 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
    4/hr is excessive. Check individual defrost duration — more than 15 minutes
    per cycle is abnormal. Check for defrost initiating when OAT is above 7 °C
    (45 °F); defrost should not be needed at mild temperatures.
+   Slow readings miss defrosts. A quiet result says nothing while two readings
+   lie further apart than the unit's shortest defrost or its shortest time
+   between two, or than 5 minutes, nor in the first 95 minutes after the last
+   such gap. An alarm counts, unless two readings lay further apart than 5
+   minutes, or than the shortest time between two defrosts where that is shorter.
+   Then it says nothing either, until 95 minutes after. Read every 60 s: 5 minutes
+   is the limit and not a setting. Before a visit, check three cases in which a
+   sound unit can still alarm. The site has not entered the shortest time between
+   two defrosts, and the unit defrosts again in less than 5 minutes. Or the flag
+   drops out for a moment and was not cleaned, so one defrost counts as two. Or
+   the flag shows on for a moment without a defrost: that counts as one, and the
+   host never cleans it.
+   For the second case, look at the number of dropouts that the host took out of the
+   flag, and at the notices that it showed before the alarm. Many dropouts point to
+   the signal itself, or to a control that breaks off a defrost and starts it again.
+   A notice without an alarm means that without the cleaning the count would be
+   above the limit, so check in the same way whether the control breaks defrosts off
+   and starts them again. A low number does not rule
+   flicker out. Where every gap between polled readings is longer than half the
+   time that the site set for this (15 s with the 30 s to start with), the host
+   takes nothing out, and an alarm there can be flicker. A dropout is sure to go
+   only when its length plus twice the longest gap between readings is at most
+   that time. With 30 s, a dropout of 10 s needs readings never more than 10 s
+   apart. So look at the flag with readings a few seconds apart before you
+   change anything.
 5. **Reversing valve (HP-0003):** after a mode change command, wait 10
    minutes for the system to settle. In cooling mode, SAT should be well below
    RAT — if SAT > RAT, the valve has not switched. In heating mode, SAT should
@@ -109,7 +134,9 @@ rules before approaching capacitors, contactors, motors, or compressors.
 2. **COP:** monitor measured COP for 7 days — it should return to within 10%
    of the baseline curve.
 3. **Defrost:** monitor defrost frequency and duration for 48 hours. Target:
-   fewer than 4 cycles/hr, less than 10 minutes each.
+   fewer than 4 cycles/hr, less than 10 minutes each. Trend with readings no
+   further apart than the unit's shortest defrost and shortest time between two,
+   and never more than 5 minutes; slower readings miss cycles and prove nothing.
 4. **Reversing valve:** use manufacturer-approved operation to verify multiple
    mode changes and confirm SAT responds correctly each time.
 5. **Auxiliary heat:** monitor normal heating through representative OAT/load

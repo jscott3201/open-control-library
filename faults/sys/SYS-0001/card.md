@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0001 (pdf pp. 139-140) — equation, required points, all three tunables, the four diagnoses, and both impact profiles"
   - "The reference's own provenance line for that card: PNNL AIRCx"
@@ -53,7 +53,7 @@ energy_impact:
   runtime_estimation: "waste_kw = chw_pump_kw + chiller_standby_kw — the reference's own term. Both are host-supplied: the rule reads a flow meter and a valve aggregate and sees neither kW"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:ae2c61b3f96e387a7486525d48a122977107055aa67cefb06c77016175ca0bdb"
   engine_version: "0.14.0"
@@ -122,19 +122,19 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-The affected subsystem is the distribution pump plus chiller standby, and the
-savings figure is 100% of both while the condition holds, because the load
-being served is zero by construction. `waste_kw = chw_pump_kw +
-chiller_standby_kw` is the reference's runtime term and both quantities are the
-host's; this rule reads a flow meter and a valve aggregate and never sees a kW,
-so DIRECT_MEASUREMENT holds only as far as the host's pump metering does.
-Climate sensitivity is Both — unnecessary circulation can waste power in either
-season. Standby consumption depends on which plant equipment remains enabled.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
+for the method (see Deviations). The affected subsystem is the distribution pump
+plus chiller standby, and the savings figure is 100% of both while the condition
+holds, because the load being served is zero by construction. `waste_kw =
+chw_pump_kw + chiller_standby_kw` is the reference's runtime term and both
+quantities are the host's; this rule reads a flow meter and a valve aggregate and
+never sees a kW. Metered power comes first; without a meter both terms are
+estimates. Climate sensitivity is Both — unnecessary circulation can waste power in
+either season. Standby consumption depends on which plant equipment remains enabled.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's typical range is
+Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
 1,500-10,000 kg CO₂e/yr for the pump plus chiller standby, on a marginal
 operating emissions rate (MOER) basis. All of it is electricity, and the
 marginal basis is the right one because the waste is dispatchable — it stops
@@ -142,6 +142,11 @@ the moment someone stops the pump.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a flow and the highest valve command, so this card says
+  PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **The reference's `all(...)` quantifier becomes one host-derived aggregate.**
   `max < t` is exactly `all < t`, so the substitution is an identity; it is
   needed because the reference's required points list a per-AHU `clg_vlv_cmd`

@@ -192,23 +192,25 @@ change begins at once (1 of 144 replays).
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. There is no direct waste term
-to compute: an oscillating loop delivers roughly the right average temperature,
-and the loss is in the cycling itself — strokes that overshoot and correct, coil
-energy on excursions that cancel out, and the fan and pump work behind them. The
-reference puts this at 1–3% of AHU energy while the hunting lasts; confidence is
-LOW because no controlled study isolates oscillation losses from the tuning
-changes that fix them. Runtime estimation follows Energy Impact Reference §4.4
-(hunting hours × AHU coil and fan power) — this rule contributes the hours, not
-the kilowatts. Climate-neutral.
+COMFORT_ENERGY, QUALITATIVE_ONLY. There is no direct waste term to compute: an
+oscillating loop delivers roughly the right average temperature, and the loss is in
+the cycling itself — strokes that overshoot and correct, coil energy on excursions
+that cancel out, and the fan and pump work behind them. The reference puts this at
+1–3% of AHU energy while the hunting lasts; no controlled study isolates oscillation
+losses from the tuning changes that fix them. Confidence is LOW because the alarm is
+only a hint, and no repair should be ordered on it before a check on site: a loose
+SAT wire or a failing transmitter gives the same scatter on a loop that is tuned
+well (diagnosis 4). Runtime estimation follows Energy Impact Reference §4.4 (hunting
+hours × AHU coil and fan power) — this rule contributes the hours, not the
+kilowatts. Climate-neutral.
 
 ## Emissions Impact
 
-Scope 2, QUALITATIVE_EMISSIONS, LOW confidence. Minimal in absolute terms —
-control-loop inefficiency, not a stuck-open coil. No avoided-emissions basis is
-published for this fault; a host that wants a number should apply its standard
-electricity factor to the fan and pump energy attributed above and treat the
-result as an order-of-magnitude estimate.
+Scope 2, QUALITATIVE_EMISSIONS. Minimal in absolute terms — control-loop
+inefficiency, not a stuck-open coil. No avoided-emissions basis is published for
+this fault; a host that wants a number should apply its standard electricity factor
+to the fan and pump energy attributed above and treat the result as an
+order-of-magnitude estimate.
 
 ## Deviations
 
@@ -287,5 +289,6 @@ Diagnosis 4 deserves its precondition: a SAT transmitter with an intermittent
 connection produces textbook oscillation statistics behind a perfectly tuned
 loop. Read the raw trend before touching tuning parameters — control hunting is
 smooth and roughly periodic, a failing sensor is neither. No playbook is bound;
-Step 2 of [sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written
+Step 2 "Remote fix: separate tuning, authority, and sequence fights" of
+[sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written
 for AHU-0033, covers a loop that hunts around its setpoint.

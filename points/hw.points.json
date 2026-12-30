@@ -57,7 +57,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Run_Status checked, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout)."
+      "notes": "brick:Run_Status checked, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout). HW-0001 counts its starts: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Thermal_Power_Sensor",
@@ -213,7 +213,7 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "Carried from the ahu/erv dictionaries (brick:Outside_Air_Temperature_Sensor, checked there). HW-0003's lockout comparator; its diagnosis list includes an OAT sensor reading low — pair with sensor-health rules when phase 3 opens."
+      "notes": "Carried from the ahu/erv dictionaries (brick:Outside_Air_Temperature_Sensor, checked there). HW-0003's lockout comparator. Its card says which sensor error makes a false alarm and which hides the fault — pair with sensor-health rules when phase 3 opens."
     },
     {
       "name": "Leaving_Hot_Water_Temperature_Sensor",
@@ -368,7 +368,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.5.0 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback where possible; command or EnergyPlus flow fraction is a documented proxy."
+      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.5.0 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback where possible. A command or the EnergyPlus flow fraction is only a proxy, and a card can require the feedback. Read the card before you bind a proxy."
     },
     {
       "name": "Start_Stop_Command",

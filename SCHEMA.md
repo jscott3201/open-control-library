@@ -253,17 +253,21 @@ The content id is the engine's `oce:canon1:` id: the tag and 64 lower-case hexad
   build that changes the signature of a class the graph uses changes the content id with no edit
   in this repository.
 
-A content id that changes is a rule change. Name the bundle id in a `**Breaking (identity):**`
-fragment (`changelog.d/README.md`) and include a migration fragment. For bulk changes, split
-the ids by equipment family across fragments, or give the count and an absolute link to the
-issue's rule table. When the cause is an `ENGINE_PIN` advance and not an edit, say so.
+A content id that changes is a rule change. Name the bundle id in a new `**Breaking (identity):**`
+fragment (`changelog.d/README.md`, "Content IDs") and include a migration fragment. For bulk
+changes, split the ids by equipment family across fragments. When the cause is an `ENGINE_PIN`
+advance and not an edit, one entry can cover them all. `tools/lint/content_id_moves.py` checks that
+every id that moved or was removed is named. That the move is right is `reader`.
 
 ### The stamp
 
 The stamp is the `verified` block of the card. It states which graph was verified, against which
 vectors, by which engine version, and how many mutants the vectors caught. Every field is copied
 from `receipt.json`, and the names of the receipt fields are those of `docs/design/vectors.md`,
-"The receipt".
+"The receipt". `python3 tools/update_digests.py --write` emits every graph and mutant, verifies
+every bundle, writes the receipts, copies the stamps and brings every digest below up to date. It
+stops when it would write another content id than the last commit states (or, where that states
+none, the merge base with `origin/development`), unless an option names the bundle.
 
 ```yaml
 verified:
@@ -306,7 +310,8 @@ bundle's own files. The claim is exactly this:
 2. Loaded by the engine at `ENGINE_PIN`, that document has the content id in the stamp.
 3. On that engine, every scenario in `vectors.json` passed: at every tick inside every window, the
    output named had exactly the value written. A Boolean and an Integer are compared for equality
-   and a Real is compared bit for bit.
+   and a Real is compared bit for bit. In Checked execution, the default on a host, the engine
+   accepted every frame of the same scenarios.
 4. On that engine, each mutant under `mutants/` loaded, had the same inputs and outputs as the
    graph, and failed at least one scenario.
 5. `receipt.json` is, byte for byte, the receipt the pinned tool writes for that run, and the stamp
@@ -339,7 +344,7 @@ bundle's own files. The claim is exactly this:
 | V-2 | The bytes `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes equal `graph.cxf.jsonld`. | the emit and a byte comparison (G-3) |
 | V-3 | For a status of `verified` or `reference`: `oce verify vectors.json --subject graph.cxf.jsonld --require-mutants-caught` exits 0. Exit 1 means a scenario failed, the set compared nothing, or a mutant survived. Exit 2 means there is no verdict: the engine refused a file, a name or a mutant, and wrote no receipt. | the command |
 | V-4 | The receipt that run writes equals `receipt.json`, byte for byte. | `--out` into a scratch directory and a byte comparison |
-| V-5 | In `receipt.json`: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. | the bundle lint reads the receipt |
+| V-5 | `receipt.json` is one UTF-8 JSON object of at most 64 MiB, without a byte order mark. It nests at most 128 levels deep, repeats no key, and holds no half of a surrogate pair and no number past binary64's finite range (`NaN`, `Infinity`, `1e999` and an integer past that range are refused). Each count that a rule reads is an integer from 0 to 2⁶⁴ − 1: `false` and `0.0` are not 0. In it: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. `execution_modes` is `["reference", "checked"]`. `body.clock` is the clock of `vectors.json`, and `body.scenarios` holds the same scenarios as `vectors.json` in the same order, and no others. Each scenario has a Reference run and a Checked run, and each run is complete and passed: its `frames` count one executed frame for each tick of the clock and none refused or substituted, and its verdict, `reference_status` for Reference and `status` for Checked, is `pass`. | the bundle lint reads the receipt |
 | V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | the bundle lint and `oce id` |
 | V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` and the pinned-source `oce` build in the gate |
 | V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | the bundle lint (inherited fault cards use the earlier stamp shape) |
@@ -397,6 +402,7 @@ as described under [The content id](#the-content-id). The pin advances only unde
 | E-1 | `ENGINE_PIN` holds exactly one lower-case 40-digit hexadecimal commit and a line feed. | `bash .github/scripts/pinned-sources.sh check` checks the hexadecimal commit after removing whitespace; the exact trailing line feed is `reader` |
 | E-2 | Every stamp's `engine_version` is the version of the engine at `ENGINE_PIN`. | V-4 implies it |
 | E-3 | A pull request that changes `ENGINE_PIN` leaves no generated file stale. | V-2 and V-4 on every bundle the gate covers |
+| E-4 | In a release, `ENGINE_PIN` is the commit that a released engine tag (`vMAJOR.MINOR.PATCH`) points to. Between releases it may be any engine commit. | `python3 .github/scripts/release_engine_pin.py --release`, in `release-pin.yml` and the release steps, not in the per-PR gate or the release gate |
 
 ## The graph: `graph.oce` and `graph.cxf.jsonld`
 
@@ -468,22 +474,28 @@ as a convention note on the class; amending that note for the exception is
 [Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228).
 
 Where a fault card says "restart", it means a fresh start: the engine starts without saved state,
-and every delay with `delayOnInit = true` serves its full time again. A host may instead restore the
-saved state of the same rule, with the same parameters and the same engine version, and the delay
-goes on from where it was. It may do so only when no frame was missed, no input was silent for longer
-than the host allows for it, and every input was read again before the first frame. In model time
-that frame follows the last one by one ordinary frame period, so the stop counts as no more than
-that. In every other case the host starts fresh. A host that goes on from a saved engine state
-restores with it everything that it measures itself for the rule (hold times, run clocks, waits and
-earlier readings), saved at the same moment. If any of it is missing, comes from another moment, or
-the interruption was longer than the rule's limit for a gap, the host starts the rule fresh. The
-counter rules that look for a gap in model time always start fresh after a stop.
+and every delay with `delayOnInit = true` serves its full time again. At every fresh start, the very
+first one included, the first frame comes when every input of the rule has a reading made since the
+rule was started, unless the card says what the host gives for an input without a reading. Until
+then the verdict is NO_EVAL. A host may instead restore the saved state of the same rule, with the
+same parameters and the same engine version, and the delay goes on from where it was. It may do so
+only when no frame was missed, no input was silent for longer than the host allows for it, and every
+input was read again before the first frame. In model time that frame follows the last one by one
+ordinary frame period, so the stop counts as no more than that. In every other case the host starts
+fresh. A host that goes on from a saved engine state restores with it everything that it measures
+itself for the rule (hold times, run clocks, waits and earlier readings), saved at the same moment.
+If any of it is missing, comes from another moment, or the interruption was longer than the rule's
+limit for a gap, the host starts the rule fresh. The counter rules that look for a gap in model time
+always start fresh after a stop.
 
 Where a card or a playbook says that the host suspends a rule, its evaluation, its verdict or one of
 its outputs, the verdict is NO_EVAL for that time, and the rule starts fresh afterwards unless the
 card says that it runs on. If only one output is suspended, only that output is NO_EVAL. "Suspend"
 never means to stop feeding the rule and then to go on with the same state: the engine would count
-the pause into the delays, and a healthy unit could alarm.
+the pause into the delays, and a healthy unit could alarm. A stop of the plant on CHW-0002,
+CHW-0003, HW-0006 and HW-0008 is no such pause, but for the end of the heating season on HW-0008:
+their graphs run on, the time counts on purpose, and the frames on the sample instants carry the
+last settled values.
 
 An alarm that was active when the host stopped judging is not repaired: the host shows it as "not
 judged since", with the time of the last verdict. It counts as cleared only when the rule was judged
@@ -580,8 +592,8 @@ first needs it.
 | `method` | enum | ✓ | `rule` \| `statistical` \| `ml` \| `meta` |
 | `severity` | int | ✓ | 1 critical, 2 high, 3 warning, 4 info |
 | `category` | enum | ✓ | `CRITICAL_WASTE` \| `EFFICIENCY_LOSS` \| `EXCESS_CONSUMPTION` \| `COMFORT_ENERGY` \| `PROTECTIVE` |
-| `confidence` | enum | ✓ | `HIGH` \| `MEDIUM` \| `LOW`: the strength of the evidence |
-| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY` |
+| `confidence` | enum | ✓ | `HIGH` \| `MEDIUM` \| `LOW`; see below |
+| `estimation_method` | enum | ✓ | `DIRECT_MEASUREMENT` \| `BASELINE_COMPARISON` \| `PROXY_ESTIMATION` \| `QUALITATIVE_ONLY`; see below |
 | `source` | list | ✓ | Provenance references: a reference section, a report, a guideline clause |
 | `playbooks` | list | ✓ | Playbook slugs under `playbooks/` |
 | `operating_states` | string | ✓ | The states the rule applies in: `all`, or a list in prose |
@@ -590,7 +602,7 @@ first needs it.
 | `outputs` | list | ✓ | `{name, description}` for each boundary output |
 | `params` | map | ✓ | name → `{default, unit, description, cxf}`, and optionally `min`, `max` and `range_basis` |
 | `energy_impact` | map | ✓ | `{affected_subsystem, savings_range, climate_sensitivity, runtime_estimation}` |
-| `emissions` | map | ✓ | `{scope, method}` |
+| `emissions` | map | ✓ | `{scope, method}`; see below |
 | `clusters` | list | | Ids of the clusters the rule belongs to |
 | `suppresses` | list | | Ids of rules silenced while this fault is active |
 | `suppressed_by` | list | | Ids of rules that silence this one while active |
@@ -598,6 +610,46 @@ first needs it.
 | `adjudicates` | map | | Sensor-health rules only: `{points: [...], verdict: invalid_while_active \| ambiguous}` |
 | `validation` | list | | Records of simulation sweeps; see below |
 
+- **`confidence`** says how sure a sustained alarm is, with every gate met.
+  - `HIGH`: no healthy state and no other fault is known that gives it. A sensor that has failed
+    outright, or two sensors in error at once, does not count here; an error of ordinary size does
+    (below).
+  - `MEDIUM`: the card names a healthy state or another fault that can still give it. A cause of the
+    card's own finding is not a reason, however the finding came about.
+
+    An error of the rule's own sensors is a reason for `MEDIUM` where an error of ordinary size, the
+    drift or tolerance that the card names, can give the alarm on a healthy unit. Where the card
+    names no drift or tolerance, take the usual tolerance of that kind of sensor. It is no reason
+    where the alarm needs a sensor that has failed outright, or two at once; the card then says so in
+    its reason.
+
+    A site value that was entered wrongly is no reason for `MEDIUM`; a healthy plant that departs from
+    a rightly entered value is.
+  - `LOW`: a hint that needs a check on site.
+
+  It does not speak about the energy figure; `estimation_method` does, and the two move
+  independently. `LOW` goes before `MEDIUM`: a card is `LOW` where it says that the alarm is only a
+  hint and that no repair should be ordered on it before a check on site, whatever else it names.
+
+  Many cards have a line in the body such as "PROXY_EMISSIONS, MEDIUM confidence". Such a line
+  repeats the field. New or edited cards leave the confidence out of it. A sentence that gives the
+  reason for the value stays, and the reason is about the alarm.
+- **`estimation_method`** says where the energy figure of the card comes from.
+  - `DIRECT_MEASUREMENT` only when one of the rule's own points measures the wasted power or heat. A
+    heat rate that the host calculates from measured flows and measured temperatures counts as
+    measured; one that uses a rated, assumed or estimated flow does not. The rule's other points,
+    such as a command that opens its gate, do not change this. Where the figure comes only from a
+    status, a command, a temperature or a rated value, it is `PROXY_ESTIMATION`, even if a host may
+    have a meter.
+  - `BASELINE_COMPARISON`: the figure is the gap between what the equipment does and a baseline for
+    it, such as a fitted line, a commissioned value or a comparable clean period.
+  - `PROXY_ESTIMATION`: another quantity stands in for the waste, and the figure is an estimate.
+  - `QUALITATIVE_ONLY`: the card takes no figure for the waste from what the rule reads or computes.
+    It may say how a host can size one from other data.
+- **`emissions.method`** is one name in capitals. `DIRECT_EMISSIONS` stands only beside the
+  `estimation_method` `DIRECT_MEASUREMENT`. The lint accepts any other name of that form, a misspelt
+  one too. This section lists no other values, because the field goes when the structured estimate of
+  [issue #292](https://github.com/jscott3201/open-control-library/issues/292) replaces it.
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
   concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that
   exact bare name. Record evidence comes from the defining dictionary, including for imports.
@@ -658,7 +710,7 @@ symbols to them explicitly.
 |---|---|---|
 | C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | both bundle lints check the identifier; closed key sets are not yet checked. |
 | C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint |
-| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` |
+| C-3 | `status`, `method`, `category`, `severity`, `confidence` and `estimation_method` hold one of the values listed. | `tools/lint/fault_bundle.py` |
 | C-4 | `points` and `outputs` are not empty. Every bare input resolves uniquely in the family or its imports. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
 | C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` |
 | C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` |
@@ -670,6 +722,9 @@ symbols to them explicitly.
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
 | C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
+| C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
+| C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and an item under that number that begins with those words. An item number stands once in a step, and none is left out. A section that is no step is cited by its title. The other forms listed below are refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/`, `routines/` and `playbooks/`, and for the short forms of `vectors.json`; that the step is about what the card says: `reader` |
+| C-17 | `emissions.method` is one name in capitals, its words joined by `_`. It is `DIRECT_EMISSIONS` only where `estimation_method` is `DIRECT_MEASUREMENT`. | `tools/lint/fault_bundle.py` |
 
 ### Prose
 
@@ -687,6 +742,114 @@ bullet of two to five lines: the decision, one sentence of why, the citation. A 
 narrate its scenarios, which `vectors.json` records, except for one sentence that names an engine
 behaviour a scenario pins on purpose. `faults/ahu/AHU-0016/card.md` is the exemplar. The section
 order and the lengths are `reader` rules.
+
+**Shared text.** Some conditions hold for several cards, word for word apart from a name or a
+figure. Each card holds them in full, because a host reads the card alone. They are written once, in
+a file `tools/shared-text/<topic>.yaml`: `texts` holds each text with `{name}` in place of a value
+and with pieces that only some groups of cards carry, and `cards` holds the values and the groups of
+each card. Change the file, not the card, then run `python3 tools/lint/shared_text.py --write` and
+`python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
+last words of each text (`from` and `to`) where the text belongs. A card holds every text of its
+file, or those that it names in the list `texts`, from any of the files, so no two files have a text
+of the same name. `counting-rules.yaml` holds the conditions of the eight rules that count starts or
+changes. The gate step `tools/lint/tests/counting_rules_replay.py` replays them with the pinned
+`oce`: two hosts that make the frames of the cards from the same readings and with the same zero of
+time never differ in a verdict. A host that leaves out the frames on the sample instants does, and
+one that repeats its last reading in more frames, or has another zero of time, can.
+`sampled-rules.yaml` says which frames the nine other rules with a sampled block need, and
+`first-frame.yaml` when the first frame comes on the nine of the 17 that have more than one input.
+`tools/lint/tests/sampled_rules_replay.py` replays both. AHU-0023 and AHU-0024 do not say it yet.
+
+**Steps of a playbook.** A number alone goes stale without a sign, because the step that has it now
+may be about something else. So a card quotes the title too (C-16):
+
+```markdown
+the `low-delta-t` playbook, Step 2 "Remote fix", item 4 "Check CHW differential pressure reset"
+Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbook
+```
+
+- The title is the whole heading after the number, without the rule ids at its end.
+- An item is quoted from its first word, with enough words that no other item of the step begins with
+  them: three or more, or all of the words in bold with which it begins. Backticks, bold
+  and italic marks may be left out. `item 2.1` is entry 1 of the
+  list below item 2, and `item 2.1.3` entry 3 of the list below that. More items follow with a comma or
+  "and", each with the word "item", its number and its words.
+- The playbook is the one named right after the reference with "of", "in" or "from", or else the last
+  one named before it in the same paragraph or list entry: by a link, by its path, by its slug in
+  backticks, or by its slug before the word "playbook". Only "the" may stand between "of" and the
+  playbook. When the rest of the sentence names another playbook, and not right before a reference of
+  its own, the reference is refused: name its playbook right after it. A sentence ends with ".", "!" or
+  "?", and the closing marks after it (`)`, `]`, a double quotation mark, `*` or `_`), before a space and
+  anything but a small letter, or at the end of the block; "e.g.", "i.e.",
+  "vs." and "cf." do not end one. After another abbreviation, such as "approx. 5 K", the rest of the
+  sentence is not read.
+- The playbook has to be named in the same block. A block ends at a blank line and before a line that
+  begins with "- ", "* ", "+ ", "1. " or "1) ", with "# " to "###### ", or with the ">" of a new quote.
+  It also ends before a table row, which is a line that begins and ends with "|", and before a key of
+  the front matter. Another number, such as "2. ", begins a block in a list, but not in the middle of a
+  paragraph. So do not wrap a text where the next line would begin with one of these.
+- A step of another document stands right after its section, in the same sentence (`§2.6.3 step 3`), or
+  after the word "original" (`original Step 1.3`, for the numbers of the reference's own playbooks). The
+  check counts these and does not look them up.
+- A section of a playbook that is no step is cited by its whole title, without the rule ids at its end,
+  right after the playbook and a comma: `economizer-failure`, "Too much outdoor air". Any quotation in
+  that place is read as such a title.
+
+**Inside a playbook** the form is the same, and a reference that names no playbook means the playbook it
+stands in. Another playbook is a link (`[low-delta-t](low-delta-t.md)`) right before the reference, or
+right after it with "of", "in" or "from". When the paragraph names another playbook in any other place
+before the reference, or in the rest of its sentence, write "of this playbook" or "of this guide" after
+the reference. The same holds when it names one in words ("the Missing Reset playbook"), also after "this
+guide" earlier in the paragraph, and for a paragraph that says "playbook" or "guide" in another sense. A
+reference to another playbook is refused only when the rest of its sentence names one in words.
+
+**In `vectors.json`** the receipt covers the whole text of the file (`spec_id`, V-4), so a description keeps a
+short form: `playbook step 2.1`, or `playbook Step 3, COP item 1` for entry 1 below the item of Step 3
+whose words in bold begin with "COP". It means the one playbook that the card binds. `VECTOR_WORDS` in
+`tools/lint/playbook_steps.py` holds the title of the step and the first words of the item for each of
+them, and the check looks up the number and compares both. A new reference needs its entry there, and an
+entry without its reference or its file is refused. So are these: another number after "step", "item" or
+"entry"; a second number joined to the first ("2.1 and 2.9", "2.1-9", "2.1(b)"); a number up to ten in words
+after "step" or "item"; "step", "item" or "entry" after "playbook" or "guide" in a sentence, and before "of"
+or "in" and the playbook ("the last entry of the playbook").
+
+The check refuses these other forms of a reference:
+
+- "step" or "item" with a number and no title or words (`Step 2`, `step 2.1`, `Step No 2`, `items 2–3`,
+  `step number two`, `2nd step`, `step two`), also where the number begins the next line;
+- a second number joined to a reference without the word "item" or "Step" (`item 2 "…" and 9`, `to 9`,
+  `or 9`), unless it has a unit;
+- a reference or one of these forms in the text of a link to a playbook (`[Step 9](missing-reset.md)`):
+  write it beside the link;
+- a playbook with a dotted number (`missing-reset 2.1`, with the slug in backticks);
+- the steps of a playbook without a number ("the playbook's on-site steps", "a step of that guide");
+- after a reference in the same paragraph, a step, item or entry in words ("its second entry",
+  "entry 3", "entry no. 3", "the next step").
+
+So some prose that means no step of a playbook is refused too. Write it another way:
+
+- "step" before a number without a unit ("then step 15 times"): put the number elsewhere or in
+  parentheses. A number with its unit passes ("a trim step -12 Pa", "each step 2 K", "the
+  `low-delta-t` playbook, 5.5–7.8 °C being typical"). The units are °C, °F, K, %, Pa, kPa, psi,
+  in. w.g., in. w.c., W, kW, s, min, h, L/s, m³/s, cfm, gpm, Hz and rpm;
+- "step" up to three words after a playbook ("the playbook raises each step"): begin a new sentence;
+- after a reference, "the next step is to call the vendor": write "after that, call the vendor".
+
+It does not see everything. These pass, and a reader has to check them:
+
+- a change of the rest of an item after the words quoted, and of any item of a step cited whole;
+- a pointer in other words ("branch E", "section D", "the playbook's remote fix"), a number in
+  parentheses (`step (2.3)`), and "its second entry" before the first reference of a
+  paragraph or in a paragraph without one;
+- a step called "original" or placed after a section (`§2.6.3 step 3`) that is a playbook's after all;
+- the title of a section that does not stand right after its playbook and a comma;
+- a number with a unit that means a step after all ("Step 2 K");
+- in `vectors.json`, "steps" with a number and no playbook in its sentence, because a signal "steps
+  20% to 80%", and a pointer without a number ("the playbook's multi-story warning");
+- a reference in another file, such as the text of a mutant or a witness.
+
+The lint prints how many references it checked: in the cards and other texts, inside the playbooks and in
+`vectors.json`. Compare the count when a text gains one.
 
 ## Diagrams: `diagram.svg`
 
@@ -889,8 +1052,8 @@ This is synthetic offline evidence only. Neither reference routine is deployable
 
 ## Registries
 
-`registry.json` is generated by `python3 tools/generate_registry.py --write` from the cards
-and files of the same checkout. Never edit it. The engine owns the closed schema at
+`registry.json` is generated by `python3 tools/update_digests.py --write` from the cards
+and files of the same checkout (`tools/generate_registry.py` is the writer it calls). Never edit it. The engine owns the closed schema at
 `crates/leverage/oce-registry/schema/registry.schema.json` at `ENGINE_PIN`. The root keys are
 `schema` (`oce/registry/v1`), `engine_version` (from that pin) and `bundles` (ASCII id order).
 Canonical JSON uses UTF-8, sorted keys, two-space indentation, LF and a final newline.
@@ -1301,6 +1464,16 @@ exactly the clusters that name it as their playbook. A cluster ID does not stand
 for its members. Related cases and source notes belong outside the row.
 `tools/lint/catalog.py` checks both directions; the book links these IDs to their entries.
 
+A step is a heading `## Step <number> — <title>`, and a branch of it a heading
+`### <letter>. <title>`, which cards cite as `Step 2D`. Each number and letter stands once. An item is an entry of a
+numbered list, written `1.` or `1)`, and its number stands once in its step or branch. The numbers run on
+from 1 with none left out, because a page counts them so, and the second list of a step goes on with the
+numbers of the first. A list that no text cites can stand below a bullet instead, with numbers of its own:
+an entry below a bullet has no number that a text could cite. Code, fenced or indented, and quotations hold
+no step and no item. Cards and playbooks quote
+these titles and the first words of the items, so a change of either is made in the playbook and in
+every text that cites it (C-16).
+
 ## The data package
 
 The repository is also a Cargo package, `open-control-library`, so that a host written in Rust
@@ -1313,7 +1486,7 @@ replays, compiles and compares no graph (X-3 holds for it). Nothing is published
 | `Cargo.toml` | Authored. | The manifest: the licence, no `publish = false`, no dependencies, and the `include` list. |
 | `Cargo.lock` | Generated by cargo. | Lists the package alone. |
 | `src/lib.rs` | Authored. | The public API. |
-| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes the fault and dictionary tables and the pin, registry, retired id and vocabulary constants. |
+| `src/bundles.rs` | Generated. | `python3 tools/update_digests.py --write` (through `tools/lint/package.py`) writes the fault and dictionary tables and the pin, registry, retired id and vocabulary constants. |
 | `build.rs` | Authored. | Finds the commit the package is built from. It reads `.cargo_vcs_info.json` or else the checkout's `.git`, runs no program and reads no bundle. It asks cargo to watch only files that exist, so a copy with neither is not rebuilt on every run. |
 
 What a consumer may rely on, at one commit of this repository:
@@ -1373,7 +1546,7 @@ its card says.
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
 | X-4 | Every rule whose card states a `min` has one entry in `evidence/parameter-limits.json`, and the pinned `oce` replays that entry's scenario in Checked execution as the next section says. | `tools/lint/parameter_limits.py`, run by the coverage check |
-| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered bundle. `oce verify` replays each scenario in Reference execution, which carries on a result that is not finite, and again in Checked, and a scenario with a refused frame fails. The receipt names both modes and counts the Checked frames. Mutants and witnesses run in Reference only. | V-3 |
+| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered bundle. `oce verify` replays each scenario in Reference execution, which carries on a result that is not finite, and again in Checked, and a scenario with a refused frame fails. The receipt names both modes and counts the Checked frames. Mutants and replay witnesses run in Reference only. | V-3, and V-5 for the receipt. The gate step `tools/lint/tests/pinned_checked_refusal.py` shows that `oce verify` exits 1 on a graph that passes in Reference and that only Checked refuses. |
 
 ### Divisors at their smallest value
 
@@ -1569,13 +1742,13 @@ deferred.
 |---|---|---|
 | W-1 | `evidence/<ID>/witnesses/` exists only for an `<ID>` that `registry.json` lists as a fault, whose row gives the path `faults/<family>/<ID>`, holding `vectors.json` and `graph.cxf.jsonld`. No witness folder lies at another depth under `evidence/`, no entry named `witnesses` is anything but a folder, no folder under `evidence/` is a symbolic link, and no file named `clock-*.json` or `replay-*.json` lies outside a witness folder. | `tools/lint/witnesses.py` |
 | W-2 | The folder holds only clock witnesses, `clock-<name>.json`, replay witnesses, `replay-<name>.json`, each `<name>` matching `[a-z0-9][a-z0-9_]*` and at most 64 characters, and a folder `mutants/` whose files are named as M-1 names a mutant's, the name at most 128 characters. It holds at least one witness of either kind, and no entry is a symbolic link. | `tools/lint/witnesses.py` |
-| W-3 | A clock witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, with no repeated key and no number that is not a finite binary64 (`NaN`, `Infinity`, `1e999` and an integer past binary64's range are refused), and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
+| W-3 | A clock witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, nested at most 128 levels deep, with no repeated key, no half of a surrogate pair and no number that is not a finite binary64 (`NaN`, `Infinity`, `1e999` and an integer past binary64's range are refused), and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
 | W-4 | Its `clock.step_s` differs from that of the bundle's `vectors.json`, and its horizon is a tick of its clock. | `tools/lint/witnesses.py` |
 | W-5 | It has no `params`, at the set level or in a scenario, and no `envelope`. Every window has `equals`, and none has `within`, `of` or `when`. | `tools/lint/witnesses.py`; the receipt's `comparison.mode` is `exact` (W-9) |
 | W-6 | It has at least one scenario. Every scenario states `yFault` and `yWindowValid`, each as a Boolean, at every tick from 0 to the horizon: the windows of each output together contain every tick, counted as the engine counts them (tick k is `k · step_s` in binary64). | `tools/lint/witnesses.py` |
 | W-7 | The `mutants` list of a clock or replay witness names at least one mutant and at most 256, each once, as `mutants/<name>.cxf.jsonld`, with a one-sentence `description` (M-4). The mutants the folder's witnesses of both kinds list are exactly the pairs `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld` it holds: none is listed and missing, and none is held and listed by no witness. | `tools/lint/witnesses.py` |
 | W-8 | Each mutant is canonical and valid, its CXF equals what `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle:` writes, and its root is the bundle's sequence (M-2, M-3). | `tools/lint/witnesses.py --oce`: `oce fmt --check`, `oce validate`, `oce emit` and a byte comparison |
-| W-9 | `oce verify clock-<name>.json --subject <bundle>/graph.cxf.jsonld --require-mutants-caught` exits 0. The receipt it writes into scratch is an exact vector receipt that passed with no load warning, and every listed mutant in it was caught by an expectation, `value-mismatch` or `diagnostic-missing` (M-5, M-6). A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate (X-2). | `tools/lint/witnesses.py --oce` |
+| W-9 | `oce verify clock-<name>.json --subject <bundle>/graph.cxf.jsonld --require-mutants-caught` exits 0. The receipt it writes into scratch, read as V-5 reads one, is an exact vector receipt that passed with no load warning, and every listed mutant in it was caught by an expectation, `value-mismatch` or `diagnostic-missing` (M-5, M-6). A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate (X-2). | `tools/lint/witnesses.py --oce` |
 | W-10 | A rule whose card lists the output `yWindowValid` has a witness folder, unless an entry of `evidence/witness-deferrals.json` defers W-10 for it. Its lanes are each `<lane>` named by a `mutants/<lane>_one_stage_short.cxf.jsonld` or `mutants/<lane>_one_stage_extra.cxf.jsonld` that the bundle's `vectors.json` lists, or by a `<lane>_sampler_bypassed` mutant in the folder; it has at least one, and the bundle's `vectors.json` lists both stage mutants of each. One witness whose `step_s` is below the bundle's names `mutants/<lane>_sampler_bypassed.cxf.jsonld` for every lane. One witness whose `step_s` is above the bundle's has a scenario that states `yWindowValid` false at every tick, and names a mutant whose name begins `guard_`. Any clock witness that names a `<lane>_sampler_bypassed` or `guard_` mutant runs to at least the `clock.horizon_s` of the bundle's `vectors.json`. Replay witnesses count toward none of this. W-9 then requires each named mutant killed, and W-12 each of those mutants equivalent at the bundle's clock. A deferral names a registered fault that lists `yWindowValid`, at most once, and the rules it defers, each of which the rule does not meet. | `tools/lint/witnesses.py` |
 | W-11 | A rule's slower witnesses include, beside one at an integer multiple of the sample period Ts, one at a clock just above Ts, about 1.02 × Ts (61 s for a 60 s Ts). At an integer multiple every frame skips a sample instant, so the guard's delay never runs out and only a guard removed dies; just above Ts a skip comes once in many frames, and a guard whose delay is removed or halved reads valid in the frames between skips where the graph does not. Each scenario's `description` says what it shows. | reader |
 | W-12 | Each mutant in the folder named `<lane>_sampler_bypassed` or `guard_…`, the mutants W-10 relies on, and each mutant a replay witness names, is equivalent at the bundle's clock: `oce verify <bundle>/vectors.json --subject mutants/<name>.cxf.jsonld` exits 0, every scenario of the bundle passing with the mutant as its subject. A mutant the bundle's own vectors kill belongs in `vectors.json` and is refused here. | `tools/lint/witnesses.py --oce` |
@@ -1671,7 +1844,7 @@ an Integer input replay as the gate writes them.
 
 **Other files under `evidence/<ID>/`**, outside `witnesses/`, are supplemental records that a
 person replays by hand, such as the commissioning replays in `evidence/RTU-0002/`. No gate runs
-them, and nothing rests on them.
+them, and no stamp rests on them; a card's `validation` record may.
 
 ## Supplemental verification
 
@@ -1687,7 +1860,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`e0f3815f`, engine version `0.14.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`3bb265e6`, engine version `0.14.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
 `oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;

@@ -24,7 +24,7 @@ suppressed_by: []
 related: []
 playbooks: [cooling-tower-performance]
 operating_states: "wet cooling tower with water intentionally present in its basin/sump and a monitored heater or equivalent freeze-protection device under automatic control"
-preconditions: "Adopt only where the site/OEM freeze plan intentionally retains basin water and makes this monitored heater or equivalent device responsible for protection. Exclude drained-down towers, remote-sump strategies with an empty outdoor basin, dry coolers/fluid coolers, seasonal shutdown, maintenance, manual operation, and any interval in which basin level is below the heater's safe operating requirement. Never use this diagnostic to bypass low-water cutoff, thermostat, over-temperature, fire, electrical, or OEM safeties, and never energize a heater manually from an alarm. Bind tower_basin_heater_cmd to the final post-safety request and status to independent current, power, contactor, or thermal proof rather than a command echo. Basin temperature must represent the bulk water, away from the local heater plume; OAT must represent the tower exposure. Points must be fresh and time-aligned. Configure both minimum_basin_temp and thermal_response_time from the actual OEM/site plan before evaluation; both shipped values are NO_PORTABLE_DEFAULT and otherwise require NO_EVAL. Basin heaters do not protect external piping, pumps, or heat exchangers."
+preconditions: "Adopt only where the site/OEM freeze plan intentionally retains basin water and makes this monitored heater or equivalent device responsible for protection. Exclude drained-down towers, remote-sump strategies with an empty outdoor basin, dry coolers/fluid coolers, seasonal shutdown, maintenance, manual operation, and any interval in which basin level is below the heater's safe operating requirement. Never use this diagnostic to bypass low-water cutoff, thermostat, over-temperature, fire, electrical, or OEM safeties, and never energize a heater manually from an alarm. Bind tower_basin_heater_cmd to the final post-safety request and status to independent current, power, contactor, or thermal proof rather than a command echo. Basin temperature must represent the bulk water, away from the local heater plume; OAT must represent the tower exposure. Points must be fresh and time-aligned. Configure both minimum_basin_temp and thermal_response_time from the actual OEM/site plan before evaluation; both shipped values are NO_PORTABLE_DEFAULT and otherwise require NO_EVAL. minimum_basin_temp must lie below the temperature at which the heater switches on, by more than the water still cools after that plus the difference that the monitored sensor can have to the thermostat of the heater; otherwise a healthy basin can alarm in every heating cycle. Basin heaters do not protect external piping, pumps, or heat exchangers."
 points:
   - Outside_Air_Temperature_Sensor
   - Collection_Basin_Water_Temperature_Sensor
@@ -48,7 +48,7 @@ params:
   minimum_basin_temp:
     default: 4.0
     unit: "°C"
-    description: "Minimum representative basin temperature during exposure. NO_PORTABLE_DEFAULT: 4 °C is an adoption-blocking placeholder; replace it with the OEM/site freeze-plan value before evaluation."
+    description: "Minimum representative basin temperature during exposure. NO_PORTABLE_DEFAULT: 4 °C is an adoption-blocking placeholder; replace it with the OEM/site freeze-plan value before evaluation. The preconditions say how far it must lie below the temperature at which the heater switches on."
     cxf: basinLow.t
   heater_proof_time:
     default: 120.0
@@ -139,11 +139,22 @@ operational emissions here.
 - **`minimum_basin_temp = 4 °C` is not portable.** OEM examples commonly
   describe about 40 °F protection, but strategy, equipment, ambient design,
   circulation, glycol, sensor location, and basin geometry differ. The shipped
-  value is an adoption-blocking placeholder, not a universal safety setpoint.
+  value is an adoption-blocking placeholder, not a universal safety setpoint. It
+  also lies inside the band of a common heater control: ASHRAE Guideline 36-2018
+  addendum x, §5.20.15.1, switches the heater on below 38 °F (3.3 °C) and off
+  above 40 °F (4.4 °C), so a healthy basin is often below 4 °C.
 - **The 2 °C exposure threshold and 120 s electrical timer are adopted.** The
   1800 s thermal response is `NO_PORTABLE_DEFAULT` because basin volume, heater
   capacity, circulation, and sensor placement dominate it. No cited source
   publishes this complete watchdog algorithm or these limits.
+- **Not the alarms of Guideline 36.** ASHRAE Guideline 36-2018 addendum x has two
+  alarms. §5.20.17.7 compares the heater's command with its status in both
+  directions, 15 s each. §5.20.17.11 reads the basin temperature alone: below
+  38 °F (3.3 °C) or 36 °F (2.2 °C) for 5 min, at two levels. This rule waits 120 s
+  for the proof and leaves out a heater that runs without a command. It judges the
+  temperature only below `freeze_exposure_oat`, and after 30 min, and it has one
+  level. This is as of that addendum; the later editions have not been read for
+  this card.
 - **The graph does not encode water level.** Low-water cutoff is a mandatory
   independent safety and a host precondition. Never infer that `yFault=false`
   makes heater operation safe.

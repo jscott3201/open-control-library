@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0002 (pdf pp. 140-141) — equation, required points, the `same structure as SYS-050` tunables row, the three diagnoses, and both impact profiles"
   - "The reference's own provenance line for that card: PNNL AIRCx"
@@ -54,7 +54,7 @@ energy_impact:
   runtime_estimation: "waste_kw = hw_pump_kw + boiler_standby_kw — the reference's own term. Both are host-supplied: the rule reads a flow meter and a valve aggregate and sees neither kW"
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:aff8dfddf545e7a464df7befa44e7530ae465c0a198645001c884a6019a89712"
   engine_version: "0.14.0"
@@ -126,20 +126,20 @@ under diagnosis 1, every hour, by design.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-The affected subsystem is the distribution pump plus boiler standby, and the
-savings figure is 100% of both while the condition holds, because the load being
-served is zero by construction. `waste_kw = hw_pump_kw + boiler_standby_kw` is
-the reference's runtime term and both quantities are the host's. The halves are
-different kinds of energy: pump power is electricity, usually metered or
-reported by the drive; boiler standby is fuel — jacket and flue losses plus the
-short cycles that hold temperature — which on most plants is a
-nameplate-and-efficiency estimate, so DIRECT_MEASUREMENT holds only as far as
-the host's instrumentation does. Climate sensitivity is Both, per the reference.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
+for the method (see Deviations). The affected subsystem is the distribution pump
+plus boiler standby, and the savings figure is 100% of both while the condition
+holds, because the load being served is zero by construction. `waste_kw =
+hw_pump_kw + boiler_standby_kw` is the reference's runtime term and both quantities
+are the host's; this rule reads a flow meter and a valve aggregate and never sees a
+kW. The halves are different kinds of energy: pump power is electricity, usually
+metered or reported by the drive; boiler standby is fuel — jacket and flue losses
+plus the short cycles that hold temperature — which on most plants is a
+nameplate-and-efficiency estimate. Climate sensitivity is Both, per the reference.
 
 ## Emissions Impact
 
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; the reference's typical range is
+Scope 1 + 2, PROXY_EMISSIONS, HIGH confidence; the reference's typical range is
 1,500-10,000 kg CO₂e/yr for the pump plus boiler standby, on a "Static Scope 1 +
 MOER" basis. The split follows the two subsystems: fuel burned to hold a boiler
 warm is Scope 1 on a static factor, pump electricity is Scope 2 on the marginal
@@ -148,6 +148,11 @@ Scope 2 and onto MOER.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a flow and the highest valve command, so this card says
+  PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **The reference's `all(...)` quantifier becomes one host-derived aggregate.**
   `max < t` is exactly `all < t`, so the substitution is an identity; it is
   needed because the reference's required points list a per-AHU `htg_vlv_cmd`

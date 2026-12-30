@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-          fetch-depth: 0 # Validate changelog pins against first-parent history.
+          fetch-depth: 0 # For the changelog pins, the merge base and the last release tag.
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -112,6 +112,9 @@ jobs:
 
       - name: Check changelog fragments
         run: python3 scripts/changelog.py check
+
+      - name: Every content id that moves is named in a new changelog entry
+        run: python3 tools/lint/content_id_moves.py
 
       - name: Test changelog assembly and commit pins
         run: python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
@@ -255,6 +258,15 @@ jobs:
       - name: Run the replay witness fixtures with pinned oce
         run: python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
 
+      - name: Show that oce verify fails a bundle that only Checked execution refuses
+        run: python3 -m unittest tools.lint.tests.pinned_checked_refusal -v
+
+      - name: Replay two hosts of the counting rules with pinned oce
+        run: python3 -m unittest tools.lint.tests.counting_rules_replay -v
+
+      - name: Replay two hosts of the other sampled rules with pinned oce
+        run: python3 -m unittest tools.lint.tests.sampled_rules_replay -v
+
       - name: Test the data package
         run: cargo test --locked
 
@@ -285,6 +297,9 @@ jobs:
 
       - name: Build book
         run: target/mdbook-bin/mdbook build book
+
+      - name: The built book has every address of the last release's book
+        run: python3 tools/book/addresses.py check
 
   # The single required status for branch protection on `development`. It reports on every run and
   # fails unless every job above succeeded. check_workflow_gates.py asserts that `needs` lists

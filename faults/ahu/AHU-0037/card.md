@@ -148,10 +148,9 @@ only with separate sensors. On a shared one the controller reads high too and cl
 the damper.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. At the stamped
-defaults the rule sees a high damper *command* when outdoor air is less than
-1 K cooler than return air or warmer. If command tracks fraction, the signed
-sensible-load proxy is:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. At the stamped defaults the rule sees a high
+damper *command* when outdoor air is less than 1 K cooler than return air or warmer.
+If command tracks fraction, the signed sensible-load proxy is:
 
 ```
 excess_clg_kw = (oa_dmpr_cmd − active_min)/100 × supply_airflow × ρ·cp × (oat − rat)
@@ -167,16 +166,15 @@ alarm can occur with no mechanical cooling running. PNNL-27338 §3.4 publishes n
 annual percentage for this fault. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
-former range was inherited from AHU-0034). Because the alarm can occur
-without mechanical cooling, avoided emissions exist only where the host
-establishes actual excess outdoor-air flow and mechanical cooling: then use
-the change in purchased kWh at the marginal operating emissions rate (MOER)
-for those hours.
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed (the former range was
+inherited from AHU-0034). Because the alarm can occur without mechanical cooling,
+avoided emissions exist only where the host establishes actual excess outdoor-air
+flow and mechanical cooling: then use the change in purchased kWh at the marginal
+operating emissions rate (MOER) for those hours.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was treated as measured cooling energy with an inherited annual range (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, sensible-only and signed, with the annual figure removed and no energy claimed where the signed term is non-positive or no mechanical cooling is running.
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was treated as measured cooling energy with an inherited annual range (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, sensible-only and signed, with the annual figure removed and no energy claimed where the signed term is non-positive or no mechanical cooling is running. The confidence, HIGH before, is MEDIUM because the outdoor sensor this rule reads can make the alarm by reading high, when the damper is right to be open (Possible Diagnoses).
 
 - **This card is a library extension, not a transcription**: the reference's AHU entries correspond to AHU-0001–0031 in the current index. Name, severity 3, phase 2 and `method: rule` are
   assigned here — severity 3 to match every other economizer card, phase 2
@@ -237,7 +235,7 @@ for those hours.
   PNNL's `NOT (rat − oat > temp_deadband)` would evaluate — one boundary point,
   in the direction the library's strict convention always takes.
 - **`fan_sp` is not bound.** §3.4.1 lists it among the process's required points,
-  but it appears only in the energy estimate of Step 7, never in the detection
+  but it appears only in the energy estimate of §3.4 step 7, never in the detection
   test; fan speed belongs to the host's energy accounting, and binding a point a
   rule does not read would misstate the rule's data requirement.
 - **The unoccupied case in §3.4's prose is left to AHU-0026.** PNNL extends the

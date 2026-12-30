@@ -53,6 +53,10 @@ side of the same verify step, tube-side discriminators for CHW-0001.
   and meaningfully fail tracking. Current metadata cannot encode only one lane.
 - **CHW-0009 and CHW-0007 are related** because low-load overshoot can produce
   cycling, but neither implies the other and no graph state is shared.
+- **CHW-0009** has no alarm delay, so with readings further apart than 60 s the
+  verdict is NO_EVAL altogether. A quiet result also needs readings no further
+  apart than the chiller's shortest times on and off, so for it the smaller of
+  the two holds (see the card).
 
 ## Per-machine binding boundaries
 
@@ -60,7 +64,7 @@ side of the same verify step, tube-side discriminators for CHW-0001.
 |---|---|---|---|---|
 | `chiller_cmd` | — | Final command for this machine | — | Plant enable or cooling demand is invalid |
 | `chiller_status` | This machine | This machine, independent proof | This machine | A fleet OR hides lag-machine starts |
-| `chiller_load` | This machine | — | — | A documented plant maximum remains valid only for plant-level gates such as CHW-0004 |
+| `chiller_load` | This machine | — | — | CHW-0004: the load of the whole loop in percent of its design load, not that of the lead chiller and not the maximum of all chillers. Everywhere the best signal is the cooling output. Motor current is not the output, and each card says whether and how it may stand in |
 | `chwst` / `chwst_sp` | Same controllable leaving-water target | — | — | Common header is conditional, not automatically per-machine |
 
 On parallel plants, prefer each chiller's evaporator outlet plus the final

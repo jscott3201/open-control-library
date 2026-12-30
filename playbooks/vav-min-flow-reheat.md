@@ -4,7 +4,7 @@
 |---|---|
 | **Applies to** | VAV-0001, VAV-0003, VAV-0006, VAV-0007, VAV-0008, VAV-0009, SYS-0007, CLU-05 |
 | **Fix complexity** | Remote fix |
-| **Typical time** | 15 min per box (can be done in batch on most BAS platforms) |
+| **Typical time** | 15 min per box (can be done in batch on most BAS platforms, once the needs in Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", are checked for each box) |
 | **Typical cost** | $0 |
 | **Energy impact** | EEM-15: 5–16% site energy, 7.7% national — the single highest-impact individual measure across all building types in the PNNL study. Medium and large offices see the greatest benefit. For a 50,000 ft² office at $2/ft² energy cost, correcting VAV minimums can save $5,000–$16,000/yr. |
 
@@ -30,11 +30,14 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    in cfm is about twice as high as it should be and hides an oversized minimum.
    The reference finds many boxes set 2–5× above the first figure.
 2. If the minimum airflow setpoint is significantly higher than that primary
-   airflow (VAV-0001 alarms above 1.5 times), it is set too high.
+   airflow (VAV-0001 alarms above 1.5 times), it is set too high, unless one of
+   the needs in Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint",
+   explains it.
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the
    reheat valve active?
 4. Count how many boxes are flagged (leave out boxes that only VAV-0003
-   flags: cold supply air does not cause that alarm, see step 2.2):
+   flags: cold supply air does not cause that alarm, see Step 2 "Remote fix",
+   item 2 "If the reheat valve is commanded open"):
    - More than 50% of boxes flagged → likely an air-handler-level issue
      (supply air temperature set too low, forcing excess reheat). See the
      [missing-reset](missing-reset.md) playbook. PNNL-27338 AIRCx check
@@ -47,11 +50,25 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 ## Step 2 — Remote fix
 
 1. Reduce the minimum airflow setpoint to the lowest primary airflow the zone
-   needs for ventilation (step 1.1). Do not go down to its outdoor air figure when
-   part of the air is recirculated: the zone would get too little outdoor air.
+   needs for ventilation (Step 1 "Verify the fault", item 1 "For each flagged VAV
+   box"). Check these needs first:
+   - the airflow that a required air-change rate or a pressure relation to the rooms
+     beside it needs, as in patient rooms, isolation rooms and some laboratories.
+     This goes before the ventilation figure: do not change the minimum of such a
+     room without the person who is responsible for it;
+   - the lowest airflow that the box can measure;
+   - the airflow that the zone's heating load needs. On a dual-maximum box the
+     heating maximum covers it, not the minimum;
+   - the make-up air for what is exhausted from the zone.
+
+   The minimum does not go below the highest of them, nor below the ventilation
+   figure. Do not go down to the zone's outdoor air figure when part of the air is
+   recirculated: the zone would get too little outdoor air.
+   Do not set a share of the design airflow as the minimum: a box is often larger
+   than its zone needs. Where an energy code names 20%, it is a ceiling, not a value
+   to set ([VAV-0001](../faults/vav/VAV-0001/card.md), Deviations).
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
-   be higher than necessary. G36 recommends a minimum of 20% of design
-   airflow or the ventilation minimum, whichever is greater.
+   be higher than necessary.
 2. If the reheat valve is commanded open while the zone is already satisfied
    (VAV-0003): find what holds the command open and correct it — the zone
    heating loop, the mode logic, a minimum output, an override, or a setpoint
@@ -68,9 +85,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    entirely. SYS-0007 specifically detects zone reheat active during warm
    weather (~20% of buildings).
 4. For buildings with many flagged boxes, consider a dual-maximum control
-   strategy — separate heating-maximum and cooling-maximum airflow setpoints
-   allow very low airflow during heating while keeping design airflow for
-   cooling.
+   strategy: one airflow maximum for heating and another for cooling. The airflow
+   is at the minimum while the zone neither heats nor cools, and in the first part
+   of heating, while the discharge air gets warmer; an electric heater can need more
+   than the minimum. With more heating demand the airflow rises to the heating
+   maximum, so that maximum has to carry the zone's heating load. (Source: the
+   Guideline 36 reheat box in the Modelica Buildings Library,
+   [DamperValves](https://github.com/lbl-srg/modelica-buildings/blob/eccb40b3974bb10eef120c5670a6454e43ca36e3/Buildings/Controls/OBC/ASHRAE/G36/TerminalUnits/Reheat/Subsequences/DamperValves.mo).)
+   First check, for each box, the needs in Step 2 "Remote fix", item 1
+   "Reduce the minimum airflow setpoint", of this playbook.
 
 ## Step 3 — On-site service
 
@@ -81,10 +104,14 @@ replacement procedures.
 ## Step 4 — Confirm resolution
 
 1. After reducing minimums, verify zone airflow during satisfied/deadband
-   periods sits close to that primary airflow, not below it, and reheat energy has
+   periods sits close to the new minimum, not below it, and reheat energy has
    dropped (valve mostly closed when the zone is comfortable).
 2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
-   step 2.2, not on a lower minimum.
+   Step 2 "Remote fix", item 2 "If the reheat valve is commanded open", not on a lower
+   minimum. While reheat is active, VAV-0001 goes on alarming on a box whose minimum
+   stays above 1.5 times the ventilation figure for one of the needs in Step 2 "Remote
+   fix", item 1 "Reduce the minimum airflow setpoint": do not lower it further to clear
+   the alarm.
 3. If more than 50% of boxes were affected, the air-handler-level fault (SAT
    setpoint too low) should also improve or resolve.
 4. At 5–16% of site energy, this fix alone often pays for the entire FDD

@@ -5,8 +5,10 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.lint import registry
+from tools.lint.fault_bundle import read_card
 
 
 class RegistryTests(unittest.TestCase):
@@ -46,6 +48,32 @@ class RegistryTests(unittest.TestCase):
 
     def test_matching_row_and_bundle_pass(self):
         self.assertEqual(registry.validate(self.repo), [])
+
+    def test_a_wrong_method_field_of_a_card_is_reported(self):
+        card = self.bundle / "card.md"
+        text = card.read_text()
+        self.assertEqual(text.count("\nconfidence: LOW\n"), 1)
+        card.write_text(text.replace("\nconfidence: LOW\n", "\nconfidence: low\n"))
+        self.assertEqual(
+            registry.validate(self.repo),
+            [
+                "faults/ahu/AHU-0001: card.md: confidence is 'low', "
+                "not one of HIGH, MEDIUM, LOW (C-3)"
+            ],
+        )
+
+    def test_every_card_of_the_repository_is_linted(self):
+        linted = []
+
+        def read(directory, status, corpus):
+            linted.append(directory.name)
+            return read_card(directory)[0]
+
+        with mock.patch.object(registry, "lint_fault", read):
+            self.assertEqual(registry.validate(registry.REPO), [])
+        folders = [path.name for path in registry.REPO.glob("faults/*/*") if path.is_dir()]
+        self.assertEqual(sorted(linted), sorted(folders))
+        self.assertEqual(len(linted), 141)
 
     def test_missing_folder(self):
         shutil.rmtree(self.bundle)

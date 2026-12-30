@@ -3,20 +3,40 @@
 import json
 import math
 import re
+import reprlib
+from collections import Counter
 from pathlib import Path
 
 import yaml
 
+from tools.lint.vector_receipt import (
+    UnreadableReceipt,
+    VectorReceipt,
+    load_receipt,
+    read_vector_receipt,
+)
 from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
 CARD_SCHEMA = "ocl/card/v1"
+UPDATE = "run python3 tools/update_digests.py --write"
+# What a receipt's `execution_modes` holds when every scenario ran in both.
+MODES = ["reference", "checked"]
 CATEGORIES = (
     "CRITICAL_WASTE",
     "EFFICIENCY_LOSS",
     "EXCESS_CONSUMPTION",
     "COMFORT_ENERGY",
     "PROTECTIVE",
+)
+# Shows a wrong value of a card in a finding, cut to one short line.
+SHORT = reprlib.Repr(maxlevel=1)
+CONFIDENCES = ("HIGH", "MEDIUM", "LOW")
+ESTIMATION_METHODS = (
+    "DIRECT_MEASUREMENT",
+    "BASELINE_COMPARISON",
+    "PROXY_ESTIMATION",
+    "QUALITATIVE_ONLY",
 )
 PARAMETER_KEYS = {
     "default",
@@ -165,44 +185,154 @@ def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str
     return named
 
 
-def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
-    receipt = json.loads((directory / "receipt.json").read_bytes())
-    body = receipt["body"]
-    score = body["mutants"]
+def as_json(value) -> str:
+    """The value as JSON text. Two equal texts are the same JSON: 1, 1.0 and true differ."""
+    return json.dumps(value, sort_keys=True)
+
+
+def tick_count(clock) -> int:
+    """The ticks of a vector set's clock, from 0 to `horizon_s`. The quotient is rounded, as the
+    engine does it, because its floor is one short on some clocks, such as 4.3 s in steps of 0.1."""
+    try:
+        return round(clock["horizon_s"] / clock["step_s"]) + 1
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        raise ValueError(
+            f"vectors.json: the clock {as_json(clock)} has no whole number of steps"
+        ) from None
+
+
+def check_runs(receipt: VectorReceipt, scenarios: list[str], clock) -> None:
+    """V-5's two runs, against the scenario names and the clock of `vectors.json`: every scenario
+    ran in Reference and in Checked execution, and each run executed every tick and passed."""
+    rows = receipt.scenarios
+    names = [row.name for row in rows]
+    if names != scenarios:
+        listed, held = Counter(scenarios), Counter(names)
+        differs = [
+            f"{word} {list(rest.elements())}"
+            for word, rest in (("missing", listed - held), ("extra", held - listed))
+            if rest
+        ]
+        raise ValueError(
+            "receipt.json: its scenarios are not those of vectors.json:"
+            f" {', '.join(differs) or 'another order'} (V-5); {UPDATE}"
+        )
+    if as_json(receipt.clock) != as_json(clock):
+        raise ValueError(
+            f"receipt.json: its clock {as_json(receipt.clock)} is not that of vectors.json,"
+            f" {as_json(clock)} (V-5); {UPDATE}"
+        )
+    # Each mode with the part of a scenario that says its run took place. A receipt of engine 0.13.0
+    # or earlier has neither part. Checked comes first, because that is the run it lacks.
+    for mode, ran in (
+        ("checked", lambda row: row.checked),
+        ("reference", lambda row: row.reference_status),
+    ):
+        if without := [row.name for row in rows if not ran(row)]:
+            raise ValueError(
+                f"receipt.json: no {mode} run of the scenarios {without} (V-5); {UPDATE}"
+            )
+    if receipt.execution_modes != MODES:
+        raise ValueError(
+            f"receipt.json: execution_modes is {as_json(receipt.execution_modes)},"
+            f" not {as_json(MODES)} (V-5); {UPDATE}"
+        )
+    complete = as_json({"executed": tick_count(clock), "refused": 0, "substituted": 0})
+    for row in rows:
+        # `status` is `reference_status`, or `fail` when Checked refused a frame.
+        for mode, run, verdict in (
+            ("reference", row.reference, row.reference_status),
+            ("checked", row.checked, row.status),
+        ):
+            frames = as_json(run.frames)
+            if run.refused:
+                problem = "refused a frame"
+            elif frames != complete:
+                problem = f"has the frames {frames}, not {complete}"
+            elif verdict != "pass":
+                problem = f"did not pass: {verdict}"
+            else:
+                continue
+            raise ValueError(
+                f"receipt.json: the {mode} run of scenario {row.name!r} {problem} (V-5)"
+            )
+
+
+def check_score(receipt: VectorReceipt, paths: set[str]) -> None:
+    """The rest of V-5, and M-6: an exact pass, with every mutant in `paths` caught."""
+    score = receipt.score()
     if not (
-        receipt["schema"] == "oce/receipt/v1"
-        and receipt["kind"] == "vectors"
-        and receipt["comparison"]["mode"] == "exact"
-        and receipt["passed"] is True
-        and body["status"] == "pass"
-        and body["load_warnings_total"] == 0
-        and score["status"] == "scored"
-        and score["total"] == score["caught"] == len(paths) > 0
-        and score["survived"] == 0
+        receipt.comparison == "exact"
+        and receipt.passed is True
+        and receipt.status == "pass"
+        and receipt.load_warnings_total == 0
+        and score.status == "scored"
+        and score.total == score.caught == len(paths) > 0
+        and score.survived == 0
     ):
         raise ValueError("receipt.json: does not meet the verified bar (V-5)")
-    if {entry["path"] for entry in score["entries"]} != paths:
+    if {mutant.path for mutant in score.entries} != paths:
         raise ValueError("receipt.json: score does not cover the listed mutants")
-    for entry in score["entries"]:
-        if entry["status"] != "caught" or entry["failure"]["code"] not in (
+    for mutant in score.entries:
+        if mutant.status != "caught" or mutant.code not in (
             "value-mismatch",
             "diagnostic-missing",
         ):
             raise ValueError(
-                f"{entry['path']}: mutant not caught by an expectation (M-6)"
+                f"{mutant.path}: mutant not caught by an expectation (M-6)"
             )
+
+
+def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
+    vectors = json.loads((directory / "vectors.json").read_bytes())
+    scenarios = [scenario["name"] for scenario in vectors["scenarios"]]
+    try:
+        receipt = read_vector_receipt(load_receipt(directory / "receipt.json"))
+        check_runs(receipt, scenarios, vectors.get("clock"))
+        check_score(receipt, paths)
+    except UnreadableReceipt as error:
+        raise ValueError(f"receipt.json: {error} (V-5); {UPDATE}") from error
     check_stamp_fields(receipt, stamp)
 
 
-def check_stamp_fields(receipt: dict, stamp: dict) -> None:
-    expected = {
-        key: receipt[key] for key in ("content_id", "engine_version", "spec_id")
+def stamp_fields(receipt: VectorReceipt) -> dict:
+    """The `verified` block that a receipt calls for."""
+    score = receipt.score()
+    return {
+        "content_id": receipt.content_id,
+        "engine_version": receipt.engine_version,
+        "spec_id": receipt.spec_id,
+        "mutants": {"caught": score.caught, "total": score.total},
     }
-    score = receipt["body"]["mutants"]
-    expected["mutants"] = {key: score[key] for key in ("caught", "total")}
+
+
+def check_stamp_fields(receipt: VectorReceipt, stamp: dict) -> None:
     # JSON equality here distinguishes true from 1 and refuses extra fields.
-    if json.dumps(stamp, sort_keys=True) != json.dumps(expected, sort_keys=True):
-        raise ValueError("card.md: verified stamp differs from receipt.json (V-6)")
+    if as_json(stamp) != as_json(stamp_fields(receipt)):
+        raise ValueError(
+            f"card.md: verified stamp differs from receipt.json (V-6); {UPDATE}"
+        )
+
+
+def write_stamp(directory: Path, receipt: VectorReceipt) -> None:
+    """Copy the receipt's fields into the card's `verified` block, the last key of its front matter,
+    and leave every other byte of the card as it is."""
+    path = directory / "card.md"
+    fields = stamp_fields(receipt)
+    score = fields.pop("mutants")
+    block = "".join(
+        [
+            "verified:\n",
+            *(f'  {key}: "{value}"\n' for key, value in fields.items()),
+            f"  mutants: {{ caught: {score['caught']}, total: {score['total']} }}\n",
+        ]
+    )
+    opening, front, body = path.read_bytes().decode().split("---\n", 2)
+    kept, stamps = re.subn(r"^verified:\n(?: .*\n)*", "", front, flags=re.MULTILINE)
+    if stamps > 1 or (stamps and not front.startswith(kept)):
+        raise ValueError(f"{path}: `verified` must be the last key of the front matter")
+    path.write_bytes("---\n".join((opening, kept + block, body)).encode())
+    check_stamp_fields(receipt, read_card(directory)[0]["verified"])
 
 
 def check_bundle_files(
@@ -286,6 +416,29 @@ def read_card(directory: Path) -> tuple[dict, str]:
     return card, body
 
 
+def check_estimate(card: dict) -> None:
+    """Hold the confidence and the two method fields to what `SCHEMA.md` lists."""
+    for field, values in (
+        ("confidence", CONFIDENCES),
+        ("estimation_method", ESTIMATION_METHODS),
+    ):
+        if card.get(field) not in values:
+            raise ValueError(
+                f"card.md: {field} is {SHORT.repr(card.get(field))}, not one of {', '.join(values)} (C-3)"
+            )
+    emissions = card.get("emissions")
+    method = emissions.get("method") if isinstance(emissions, dict) else None
+    if not isinstance(method, str) or not re.fullmatch(r"[A-Z]+(_[A-Z]+)*", method):
+        raise ValueError(
+            f"card.md: emissions.method is {SHORT.repr(method)}, not one name in capitals (C-17)"
+        )
+    if method == "DIRECT_EMISSIONS" and card["estimation_method"] != "DIRECT_MEASUREMENT":
+        raise ValueError(
+            "card.md: emissions.method DIRECT_EMISSIONS needs estimation_method "
+            f"DIRECT_MEASUREMENT, not {card['estimation_method']} (C-17)"
+        )
+
+
 def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
     """Check one fault and return its card for comparison with the registry row."""
     card, body = read_card(directory)
@@ -301,6 +454,7 @@ def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
         raise ValueError("card.md: invalid method (C-3)")
     if card.get("category") not in CATEGORIES:
         raise ValueError("card.md: invalid category (C-3)")
+    check_estimate(card)
     severity = card.get("severity")
     if type(severity) is not int or severity not in range(1, 5):
         raise ValueError("card.md: severity must be an integer from 1 to 4 (C-3)")

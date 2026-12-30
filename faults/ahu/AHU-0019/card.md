@@ -10,7 +10,7 @@ phase: 1
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0019"
@@ -104,9 +104,12 @@ and `delayOnInit = true` starts that full window again at a controller restart.
    trim-and-respond request path — one starved or mis-sensored box can hold the
    whole system at its minimum setpoint
 
+A setpoint that is low on purpose to dry the air, with many zones reheating, gives the
+alarm on a healthy unit. Ask for the humidity needs before the setpoint is raised.
+
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The waste is a reheat
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The waste is a reheat
 integral: `excess_reheat_kw = Σ over reheating zones of (rht_vlv_cmd_i/100 ×
 vav_rht_capacity_kw_i)`, plus the chiller energy spent making air nobody
 wanted. Raising the setpoint into the reset band saves 5–15% of AHU cooling
@@ -115,9 +118,12 @@ reduction, combined — the two interact, since a high minimum flow forces rehea
 no setpoint change can eliminate). Heating-dominant: the reheat half of the
 bill grows with hours spent below balance point.
 
+Confidence is MEDIUM because a healthy unit can give the alarm, where the supply setpoint
+is low on purpose (Possible Diagnoses).
+
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 800–5,000 kg CO₂e/yr (excess
+Scope 2, PROXY_EMISSIONS; typical 800–5,000 kg CO₂e/yr (excess
 cooling plus reheat). Sites with gas or steam reheat move that half of the
 inventory into scope 1; the card reports scope 2 because electric reheat and
 electric chilling are the common case. Avoided-emissions basis: marginal
@@ -164,10 +170,10 @@ constancy. This rule is the harm case: the setpoint is parked low *and* the zone
 downstream are burning fuel to undo it. A setpoint fixed at 12.8 or 13 °C never
 alarms here, because it is above the 12 °C limit, and AHU-0023 is the rule that
 finds it. Check the SAT reset first (playbook
-`missing-reset`, step 2.2). This rule clears when either the low setpoint or
-widespread reheat condition ends. The playbook calls for seven days of follow-up
-trending. High minimum flows can contribute to reheat; one box reheating cannot by
-itself satisfy the rule's majority test on a multi-zone system.
+`missing-reset`, Step 2 "Remote fix", item 2 "If no SAT reset exists"). This rule clears
+when either the low setpoint or widespread reheat condition ends. The playbook calls for
+seven days of follow-up trending. High minimum flows can contribute to reheat; one box
+reheating cannot by itself satisfy the rule's majority test on a multi-zone system.
 
 ### Host requirements
 

@@ -46,7 +46,8 @@ them. RTU-0005 is the same finding on a rooftop unit.
    - **Above minimum** (always so for AHU-0034 and AHU-0037): the sequence asks for the
      air, and the fix is at a desk. Check in this order: the minimum position setpoint,
      raised after a complaint; an override left in place; an enable with no way to switch
-     off; the changeover limit or switch (Step 2, item 2); the outdoor sensor of the
+     off; the changeover limit or switch (Step 2 "Remote fix", item 2 "Check
+     the high-limit setpoint"); the outdoor sensor of the
      controller, reading low.
      Skip the first for an AHU-0037 alarm where a point publishes the minimum and no
      highest design minimum is entered: a command at that minimum does not alarm, so
@@ -57,13 +58,16 @@ them. RTU-0005 is the same finding on a rooftop unit.
    - **At minimum:** command the damper shut for a few minutes and watch MAT. If it
      goes to the return air temperature, the damper works and the minimum position lets
      in more air than the design: correct the setting. If it does not, go on site: linkage
-     and actuator (Step 3, items 1 to 3), then blade seals (Step 3, item 5). If the
+     and actuator (Step 3 "On-site service", item 1 "Manually command the OA damper",
+     item 2 "If it doesn't move" and item 3 "If the actuator has failed"), then blade
+     seals (Step 3 "On-site service", item 5 "Inspect damper blade seals"). If the
      damper is truly shut and tight, measure building pressure: an exhaust fan that is
      too large draws outdoor air in.
 4. Confirm in weather that the rule can judge: outdoor and return air as far apart as
    its card asks, for AHU-0034 and AHU-0037 with outdoor air the warmer, and for
    AHU-0030 with the heating coil on. Count a clear result only after a full
-   `alarm_delay` (30 min) of that. Step 4 is for a damper that stayed shut.
+   `alarm_delay` (30 min) of that. Step 4
+   "Confirm resolution" is for a damper that stayed shut.
 
 ## Step 2 — Remote fix
 
@@ -103,7 +107,8 @@ them. RTU-0005 is the same finding on a rooftop unit.
    change, and mechanical cooling drops during favorable periods.
 3. The fault should clear within 24 hours. For AHU-0017 and AHU-0034, count a
    clear result only after `yTempDeltaOk` has been true for the whole
-   `alarm_delay` (30 min) in the weather that rule needs (step 1): a false
+   `alarm_delay` (30 min) in the weather that rule needs (Step 1 "Verify the
+   fault"): a false
    `yFault` at a small temperature difference says nothing about the repair.
 4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
    affected siblings is assumed.

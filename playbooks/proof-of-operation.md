@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote (40%) · On-site (60%) |
 | **Typical time** | 5–15 min remote; 30 min–2 h on-site |
 | **Typical cost** | $0 remote / $100–$800 on-site (belt, contactor, overload reset; motor or drive repairs run higher) |
-| **Energy impact** | Direction-dependent: fail-to-start costs delivery, not energy; unexpected-run wastes power (for a tower fan the measured energy is an upper bound, because some of the heat it rejects may still be useful) — a 10 kW pump left in HAND over a weekend is ~640 kWh nobody asked for, and the fan-affinity cube makes oversized fans worse |
+| **Energy impact** | Direction-dependent: fail-to-start costs delivery, not energy; unexpected-run wastes power (for a tower fan the measured energy is an upper bound, because some of the heat it rejects may still be useful) — a 10 kW pump left in HAND over a weekend is ~640 kWh nobody asked for. A fan in HAND at the starter runs at full speed whatever speed the BAS commands, so size its waste from measured power |
 
 **Library-authored playbook** for the proof-of-operation family: command
 versus status, in both directions: a device that is commanded on and not proven,
@@ -54,7 +54,8 @@ addenda x (§5.20.17.6) and y (§5.21.10.5), boiler prove in addendum y (§5.21.
    Never reset or bypass one only to clear this alarm. A commanded fan can start
    without warning, and draft can turn an idle one: a qualified person locks out the
    drive and secures the fan against turning before anyone enters the fan stack or
-   touches the drive. Branch A of
+   touches the drive. Step 2A "No fan proof or
+   unexpected fan operation" of
    [cooling-tower-performance](cooling-tower-performance.md) has the other checks, and
    says when to compare with TOWER-0003.
 8. FCU/FPB/RTU fans: inspect subtype sequence, condensate, freeze, smoke,

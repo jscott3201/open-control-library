@@ -118,7 +118,7 @@ AHU-0002's.
 
 ## Energy Impact
 
-COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. A mis-read temperature costs
+COMFORT_ENERGY, QUALITATIVE_ONLY. A mis-read temperature costs
 nothing directly; the cost is downstream. A MAT biased high reads as excess
 heat in the mixture, so the mixed-air loop pulls in more outdoor air than the
 mixture needs and the coil downstream pays for the difference — preheat in
@@ -127,9 +127,13 @@ puts the recoverable range at 0–5% of site energy across a whole sensor
 population, sensor-dependent and climate-neutral. Prevalence ~15% of buildings
 have sensor faults.
 
+Confidence is LOW because three sensors contradict each other and the rule cannot say
+which one is wrong. Before a repair, compare each of them with a reference reading on
+site, and look for sun or a warm surface at the MAT sensor.
+
 ## Emissions Impact
 
-QUALITATIVE_EMISSIONS, LOW confidence; no direct emissions. Scope is `1|2`
+QUALITATIVE_EMISSIONS; no direct emissions. Scope is `1|2`
 because it depends on which subsystem the bad reading distorts: excess outdoor
 air paid for at the preheat coil lands in Scope 1 (on-site combustion), the
 same excess paid for at the cooling coil lands in Scope 2 (purchased
@@ -141,10 +145,11 @@ single scope is correct year-round. Avoided-emissions basis: N/A.
 - **Single combined tolerance instead of G36's per-sensor error bands.** G36's
   precise form is `MAT_AVG − eps_MAT > max[(RAT_AVG + eps_RAT), (OAT_AVG +
   eps_OAT)]`; the HVAC FDD Reference collapses that to one `eps_MAT` applied
-  once and this card inherits the simplification. One combined band needs a
-  larger true error before it fires — fewer false positives, less sensitivity
-  to drift in any individual sensor. The G36 form would need three parameters
-  and an offset block on each sensor path ahead of the `Max`.
+  once and this card inherits the simplification. At the default of 2.0 °C the
+  combined band is narrower than the guideline's allowances added up (4 °C, or
+  6 °C on the outdoor side with a global outdoor air sensor). The rule therefore
+  fires at a smaller error and gives more false alarms. The G36 form would need
+  three parameters and an offset block on each sensor path ahead of the `Max`.
 - **Instantaneous samples instead of averaged signals.** G36 compares
   time-averaged temperatures; this rule compares raw samples and leans on the
   30-minute `persist` delay to reject noise. The two are not equivalent —
@@ -179,7 +184,7 @@ single scope is correct year-round. Avoided-emissions basis: N/A.
 The rule finds a contradiction between three sensors; it cannot say which one is
 lying. Direction narrows the list — a high MAT means MAT reads high or one of its
 bounds reads low — and solar gain earns a place on this side only: a sun-struck
-sensor reads high, never low. Step 1 of the
+sensor reads high, never low. Step 1 "Verify the fault" of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
 ambiguity one sensor at a time; the playbook prices recalibration or replacement
 at $50–$200 per sensor, and relocating a MAT probe out of a sunlit spot fixes

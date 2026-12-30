@@ -72,7 +72,7 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 47
     failures: 31
-    notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
+    notes: "all failures come from the models' own ventilation, which is set per floor area, without demand control (no rate per person): at low supply flow it is a large share of the supply air, so OA fraction legitimately exceeds the fixed 0.15 (~86% at -7.8 degC OAT). What the rule does about it is open in jscott3201/open-control-library#551"
 verified:
   content_id: "oce:canon1:4706266606b0a2e12d895331c10d9e7bfdeff03b4b5870e80255869190890e38"
   engine_version: "0.14.0"
@@ -152,10 +152,10 @@ sensor within its rated accuracy can account for most of a deviation this rule
 reports.
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air fraction is
-inferred from three temperatures (a mixing-box proxy), not measured airflow, and
-the graph exposes no fraction or power. For the high branch only, and only where
-the host-recomputed excess fraction is positive:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The outdoor-air fraction is inferred from
+three temperatures (a mixing-box proxy), not measured airflow, and the graph exposes
+no fraction or power. For the high branch only, and only where the host-recomputed
+excess fraction is positive:
 
 ```
 delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × (oat − rat)
@@ -169,15 +169,15 @@ Sensor bias alone changes the inferred fraction without changing energy use.
 There is no savings estimate for the under-ventilation branch.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-On the high branch the split follows the heating/cooling source: fuel at the
-heating coil is Scope 1 (static combustion factor), purchased cooling is
-Scope 2 (marginal operating emissions rate, MOER). The low branch has nothing
-to attribute. Convert only the host-estimated kWh/fuel change above.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. On the high branch the
+split follows the heating/cooling source: fuel at the heating coil is Scope 1
+(static combustion factor), purchased cooling is Scope 2 (marginal operating
+emissions rate, MOER). The low branch has nothing to attribute. Convert only the
+host-estimated kWh/fuel change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic subsystem percentage removed as a site prediction.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic subsystem percentage removed as a site prediction.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an
@@ -257,10 +257,11 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
 - **The energy profile is no longer the index row's copied values.** The
   §5.8.1 row's confidence/estimation/savings/EEM fields were copied here
   originally; under GitHub #165 they are replaced by this library's own
-  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM, no generic
-  percentage — see the catalog-correction bullet above), because the fraction
-  is temperature-inferred and airflow is host-supplied, not measured. Scope
-  `1+2` follows AHU-0021's reading of the same physics; the formula is
+  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, no generic percentage — see the
+  catalog-correction bullet above), because the fraction is temperature-inferred and
+  airflow is host-supplied, not measured. Confidence is MEDIUM because a temperature
+  sensor that reads wrong can give the alarm with the damper right (diagnoses 1 to
+  3). Scope `1+2` follows AHU-0021's reading of the same physics; the formula is
   mirrored from AHU-0021 with the sign check added.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a deviation already present at load waits out the full 30
@@ -278,10 +279,18 @@ pair to fire together and read AHU-0028 first; a genuine under-ventilation
 alarm needs CO₂ or a measured outdoor-air flow. Check the minimum position
 setpoint before sending anyone to the roof — a minimum dialled up during a
 ventilation complaint is the most common high-side cause and a $0 desk fix,
-ahead of the [economizer-failure](../../../playbooks/economizer-failure.md)
-playbook's damper steps. If commanding the damper closed does not move the
-fraction, measure building pressure: an oversized exhaust fan reads the same as
-a stuck damper from these three points.
+ahead of Step 3 "On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook. If commanding
+the damper closed does not move the fraction, measure building pressure: an oversized
+exhaust fan reads the same as a stuck damper from these three points.
+
+The 31 failures in the `validation` record come from a run with `min_oa_fraction` at the shipped 0.15,
+which is not a setting of the models: they state no minimum fraction, only a ventilation flow per
+floor area, and a given flow is a larger share of a smaller supply flow. So the failures measure
+neither the rule nor a site setting. A constant ventilation flow alone, without demand control, can
+make these rules alarm at low supply flow; the run that measures it is planned in
+[#551](https://github.com/jscott3201/open-control-library/issues/551)
+([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements
 

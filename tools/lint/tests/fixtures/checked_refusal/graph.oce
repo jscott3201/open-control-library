@@ -1,0 +1,11 @@
+sequence checked_refusal
+derived_from none
+in load : Real
+in capacity : Real
+out yFault : Boolean
+block ratio = CDL.Reals.Divide
+block overloaded = CDL.Reals.GreaterThreshold(t = 1.0)
+load -> ratio.u1
+capacity -> ratio.u2
+ratio.y -> overloaded.u
+overloaded.y -> yFault

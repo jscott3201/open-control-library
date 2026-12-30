@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (90%) · Controller upgrade (10%) |
 | **Typical time** | 1–4 h remote (sequence programming) |
 | **Typical cost** | $0 remote / $2,000–$5,000 if controller upgrade needed |
-| **Energy impact** | AHU scope only: EEM-05 (SAT reset) 1–4.4% site energy, 2.5% national median; EEM-12 (DSP reset) 1–3% site energy. Combined, absent in 74% of the buildings in the PNNL 151-building study. No percentage is claimed for the HW-0006/HW-0008 plant-side additions, and no pressure-setpoint change converts to an energy saving by a cube law (see Step 4). |
+| **Energy impact** | AHU scope only: EEM-05 (SAT reset) 1–4.4% site energy, 2.5% national median; EEM-12 (DSP reset) 1–3% site energy. Combined, absent in 74% of the buildings in the PNNL 151-building study. For CHW-0002 and CHW-0003 the reference gives 0.5–2% of site energy each, for the whole measure (EEM-11, EEM-10). No percentage is claimed for the HW-0006/HW-0008 plant-side additions, and no pressure-setpoint change converts to an energy saving by a cube law (see Step 4 "Confirm resolution"). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
 The reference covers AHUs. The library also uses this guide for CHW-0002,
@@ -24,7 +24,10 @@ only AHU-0035 is a member of CLU-02.
 - DSP (AHU-0024): the setpoint rests at its minimum while few zones ask for
   pressure, and at its maximum while many do. Check that minimum too. A lower limit left
   at the old fixed setpoint keeps the setpoint flat, and that is a fault: lower the limit
-  to what the zones need (Step 2, item 3).
+  to what the zones need (Step 2 "Remote fix", item 3 "If no DSP reset exists").
+- Chilled water (CHW-0002): plot the setpoint against the cooling output, or against the
+  signal that the reset follows. Any other motor current misleads: it moves with the condenser
+  water temperature while the load is even.
 
 If that explains the day and the limits are right, the verdict shows no fault. Judge the
 reset on a day that should move the setpoint.
@@ -33,17 +36,18 @@ reset on a day that should move the setpoint.
 Compare the duct pressure with its setpoint. If it is no more than 25 Pa or 10% above,
 whichever is more, the fan follows: go on with the steps below. If it is higher, read the
 speed at the drive itself, because a frozen feedback point looks the same. Use percent of
-full speed for the speed, the command and the minimum. Check in this order:
+full speed for the speed, the command and the minimum.
 
-1. **The fan is at its minimum speed:** it cannot go lower, and a lower setpoint changes
-   nothing. The minimum of the drive can be above the one in the controller: a speed of 30%
-   at a command of 20% is then not a drive in hand. A heating or cooling stage can also
-   hold the speed up. Check whether the minimum is higher than the fan, its motor and the
-   stage need.
-2. **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
-   runs on its bypass. Find out why, then put it back in automatic.
-3. **Speed equal to the command, both above minimum:** the pressure loop was left in manual
-   or its output is overridden. Release it.
+- Check in this order:
+  1. **The fan is at its minimum speed:** it cannot go lower, and a lower setpoint changes
+     nothing. The minimum of the drive can be above the one in the controller: a speed of 30%
+     at a command of 20% is then not a drive in hand. A heating or cooling stage can also
+     hold the speed up. Check whether the minimum is higher than the fan, its motor and the
+     stage need.
+  2. **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
+     runs on its bypass. Find out why, then put it back in automatic.
+  3. **Speed equal to the command, both above minimum:** the pressure loop was left in manual
+     or its output is overridden. Release it.
 
 Then wait until the pressure is back at its setpoint, and judge the setpoint again.
 
@@ -135,6 +139,6 @@ Then wait until the pressure is back at its setpoint, and judge the setpoint aga
    (0.8³ = 0.512) along a fixed system curve at homologous operating points
    with a site-calibrated fan model — not a pressure-setpoint conversion, and
    not valid across the damper/resistance/staging changes a reset itself
-   makes. Preferred for AHU-0024/AHU-0031 and HW-0006: matched measured kW
-   before/after at comparable conditions. No percentage is claimed for
+   makes. Preferred for AHU-0024/AHU-0031, CHW-0003 and HW-0006: matched measured
+   kW before/after at comparable conditions. No percentage is claimed for
    HW-0006/HW-0008.

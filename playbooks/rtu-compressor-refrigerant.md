@@ -30,6 +30,11 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    abnormal. (Albayati et al. 2023 achieved 95.7% accuracy on RTU fault
    classification with semi-supervised learning; the trend check remains the
    ground truth.)
+   Slow readings miss starts: a quiet result says nothing while two readings lie
+   further apart than the compressor's shortest time on or off, nor in the first 76
+   minutes after the last such gap. An alarm counts, unless the readings paused
+   for longer than the alarm delay (15 minutes as shipped). Then it says nothing
+   either, until 76 minutes after the pause.
 4. **Low cooling capacity (RTU-0002):** calculate the temperature split
    MAT − SAT during steady-state cooling and compare to the baseline split
    for the current compressor stage, measured on the same two sensors. A
@@ -45,7 +50,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    speed, or the end of reheat or heating, the host hides the verdict without
    pausing the rule's persistence timer. A split
    **above** the baseline is a different fault: it points at low airflow
-   (Step 3 item 4), which RTU-0002 does not detect.
+   (Step 3 "On-site service", item 4 "Low airflow across the evaporator"), which RTU-0002
+   does not detect.
 5. **Condenser fouling (RTU-0007):** read `yBaselineInvalid` first. When it
    is true, the alarm says that the host published a baseline below
    `min_baseline`: correct the baseline, because the coil has not been judged.
@@ -107,12 +113,15 @@ approaching belts, capacitors, contactors, fans, or compressors.
       measured. More air makes the split smaller with no capacity lost. Look for a
       failed speed control, a drive in bypass and a changed sheave or speed tap.
       Correct the speed. If the new speed is intended, measure the baseline again.
-   5. Ice on the coil: it indicates low refrigerant charge or low airflow (item 4).
+   5. Ice on the coil: it indicates low refrigerant charge or low airflow (Step 3
+      "On-site service", item 4 "Low airflow across the evaporator").
       Let it melt before you measure anything. Ice that blocks the air makes the
       split larger, not smaller.
-   6. Condenser: rule out restricted airflow (Step 3 item 3), which lowers the
+   6. Condenser: rule out restricted airflow (Step 3 "On-site service", item 3
+      "Condenser fouling"), which lowers the
       split too.
-   7. Refrigerant charge: measure superheat and subcooling (Step 1 item 6). Find
+   7. Refrigerant charge: measure superheat and subcooling (Step 1 "Verify the
+      fault", item 6 "Refrigerant charge"). Find
       and repair the leak before charging by weight.
    8. Liquid line: check for a temperature drop across the filter-drier, a kinked
       line or a clogged metering device.
@@ -137,7 +146,8 @@ approaching belts, capacitors, contactors, fans, or compressors.
 ## Step 4 — Confirm resolution
 
 1. **Short-cycling:** monitor starts per hour over 48 hours. Target: fewer
-   than 6 starts/hr with minimum 5-minute on-time.
+   than 6 starts/hr with minimum 5-minute on-time, in readings no further apart
+   than the compressor's shortest time on or off.
 2. **Low cooling capacity:** recalculate the temperature split MAT − SAT — it
    should return to within 15% of baseline. (Note: this resolution target is
    tighter than RTU-0002's 25% alarm threshold — the fault clears well

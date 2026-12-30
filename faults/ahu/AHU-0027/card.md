@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 4
 category: EXCESS_CONSUMPTION
-confidence: LOW
+confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0027"
@@ -99,16 +99,19 @@ sampled before re-application, the next override starts a fresh 25 h.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, LOW confidence, QUALITATIVE_ONLY. There is no per-fault
+EXCESS_CONSUMPTION, QUALITATIVE_ONLY. There is no per-fault
 energy model: the waste depends on which point is overridden and to what value,
 spanning from zero (an override matching what the sequence would command) to the
 full cost of a disabled control loop. Quantify it after identifying the point,
 using the Energy Impact Reference §4.4 framework. Prevalence ~10% of buildings
 (PNNL RetuningOpps A30); no PNNL EEM maps to this fault.
 
+The rule reads the override flag itself, so the alarm is more than a hint. Confidence is
+MEDIUM because an override that is meant to last longer than 25 h gives it too.
+
 ## Emissions Impact
 
-Scope 1 or 2, QUALITATIVE_EMISSIONS, LOW confidence, basis N/A. Which scope
+Scope 1 or 2, QUALITATIVE_EMISSIONS, basis N/A. Which scope
 applies follows the overridden point: a hot-water valve, boiler enable, or
 gas-fired stage drives on-site combustion (scope 1); a fan, chiller, pump, or
 electric-heat command drives purchased electricity (scope 2); a setpoint or
@@ -137,7 +140,8 @@ damper can drive both. No magnitude range until the point is known.
 
 ## Notes
 
-Step 2 of the after-hours-operation playbook — release stuck overrides in the
+Step 2 "Remote fix", item 2 "Remove stuck overrides", of the
+after-hours-operation playbook — release stuck overrides in the
 BACnet priority array — is this fault's remote fix verbatim, which is why it
 shares that playbook. The two also co-occur: AHU-0018 treats an active
 override as justification for after-hours fan operation, so a forgotten

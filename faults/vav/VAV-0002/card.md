@@ -73,9 +73,9 @@ comfortable. Trim-and-respond does what it was written to do: the AHU answers
 the loudest zone, walks its supply temperature or duct static setpoint to the
 aggressive end of the reset range, and leaves it there. The cost lands on every
 other box on that air handler — colder air than they asked for, which they
-reheat, or more static pressure than they need, which the fan pays for cubed —
-while the rogue zone itself usually stays uncomfortable, because whatever is
-wrong with it is not something more cooling fixes. The whole design turns on
+reheat, or more static pressure than they need, for which the fan draws more
+power — while the rogue zone itself usually stays uncomfortable, because
+whatever is wrong with it is not something more cooling fixes. The whole design turns on
 telling a rogue zone from a messenger: a saturated request means "I need more
 cooling", and what makes it a fault is the company it keeps. With half the
 building unsatisfied the same request is a correct report of a building-wide
@@ -192,8 +192,9 @@ marginal operating emissions rate (MOER).
 
 `playbooks` is empty because no playbook here covers the zone-side diagnosis
 this fault opens; the nearest relative is
-[missing-reset](../../../playbooks/missing-reset.md), whose step 1.3 (do zone
-requests reach the AHU controller?) is this rule's precondition check read from
+[missing-reset](../../../playbooks/missing-reset.md), whose Step 1
+"Verify the fault", item 3 "Check whether zone-level demand requests reach the AHU
+controller", is this rule's precondition check read from
 the other end.
 
 Fix order matters when this rule fires alongside AHU-0023 or AHU-0024. A

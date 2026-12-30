@@ -36,6 +36,13 @@ inactive-coil signatures with rat/sat as the entering/leaving proxies.
 ## Relationships
 
 - Every FCU rule uses the fcu-faults playbook.
+- FCU-0001 counts the changes of the operating state, as AHU-0004 does. A quiet
+  result needs readings no further apart than the shortest time that the unit
+  stays in one state. An alarm stays valid after a pause in the readings,
+  because the alarm delay is as long as the window. The host takes out a mode that
+  drops back for a moment, by the cleaning rule on the card. Where every gap
+  between polled readings is longer than half of its set time it takes nothing
+  out, and an alarm can be flicker.
 - FCU-0008 and FCU-0009 compare the final fan command with independent proof.
   FCU-0008 (commanded, not proven) contests the airflow premise of FCU-0002..005.
   Under FCU-0009 (running without a command) those temperature signatures can stay

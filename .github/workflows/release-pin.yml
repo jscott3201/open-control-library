@@ -1,0 +1,84 @@
+# The engine pin of a release, and the release of the book's address list. It runs on GitHub Actions
+# for exactly two events: a pull request into `main`, which is a release pull request, and a push to
+# `main`, which is the release commit before it is tagged. `Release pin OK` at the bottom is a
+# required status for branch protection on `main`, beside `Release OK` of release-gate.yml.
+#
+# What it runs: .github/scripts/release_engine_pin.py, which fails unless `ENGINE_PIN` is the commit
+# of a released engine tag, and .github/scripts/release_book_addresses.py, which fails unless
+# tools/book/published-addresses.json is of the last release. Between releases the pin may be any
+# engine commit, and right after a release the list is still of the one before, so no other workflow
+# and no mode of .agents/gate.sh runs these checks.
+#
+# Why it is a workflow of its own: branch protection matches the name of a status, not the event
+# that started the run. The head of a release pull request is the tip of `development`, on which
+# release-gate.yml also runs for a push, daily and on dispatch. Here there is no run that does not
+# check the pin, so a green `Release pin OK` always means that it was checked. For the same reason
+# this file has no `schedule` and no `workflow_dispatch`.
+#
+# What each run checks out: the default of actions/checkout, which for these two events is the merge
+# commit of the pull request, so the `ENGINE_PIN` that `main` would hold, and the pushed commit.
+#
+# The rules in pr-gate.yml's header apply here and are enforced by the same check. It also holds
+# this file to exactly the triggers below and to the pinned command lines.
+
+name: release-pin
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Only a superseded release pull-request run is cancelled. A push run in progress always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.12"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pin:
+    name: Engine pin of a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: A release pins the commit of a released engine tag
+        run: python3 .github/scripts/release_engine_pin.py --release
+
+      - name: The list of the book's addresses is of the last release
+        run: python3 .github/scripts/release_book_addresses.py
+
+  # A required status for branch protection on `main`. It reports on every run and fails unless the
+  # pin job succeeded. check_workflow_gates.py asserts that `needs` lists every other job in this
+  # file.
+  ci-ok:
+    name: Release pin OK
+    if: always()
+    needs: [pin]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Require success from every gating job
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/ci_ok.py

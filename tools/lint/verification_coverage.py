@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.lint.fault_bundle import (
     NAMESPACE,
+    UPDATE,
     check_parameters,
     check_stamp_fields,
     parameter_value,
@@ -25,6 +26,12 @@ from tools.lint.fault_bundle import (
 )
 from tools.lint.parameter_limits import verify_limits
 from tools.lint.registry import read_rows
+from tools.lint.vector_receipt import (
+    UnreadableReceipt,
+    decode_receipt,
+    read_vector_receipt,
+    receipt_bytes,
+)
 
 OCE = Path("target/gate/oce-tools/bin/oce")
 # oce emit qualifies both block classes and enum member values with this Modelica path.
@@ -79,6 +86,17 @@ def check_default_bindings(directory: Path, card: dict, defaults: dict) -> None:
                 )
 
 
+def emit_command(oce: Path, source: Path, target: Path) -> list:
+    return [oce, "emit", source, "--namespace", NAMESPACE, "-o", target]
+
+
+def verify_command(oce: Path, status: str, out: Path) -> list:
+    """The verified bar (V-3), or a plain run for a draft."""
+    bar = [] if status == "draft" else ["--require-mutants-caught"]
+    subject = ["--subject", "graph.cxf.jsonld"]
+    return [oce, "verify", "vectors.json", *subject, *bar, "--out", out]
+
+
 def verify_bundle(
     oce: Path, directory: Path, status: str, defaults: dict | None
 ) -> tuple[int, int]:
@@ -98,36 +116,40 @@ def verify_bundle(
             subprocess.run([oce, "validate", source], cwd=directory, check=True)
             emitted = scratch / "emitted.cxf.jsonld"
             subprocess.run(
-                [oce, "emit", source, "--namespace", NAMESPACE, "-o", emitted],
-                cwd=directory,
-                check=True,
+                emit_command(oce, source, emitted), cwd=directory, check=True
             )
             committed = source.with_suffix(".cxf.jsonld")
             if emitted.read_bytes() != (directory / committed).read_bytes():
-                raise ValueError(f"{committed}: differs from oce emit")
+                raise ValueError(f"{committed}: differs from oce emit; {UPDATE}")
 
         if defaults is not None:
             check_default_bindings(directory, card, defaults)
-        command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
+        command = verify_command(oce, status, scratch)
         if status != "draft":
             content_id = subprocess.check_output(
                 [oce, "id", "graph.cxf.jsonld"], cwd=directory, text=True
             ).strip()
             if content_id != card["verified"]["content_id"]:
-                raise ValueError("card.md: verified.content_id differs from oce id")
-            command.append("--require-mutants-caught")
-        print(f"{directory.name}: oce {' '.join(command)}", flush=True)
-        subprocess.run([oce, *command, "--out", scratch], cwd=directory, check=True)
-        fresh = (scratch / "receipt.json").read_bytes()
-        receipt = json.loads(fresh)
+                raise ValueError(
+                    f"card.md: verified.content_id differs from oce id; {UPDATE}"
+                )
+        print(f"{directory.name}: oce {' '.join(command[1:-2])}", flush=True)
+        subprocess.run(command, cwd=directory, check=True)
         if status != "draft":
-            committed = directory / "receipt.json"
-            if fresh != committed.read_bytes():
-                raise ValueError("receipt.json: differs from oce verify")
+            try:
+                committed = receipt_bytes(directory / "receipt.json")
+            except UnreadableReceipt as error:
+                raise ValueError(f"receipt.json: {error}; {UPDATE}") from error
+        try:
+            fresh = receipt_bytes(scratch / "receipt.json")
+            if status != "draft" and fresh != committed:
+                raise ValueError(f"receipt.json: differs from oce verify; {UPDATE}")
+            receipt = read_vector_receipt(decode_receipt(fresh))
+        except UnreadableReceipt as error:
+            raise ValueError(f"the receipt of oce verify {error}") from error
+        if status != "draft":
             check_stamp_fields(receipt, card["verified"])
-        body = receipt["body"]
-        caught = body["mutants"]["caught"] if "mutants" in body else 0
-        return body["totals"]["scenarios"]["pass"], caught
+        return receipt.scenarios_passed, receipt.mutants.caught if receipt.mutants else 0
 
 
 def verify(root: Path) -> None:

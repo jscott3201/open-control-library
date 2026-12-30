@@ -130,34 +130,32 @@ out morning start-up and the settling period after a setpoint change;
    requirements)
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads duct static pressure and damper commands; it measures no fan speed
-and no power. Preferred estimate for reducing an excessive setpoint is
-matched measured fan kW — metered power before/after at comparable airflow,
-damper demand and staging. Cubing a pressure ratio is dimensionally the
-wrong law (affinity relates power to speed), and cubing speeds across the
-setpoint change itself is also invalid: the change moves zone dampers,
-hence system resistance, away from the fixed system curve (homologous
-operating points, flow proportional to speed, site-calibrated fan model)
-where the affinity cube holds. Within one unchanged system curve, with
-measured speeds at that curve's operating points and metered power,
-`measured_fan_kw × [1 − (needed_speed/actual_speed)³]` bounds the excess;
-otherwise meter. The reference's 5–30% of fan energy is a population
-estimate for this correction class, not a site prediction. Climate-neutral.
+EXCESS_CONSUMPTION, PROXY_ESTIMATION (EEM-12). This rule reads duct static pressure
+and damper commands; it measures no fan speed and no power. Preferred estimate for
+reducing an excessive setpoint is matched measured fan kW — metered power
+before/after at comparable airflow, damper demand and staging. Cubing a pressure
+ratio is dimensionally the wrong law (affinity relates power to speed), and cubing
+speeds across the setpoint change itself is also invalid: the change moves zone
+dampers, hence system resistance, away from the fixed system curve (homologous
+operating points, flow proportional to speed, site-calibrated fan model) where the
+affinity cube holds. Within one unchanged system curve, with measured speeds at that
+curve's operating points and metered power, `measured_fan_kw × [1 −
+(needed_speed/actual_speed)³]` bounds the excess; otherwise meter. The reference's
+5–30% of fan energy is a population estimate for this correction class, not a site
+prediction. Climate-neutral.
 
 ## Emissions Impact
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Excess fan energy is purchased electricity: convert only the matched
-measured kWh difference for the setpoint change (metered fan power
-before/after at comparable airflow/damper demand/staging) at the marginal
-operating emissions rate (MOER) for the occupied hours. A speed-cube
-illustration along an unchanged system curve at homologous points is a
-separate fan-model exercise, not an estimate across the setpoint change,
+Scope 2, PROXY_EMISSIONS; no annual figure is claimed. Excess fan energy is
+purchased electricity: convert only the matched measured kWh difference for the
+setpoint change (metered fan power before/after at comparable airflow/damper
+demand/staging) at the marginal operating emissions rate (MOER) for the occupied
+hours. A speed-cube illustration along an unchanged system curve at homologous
+points is a separate fan-model exercise, not an estimate across the setpoint change,
 and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY/HIGH with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging).
+- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging). The confidence, HIGH before, is MEDIUM because a healthy reset or pressure loop can still give the alarm (Host requirements, "False alarms that remain").
 
 - The reference's `dsp >= dsp_sp × high_sp_fraction` becomes a strict `>`:
   CDL has no `Reals.GreaterEqual`, the exact-equality case has measure zero on
@@ -205,8 +203,10 @@ the `missing-reset` playbook and, for a setpoint that is too high, the same $0 f
 G36 §5.16.1. Where the drive reports its mode, VFD-0005 names a drive that is in hand or
 in bypass directly.
 
-Before touching the setpoint, check that the fan follows it (the first check of playbook
-step 1), then check for a rogue zone (playbook step 1.2).
+Before touching the setpoint, check that the fan follows it, then check for a rogue zone.
+The `missing-reset` playbook has the first check above the list of Step 1 "Verify the
+fault", and the second in Step 1 "Verify the fault", item 2 "Read AHU-0024's
+completed-day verdict".
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
 pressure at maximum is this rule's signature, and all near 100% is the opposite
 fault (AHU-0001, insufficient static pressure).
@@ -328,7 +328,9 @@ the status of the bypass is read, an active bypass counts as a speed above the m
   the setpoint still climbs. At the highest setpoint a pause of 5 or 6 minutes can be
   enough to hide it. The same readings also come from a healthy box whose damper opens
   only between two readings. If the setpoint keeps moving while all dampers read low,
-  look for a single zone that asks again and again (a rogue zone, playbook step 1.2).
+  look for a single zone that asks again and again (a rogue zone:
+  `missing-reset`, Step 1 "Verify the fault", item 2 "Read AHU-0024's completed-day
+  verdict").
 - With a design interval of more than 15 minutes, every fault of a unit with a reset, if
   the fan stops, the host starts fresh or the readings have a gap again and again, one
   interval plus 30 minutes apart or less. At an interval of 45 minutes that is every 75

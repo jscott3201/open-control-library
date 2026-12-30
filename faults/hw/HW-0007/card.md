@@ -249,7 +249,8 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
   this card's structural analog one system over. But the cluster is AHU-scoped
   today, membership is `clusters/clusters.json`'s to declare, and the natural
   HW-side trigger is HW-0008 rather than this rule.
-- The `hot-water-plant-faults` playbook lists HW-0007. Step 3 checks the
+- The `hot-water-plant-faults` playbook lists HW-0007.
+  Step 3 "Investigate distribution, setpoint, and tracking" checks the
   distribution-side HWS binding, intended reset endpoints and operating state
   before any temperature adjustment.
 - **Blind spots, in the order they will bite.** A constant-volume loop has no

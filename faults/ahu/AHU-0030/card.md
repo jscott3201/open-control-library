@@ -129,10 +129,9 @@ minutes, riding out damper strokes and the mixing transient after a mode change;
 4. Leaking OA damper seals
 
 ## Energy Impact
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air
-fraction is inferred from three temperatures, not measured airflow, and the
-graph exports only `yFault` and `yTempDeltaOk`. The host-side sensible-heating
-proxy, with its sign preserved:
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. The outdoor-air fraction is inferred from
+three temperatures, not measured airflow, and the graph exports only `yFault` and
+`yTempDeltaOk`. The host-side sensible-heating proxy, with its sign preserved:
 
 ```
 excess_htg_kw = (actual_oaf − design_min_oa_fraction) × airflow × ρ·cp × (rat − oat)
@@ -144,14 +143,14 @@ A non-positive term claims no waste. The result is thermal kW at the heating
 coil, not fuel input. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Most of the heating load is Scope 1 fuel where the plant burns gas (static
-combustion factor); electric heat and the extra fan energy are Scope 2
-(MOER). Convert only the host-estimated fuel/kWh change above.
+Scope 1 + 2, PROXY_EMISSIONS; no annual figure is claimed. Most of the heating load
+is Scope 1 fuel where the plant burns gas (static combustion factor); electric heat
+and the extra fan energy are Scope 2 (MOER). Convert only the host-estimated
+fuel/kWh change above.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow host-supplied (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow host-supplied (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed. The confidence, HIGH before, is MEDIUM because a mixed air sensor that reads a few degrees low can give the alarm while the true fraction is within the limit (Notes).
 
 - `min_delta` is adopted, not transcribed: the reference states the fraction is
   computed only when `|OAT − RAT| > min_delta` but omits the parameter from its
@@ -210,10 +209,10 @@ reading 3 °C low adds 0.11 to the fraction. A unit at its design minimum of 0.1
 silent, but from a true fraction of about 0.19 the rule alarms although the limit is
 0.30, and AHU-0028 stays silent throughout. If the fraction is genuinely high, command
 the OA damper to minimum and watch MAT. It should climb toward return
-temperature within minutes; if it does not, the problem is mechanical and the
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook's
-on-site steps apply. If it does, the sequence never commanded minimum position
-and the fix is at a desk.
+temperature within minutes; if it does not, the problem is mechanical and Step 3
+"On-site service" of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook applies. If it
+does, the sequence never commanded minimum position and the fix is at a desk.
 
 ### Host requirements
 
