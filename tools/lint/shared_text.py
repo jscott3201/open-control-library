@@ -5,8 +5,10 @@
     python3 tools/lint/shared_text.py --write    # fill the cards from the source
 
 Each `tools/shared-text/*.yaml` holds texts with `{name}` in place of a value, and the values of every
-card that carries them. A card holds the full text, because a host reads the card alone. After `--write`,
-bring the digests up to date with `python3 tools/update_digests.py --write`.
+card that carries them. A card holds the texts of its file, or those that it names in `texts`, from any
+of the files, so no two files have a text of the same name. It holds the full text, because a host reads
+the card alone. After `--write`, bring the digests up to date with
+`python3 tools/update_digests.py --write`.
 """
 
 import re
@@ -48,18 +50,61 @@ def render(text: dict, values: dict) -> str:
     return result
 
 
+def malformed(sources: dict[Path, object]) -> list[str]:
+    """What keeps the sources from being read: each line names the file or the card, and the key."""
+    failures, home = [], {}
+    for source, shared in sources.items():
+        parts = [shared.get(key) for key in ("texts", "cards")] if isinstance(shared, dict) else [None]
+        if not all(isinstance(part, dict) for part in parts):
+            failures.append(f"{source.name}: expected a mapping 'texts' and a mapping 'cards'")
+            continue
+        for name, text in shared["texts"].items():
+            if name in home:
+                failures.append(f"{source.name}: 'texts' has {name!r}, which {home[name]} has too")
+            home.setdefault(name, source.name)
+            if not isinstance(text, dict) or not all(text.get(k) for k in ("from", "to", "paragraphs")):
+                failures.append(f"{source.name}: text {name!r} needs 'from', 'to' and 'paragraphs'")
+    if failures:
+        return failures
+    for source, shared in sources.items():
+        for fid, values in shared["cards"].items():
+            if not isinstance(values, dict):
+                failures.append(f"{fid}: no values in {source.name}")
+                continue
+            names = values.get("texts", list(shared["texts"]))
+            if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+                failures.append(f"{fid}: 'texts' in {source.name} must be a list of one or more names")
+                continue
+            for name in dict.fromkeys(names):
+                if name not in home:
+                    failures.append(f"{fid}: 'texts' in {source.name} names {name!r}, which no file has")
+                if names.count(name) > 1:
+                    failures.append(f"{fid}: 'texts' in {source.name} names {name!r} more than once")
+    return failures
+
+
 def findings(repo: Path, write: bool = False) -> list[str]:
-    failures = []
-    for source in sorted(repo.glob("tools/shared-text/*.yaml")):
-        shared = yaml.safe_load(source.read_text(encoding="utf-8"))
+    sources = {
+        source: yaml.safe_load(source.read_text(encoding="utf-8"))
+        for source in sorted(repo.glob("tools/shared-text/*.yaml"))
+    }
+    if failures := malformed(sources):
+        return failures  # and no card is written
+    texts = {name: text for shared in sources.values() for name, text in shared["texts"].items()}
+    for source, shared in sources.items():
         for fid, values in shared["cards"].items():
             path = repo / "faults" / fid.split("-")[0].lower() / fid / "card.md"
             if not path.is_file():
                 failures.append(f"{source.name}: {fid} has no card")
                 continue
             before = card = path.read_text(encoding="utf-8")
-            for name, text in shared["texts"].items():
-                want = render(text, values)
+            for name in values.get("texts", shared["texts"]):
+                text = texts[name]
+                try:
+                    want = render(text, values)
+                except KeyError as missing:
+                    failures.append(f"{fid}: text {name!r} needs {missing} in {source.name}")
+                    continue
                 first, last = (re.escape(text[end]).replace(r"\ ", r"\s+") for end in ("from", "to"))
                 held = re.findall(f"{first}.*?{last}", card, re.DOTALL)
                 if len(held) != 1:
