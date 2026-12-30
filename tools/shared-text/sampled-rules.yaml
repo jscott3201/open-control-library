@@ -29,11 +29,13 @@ texts:
         - between two sample instants.
   stop:
     from: During a stop, and until the plant has settled again,
-    to: also one on a sample instant.
+    to: shows at the first reading after it.
     paragraphs:
       - - >-
-          During a stop, and until the plant has settled again, every frame carries the last settled
-          values, also one on a sample instant.
+          During a stop, and until the plant has settled again, the host makes a frame on the sample
+          instants only, with the last settled values. A reading in that time makes no frame. This
+          goes before the clock condition. An alarm that falls due in that time shows at the first
+          reading after it.
   period:
     from: The sample period is the parameter
     to: the whole multiples of that value.

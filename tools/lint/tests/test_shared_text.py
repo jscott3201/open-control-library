@@ -21,6 +21,8 @@ UNSET = {"TOWER-0003"}
 EXCEPTIONS: dict[str, str] = {}
 SAMPLED_SOURCE = "tools/shared-text/sampled-rules.yaml"
 SAMPLED = yaml.safe_load((registry.REPO / SAMPLED_SOURCE).read_text(encoding="utf-8"))["cards"]
+FIRST_SOURCE = "tools/shared-text/first-frame.yaml"
+FIRST = yaml.safe_load((registry.REPO / FIRST_SOURCE).read_text(encoding="utf-8"))["cards"]
 # Rules that sample their inputs and whose card does not say its frames yet (#534, step 4).
 NOT_YET = {"AHU-0023", "AHU-0024"}
 
@@ -260,6 +262,20 @@ class SharedTextTests(unittest.TestCase):
                 self.assertEqual(values["texts"][:2], [frames, "zero"])
                 stops = "last settled values from before the stop" in front["preconditions"]
                 self.assertEqual("stop" in values["texts"], stops)
+
+    def test_every_sampled_rule_with_more_than_one_input_says_when_its_first_frame_comes(self):
+        several = set()
+        for fid in CARDS.keys() | SAMPLED.keys():
+            card = card_path(registry.REPO, fid).read_text("utf-8")
+            graph = card_path(registry.REPO, fid).with_name("graph.oce").read_text("utf-8")
+            if len(re.findall(r"^in ", graph, re.M)) > 1:
+                several.add(fid)
+            text = " ".join(card.split())
+            with self.subTest(fid):
+                self.assertEqual(text.count("The first frame comes when every input"), fid in FIRST)
+                stops = "stop" in SAMPLED.get(fid, {"texts": []})["texts"]
+                self.assertEqual("has a reading from a plant that runs and has settled" in text, stops)
+        self.assertEqual(several, FIRST.keys())
 
 
 if __name__ == "__main__":
