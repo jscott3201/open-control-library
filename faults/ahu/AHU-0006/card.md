@@ -288,7 +288,8 @@ The 31 failures in the `validation` record come from a run with `min_oa_fraction
 which is not a setting of the models: they state no minimum fraction, only a ventilation flow per
 floor area, and a given flow is a larger share of a smaller supply flow. So the failures measure
 neither the rule nor a site setting. A constant ventilation flow alone, without demand control, can
-make these rules alarm at low supply flow: in a later run of eight such models with one, they did
+make these rules alarm at low supply flow; the run that measures it is planned in
+[#551](https://github.com/jscott3201/open-control-library/issues/551)
 ([#555](https://github.com/jscott3201/open-control-library/issues/555)).
 
 ### Host requirements
