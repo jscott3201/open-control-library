@@ -129,7 +129,8 @@ and the first words of the line, which are there to search for: the line counts 
 page, not in its source.
 
 - the list: its fields, addresses, paths and texts, and that every page is on it once;
-- the title, the headings and their names, the size of a page, the cells of its tables;
+- the title, the headings and their names, the size of a page, the number of cells in its
+  tables;
 - links, their headings, the files that a page names, and a web address that leads into the
   documentation;
 - HTML, images, drawings, directives, code languages and characters that cannot be seen.
@@ -166,6 +167,10 @@ This command accepts these too, and the site refuses each with a message:
 - an address that begins with `WWW.` in capitals, without `https://`;
 - a link to a port above 65535, or to a host that is no valid name or a number in brackets;
 - a file under `.git/`, or one that Git does not track, in a link.
+
+Neither of the two refuses a row with more cells than its header in a table that somebody wrote
+by hand. The cells beyond the header are not shown, here and in the book, so write a `|` in a cell
+as `\|`. In the tables that the generator makes, it does so itself, and it refuses such a row.
 
 The site takes 50,000 bytes for a page. The schema and a few rules are larger, up to
 162,000 bytes. The command names them and allows 200,000; the site has to allow that
