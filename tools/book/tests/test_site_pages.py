@@ -696,20 +696,24 @@ class TimeLimitTests(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 10)
 
     def test_the_message_names_the_page_that_the_run_was_at(self):
-        pages = {"index.md": "# Start\n\n[a](clusters.md#a)\n", "clusters.md": "# Clusters\n\n## A\n",
-                 "SUMMARY.md": "- [Start](index.md)\n- [Clusters](clusters.md)\n"}
+        # The page is the last one, and one before it links to a heading in it.
+        slow = "# Map\n\n## A\n"
+        pages = {"clusters.md": "# Clusters\n\n[a](registry.md#a)\n", "registry.md": slow,
+                 "SUMMARY.md": "- [Clusters](clusters.md)\n- [Map](registry.md)\n"}
 
-        def slow(page, *_):
-            time.sleep(5 if page == "clusters.md" else 0)
-            return []
+        for name in ("headings_of", "tags_on", "check_page"):
+            real = getattr(site_pages, name)
 
-        for name in ("check_page", "tags_on"):
+            def step(*args, real=real):
+                time.sleep(10 if slow in args else 0)
+                return real(*args)
+
+            site_pages.names_on.cache_clear()
+            site_pages.links_to.cache_clear()
             with self.subTest(name=name), tempfile.TemporaryDirectory() as folder, \
-                    mock.patch.object(site_pages, "MAX_SECONDS", 2), mock.patch.object(site_pages, name) as step:
-                step.side_effect = slow if name == "check_page" else lambda text: slow(
-                    "clusters.md" if "# Clusters" in text else "") or mock.Mock(ids=[])
-                with self.assertRaisesRegex(site_pages.SiteError, "within 2 seconds. It was at clusters.md$"):
-                    site_pages.write_site(PRODUCT_ROOT, Path(folder).resolve() / "site", lambda: (dict(pages), ""))
+                    mock.patch.object(site_pages, "MAX_SECONDS", 2), mock.patch.object(site_pages, name, step), \
+                    self.assertRaisesRegex(site_pages.SiteError, "within 2 seconds. It was at registry.md$"):
+                site_pages.write_site(PRODUCT_ROOT, Path(folder).resolve() / "site", lambda: (dict(pages), ""))
 
     def test_a_call_that_hears_no_alarm_ends_with_the_process(self):
         code = ("import re, signal\nfrom tools.book import site_pages\nwith site_pages.time_limit(0.5):\n"
