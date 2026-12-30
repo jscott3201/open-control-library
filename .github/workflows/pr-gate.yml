@@ -295,6 +295,9 @@ jobs:
       - name: Build book
         run: target/mdbook-bin/mdbook build book
 
+      - name: The built book has every address of the last release's book
+        run: python3 tools/book/addresses.py check
+
   # The single required status for branch protection on `development`. It reports on every run and
   # fails unless every job above succeeded. check_workflow_gates.py asserts that `needs` lists
   # every other job in this file.

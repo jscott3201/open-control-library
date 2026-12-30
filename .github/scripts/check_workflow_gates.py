@@ -202,6 +202,7 @@ PR_GATE = {
         INSTALL_PARSER,
         "python3 tools/book/generate.py",
         "target/mdbook-bin/mdbook build book",
+        "python3 tools/book/addresses.py check",
     ),
     CI_OK_JOB: (CI_OK_COMMAND,),
 }

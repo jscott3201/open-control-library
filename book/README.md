@@ -23,6 +23,37 @@ target/mdbook-bin/mdbook serve book --open
 SHA-256 digests in `tools/book/mdbook-checksums.txt`. CI and the gate script use
 the same installer, so a local preview is built by the binary CI uses.
 
+## The addresses of the published book
+
+`tools/book/published-addresses.json` lists what a reader can link to in the book of
+the last release: every page, every heading link and other name on it, and every file
+of ours, whether a page links to it or not. It also names the addresses that texts
+outside the book give, by repository and file. The styles, scripts, fonts and icons of
+mdBook are not in it, because their names have a checksum that changes with mdBook.
+
+The gate compares the list with the built book, and fails when one of them is gone:
+
+```sh
+python3 tools/book/addresses.py check
+```
+
+- **A page or a file** keeps its name.
+- **A heading with a new text** keeps its old link when `<a id="old-name"></a>` stands
+  before it.
+- **On `print.html`** mdBook numbers a name that it had before, so `#test-vectors-47`
+  moves to another rule with each new heading. The list says which heading of which
+  page such a name led to, and the check looks for that one.
+
+Record the list again after each release, from its tag. The command needs no network. It
+builds the book of the tag with the generator of that release, and `--texts` names a
+checkout of another project whose texts may link into the book:
+
+```sh
+bash tools/book/install-mdbook.sh
+python3 tools/book/addresses.py record vX.Y.Z \
+  --texts ../open-control-engine --texts ../open-control-docs
+```
+
 ## CI and publishing posture
 
 The per-PR gate (`.github/workflows/pr-gate.yml`, job "Book build") generates and

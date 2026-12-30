@@ -213,6 +213,7 @@ engine_step 'data package ships exactly its files (cargo package --list)' \
 step 'checksum-pinned mdBook' bash tools/book/install-mdbook.sh "$MDBOOK_DIR"
 step 'book source generated from the repository' python3 tools/book/generate.py
 step 'book build' "$MDBOOK_DIR/mdbook" build book
+step 'the built book has every address of the last release' python3 tools/book/addresses.py check
 
 # ── Report ───────────────────────────────────────────────────────────────────
 observed_totals() {
