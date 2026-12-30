@@ -138,7 +138,8 @@ that the library wants is in no released engine yet, there are two ways: release
 and move the pin to the commit of its new tag, or release the library with the pin on the commit of
 the last engine tag, without that change. Either move of the pin is a pull request of its own under
 its own issue (rule 6), merged before the preparation starts. `release-pin.yml` runs the same check
-on the release pull request and on the push to `main`.
+on the release pull request and on the push to `main`, and with it a second one: that the list of
+the book's addresses is of the last release (the last step below).
 
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
 without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
@@ -180,6 +181,28 @@ python3 scripts/release/changelog_notes.py --version "$version" --title
 python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
   --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
 ```
+
+Right after the tag, record the addresses of the book that the release published. This is a pull
+request of its own into `development`, because the command needs the tag. Merge it before the next
+change to the book; no check enforces that order. Fetch the tag first. The command also reads a
+checkout of the engine and one of `open-control-docs`, each at whatever `HEAD` it is on, and writes
+those commits into the list. Put the engine on its newest release tag and `open-control-docs` on the
+tip of `main`;
+`book/README.md`, "After a release", does it with fresh clones:
+
+```bash
+git fetch origin --tags
+bash tools/book/install-mdbook.sh
+# needs PyYAML, as the book generator does
+python3 tools/book/addresses.py record "v$version" \
+  --texts <engine at its newest release tag> --texts <open-control-docs at the tip of main>
+```
+
+Until it is merged the gate still holds the book to the release before, so an address that is new
+in this release can be lost with a green gate. On the commit of the tag,
+`python3 .github/scripts/release_book_addresses.py` passes and says that the list of that tag is
+still to be recorded. On any later commit it fails until the list is merged, and so
+`release-pin.yml` fails on the next release pull request.
 
 ---
 
@@ -249,10 +272,10 @@ CI is GitHub Actions on hosted Linux runners, from four workflows in `.github/wo
 | --- | --- | --- |
 | `pr-gate.yml` | every pull request into `development`; manual dispatch | The per-PR gate: workflow rules and their fixtures, the tracked-file scan, lints and unit tests, engine verification, the book build. Ends in `CI OK`, the required status on `development`. Never runs on a push. |
 | `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. Ends in `Release OK`, a required status on `main`. A push run in progress is never cancelled. |
-| `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag. Ends in `Release pin OK`, a required status on `main`. |
+| `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag, and that the list of the book's addresses is of the last release. Ends in `Release pin OK`, a required status on `main`. |
 | `book-pages.yml` | pull requests into `development` that touch the book's inputs; every push to `main`; manual dispatch | Builds the book; on `main` it also publishes it to GitHub Pages. Path-filtered, so it is not a required status. |
 
-Today the per-PR gate is the whole gate (about five minutes) but for one check that holds for a
+Today the per-PR gate is the whole gate (seven to ten minutes) but for two checks that hold for a
 release only, so a green `CI OK` on a pull request does mean every other check ran. The release
 gate's value is the re-run: on the merged tree, and daily,
 which is where a changed runner image or toolchain shows up under an unchanged tree. A check that
@@ -325,7 +348,7 @@ that shadows a command all pass.
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
 | `tools/` | The lints, verification loop, offline harnesses, book generator and the authoring-text generator rule 5 allows (`sampled_counter.py`). |
-| `book/` | mdBook configuration and tracked worked examples in `book/guides/`; `book/src/` and `book/book/` are generated and untracked. |
+| `book/` | mdBook configuration and tracked worked examples in `book/guides/`; `book/src/`, `book/book/` and `book/site/` are generated and untracked. |
 | `ENGINE_PIN` | The engine commit every `verified` stamp refers to. |
 | `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/update_digests.py --write`, which brings every digest up to date after an edit. It is data only and is not engine-shaped code. |
 | `.agents/gate.sh` | The gate. |
