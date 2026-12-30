@@ -138,7 +138,8 @@ that the library wants is in no released engine yet, there are two ways: release
 and move the pin to the commit of its new tag, or release the library with the pin on the commit of
 the last engine tag, without that change. Either move of the pin is a pull request of its own under
 its own issue (rule 6), merged before the preparation starts. `release-pin.yml` runs the same check
-on the release pull request and on the push to `main`.
+on the release pull request and on the push to `main`, and with it a second one: that the list of
+the book's addresses is of the last release (the last step below).
 
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
 without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
@@ -180,6 +181,21 @@ python3 scripts/release/changelog_notes.py --version "$version" --title
 python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
   --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
 ```
+
+Right after the tag, record the addresses of the book that the release published. This is a pull
+request of its own into `development`, merged before the next change to the book, because the
+command needs the tag. It takes a checkout of the engine and one of `open-control-docs`
+(`book/README.md`, "After a release"):
+
+```bash
+bash tools/book/install-mdbook.sh
+python3 tools/book/addresses.py record "v$version" \
+  --texts ../open-control-engine --texts ../open-control-docs
+```
+
+Until it is merged the gate still holds the book to the release before, so an address that is new
+in this release can be lost with a green gate. `python3 .github/scripts/release_book_addresses.py`
+says whether the step was done, and `release-pin.yml` stops the next release when it was not.
 
 ---
 
@@ -249,10 +265,10 @@ CI is GitHub Actions on hosted Linux runners, from four workflows in `.github/wo
 | --- | --- | --- |
 | `pr-gate.yml` | every pull request into `development`; manual dispatch | The per-PR gate: workflow rules and their fixtures, the tracked-file scan, lints and unit tests, engine verification, the book build. Ends in `CI OK`, the required status on `development`. Never runs on a push. |
 | `release-gate.yml` | every push to `development` and `main`; release pull requests into `main`; daily on the `development` tip; manual dispatch | Executes `bash .agents/gate.sh full` from a fresh checkout with no restored cache. Ends in `Release OK`, a required status on `main`. A push run in progress is never cancelled. |
-| `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag. Ends in `Release pin OK`, a required status on `main`. |
+| `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag, and that the list of the book's addresses is of the last release. Ends in `Release pin OK`, a required status on `main`. |
 | `book-pages.yml` | pull requests into `development` that touch the book's inputs; every push to `main`; manual dispatch | Builds the book; on `main` it also publishes it to GitHub Pages. Path-filtered, so it is not a required status. |
 
-Today the per-PR gate is the whole gate (about five minutes) but for one check that holds for a
+Today the per-PR gate is the whole gate (about five minutes) but for two checks that hold for a
 release only, so a green `CI OK` on a pull request does mean every other check ran. The release
 gate's value is the re-run: on the merged tree, and daily,
 which is where a changed runner image or toolchain shows up under an unchanged tree. A check that
