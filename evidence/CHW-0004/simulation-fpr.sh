@@ -14,6 +14,9 @@
 #
 # The card asks for the secondary headers, and quotes the result there. The primary loop is replayed
 # beside it to show what the wrong binding gives. An alarm there is no false alarm of the rule.
+#
+# Keep the numbers of windows and ticks in the lines below. They notice a load that the harness works
+# out wrong; the result does not, because the windows move with the load.
 
 set -euo pipefail
 

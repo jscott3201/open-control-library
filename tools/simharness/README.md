@@ -221,8 +221,9 @@ the same run: in `eplusout.eio`, the `Design Supply Temperature [C]` minus the `
 Return Temperature [C]` of the `PlantLoop`. EnergyPlus 25.1 writes that return
 temperature as supply minus delta-T for a cooling loop too, so a loop of 8.33 K has 6.67
 and -1.66. The value goes into the scratch copy of the graph, and nothing else in the copy
-changes. The run is refused when one of the two is missing, there twice, cut off, in
-another unit or not a number, or when their difference is not above 0.
+changes. The run is refused when one of the two is missing, there with two different
+values, cut off, in another unit or not a number, or when their difference is not above 0.
+The same value twice is accepted.
 
 The card of CHW-0004 asks for the temperatures where the coils are. The harness finds
 these headers in the model:
@@ -234,17 +235,30 @@ these headers in the model:
 
 A decoupled plant of another shape is refused, for example one with coils on both loops.
 On a decoupled plant the primary loop is replayed too, as `CHW-0004__primary_loop`. It
-shows what a wrong binding does. An alarm there is printed with `(not counted)` and does
-not change the exit code; a refused or unevaluated replay does.
+shows what a wrong binding does with the floor left at 40%, where a primary loop with
+constant-speed pumps that start in stages needs 60%. An alarm there is printed with
+`(not counted)` and does not change the exit code; a refused or unevaluated replay does.
 
-Inside its windows CHW-0004 must also have `yLoadOk` true. Otherwise a load that is fed
-too low would pass: the rule would not judge, and so would never alarm.
+HW-0004 is read at the loop of the boilers. Its card asks for the secondary headers of a
+decoupled plant too, but the harness does not read those of a heating plant. So a heating
+loop with a common pipe, or with a heat exchanger on its demand side, is refused, for
+every plant rule.
+
+Inside its windows CHW-0004 must also have `yLoadOk` true. This catches a rule whose own
+gate is closed where the windows say that it judges: a higher floor in its graph, or an
+input below the load that made the windows. **It does not catch a load that the harness
+itself works out wrong:** the windows and the input come from the same values, so both
+move and the run passes. The unit tests of the load catch that, and so do the numbers of
+windows and ticks that `evidence/CHW-0004/simulation-fpr.sh` holds.
 
 For each place the harness prints the design value and the alarm line, the windows and
 evaluated ticks, in how many ticks the gate of the rule was open and in how many it could
 alarm, the lowest delta-T in the windows, and the longest time without a break below the
 line with the gate open, over the whole run. **A pass with `0 where it could alarm` says
 nothing about false alarms:** the gate of the rule never stayed open for `alarm_delay`.
+For HW-0004 a count above 0 is no proof either. The pump speed is a stand-in, the flow in
+percent of the highest flow of the run and not of the design flow. In a week with little
+flow it opens the gate where the speed of a real pump would stay below the floor.
 
 `evidence/CHW-0004/simulation-fpr.sh` and `evidence/HW-0004/simulation-fpr.sh` work out
 the results that the two cards quote.

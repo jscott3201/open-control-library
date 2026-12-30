@@ -608,6 +608,27 @@ def check_loop_chillers(b: dict, name: str, pl: dict) -> None:
             "on; a model with two chilled water loops is not supported")
 
 
+def decoupling(b: dict, pl: dict) -> tuple[bool, set[tuple[str, str]]]:
+    """What sets the loop `pl` apart from its coils: a common pipe, and heat exchangers it serves."""
+    return (str(pl.get("common_pipe_simulation") or "None").upper() != "NONE",
+            {item for item in loop_equipment(b, pl, "demand") if item[0] == BRIDGE_TYPE})
+
+
+def check_loop_boilers(b: dict, name: str, pl: dict) -> None:
+    """Refuse a heating plant that can have coils on another loop than its boilers.
+
+    The card of HW-0004 asks for the secondary headers of such a plant. The harness reads the rule
+    at the loop of the boilers only, and there a healthy delta-T can hide a low one at the coils.
+    """
+    common_pipe, bridges = decoupling(b, pl)
+    if common_pipe or bridges:
+        reason = "has a common pipe" if common_pipe else f"serves a heat exchanger ({equipment_names(bridges)})"
+        raise ValueError(
+            f"the loop of the boilers {shown(name)} {reason}, so coils can be on a secondary loop. "
+            "HW-0004 is read at the secondary headers of such a plant, and the harness does not read "
+            "those of a heating plant")
+
+
 def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
     """The headers that serve the coils of a decoupled plant; None where the loop of the chillers does.
 
@@ -627,8 +648,7 @@ def secondary_headers(b: dict, name: str, pl: dict) -> dict | None:
             f"read, are not known: {reason}")
 
     served = loop_equipment(b, pl, "demand")
-    bridges = {item for item in served if item[0] == BRIDGE_TYPE}
-    common_pipe = str(pl.get("common_pipe_simulation") or "None").upper() != "NONE"
+    common_pipe, bridges = decoupling(b, pl)
     if not bridges:
         return {"name": name, "out_node": pl["demand_side_inlet_node_name"],
                 "in_node": pl["demand_side_outlet_node_name"]} if common_pipe else None
@@ -674,6 +694,7 @@ def plant_nodes(b: dict) -> dict:
             if not entry["boilers"] or not entry["pumps"]:
                 raise ValueError(
                     f"{name}: HW loop topology must identify at least one boiler and pump")
+            check_loop_boilers(b, name, pl)
             out["hw"] = entry
     for name, cl in b.get("CondenserLoop", {}).items():
         out["tower"] = {"out_node": cl["condenser_side_outlet_node_name"],
@@ -1152,8 +1173,10 @@ def emit_delta_t_cases(rid: str, rule_dir: Path, places: list, replay: Path,
                 "The load is the summed evaporator cooling rate of the chillers in percent of the "
                 f"design load of their loop. Windows begin {OS_LEAD_S} s after it passes 40%, and the "
                 "rule must judge in all of them. ")
-            # A load that is fed too low closes the rule's own gate, and a rule that does not
-            # judge never alarms.
+            # A rule that does not judge never alarms. This catches a gate of the rule that is closed
+            # inside a window: a higher floor in its graph, or an input below the load that made the
+            # windows. A load that is wrong in `Chiller_Load_Sensor` itself moves the windows with
+            # it and passes; the tests of the load and the counts that a card quotes catch that.
             expect.append(("yLoadOk", True))
         description += (
             "An alarm is a false positive." if place.counted else

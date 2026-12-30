@@ -14,6 +14,7 @@
 #
 # "0 where it could alarm" is a result: the pump speed that the harness makes from the flow passes
 # the 35% of the card in only 6 minutes of the windows, so the PASS says nothing about false alarms.
+# In percent of the design flow of the loop it would pass the 35% in none.
 
 set -euo pipefail
 

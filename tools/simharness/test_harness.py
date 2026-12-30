@@ -815,6 +815,49 @@ class DeltaTPlaceTests(PlantRun):
                              f"^simharness: the secondary headers of .*'CoolSys1'.* are not known: .*{reason}")
             self.assertLess(len(ended.exception.code), 600)
 
+    def test_a_decoupled_heating_plant_is_refused(self):
+        def heating(plant):
+            plant["PlantLoop"]["HeatSys1"] = {
+                "plant_side_outlet_node_name": "Hot out", "plant_side_inlet_node_name": "Hot in",
+                "demand_side_inlet_node_name": "Coil in", "demand_side_outlet_node_name": "Coil out"}
+            self.branches(plant, "HeatSys1", "plant", ("Boiler:HotWater", "Boiler"))
+            self.branches(plant, "HeatSys1", "demand", ("Coil:Heating:Water", "Coil"))
+
+        def common_pipe(plant):
+            plant["PlantLoop"]["HeatSys1"]["common_pipe_simulation"] = "TwoWayCommonPipe"
+
+        def heat_exchanger(plant):
+            self.branches(plant, "HeatSys1", "demand", self.BRIDGE)
+
+        def heat_exchanger_beside_a_coil(plant):
+            self.branches(plant, "HeatSys1", "demand", ("Coil:Heating:Water", "Coil"),
+                          ("HEATEXCHANGER:FLUIDTOFLUID", "Bridge"))
+
+        for shape, reason in [
+            (common_pipe, "has a common pipe"),
+            (heat_exchanger, r"serves a heat exchanger \('HEATEXCHANGER:FLUIDTOFLUID BRIDGE'\)"),
+            (heat_exchanger_beside_a_coil, r"serves a heat exchanger \('HEATEXCHANGER:FLUIDTOFLUID BRIDGE'\)"),
+        ]:
+            def model(plant):
+                heating(plant)
+                shape(plant)
+
+            with self.subTest(shape.__name__), self.assertRaises(SystemExit) as ended:
+                self.run_command(None, model)
+            self.assertRegex(
+                ended.exception.code,
+                f"^simharness: the loop of the boilers 'HeatSys1' {reason}, so coils can be on a secondary loop")
+            self.assertLess(len(ended.exception.code), 600)
+
+        # The same plant with its coils on the loop of the boilers is read there.
+        for none in ({}, {"common_pipe_simulation": "None"}, {"common_pipe_simulation": ""}):
+            plant = {"PlantLoop": {}, "BranchList": {}, "Branch": {}}
+            heating(plant)
+            plant["PlantLoop"]["HeatSys1"] |= none
+            with self.subTest(none):
+                hw = harness.plant_nodes(plant)["hw"]
+                self.assertEqual((hw["out_node"], hw["in_node"]), ("Hot out", "Hot in"))
+
     def test_an_output_without_a_usable_temperature_at_the_headers_is_refused(self):
         sizing = (("COOLSYS1", 6.67, -1.66), ("SEC", 6.67, -1.66))
         for edit, reason in [
