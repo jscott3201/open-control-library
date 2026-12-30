@@ -4,7 +4,8 @@ A workflow edit can turn the gate into a green light that proves less than it ap
 check fails on the edits that do that, before GitHub Actions runs them. Each rule has an id, and
 test_check_workflow_gates.py holds at least one refused fixture per id.
 
-  workflow-set      the directory holds exactly pr-gate.yml, release-gate.yml and book-pages.yml
+  workflow-set      the directory holds exactly pr-gate.yml, release-gate.yml, release-pin.yml and
+                    book-pages.yml
   action-pin        every action is referenced by a full commit SHA, on a plain `uses:` line with
                     its tag in a trailing comment
   checkout-token    every actions/checkout step sets persist-credentials: false
@@ -17,25 +18,31 @@ test_check_workflow_gates.py holds at least one refused fixture per id.
   permissions       the workflow token is contents: read; only the Pages deploy job widens it, to
                     exactly pages: write and id-token: write
   pages-deploy      the Pages deploy job runs only for a push or a dispatch on main
-  concurrency       one group per event and ref; only a superseded pull-request run is cancelled
+  concurrency       one group per event and ref, and per workflow for a gate workflow; only a
+                    superseded pull-request run is cancelled
   pr-gate-triggers  pr-gate.yml runs on exactly pull requests into development and dispatch
   release-triggers  release-gate.yml runs on exactly pushes to development and main, pull requests
                     into main, one daily schedule and dispatch
+  release-pin-triggers  release-pin.yml runs on exactly pull requests into main and pushes to main
   release-checkout  release-gate.yml names the one commit resolved for the run, and no job or step
                     overrides it
   gate-checkout     every checkout of a gate workflow takes exactly the pinned inputs: the pull
-                    request's own commit in pr-gate.yml, the run's one commit in release-gate.yml
-  ci-ok-needs       each gate workflow ends in a CI OK job that always runs, needs every other
-                    job and runs exactly ci_ok.py on their results
-  gate-if           no job or step in a gate workflow is conditional, except CI OK's always()
+                    request's own commit in pr-gate.yml, the run's one commit in release-gate.yml,
+                    the run's own commit in release-pin.yml
+  ci-ok-needs       each gate workflow ends in the job that reports its required status (CI OK,
+                    Release OK or Release pin OK), which always runs, needs every other job and
+                    runs exactly ci_ok.py on their results; no other job has one of these names,
+                    in any case or spacing, and no job name in any workflow is an expression
+  gate-if           no job or step in a gate workflow is conditional, except that job's always()
   gate-commands     each gate workflow runs exactly the pinned command lines, job by job and in
                     order; release-gate.yml restores no cache
   gate-script       .agents/gate.sh runs exactly the pinned gate commands, under the pinned shell
                     options
 
-The pinned command list is PR_GATE and RELEASE_GATE below: one source that pr-gate.yml,
-release-gate.yml and .agents/gate.sh are each checked against. A gate command changes in
-pr-gate.yml first, then in .agents/gate.sh, then here; until all three agree this check fails.
+The pinned command list is PR_GATE, RELEASE_GATE and RELEASE_PIN below: one source that
+pr-gate.yml, release-gate.yml, release-pin.yml and .agents/gate.sh are each checked against. A gate
+command changes in pr-gate.yml first, then in .agents/gate.sh, then here; until all three agree this
+check fails.
 
 What the gate-script rule proves. The script's first command is `set -euo pipefail`, and no later
 line changes the shell options. Every `step` and `engine_step` line holds one command and no
@@ -67,9 +74,15 @@ from pathlib import Path
 
 import yaml
 
-WORKFLOWS = ("book-pages.yml", "pr-gate.yml", "release-gate.yml")
-GATES = ("pr-gate.yml", "release-gate.yml")
+WORKFLOWS = ("book-pages.yml", "pr-gate.yml", "release-gate.yml", "release-pin.yml")
 CI_OK_JOB = "ci-ok"
+# The required status each gate workflow reports, as the name of its CI_OK_JOB. Branch protection
+# matches the name alone, not the workflow or the event, so one name means one set of checks.
+STATUSES = {
+    "pr-gate.yml": "CI OK",
+    "release-gate.yml": "Release OK",
+    "release-pin.yml": "Release pin OK",
+}
 RUNNER = "ubuntu-latest"
 SHELL = "bash"
 # The longest job today is the release gate's, at 45. GitHub's own default is 360.
@@ -110,9 +123,8 @@ TOOLCHAIN_CHANNEL = 'channel="$(bash .github/scripts/pinned-sources.sh toolchain
 INSTALL_TOOLCHAIN = 'rustup toolchain install "$channel" --profile minimal --no-self-update'
 EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
-# The one check that only the release gate runs. The script decides from the event whether the run
-# is one of a release; the step itself has no condition.
-CHECK_RELEASE_PIN = "python3 .github/scripts/release_engine_pin.py"
+# The one check that only release-pin.yml runs: between releases the pin may be on no tag.
+CHECK_RELEASE_PIN = "python3 .github/scripts/release_engine_pin.py --release"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
 INSTALL_OCE = (
     '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
@@ -196,7 +208,6 @@ PR_GATE = {
 }
 RELEASE_GATE = {
     "gate": (
-        CHECK_RELEASE_PIN,
         FETCH_SOURCES,
         TOOLCHAIN_CHANNEL,
         INSTALL_TOOLCHAIN,
@@ -204,7 +215,12 @@ RELEASE_GATE = {
     ),
     CI_OK_JOB: (CI_OK_COMMAND,),
 }
-PINNED_GATES = {"pr-gate.yml": PR_GATE, "release-gate.yml": RELEASE_GATE}
+RELEASE_PIN = {"pin": (CHECK_RELEASE_PIN,), CI_OK_JOB: (CI_OK_COMMAND,)}
+PINNED_GATES = {
+    "pr-gate.yml": PR_GATE,
+    "release-gate.yml": RELEASE_GATE,
+    "release-pin.yml": RELEASE_PIN,
+}
 # Lines of pr-gate.yml that prepare the runner or report its result. .agents/gate.sh has its own
 # form of each (SCRIPT_FUNCTIONS), or needs none: it installs no toolchain and fetches no source.
 CI_ONLY = (
@@ -271,9 +287,11 @@ SCRIPT_PLUMBING = ("record", "step", "engine_step", "observed_totals")
 # ── Checkouts of the gate workflows ──────────────────────────────────────────────────────────
 # The exact `with:` of every checkout. pr-gate.yml names no ref and no repository, so each job
 # checks out the pull request's own merge commit; release-gate.yml names the one commit of the run.
+# release-pin.yml names none either: it has no schedule, so the default is always the run's commit.
 CHECKOUT_INPUTS = {
     "pr-gate.yml": {"persist-credentials": False},
     "release-gate.yml": {"ref": CHECKOUT_REF_USE, "persist-credentials": False},
+    "release-pin.yml": {"persist-credentials": False},
 }
 # Jobs that read the history: the changelog pins, the merge base and the last release tag.
 HISTORY_JOBS = {("pr-gate.yml", "lint"), ("release-gate.yml", "gate")}
@@ -404,6 +422,8 @@ def check_workflow(name: str, workflow: dict) -> list[str]:
     group = str(concurrency.get("group", "")) if isinstance(concurrency, dict) else ""
     if "github.event_name" not in group or "github.ref" not in group:
         fail("concurrency", "the group must be keyed on github.event_name and github.ref")
+    if name in PINNED_GATES and "${{ github.workflow }}" not in group:
+        fail("concurrency", "the group must be keyed on github.workflow, or two gates share it")
     if not isinstance(concurrency, dict) or (
         concurrency.get("cancel-in-progress") != CANCEL_SUPERSEDED_PR
     ):
@@ -475,28 +495,50 @@ def check_workflow(name: str, workflow: dict) -> list[str]:
     return failures
 
 
+def check_status_names(name: str, workflow: dict) -> list[str]:
+    """No job but a gate workflow's own CI_OK_JOB reports under the name of a required status.
+
+    Blanks and case are folded, and an expression, which only GitHub evaluates, is refused.
+    """
+    failures = []
+    statuses = {status.casefold() for status in STATUSES.values()}
+    for job_id, job in jobs_of(workflow).items():
+        if name in STATUSES and job_id == CI_OK_JOB:
+            continue
+        shown = str(job.get("name", job_id) if isinstance(job, dict) else job_id)
+        if "${{" in shown:
+            failures.append(f"{name}: ci-ok-needs: the name of job {job_id} is an expression, which"
+                            f" can give the name of a required status: {shown}")
+        elif folded(shown).casefold() in statuses:
+            failures.append(f"{name}: ci-ok-needs: job {job_id} is named `{shown}`, the name of a"
+                            " required status")
+    return failures
+
+
 def check_ci_ok(name: str, workflow: dict) -> list[str]:
     failures = []
+    status = STATUSES[name]
     jobs = jobs_of(workflow)
     aggregate = jobs.get(CI_OK_JOB)
-    if not isinstance(aggregate, dict) or aggregate.get("name") != "CI OK":
-        return [f"{name}: ci-ok-needs: there is no `{CI_OK_JOB}` job named `CI OK`"]
+    if not isinstance(aggregate, dict) or aggregate.get("name") != status:
+        return [f"{name}: ci-ok-needs: there is no `{CI_OK_JOB}` job named `{status}`"]
     if aggregate.get("if") != "always()":
-        failures.append(f"{name}: ci-ok-needs: the CI OK job must run with `if: always()`")
+        failures.append(f"{name}: ci-ok-needs: the {status} job must run with `if: always()`")
     needs = aggregate.get("needs")
     needs = [needs] if isinstance(needs, str) else needs or []
     missing = sorted(set(jobs) - {CI_OK_JOB} - set(needs))
     unknown = sorted(set(needs) - set(jobs))
     if missing:
-        failures.append(f"{name}: ci-ok-needs: CI OK does not need these jobs: {missing}")
+        failures.append(f"{name}: ci-ok-needs: {status} does not need these jobs: {missing}")
     if unknown or len(needs) != len(set(needs)):
-        failures.append(f"{name}: ci-ok-needs: CI OK needs unknown or repeated jobs: {needs}")
+        failures.append(f"{name}: ci-ok-needs: {status} needs unknown or repeated jobs:"
+                        f" {needs}")
     for job_id, job in jobs.items():
         if not isinstance(job, dict):
             continue
         if job_id != CI_OK_JOB and "if" in job:
-            failures.append(f"{name}: gate-if: job {job_id} is conditional; CI OK cannot tell a"
-                            " filtered job from one that did not run")
+            failures.append(f"{name}: gate-if: job {job_id} is conditional; {status} cannot"
+                            " tell a filtered job from one that did not run")
         for index, step in enumerate(steps_of(job), start=1):
             if "if" in step:
                 failures.append(f"{name}: gate-if: job {job_id} step {index} is conditional; a"
@@ -520,7 +562,7 @@ def check_commands(name: str, workflow: dict, pinned: dict) -> list[str]:
     failures = []
     jobs = jobs_of(workflow)
     for job_id in sorted(set(jobs) | set(pinned)):
-        # CI OK's own command is the result check, so a change to it is a change to CI OK.
+        # The status job's own command is the result check, so a change to it changes the status.
         rule = "ci-ok-needs" if job_id == CI_OK_JOB else "gate-commands"
         if job_id not in pinned:
             failures.append(f"{name}: {rule}: job {job_id} is not in the pinned gate")
@@ -608,6 +650,16 @@ def check_release_gate(name: str, workflow: dict) -> list[str]:
                 fail("gate-commands", f"job {job_id} step {index} restores a cache; the release"
                                       " gate builds from nothing")
     return failures
+
+
+def check_release_pin(name: str, workflow: dict) -> list[str]:
+    """A green `Release pin OK` belongs to a release: no daily run, no dispatch, no other branch."""
+    if triggers(workflow) == {
+        "pull_request": {"branches": ["main"]}, "push": {"branches": ["main"]}
+    }:
+        return []
+    return [f"{name}: release-pin-triggers: triggers must be exactly pull_request into main and"
+            f" push to main, with no other filter; found {triggers(workflow)}"]
 
 
 def logical_lines(text: str) -> list[str]:
@@ -803,7 +855,8 @@ def check(directory: Path, gate_script: Path) -> list[str]:
             continue
         failures += check_text(name, text, actions_of(workflow))
         failures += check_workflow(name, workflow)
-        if name in GATES:
+        failures += check_status_names(name, workflow)
+        if name in PINNED_GATES:
             failures += check_ci_ok(name, workflow)
             failures += check_commands(name, workflow, PINNED_GATES[name])
             failures += check_checkouts(name, workflow)
@@ -811,6 +864,8 @@ def check(directory: Path, gate_script: Path) -> list[str]:
             failures += check_pr_gate(name, workflow)
         if name == "release-gate.yml":
             failures += check_release_gate(name, workflow)
+        if name == "release-pin.yml":
+            failures += check_release_pin(name, workflow)
     return failures + check_gate_script(gate_script)
 
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The `CI OK` result check for pr-gate.yml and release-gate.yml.
+"""The result check of the required statuses: `CI OK` (pr-gate.yml), `Release OK` (release-gate.yml)
+and `Release pin OK` (release-pin.yml).
 
-Reads ``NEEDS_JSON``, which the `CI OK` job sets to ``${{ toJSON(needs) }}``: one entry per job it
-needs, each with a ``result``. The check passes only when at least one job is listed and every
-result is exactly ``success``.
+Reads ``NEEDS_JSON``, which the `ci-ok` job of each sets to ``${{ toJSON(needs) }}``: one entry per
+job it needs, each with a ``result``. The check passes only when at least one job is listed and
+every result is exactly ``success``.
 
-Neither gate workflow filters a job, so a skip is never legitimate: ``skipped`` (a job that did not
+No gate workflow filters a job, so a skip is never legitimate: ``skipped`` (a job that did not
 start, for example because a job it needs failed), ``failure``, ``cancelled``, a missing result and
 malformed input all fail. check_workflow_gates.py asserts that the job's ``needs`` lists every
 other job in its workflow. Standard library only.
@@ -43,7 +44,7 @@ def main() -> int:
     try:
         report = check(json.loads(os.environ["NEEDS_JSON"]))
     except (CheckError, KeyError, ValueError) as error:
-        print(f"CI OK: FAIL: {error}", file=sys.stderr)
+        print(f"required status: FAIL: {error}", file=sys.stderr)
         return 1
     print("\n".join(report))
     return 0

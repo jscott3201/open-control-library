@@ -14,7 +14,7 @@
 # `full` here, to release-gate.yml and removed from pr-gate.yml in one change.
 #
 # Neither mode checks that ENGINE_PIN is on a released engine tag: that holds for a release only.
-# release-gate.yml checks it for a release, and the release steps in AGENTS.md give the command.
+# release-pin.yml checks it for a release, and the release steps in AGENTS.md give the command.
 #
 # Commands are kept in CI's exact form, flags included: `--locked`, the pinned Python
 # requirements, the checksum-pinned mdBook. Change a command by changing pr-gate.yml first, then
@@ -281,11 +281,11 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
     release-gate.yml, after a merge and daily: for a pull request that
     changes this script, a script under .github/scripts or a workflow, this
     run is the only one before the merge.
-  · the workflows themselves: triggers, concurrency, the required CI OK
-    status and branch protection are GitHub's to evaluate. The workflow
+  · the workflows themselves: triggers, concurrency, the required
+    statuses and branch protection are GitHub's to evaluate. The workflow
     rules step reads the files; it does not run them.
   · a release's engine pin. A release needs ENGINE_PIN on the commit of a
-    released engine tag. This run did not check that:
+    released engine tag. release-pin.yml checks that; this run did not:
     python3 .github/scripts/release_engine_pin.py --release
   · content ids against the newest development. This run compared them with
     origin/development as this clone last fetched it; CI fetches it first.
