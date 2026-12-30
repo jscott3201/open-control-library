@@ -183,15 +183,17 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
 ```
 
 Right after the tag, record the addresses of the book that the release published. This is a pull
-request of its own into `development`, merged before the next change to the book, because the
-command needs the tag. Fetch the tag first. The command also reads a checkout of the engine and one
-of `open-control-docs`, each at whatever `HEAD` it is on, and writes those commits into the list.
-Put the engine on its newest release tag and `open-control-docs` on the tip of `main`;
+request of its own into `development`, because the command needs the tag. Merge it before the next
+change to the book; no check enforces that order. Fetch the tag first. The command also reads a
+checkout of the engine and one of `open-control-docs`, each at whatever `HEAD` it is on, and writes
+those commits into the list. Put the engine on its newest release tag and `open-control-docs` on the
+tip of `main`;
 `book/README.md`, "After a release", does it with fresh clones:
 
 ```bash
 git fetch origin --tags
 bash tools/book/install-mdbook.sh
+# needs PyYAML, as the book generator does
 python3 tools/book/addresses.py record "v$version" \
   --texts <engine at its newest release tag> --texts <open-control-docs at the tip of main>
 ```
@@ -200,7 +202,7 @@ Until it is merged the gate still holds the book to the release before, so an ad
 in this release can be lost with a green gate. On the commit of the tag,
 `python3 .github/scripts/release_book_addresses.py` passes and says that the list of that tag is
 still to be recorded. On any later commit it fails until the list is merged, and so
-`release-pin.yml` stops the next release.
+`release-pin.yml` fails on the next release pull request.
 
 ---
 
@@ -273,7 +275,7 @@ CI is GitHub Actions on hosted Linux runners, from four workflows in `.github/wo
 | `release-pin.yml` | release pull requests into `main`; every push to `main`; nothing else | Checks that `ENGINE_PIN` is on a released engine tag, and that the list of the book's addresses is of the last release. Ends in `Release pin OK`, a required status on `main`. |
 | `book-pages.yml` | pull requests into `development` that touch the book's inputs; every push to `main`; manual dispatch | Builds the book; on `main` it also publishes it to GitHub Pages. Path-filtered, so it is not a required status. |
 
-Today the per-PR gate is the whole gate (about five minutes) but for two checks that hold for a
+Today the per-PR gate is the whole gate (seven to ten minutes) but for two checks that hold for a
 release only, so a green `CI OK` on a pull request does mean every other check ran. The release
 gate's value is the re-run: on the merged tree, and daily,
 which is where a changed runner image or toolchain shows up under an unchanged tree. A check that
