@@ -67,11 +67,11 @@ emissions:
 validation:
   - kind: simulation_fpr
     harness: simharness/v1
-    date: 2026-08-20
-    fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one January week, plant mode at 60 s"
+    date: 2026-12-29
+    fleet: "Example model ASHRAE901_OfficeLarge_STD2019_Denver.idf (ExampleFiles) with the weather file USA_CO_Golden-NREL.724666_TMY3.epw (WeatherData), both as shipped with EnergyPlus 25.1.0. The weather is Golden, Colorado, not Denver. 6 to 12 January, plant mode at 60 s"
     scenarios: 1
     failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
+    notes: "No alarm, but this run says nothing about false alarms, because the rule could not alarm in it. In the 10 windows with 3,897 ticks of 60 s, the pump speed was above the floor of 35% (yLoadOk) in only 6 ticks, and never for the 60 minutes that an alarm needs. Each window starts 1800 s after the boiler fires and the pump runs. The pump speed is a stand-in: the flow in percent of the highest flow of the week, which is less than a fifth of the design flow of the loop. In percent of the design flow it would be above the floor in no tick, so even the 6 ticks come from the stand-in. The replay used the design delta-T of this loop, 11.0 °C from the EnergyPlus sizing results, which is also the value that the rule ships with. The lowest delta-T in the windows was 18.66 °C, and the alarm line is 5.5 °C. The coils are on the loop of the boiler, so the temperatures are those that this card asks for. 6 to 12 July has no window, because the boiler does not fire, and is not counted. Engine at commit e0f3815f. Worked out by evidence/HW-0004/simulation-fpr.sh. It replaces the record of 2026-08-20, which did not say how seldom the rule judged"
 verified:
   content_id: "oce:canon1:31f8727ce5f8525b264d5caf5c6c7b3aa00d578ce168a800111e14d0b14b3409"
   engine_version: "0.14.0"

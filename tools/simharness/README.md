@@ -181,10 +181,11 @@ baseline-fitted, reset-class, and by-construction rules with reasons.
 Historical multi-climate plant outputs made before the cadence/timeline guard
 remain useful exploratory statistics but are no longer card validation claims.
 The validation blocks of 2026-08-20 use a rerun of the Denver OfficeLarge model at a
-real 60 s cadence and one RunPeriod: HW-0003/HW-0004/HW-0005 are clean in
-their actual gated windows; July has no HW-0004 boiler-active window. CHW-0004 was
-run again on 2026-12-29 with the loop load below: clean in July, and January has no
-window above the floor.
+real 60 s cadence and one RunPeriod: HW-0003/HW-0005 are clean in
+their actual gated windows. CHW-0004 and HW-0004 were run again on 2026-12-29 as the next
+two sections say. CHW-0004 is clean in July, and January has no window above the floor.
+HW-0004 has no alarm in January, but it could not alarm there; July has no boiler-active
+window.
 
 ### The load of the chilled water loop
 
@@ -212,10 +213,55 @@ refuses the run. It ends with the reason when
 
 Each of these ends the run for every plant rule, not only for CHW-0004.
 
-The replay leaves `design_delta_t` at the shipped 5.6 °C, and reads the temperatures
-of the loop that holds the chillers, also where a secondary loop serves the coils. The
-printed line of CHW-0004 has the lowest delta-T in its windows.
-`evidence/CHW-0004/simulation-fpr.sh` works out the result that the card quotes.
+### The design delta-T, and where a delta-T rule is read
+
+CHW-0004 and HW-0004 are replayed with the `design_delta_t` of the simulated loop, not
+with the value that the rule ships with. The harness takes it from the sizing results of
+the same run: in `eplusout.eio`, the `Design Supply Temperature [C]` minus the `Design
+Return Temperature [C]` of the `PlantLoop`. EnergyPlus 25.1 writes that return
+temperature as supply minus delta-T for a cooling loop too, so a loop of 8.33 K has 6.67
+and -1.66. The value goes into the scratch copy of the graph, and nothing else in the copy
+changes. The run is refused when one of the two is missing, there with two different
+values, cut off, in another unit or not a number, or when their difference is not above 0.
+The same value twice is accepted.
+
+The card of CHW-0004 asks for the temperatures where the coils are. The harness finds
+these headers in the model:
+
+- where a second loop hangs on the loop of the chillers by heat exchangers, the supply
+  side nodes of the second loop;
+- where the loop has a common pipe, its demand side nodes;
+- where the loop of the chillers serves the coils itself, its supply side nodes.
+
+A decoupled plant of another shape is refused, for example one with coils on both loops.
+On a decoupled plant the primary loop is replayed too, as `CHW-0004__primary_loop`. It
+shows what a wrong binding does with the floor left at 40%, where a primary loop with
+constant-speed pumps that start in stages needs 60%. An alarm there is printed with
+`(not counted)` and does not change the exit code; a refused or unevaluated replay does.
+
+HW-0004 is read at the loop of the boilers. Its card asks for the secondary headers of a
+decoupled plant too, but the harness does not read those of a heating plant. So a heating
+loop with a common pipe, or with a heat exchanger on its demand side, is refused, for
+every plant rule.
+
+Inside its windows CHW-0004 must also have `yLoadOk` true. This catches a rule whose own
+gate is closed where the windows say that it judges: a higher floor in its graph, or an
+input below the load that made the windows. **It does not catch a load that the harness
+itself works out wrong:** the windows and the input come from the same values, so both
+move and the run passes. The unit tests of the load catch that, and so do the numbers of
+windows and ticks that `evidence/CHW-0004/simulation-fpr.sh` holds.
+
+For each place the harness prints the design value and the alarm line, the windows and
+evaluated ticks, in how many ticks the gate of the rule was open and in how many it could
+alarm, the lowest delta-T in the windows, and the longest time without a break below the
+line with the gate open, over the whole run. **A pass with `0 where it could alarm` says
+nothing about false alarms:** the gate of the rule never stayed open for `alarm_delay`.
+For HW-0004 a count above 0 is no proof either. The pump speed is a stand-in, the flow in
+percent of the highest flow of the run and not of the design flow. In a week with little
+flow it opens the gate where the speed of a real pump would stay below the floor.
+
+`evidence/CHW-0004/simulation-fpr.sh` and `evidence/HW-0004/simulation-fpr.sh` work out
+the results that the two cards quote.
 
 ### Rules per machine
 
